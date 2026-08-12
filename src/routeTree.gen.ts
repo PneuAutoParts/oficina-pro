@@ -12,7 +12,33 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppAtendimentoRouteImport } from './routes/_app.atendimento'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
+import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
+import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
+import { Route as AppClientesIdRouteImport } from './routes/_app.clientes.$id'
+import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
+import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
+import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
+import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
+import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
+import { Route as AppFinanceiroCaixaRouteImport } from './routes/_app.financeiro.caixa'
+import { Route as AppFinanceiroContasPagarRouteImport } from './routes/_app.financeiro.contas-pagar'
+import { Route as AppFinanceiroContasReceberRouteImport } from './routes/_app.financeiro.contas-receber'
+import { Route as AppFinanceiroDreRouteImport } from './routes/_app.financeiro.dre'
+import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.financeiro.notas-fiscais'
+import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
+import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
+import { Route as AppOrcamentosNovoRouteImport } from './routes/_app.orcamentos.novo'
+import { Route as AppOsIdRouteImport } from './routes/_app.os.$id'
+import { Route as AppOsKanbanRouteImport } from './routes/_app.os.kanban'
+import { Route as AppOsNovaRouteImport } from './routes/_app.os.nova'
+import { Route as AppRelatoriosFinanceiroRouteImport } from './routes/_app.relatorios.financeiro'
+import { Route as AppRelatoriosOsRouteImport } from './routes/_app.relatorios.os'
+import { Route as AppRelatoriosProdutividadeRouteImport } from './routes/_app.relatorios.produtividade'
+import { Route as AppVeiculosIndexRouteImport } from './routes/_app.veiculos.index'
+import { Route as AppVeiculosNovoRouteImport } from './routes/_app.veiculos.novo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +54,337 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAtendimentoRoute = AppAtendimentoRouteImport.update({
+  id: '/atendimento',
+  path: '/atendimento',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogoPecasRoute = AppCatalogoPecasRouteImport.update({
+  id: '/catalogo/pecas',
+  path: '/catalogo/pecas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogoServicosRoute = AppCatalogoServicosRouteImport.update({
+  id: '/catalogo/servicos',
+  path: '/catalogo/servicos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientesIndexRoute = AppClientesIndexRouteImport.update({
+  id: '/clientes/',
+  path: '/clientes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientesIdRoute = AppClientesIdRouteImport.update({
+  id: '/clientes/$id',
+  path: '/clientes/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientesNovoRoute = AppClientesNovoRouteImport.update({
+  id: '/clientes/novo',
+  path: '/clientes/novo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesCustosRoute = AppConfiguracoesCustosRouteImport.update({
+  id: '/configuracoes/custos',
+  path: '/configuracoes/custos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesEquipeRoute = AppConfiguracoesEquipeRouteImport.update({
+  id: '/configuracoes/equipe',
+  path: '/configuracoes/equipe',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesOficinaRoute = AppConfiguracoesOficinaRouteImport.update({
+  id: '/configuracoes/oficina',
+  path: '/configuracoes/oficina',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesPrecificacaoRoute =
+  AppConfiguracoesPrecificacaoRouteImport.update({
+    id: '/configuracoes/precificacao',
+    path: '/configuracoes/precificacao',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppFinanceiroCaixaRoute = AppFinanceiroCaixaRouteImport.update({
+  id: '/financeiro/caixa',
+  path: '/financeiro/caixa',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroContasPagarRoute =
+  AppFinanceiroContasPagarRouteImport.update({
+    id: '/financeiro/contas-pagar',
+    path: '/financeiro/contas-pagar',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppFinanceiroContasReceberRoute =
+  AppFinanceiroContasReceberRouteImport.update({
+    id: '/financeiro/contas-receber',
+    path: '/financeiro/contas-receber',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
+  id: '/financeiro/dre',
+  path: '/financeiro/dre',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroNotasFiscaisRoute =
+  AppFinanceiroNotasFiscaisRouteImport.update({
+    id: '/financeiro/notas-fiscais',
+    path: '/financeiro/notas-fiscais',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppOrcamentosIndexRoute = AppOrcamentosIndexRouteImport.update({
+  id: '/orcamentos/',
+  path: '/orcamentos/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrcamentosIdRoute = AppOrcamentosIdRouteImport.update({
+  id: '/orcamentos/$id',
+  path: '/orcamentos/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrcamentosNovoRoute = AppOrcamentosNovoRouteImport.update({
+  id: '/orcamentos/novo',
+  path: '/orcamentos/novo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOsIdRoute = AppOsIdRouteImport.update({
+  id: '/os/$id',
+  path: '/os/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOsKanbanRoute = AppOsKanbanRouteImport.update({
+  id: '/os/kanban',
+  path: '/os/kanban',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOsNovaRoute = AppOsNovaRouteImport.update({
+  id: '/os/nova',
+  path: '/os/nova',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRelatoriosFinanceiroRoute = AppRelatoriosFinanceiroRouteImport.update({
+  id: '/relatorios/financeiro',
+  path: '/relatorios/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRelatoriosOsRoute = AppRelatoriosOsRouteImport.update({
+  id: '/relatorios/os',
+  path: '/relatorios/os',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRelatoriosProdutividadeRoute =
+  AppRelatoriosProdutividadeRouteImport.update({
+    id: '/relatorios/produtividade',
+    path: '/relatorios/produtividade',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppVeiculosIndexRoute = AppVeiculosIndexRouteImport.update({
+  id: '/veiculos/',
+  path: '/veiculos/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVeiculosNovoRoute = AppVeiculosNovoRouteImport.update({
+  id: '/veiculos/novo',
+  path: '/veiculos/novo',
   getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
+  '/catalogo/pecas': typeof AppCatalogoPecasRoute
+  '/catalogo/servicos': typeof AppCatalogoServicosRoute
+  '/clientes/$id': typeof AppClientesIdRoute
+  '/clientes/novo': typeof AppClientesNovoRoute
+  '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
+  '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
+  '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
+  '/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/orcamentos/$id': typeof AppOrcamentosIdRoute
+  '/orcamentos/novo': typeof AppOrcamentosNovoRoute
+  '/os/$id': typeof AppOsIdRoute
+  '/os/kanban': typeof AppOsKanbanRoute
+  '/os/nova': typeof AppOsNovaRoute
+  '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/relatorios/os': typeof AppRelatoriosOsRoute
+  '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
+  '/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/clientes/': typeof AppClientesIndexRoute
+  '/orcamentos/': typeof AppOrcamentosIndexRoute
+  '/veiculos/': typeof AppVeiculosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
+  '/catalogo/pecas': typeof AppCatalogoPecasRoute
+  '/catalogo/servicos': typeof AppCatalogoServicosRoute
+  '/clientes/$id': typeof AppClientesIdRoute
+  '/clientes/novo': typeof AppClientesNovoRoute
+  '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
+  '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
+  '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
+  '/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/orcamentos/$id': typeof AppOrcamentosIdRoute
+  '/orcamentos/novo': typeof AppOrcamentosNovoRoute
+  '/os/$id': typeof AppOsIdRoute
+  '/os/kanban': typeof AppOsKanbanRoute
+  '/os/nova': typeof AppOsNovaRoute
+  '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/relatorios/os': typeof AppRelatoriosOsRoute
+  '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
+  '/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/clientes': typeof AppClientesIndexRoute
+  '/orcamentos': typeof AppOrcamentosIndexRoute
+  '/veiculos': typeof AppVeiculosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/atendimento': typeof AppAtendimentoRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
+  '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
+  '/_app/clientes/$id': typeof AppClientesIdRoute
+  '/_app/clientes/novo': typeof AppClientesNovoRoute
+  '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
+  '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/_app/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/_app/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
+  '/_app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
+  '/_app/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/_app/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
+  '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
+  '/_app/os/$id': typeof AppOsIdRoute
+  '/_app/os/kanban': typeof AppOsKanbanRoute
+  '/_app/os/nova': typeof AppOsNovaRoute
+  '/_app/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/_app/relatorios/os': typeof AppRelatoriosOsRoute
+  '/_app/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
+  '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/_app/clientes/': typeof AppClientesIndexRoute
+  '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
+  '/_app/veiculos/': typeof AppVeiculosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/atendimento'
+    | '/dashboard'
+    | '/catalogo/pecas'
+    | '/catalogo/servicos'
+    | '/clientes/$id'
+    | '/clientes/novo'
+    | '/configuracoes/custos'
+    | '/configuracoes/equipe'
+    | '/configuracoes/oficina'
+    | '/configuracoes/precificacao'
+    | '/financeiro/caixa'
+    | '/financeiro/contas-pagar'
+    | '/financeiro/contas-receber'
+    | '/financeiro/dre'
+    | '/financeiro/notas-fiscais'
+    | '/orcamentos/$id'
+    | '/orcamentos/novo'
+    | '/os/$id'
+    | '/os/kanban'
+    | '/os/nova'
+    | '/relatorios/financeiro'
+    | '/relatorios/os'
+    | '/relatorios/produtividade'
+    | '/veiculos/novo'
+    | '/clientes/'
+    | '/orcamentos/'
+    | '/veiculos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/dashboard'
-  id: '__root__' | '/' | '/_app' | '/login' | '/_app/dashboard'
+  to:
+    | '/'
+    | '/login'
+    | '/atendimento'
+    | '/dashboard'
+    | '/catalogo/pecas'
+    | '/catalogo/servicos'
+    | '/clientes/$id'
+    | '/clientes/novo'
+    | '/configuracoes/custos'
+    | '/configuracoes/equipe'
+    | '/configuracoes/oficina'
+    | '/configuracoes/precificacao'
+    | '/financeiro/caixa'
+    | '/financeiro/contas-pagar'
+    | '/financeiro/contas-receber'
+    | '/financeiro/dre'
+    | '/financeiro/notas-fiscais'
+    | '/orcamentos/$id'
+    | '/orcamentos/novo'
+    | '/os/$id'
+    | '/os/kanban'
+    | '/os/nova'
+    | '/relatorios/financeiro'
+    | '/relatorios/os'
+    | '/relatorios/produtividade'
+    | '/veiculos/novo'
+    | '/clientes'
+    | '/orcamentos'
+    | '/veiculos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/_app/atendimento'
+    | '/_app/dashboard'
+    | '/_app/catalogo/pecas'
+    | '/_app/catalogo/servicos'
+    | '/_app/clientes/$id'
+    | '/_app/clientes/novo'
+    | '/_app/configuracoes/custos'
+    | '/_app/configuracoes/equipe'
+    | '/_app/configuracoes/oficina'
+    | '/_app/configuracoes/precificacao'
+    | '/_app/financeiro/caixa'
+    | '/_app/financeiro/contas-pagar'
+    | '/_app/financeiro/contas-receber'
+    | '/_app/financeiro/dre'
+    | '/_app/financeiro/notas-fiscais'
+    | '/_app/orcamentos/$id'
+    | '/_app/orcamentos/novo'
+    | '/_app/os/$id'
+    | '/_app/os/kanban'
+    | '/_app/os/nova'
+    | '/_app/relatorios/financeiro'
+    | '/_app/relatorios/os'
+    | '/_app/relatorios/produtividade'
+    | '/_app/veiculos/novo'
+    | '/_app/clientes/'
+    | '/_app/orcamentos/'
+    | '/_app/veiculos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -88,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/atendimento': {
+      id: '/_app/atendimento'
+      path: '/atendimento'
+      fullPath: '/atendimento'
+      preLoaderRoute: typeof AppAtendimentoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -95,15 +430,242 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/catalogo/pecas': {
+      id: '/_app/catalogo/pecas'
+      path: '/catalogo/pecas'
+      fullPath: '/catalogo/pecas'
+      preLoaderRoute: typeof AppCatalogoPecasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/catalogo/servicos': {
+      id: '/_app/catalogo/servicos'
+      path: '/catalogo/servicos'
+      fullPath: '/catalogo/servicos'
+      preLoaderRoute: typeof AppCatalogoServicosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clientes/': {
+      id: '/_app/clientes/'
+      path: '/clientes'
+      fullPath: '/clientes/'
+      preLoaderRoute: typeof AppClientesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clientes/$id': {
+      id: '/_app/clientes/$id'
+      path: '/clientes/$id'
+      fullPath: '/clientes/$id'
+      preLoaderRoute: typeof AppClientesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clientes/novo': {
+      id: '/_app/clientes/novo'
+      path: '/clientes/novo'
+      fullPath: '/clientes/novo'
+      preLoaderRoute: typeof AppClientesNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/custos': {
+      id: '/_app/configuracoes/custos'
+      path: '/configuracoes/custos'
+      fullPath: '/configuracoes/custos'
+      preLoaderRoute: typeof AppConfiguracoesCustosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/equipe': {
+      id: '/_app/configuracoes/equipe'
+      path: '/configuracoes/equipe'
+      fullPath: '/configuracoes/equipe'
+      preLoaderRoute: typeof AppConfiguracoesEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/oficina': {
+      id: '/_app/configuracoes/oficina'
+      path: '/configuracoes/oficina'
+      fullPath: '/configuracoes/oficina'
+      preLoaderRoute: typeof AppConfiguracoesOficinaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/precificacao': {
+      id: '/_app/configuracoes/precificacao'
+      path: '/configuracoes/precificacao'
+      fullPath: '/configuracoes/precificacao'
+      preLoaderRoute: typeof AppConfiguracoesPrecificacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/caixa': {
+      id: '/_app/financeiro/caixa'
+      path: '/financeiro/caixa'
+      fullPath: '/financeiro/caixa'
+      preLoaderRoute: typeof AppFinanceiroCaixaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/contas-pagar': {
+      id: '/_app/financeiro/contas-pagar'
+      path: '/financeiro/contas-pagar'
+      fullPath: '/financeiro/contas-pagar'
+      preLoaderRoute: typeof AppFinanceiroContasPagarRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/contas-receber': {
+      id: '/_app/financeiro/contas-receber'
+      path: '/financeiro/contas-receber'
+      fullPath: '/financeiro/contas-receber'
+      preLoaderRoute: typeof AppFinanceiroContasReceberRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/dre': {
+      id: '/_app/financeiro/dre'
+      path: '/financeiro/dre'
+      fullPath: '/financeiro/dre'
+      preLoaderRoute: typeof AppFinanceiroDreRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/notas-fiscais': {
+      id: '/_app/financeiro/notas-fiscais'
+      path: '/financeiro/notas-fiscais'
+      fullPath: '/financeiro/notas-fiscais'
+      preLoaderRoute: typeof AppFinanceiroNotasFiscaisRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orcamentos/': {
+      id: '/_app/orcamentos/'
+      path: '/orcamentos'
+      fullPath: '/orcamentos/'
+      preLoaderRoute: typeof AppOrcamentosIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orcamentos/$id': {
+      id: '/_app/orcamentos/$id'
+      path: '/orcamentos/$id'
+      fullPath: '/orcamentos/$id'
+      preLoaderRoute: typeof AppOrcamentosIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orcamentos/novo': {
+      id: '/_app/orcamentos/novo'
+      path: '/orcamentos/novo'
+      fullPath: '/orcamentos/novo'
+      preLoaderRoute: typeof AppOrcamentosNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/os/$id': {
+      id: '/_app/os/$id'
+      path: '/os/$id'
+      fullPath: '/os/$id'
+      preLoaderRoute: typeof AppOsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/os/kanban': {
+      id: '/_app/os/kanban'
+      path: '/os/kanban'
+      fullPath: '/os/kanban'
+      preLoaderRoute: typeof AppOsKanbanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/os/nova': {
+      id: '/_app/os/nova'
+      path: '/os/nova'
+      fullPath: '/os/nova'
+      preLoaderRoute: typeof AppOsNovaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/relatorios/financeiro': {
+      id: '/_app/relatorios/financeiro'
+      path: '/relatorios/financeiro'
+      fullPath: '/relatorios/financeiro'
+      preLoaderRoute: typeof AppRelatoriosFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/relatorios/os': {
+      id: '/_app/relatorios/os'
+      path: '/relatorios/os'
+      fullPath: '/relatorios/os'
+      preLoaderRoute: typeof AppRelatoriosOsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/relatorios/produtividade': {
+      id: '/_app/relatorios/produtividade'
+      path: '/relatorios/produtividade'
+      fullPath: '/relatorios/produtividade'
+      preLoaderRoute: typeof AppRelatoriosProdutividadeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/veiculos/': {
+      id: '/_app/veiculos/'
+      path: '/veiculos'
+      fullPath: '/veiculos/'
+      preLoaderRoute: typeof AppVeiculosIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/veiculos/novo': {
+      id: '/_app/veiculos/novo'
+      path: '/veiculos/novo'
+      fullPath: '/veiculos/novo'
+      preLoaderRoute: typeof AppVeiculosNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAtendimentoRoute: typeof AppAtendimentoRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppCatalogoPecasRoute: typeof AppCatalogoPecasRoute
+  AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
+  AppClientesIdRoute: typeof AppClientesIdRoute
+  AppClientesNovoRoute: typeof AppClientesNovoRoute
+  AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
+  AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
+  AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
+  AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
+  AppFinanceiroCaixaRoute: typeof AppFinanceiroCaixaRoute
+  AppFinanceiroContasPagarRoute: typeof AppFinanceiroContasPagarRoute
+  AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
+  AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
+  AppFinanceiroNotasFiscaisRoute: typeof AppFinanceiroNotasFiscaisRoute
+  AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
+  AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
+  AppOsIdRoute: typeof AppOsIdRoute
+  AppOsKanbanRoute: typeof AppOsKanbanRoute
+  AppOsNovaRoute: typeof AppOsNovaRoute
+  AppRelatoriosFinanceiroRoute: typeof AppRelatoriosFinanceiroRoute
+  AppRelatoriosOsRoute: typeof AppRelatoriosOsRoute
+  AppRelatoriosProdutividadeRoute: typeof AppRelatoriosProdutividadeRoute
+  AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
+  AppClientesIndexRoute: typeof AppClientesIndexRoute
+  AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
+  AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAtendimentoRoute: AppAtendimentoRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppCatalogoPecasRoute: AppCatalogoPecasRoute,
+  AppCatalogoServicosRoute: AppCatalogoServicosRoute,
+  AppClientesIdRoute: AppClientesIdRoute,
+  AppClientesNovoRoute: AppClientesNovoRoute,
+  AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
+  AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
+  AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
+  AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
+  AppFinanceiroCaixaRoute: AppFinanceiroCaixaRoute,
+  AppFinanceiroContasPagarRoute: AppFinanceiroContasPagarRoute,
+  AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
+  AppFinanceiroDreRoute: AppFinanceiroDreRoute,
+  AppFinanceiroNotasFiscaisRoute: AppFinanceiroNotasFiscaisRoute,
+  AppOrcamentosIdRoute: AppOrcamentosIdRoute,
+  AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,
+  AppOsIdRoute: AppOsIdRoute,
+  AppOsKanbanRoute: AppOsKanbanRoute,
+  AppOsNovaRoute: AppOsNovaRoute,
+  AppRelatoriosFinanceiroRoute: AppRelatoriosFinanceiroRoute,
+  AppRelatoriosOsRoute: AppRelatoriosOsRoute,
+  AppRelatoriosProdutividadeRoute: AppRelatoriosProdutividadeRoute,
+  AppVeiculosNovoRoute: AppVeiculosNovoRoute,
+  AppClientesIndexRoute: AppClientesIndexRoute,
+  AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
+  AppVeiculosIndexRoute: AppVeiculosIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
