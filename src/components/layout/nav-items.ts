@@ -1,0 +1,72 @@
+export interface NavItem {
+  label: string;
+  to: string;
+  icon: string;
+  children?: { label: string; to: string }[];
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { label: "Dashboard", to: "/dashboard", icon: "🏠" },
+  { label: "Atendimento", to: "/atendimento", icon: "📋" },
+  {
+    label: "OS",
+    to: "/os/kanban",
+    icon: "🔧",
+    children: [
+      { label: "Kanban", to: "/os/kanban" },
+      { label: "Nova OS", to: "/os/nova" },
+    ],
+  },
+  { label: "Orçamentos", to: "/orcamentos", icon: "📄" },
+  { label: "Clientes", to: "/clientes", icon: "👥" },
+  { label: "Veículos", to: "/veiculos", icon: "🚗" },
+  {
+    label: "Catálogo",
+    to: "/catalogo/servicos",
+    icon: "📦",
+    children: [
+      { label: "Serviços", to: "/catalogo/servicos" },
+      { label: "Peças", to: "/catalogo/pecas" },
+    ],
+  },
+  {
+    label: "Financeiro",
+    to: "/financeiro/contas-receber",
+    icon: "💰",
+    children: [
+      { label: "Contas a receber", to: "/financeiro/contas-receber" },
+      { label: "Contas a pagar", to: "/financeiro/contas-pagar" },
+      { label: "Caixa", to: "/financeiro/caixa" },
+      { label: "Notas fiscais", to: "/financeiro/notas-fiscais" },
+      { label: "DRE", to: "/financeiro/dre" },
+    ],
+  },
+  {
+    label: "Relatórios",
+    to: "/relatorios/os",
+    icon: "📊",
+    children: [
+      { label: "OS", to: "/relatorios/os" },
+      { label: "Financeiro", to: "/relatorios/financeiro" },
+      { label: "Produtividade", to: "/relatorios/produtividade" },
+    ],
+  },
+  {
+    label: "Configurações",
+    to: "/configuracoes/oficina",
+    icon: "⚙️",
+    children: [
+      { label: "Oficina", to: "/configuracoes/oficina" },
+      { label: "Custos", to: "/configuracoes/custos" },
+      { label: "Equipe", to: "/configuracoes/equipe" },
+      { label: "Precificação", to: "/configuracoes/precificacao" },
+    ],
+  },
+];
+
+export const BOTTOM_NAV = [
+  { label: "OS", to: "/os/kanban", icon: "🔧" },
+  { label: "Clientes", to: "/clientes", icon: "👥" },
+  { label: "Financeiro", to: "/financeiro/caixa", icon: "💰" },
+  { label: "Config", to: "/configuracoes/oficina", icon: "⚙️" },
+];
