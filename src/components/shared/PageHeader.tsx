@@ -9,10 +9,11 @@ export interface Breadcrumb {
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
-  breadcrumbs?: Breadcrumb[];
-  action?: ReactNode;
+  description?: string | undefined;
+  breadcrumbs?: Breadcrumb[] | undefined;
+  action?: ReactNode | undefined;
 }
+
 
 export function PageHeader({ title, description, breadcrumbs, action }: PageHeaderProps) {
   return (
