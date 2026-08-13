@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import type { ConfigOficina } from "@/types/database";
 import { useSupabaseQuery } from "./useSupabaseQuery";
 
