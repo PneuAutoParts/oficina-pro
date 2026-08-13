@@ -1,5 +1,15 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { maskCNPJ, maskTelefone } from "@/lib/masks";
 
 export const Route = createFileRoute("/_app/configuracoes/oficina")({
   head: () => ({
@@ -8,7 +18,169 @@ export const Route = createFileRoute("/_app/configuracoes/oficina")({
       { name: "description", content: "Dados cadastrais e parâmetros gerais da oficina." },
       { property: "og:title", content: "Configurações da oficina | OficinaCalc Pro" },
       { property: "og:description", content: "Dados cadastrais e parâmetros gerais da oficina." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <PlaceholderPage title="Configurações da oficina" description="Dados cadastrais e parâmetros gerais da oficina." />,
+  component: ConfiguracoesOficinaPage,
 });
+
+interface FormState {
+  nome_oficina: string;
+  cnpj: string;
+  telefone: string;
+  email: string;
+  endereco: string;
+  municipio: string;
+  aliquota_iss: string;
+}
+
+const EMPTY: FormState = {
+  nome_oficina: "",
+  cnpj: "",
+  telefone: "",
+  email: "",
+  endereco: "",
+  municipio: "",
+  aliquota_iss: "0",
+};
+
+function ConfiguracoesOficinaPage() {
+  const { config, isLoading, update } = useConfigOficina();
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!config) return;
+    setForm({
+      nome_oficina: config.nome_oficina ?? "",
+      cnpj: config.cnpj ?? "",
+      telefone: config.telefone ?? "",
+      email: config.email ?? "",
+      endereco: config.endereco ?? "",
+      municipio: config.municipio ?? "",
+      aliquota_iss: String(config.aliquota_iss ?? 0),
+    });
+  }, [config]);
+
+  const set = (key: keyof FormState, value: string) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!form.nome_oficina.trim()) {
+      toast.error("Informe o nome da oficina.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await update({
+        nome_oficina: form.nome_oficina.trim(),
+        cnpj: form.cnpj || null,
+        telefone: form.telefone || null,
+        email: form.email || null,
+        endereco: form.endereco || null,
+        municipio: form.municipio || null,
+        aliquota_iss: Number(form.aliquota_iss) || 0,
+      });
+      toast.success("Configurações salvas com sucesso");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Configurações da oficina"
+        description="Dados cadastrais e parâmetros gerais da oficina."
+        breadcrumbs={[{ label: "Configurações" }, { label: "Oficina" }]}
+      />
+
+      {isLoading ? (
+        <Skeleton className="h-96 rounded-xl bg-card" />
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Dados cadastrais</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="nome_oficina">Nome da oficina *</Label>
+                <Input
+                  id="nome_oficina"
+                  value={form.nome_oficina}
+                  onChange={(e) => set("nome_oficina", e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cnpj">CNPJ</Label>
+                <Input
+                  id="cnpj"
+                  value={form.cnpj}
+                  onChange={(e) => set("cnpj", maskCNPJ(e.target.value))}
+                  placeholder="00.000.000/0000-00"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="telefone">Telefone</Label>
+                <Input
+                  id="telefone"
+                  value={form.telefone}
+                  onChange={(e) => set("telefone", maskTelefone(e.target.value))}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">E-mail</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="municipio">Município</Label>
+                <Input
+                  id="municipio"
+                  value={form.municipio}
+                  onChange={(e) => set("municipio", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="endereco">Endereço</Label>
+                <Input
+                  id="endereco"
+                  value={form.endereco}
+                  onChange={(e) => set("endereco", e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="aliquota_iss">Alíquota ISS (%)</Label>
+                <Input
+                  id="aliquota_iss"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={form.aliquota_iss}
+                  onChange={(e) => set("aliquota_iss", e.target.value)}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Button type="submit" disabled={saving}>
+                  {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+                  {saving ? "Salvando..." : "Salvar alterações"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
