@@ -142,6 +142,13 @@ export interface Peca {
   markup_percentual: number;
   fornecedor: string | null;
   localizacao: string | null;
+  codigo_barras: string | null;
+  codigo_importacao: string | null;
+  referencia_fabricante: string | null;
+  codigo_similaridade: string | null;
+  informacao_complementar: string | null;
+  aplicacoes: string | null;
+  ncm: string | null;
   ativo: boolean;
   created_at: Timestamp;
   updated_at: Timestamp;
