@@ -1,137 +1,221 @@
-export type Json = Record<string, unknown> | Array<Record<string, unknown>> | string | number | boolean | null
+export type UUID = string;
+export type Timestamp = string;
+
+export type TipoVeiculo = "diesel_leve" | "linha_leve";
+export type TipoPessoa = "fisica" | "juridica";
+export type StatusOS =
+  | "aberta"
+  | "em_execucao"
+  | "aguardando_peca"
+  | "concluida"
+  | "faturada"
+  | "cancelada";
+export type StatusOrcamento = "rascunho" | "enviado" | "aprovado" | "recusado" | "expirado";
+export type StatusConta = "pendente" | "pago" | "atrasado" | "cancelado";
+export type TipoMovimentacao = "entrada" | "saida";
+export type UserRole = "admin" | "gestor" | "mecanico" | "atendente";
+export type Complexidade = "basico" | "intermediario" | "avancado" | "especializado";
+
+export interface CustoItem {
+  id: string;
+  nome: string;
+  valor: number;
+}
+
+export interface CondicaoPagamento {
+  id: string;
+  nome: string;
+  dias: number[];
+}
 
 export interface ConfigOficina {
-  id: string
-  tenant_id: string | null
-  nome_oficina: string | null
-  cnpj: string | null
-  telefone: string | null
-  email: string | null
-  endereco: string | null
-  logo_url: string | null
-  custos_fixos: Array<{ id?: string; nome: string; valor: number }> | null
-  custos_variaveis: Array<{ id?: string; nome: string; valor: number }> | null
-  num_mecanicos: number | null
-  salario_medio: number | null
-  encargos_percentual: number | null
-  beneficios_por_func: number | null
-  dias_uteis: number | null
-  horas_dia: number | null
-  eficiencia_percentual: number | null
-  absenteismo_percentual: number | null
-  margem_lucro: number | null
-  fator_diesel_leve: number | null
-  fator_linha_leve: number | null
-  fator_injecao_diesel: number | null
-  limite_reaprovacao_percentual: number | null
-  condicoes_pagamento: Array<{ id?: string; nome: string; dias: number[] }> | null
-  aliquota_iss: number | null
-  municipio: string | null
-  created_at: string | null
-  updated_at: string | null
+  id: UUID;
+  tenant_id: UUID | null;
+  nome_oficina: string;
+  cnpj: string | null;
+  telefone: string | null;
+  email: string | null;
+  endereco: string | null;
+  logo_url: string | null;
+  custos_fixos: CustoItem[];
+  custos_variaveis: CustoItem[];
+  num_mecanicos: number;
+  salario_medio: number;
+  encargos_percentual: number;
+  beneficios_por_func: number;
+  dias_uteis: number;
+  horas_dia: number;
+  eficiencia_percentual: number;
+  absenteismo_percentual: number;
+  margem_lucro: number;
+  fator_diesel_leve: number;
+  fator_linha_leve: number;
+  fator_injecao_diesel: number;
+  limite_reaprovacao_percentual: number;
+  condicoes_pagamento: CondicaoPagamento[];
+  aliquota_iss: number;
+  municipio: string | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
+export interface PrecificacaoCalculada {
+  custo_fixo_total: number;
+  custo_variavel_total: number;
+  custo_pessoal_total: number;
+  horas_produtivas: number;
+  custo_hora: number;
+  valor_venda_base: number;
+  valor_diesel_leve: number;
+  valor_linha_leve: number;
+  valor_injecao_diesel: number;
 }
 
 export interface Cliente {
-  id: string
-  nome: string
-  cpf_cnpj: string | null
-  tipo_pessoa: 'fisica' | 'juridica'
-  telefone: string
-  telefone2: string | null
-  email: string | null
-  endereco: string | null
-  numero: string | null
-  complemento: string | null
-  bairro: string | null
-  cidade: string | null
-  uf: string | null
-  cep: string | null
-  observacoes: string | null
-  ativo: boolean
-  created_at: string
-  updated_at: string | null
+  id: UUID;
+  nome: string;
+  cpf_cnpj: string | null;
+  tipo_pessoa: TipoPessoa;
+  telefone: string | null;
+  telefone2: string | null;
+  email: string | null;
+  endereco: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro: string | null;
+  cidade: string | null;
+  uf: string | null;
+  cep: string | null;
+  observacoes: string | null;
+  ativo: boolean;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
 export interface Veiculo {
-  id: string
-  placa: string
-  marca: string
-  modelo: string
-  ano: number | null
-  ano_modelo: number | null
-  cor: string | null
-  combustivel: 'diesel' | 'gasolina' | 'flex' | 'etanol' | 'hibrido' | 'eletrico'
-  categoria: 'passeio' | 'furgao' | 'van' | 'caminhonete' | 'suv' | 'caminhao' | 'onibus' | 'outros'
-  renavam: string | null
-  chassi: string | null
-  quilometragem: number | null
-  cliente_id: string | null
-  is_diesel_leve: boolean
-  dados_api: Json | null
-  observacoes: string | null
-  ativo: boolean
-  created_at: string
-  updated_at: string | null
-  clientes?: { id: string; nome: string } | null
+  id: UUID;
+  placa: string;
+  marca: string | null;
+  modelo: string | null;
+  ano: number | null;
+  ano_modelo: number | null;
+  cor: string | null;
+  combustivel: string | null;
+  categoria: string | null;
+  renavam: string | null;
+  chassi: string | null;
+  quilometragem: number | null;
+  cliente_id: UUID | null;
+  is_diesel_leve: boolean;
+  dados_api: Record<string, unknown> | null;
+  observacoes: string | null;
+  ativo: boolean;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
 export interface CatalogoServico {
-  id: string
-  codigo: string
-  nome: string
-  descricao: string | null
-  categoria: 'motor' | 'transmissao' | 'freios' | 'suspensao' | 'eletrica' | 'injecao' | 'lubrificacao' | 'arrefecimento' | 'outros'
-  tempo_padrao: number
-  complexidade: 'basico' | 'intermediario' | 'avancado' | 'especializado'
-  fator_diesel_leve: number
-  ativo: boolean
-  created_at: string
-  updated_at: string | null
+  id: UUID;
+  codigo: string | null;
+  nome: string;
+  descricao: string | null;
+  categoria: string | null;
+  tempo_padrao: number;
+  complexidade: Complexidade | null;
+  fator_diesel_leve: number;
+  ativo: boolean;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
+export interface Peca {
+  id: UUID;
+  codigo: string | null;
+  nome: string;
+  descricao: string | null;
+  categoria: string | null;
+  unidade: string;
+  quantidade_estoque: number;
+  quantidade_minima: number;
+  valor_custo: number;
+  valor_venda: number;
+  markup_percentual: number;
+  fornecedor: string | null;
+  localizacao: string | null;
+  ativo: boolean;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
 export interface OrdemServico {
-  id: string
-  numero: string
-  orcamento_id: string | null
-  cliente_id: string | null
-  veiculo_id: string | null
-  mecanico_id: string | null
-  status: 'aberta' | 'em_execucao' | 'aguardando_peca' | 'aguardando_aprovacao' | 'concluida' | 'faturada' | 'cancelada'
-  data_abertura: string
-  data_prevista: string | null
-  data_conclusao: string | null
-  data_faturamento: string | null
-  total_mao_obra: number
-  total_pecas: number
-  desconto: number
-  total_geral: number
-  tempo_total_estimado: number
-  tempo_total_real: number
-  prioridade: 'baixa' | 'normal' | 'urgente'
-  observacoes: string | null
-  clientes?: { id: string; nome: string; telefone: string | null } | null
-  veiculos?: { id: string; placa: string; marca: string; modelo: string; is_diesel_leve: boolean } | null
+  id: UUID;
+  numero: string;
+  orcamento_id: UUID | null;
+  cliente_id: UUID | null;
+  veiculo_id: UUID | null;
+  mecanico_id: UUID | null;
+  created_by: UUID | null;
+  status: StatusOS;
+  data_abertura: Timestamp;
+  data_prevista: Timestamp | null;
+  data_conclusao: Timestamp | null;
+  data_faturamento: Timestamp | null;
+  total_mao_obra: number;
+  total_pecas: number;
+  desconto: number;
+  total_geral: number;
+  tempo_total_estimado: number;
+  tempo_total_real: number;
+  km_entrada: number | null;
+  km_saida: number | null;
+  prioridade: string | null;
+  observacoes: string | null;
+  observacoes_internas: string | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
-export interface ContaReceber {
-  id: string
-  numero_documento: string
-  descricao: string
-  valor_original: number
-  valor_saldo: number
-  data_vencimento: string
-  status: 'pendente' | 'pago' | 'parcial' | 'atrasado' | 'cancelado' | 'protestado'
-  clientes?: { nome: string } | null
-}
+type GenericRow = Record<string, unknown> & { id: UUID };
 
-export interface ContaPagar {
-  id: string
-  numero_documento: string
-  descricao: string
-  categoria: string
-  favorecido: string
-  valor_original: number
-  valor_saldo: number
-  data_vencimento: string
-  status: 'pendente' | 'pago' | 'parcial' | 'atrasado' | 'cancelado'
+type TableDef<Row> = {
+  Row: Row;
+  Insert: Partial<Row>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export interface Database {
+  public: {
+    Tables: {
+      config_oficina: TableDef<ConfigOficina>;
+      clientes: TableDef<Cliente>;
+      veiculos: TableDef<Veiculo>;
+      catalogo_servicos: TableDef<CatalogoServico>;
+      pecas: TableDef<Peca>;
+      ordens_servico: TableDef<OrdemServico>;
+      orcamentos: TableDef<GenericRow>;
+      orcamento_itens: TableDef<GenericRow>;
+      os_servicos: TableDef<GenericRow>;
+      os_pecas: TableDef<GenericRow>;
+      os_historico_alteracoes: TableDef<GenericRow>;
+      os_aprovacoes_acrescimo: TableDef<GenericRow>;
+      os_complementos: TableDef<GenericRow>;
+      os_complemento_servicos: TableDef<GenericRow>;
+      os_complemento_pecas: TableDef<GenericRow>;
+      contas_receber: TableDef<GenericRow>;
+      contas_pagar: TableDef<GenericRow>;
+      movimentacoes_caixa: TableDef<GenericRow>;
+      notas_fiscais: TableDef<GenericRow>;
+      fechamento_caixa: TableDef<GenericRow>;
+    };
+    Views: Record<string, never>;
+    Functions: {
+      calcular_custo_hora_tecnica: {
+        Args: Record<string, never>;
+        Returns: PrecificacaoCalculada[];
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
 }
