@@ -1,16 +1,18 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
+import { createClient } from '@supabase/supabase-js'
 
-// Banco próprio do projeto (não o banco gerenciado pela plataforma).
-const FALLBACK_URL = "https://mdltfalemremexylbizc.supabase.co";
-const FALLBACK_KEY = "sb_publishable_jQEiz4hSUIChAUaTPQg1vw_edihyr09";
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-const envUrl = import.meta.env['VITE_SUPABASE_URL'] as string | undefined;
-const supabaseUrl = envUrl?.includes("mdltfalemremexylbizc") ? envUrl : FALLBACK_URL;
-const supabaseAnonKey =
-  supabaseUrl === envUrl
-    ? ((import.meta.env['VITE_SUPABASE_ANON_KEY'] as string | undefined) ?? FALLBACK_KEY)
-    : FALLBACK_KEY;
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error('Configuração do Supabase ausente. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.')
+}
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
-export const isSupabaseConfigured = true;
+export const SUPABASE_PROJECT_REF = import.meta.env.VITE_SUPABASE_PROJECT_REF ?? 'mdltfalemremexylbizc'
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+})
