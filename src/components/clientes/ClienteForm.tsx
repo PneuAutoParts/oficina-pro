@@ -1,0 +1,246 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/lib/supabase";
+import { maskCEP, maskDocumento, maskTelefone, UFS } from "@/lib/masks";
+import type { Cliente, TipoPessoa } from "@/types/database";
+
+export type ClienteFormValues = Partial<Cliente>;
+
+const empty: ClienteFormValues = {
+  nome: "",
+  tipo_pessoa: "fisica",
+  cpf_cnpj: "",
+  telefone: "",
+  telefone2: "",
+  email: "",
+  endereco: "",
+  numero: "",
+  complemento: "",
+  bairro: "",
+  cidade: "",
+  uf: "",
+  cep: "",
+  observacoes: "",
+};
+
+export function ClienteForm({ cliente }: { cliente?: Cliente }) {
+  const navigate = useNavigate();
+  const [values, setValues] = useState<ClienteFormValues>({ ...empty, ...(cliente ?? {}) });
+  const [saving, setSaving] = useState(false);
+
+  const set = (patch: ClienteFormValues) => setValues((prev) => ({ ...prev, ...patch }));
+  const tipo = (values.tipo_pessoa ?? "fisica") as TipoPessoa;
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!values.nome?.trim()) return toast.error("Informe o nome / razão social.");
+    if (!values.telefone?.trim()) return toast.error("Informe o telefone.");
+
+    setSaving(true);
+    try {
+      const payload = {
+        ...values,
+        nome: values.nome.trim(),
+        ativo: cliente?.ativo ?? true,
+      } as never;
+
+      if (cliente) {
+        const { error } = await supabase.from("clientes").update(payload).eq("id", cliente.id);
+        if (error) throw new Error(error.message);
+        toast.success("Cliente atualizado.");
+        await navigate({ to: "/clientes/$id", params: { id: cliente.id } });
+      } else {
+        const { data, error } = await supabase
+          .from("clientes")
+          .insert(payload)
+          .select("id")
+          .single();
+        if (error) throw new Error(error.message);
+        toast.success("Cliente cadastrado.");
+        await navigate({ to: "/clientes/$id", params: { id: (data as { id: string }).id } });
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar cliente.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Dados principais</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Tipo de pessoa</Label>
+            <RadioGroup
+              className="flex gap-6"
+              value={tipo}
+              onValueChange={(value) => set({ tipo_pessoa: value as TipoPessoa, cpf_cnpj: "" })}
+            >
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="fisica" id="pf" />
+                <Label htmlFor="pf">Pessoa Física</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <RadioGroupItem value="juridica" id="pj" />
+                <Label htmlFor="pj">Pessoa Jurídica</Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="nome">{tipo === "fisica" ? "Nome" : "Razão social"} *</Label>
+            <Input
+              id="nome"
+              value={values.nome ?? ""}
+              onChange={(e) => set({ nome: e.target.value })}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="doc">{tipo === "fisica" ? "CPF" : "CNPJ"}</Label>
+            <Input
+              id="doc"
+              value={values.cpf_cnpj ?? ""}
+              onChange={(e) => set({ cpf_cnpj: maskDocumento(e.target.value, tipo) })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="telefone">Telefone *</Label>
+            <Input
+              id="telefone"
+              value={values.telefone ?? ""}
+              onChange={(e) => set({ telefone: maskTelefone(e.target.value) })}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="telefone2">Telefone 2</Label>
+            <Input
+              id="telefone2"
+              value={values.telefone2 ?? ""}
+              onChange={(e) => set({ telefone2: maskTelefone(e.target.value) })}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="email">E-mail</Label>
+            <Input
+              id="email"
+              type="email"
+              value={values.email ?? ""}
+              onChange={(e) => set({ email: e.target.value })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Endereço</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-3">
+          <div className="space-y-2">
+            <Label htmlFor="cep">CEP</Label>
+            <Input
+              id="cep"
+              value={values.cep ?? ""}
+              onChange={(e) => set({ cep: maskCEP(e.target.value) })}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="endereco">Logradouro</Label>
+            <Input
+              id="endereco"
+              value={values.endereco ?? ""}
+              onChange={(e) => set({ endereco: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="numero">Número</Label>
+            <Input
+              id="numero"
+              value={values.numero ?? ""}
+              onChange={(e) => set({ numero: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="complemento">Complemento</Label>
+            <Input
+              id="complemento"
+              value={values.complemento ?? ""}
+              onChange={(e) => set({ complemento: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="bairro">Bairro</Label>
+            <Input
+              id="bairro"
+              value={values.bairro ?? ""}
+              onChange={(e) => set({ bairro: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="cidade">Cidade</Label>
+            <Input
+              id="cidade"
+              value={values.cidade ?? ""}
+              onChange={(e) => set({ cidade: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>UF</Label>
+            <Select value={values.uf ?? ""} onValueChange={(value) => set({ uf: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="UF" />
+              </SelectTrigger>
+              <SelectContent>
+                {UFS.map((uf) => (
+                  <SelectItem key={uf} value={uf}>
+                    {uf}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2 sm:col-span-3">
+            <Label htmlFor="observacoes">Observações</Label>
+            <Textarea
+              id="observacoes"
+              rows={3}
+              value={values.observacoes ?? ""}
+              onChange={(e) => set({ observacoes: e.target.value })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+          {saving ? "Salvando..." : "Salvar cliente"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => navigate({ to: "/clientes" })}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+}

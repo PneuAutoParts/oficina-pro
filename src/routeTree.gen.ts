@@ -17,7 +17,6 @@ import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
-import { Route as AppClientesIdRouteImport } from './routes/_app.clientes.$id'
 import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
@@ -77,11 +76,6 @@ const AppCatalogoServicosRoute = AppCatalogoServicosRouteImport.update({
 const AppClientesIndexRoute = AppClientesIndexRouteImport.update({
   id: '/clientes/',
   path: '/clientes/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppClientesIdRoute = AppClientesIdRouteImport.update({
-  id: '/clientes/$id',
-  path: '/clientes/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClientesNovoRoute = AppClientesNovoRouteImport.update({
@@ -202,7 +196,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
-  '/clientes/$id': typeof AppClientesIdRoute
   '/clientes/novo': typeof AppClientesNovoRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
@@ -233,7 +226,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
-  '/clientes/$id': typeof AppClientesIdRoute
   '/clientes/novo': typeof AppClientesNovoRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
@@ -266,7 +258,6 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
-  '/_app/clientes/$id': typeof AppClientesIdRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
@@ -299,7 +290,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
-    | '/clientes/$id'
     | '/clientes/novo'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
@@ -330,7 +320,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
-    | '/clientes/$id'
     | '/clientes/novo'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
@@ -362,7 +351,6 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
-    | '/_app/clientes/$id'
     | '/_app/clientes/novo'
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
@@ -449,13 +437,6 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/clientes/'
       preLoaderRoute: typeof AppClientesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/clientes/$id': {
-      id: '/_app/clientes/$id'
-      path: '/clientes/$id'
-      fullPath: '/clientes/$id'
-      preLoaderRoute: typeof AppClientesIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/clientes/novo': {
@@ -613,7 +594,6 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppCatalogoPecasRoute: typeof AppCatalogoPecasRoute
   AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
-  AppClientesIdRoute: typeof AppClientesIdRoute
   AppClientesNovoRoute: typeof AppClientesNovoRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
@@ -643,7 +623,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppCatalogoPecasRoute: AppCatalogoPecasRoute,
   AppCatalogoServicosRoute: AppCatalogoServicosRoute,
-  AppClientesIdRoute: AppClientesIdRoute,
   AppClientesNovoRoute: AppClientesNovoRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
