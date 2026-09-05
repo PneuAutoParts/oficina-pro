@@ -38,6 +38,7 @@ import { Route as AppRelatoriosOsRouteImport } from './routes/_app.relatorios.os
 import { Route as AppRelatoriosProdutividadeRouteImport } from './routes/_app.relatorios.produtividade'
 import { Route as AppVeiculosIndexRouteImport } from './routes/_app.veiculos.index'
 import { Route as AppVeiculosNovoRouteImport } from './routes/_app.veiculos.novo'
+import { Route as AppClientesIdEditarRouteImport } from './routes/_app.clientes.$id.editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -188,6 +189,11 @@ const AppVeiculosNovoRoute = AppVeiculosNovoRouteImport.update({
   path: '/veiculos/novo',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClientesIdEditarRoute = AppClientesIdEditarRouteImport.update({
+  id: '/clientes/$id/editar',
+  path: '/clientes/$id/editar',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/clientes/': typeof AppClientesIndexRoute
   '/orcamentos/': typeof AppOrcamentosIndexRoute
   '/veiculos/': typeof AppVeiculosIndexRoute
+  '/clientes/$id/editar': typeof AppClientesIdEditarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByTo {
   '/clientes': typeof AppClientesIndexRoute
   '/orcamentos': typeof AppOrcamentosIndexRoute
   '/veiculos': typeof AppVeiculosIndexRoute
+  '/clientes/$id/editar': typeof AppClientesIdEditarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/_app/clientes/': typeof AppClientesIndexRoute
   '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
   '/_app/veiculos/': typeof AppVeiculosIndexRoute
+  '/_app/clientes/$id/editar': typeof AppClientesIdEditarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/clientes/'
     | '/orcamentos/'
     | '/veiculos/'
+    | '/clientes/$id/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/orcamentos'
     | '/veiculos'
+    | '/clientes/$id/editar'
   id:
     | '__root__'
     | '/'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/_app/clientes/'
     | '/_app/orcamentos/'
     | '/_app/veiculos/'
+    | '/_app/clientes/$id/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -586,6 +598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVeiculosNovoRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clientes/$id/editar': {
+      id: '/_app/clientes/$id/editar'
+      path: '/clientes/$id/editar'
+      fullPath: '/clientes/$id/editar'
+      preLoaderRoute: typeof AppClientesIdEditarRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -616,6 +635,7 @@ interface AppRouteChildren {
   AppClientesIndexRoute: typeof AppClientesIndexRoute
   AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
   AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
+  AppClientesIdEditarRoute: typeof AppClientesIdEditarRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -645,6 +665,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientesIndexRoute: AppClientesIndexRoute,
   AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
   AppVeiculosIndexRoute: AppVeiculosIndexRoute,
+  AppClientesIdEditarRoute: AppClientesIdEditarRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
