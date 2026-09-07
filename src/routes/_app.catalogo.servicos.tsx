@@ -110,7 +110,7 @@ function ServicosPage() {
 
   const salvar = async () => {
     if (!editing) return;
-    if (!editing.nome?.trim()) return toast.error("Informe o nome do serviço.");
+    if (!editing.nome?.trim()) { toast.error("Informe o nome do serviço."); return; }
     setSaving(true);
     try {
       const payload = {

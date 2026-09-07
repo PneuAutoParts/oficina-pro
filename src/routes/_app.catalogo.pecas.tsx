@@ -108,7 +108,7 @@ function PecasPage() {
 
   const salvar = async () => {
     if (!editing) return;
-    if (!editing.nome?.trim()) return toast.error("Informe o nome da peça.");
+    if (!editing.nome?.trim()) { toast.error("Informe o nome da peça."); return; }
     setSaving(true);
     try {
       const custo = Number(editing.valor_custo ?? 0);
@@ -172,7 +172,7 @@ function PecasPage() {
 
   const exportarCsv = () => {
     const rows = query.data?.rows ?? [];
-    if (rows.length === 0) return toast.error("Nada para exportar.");
+    if (rows.length === 0) { toast.error("Nada para exportar."); return; }
     const header = [
       "codigo","nome","categoria","unidade","estoque","minimo","custo","markup","venda","fornecedor","ncm",
     ];
