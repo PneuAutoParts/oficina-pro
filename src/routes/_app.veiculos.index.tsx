@@ -108,7 +108,7 @@ function VeiculosPage() {
         description="Frota atendida pela oficina."
         breadcrumbs={[{ label: "Início", to: "/dashboard" }, { label: "Veículos" }]}
         action={
-          <Button onClick={() => navigate({ to: "/veiculos/novo", search: {} })}>
+          <Button onClick={() => navigate({ to: "/veiculos/novo", search: { cliente: undefined } })}>
             <Plus className="mr-2 size-4" /> Novo veículo
           </Button>
         }
