@@ -95,7 +95,7 @@ export function VeiculoForm({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const placa = maskPlaca(values.placa ?? "");
-    if (!isPlacaValida(placa)) return toast.error("Informe uma placa válida.");
+    if (!isPlacaValida(placa)) { toast.error("Informe uma placa válida."); return; }
 
     setSaving(true);
     try {
@@ -140,7 +140,7 @@ export function VeiculoForm({
             {values.is_diesel_leve && (
               <VeiculoBadge
                 tipo="diesel_leve"
-                className={autoDetectado ? "animate-pulse" : undefined}
+                {...(autoDetectado ? { className: "animate-pulse" } : {})}
               />
             )}
           </div>

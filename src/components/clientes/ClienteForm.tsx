@@ -48,8 +48,8 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!values.nome?.trim()) return toast.error("Informe o nome / razão social.");
-    if (!values.telefone?.trim()) return toast.error("Informe o telefone.");
+    if (!values.nome?.trim()) { toast.error("Informe o nome / razão social."); return; }
+    if (!values.telefone?.trim()) { toast.error("Informe o telefone."); return; }
 
     setSaving(true);
     try {
