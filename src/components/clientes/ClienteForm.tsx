@@ -17,7 +17,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { maskCEP, maskDocumento, maskTelefone, UFS } from "@/lib/masks";
-import type { Cliente, TipoPessoa } from "@/types/database";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import type { Cliente, ConfigOficina, TipoPessoa } from "@/types/database";
 
 export type ClienteFormValues = Partial<Cliente>;
 
@@ -42,6 +43,7 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
   const navigate = useNavigate();
   const [values, setValues] = useState<ClienteFormValues>({ ...empty, ...(cliente ?? {}) });
   const [saving, setSaving] = useState(false);
+  const { config } = useConfigOficina();
 
   const set = (patch: ClienteFormValues) => setValues((prev) => ({ ...prev, ...patch }));
   const tipo = (values.tipo_pessoa ?? "fisica") as TipoPessoa;
@@ -50,6 +52,8 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
     event.preventDefault();
     if (!values.nome?.trim()) { toast.error("Informe o nome / razão social."); return; }
     if (!values.telefone?.trim()) { toast.error("Informe o telefone."); return; }
+    const obrigatorio = (config as ConfigOficina & { cpf_cnpj_obrigatorio?: boolean })?.cpf_cnpj_obrigatorio;
+    if (obrigatorio && !values.cpf_cnpj?.trim()) { toast.error("CPF/CNPJ é obrigatório."); return; }
 
     setSaving(true);
     try {
@@ -75,7 +79,29 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
         await navigate({ to: "/clientes/$id", params: { id: (data as { id: string }).id } });
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao salvar cliente.");
+      const msg = error instanceof Error ? error.message : String(error);
+      // Erro de unicidade Postgres (CPF/CNPJ já cadastrado)
+      if (msg.includes("23505") || msg.includes("unique") || msg.toLowerCase().includes("clientes_cpf_cnpj")) {
+        // Buscar o cliente existente com esse CPF/CNPJ para montar o link
+        const { data: existente } = await supabase
+          .from("clientes")
+          .select("id, nome")
+          .eq("cpf_cnpj", values.cpf_cnpj ?? "")
+          .maybeSingle();
+        if (existente) {
+          toast.error(`CPF/CNPJ já cadastrado para "${existente.nome}".`, {
+            action: {
+              label: "Ver cliente",
+              onClick: () => navigate({ to: "/clientes/$id", params: { id: existente.id } }),
+            },
+            duration: 8000,
+          });
+        } else {
+          toast.error("CPF/CNPJ já cadastrado para outro cliente.");
+        }
+      } else {
+        toast.error(msg || "Erro ao salvar cliente.");
+      }
     } finally {
       setSaving(false);
     }

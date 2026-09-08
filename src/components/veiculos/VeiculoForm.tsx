@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { PlacaInput } from "@/components/veiculos/PlacaInput";
 import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
 import { Button } from "@/components/ui/button";
@@ -42,17 +45,18 @@ export function VeiculoForm({
   });
   const [saving, setSaving] = useState(false);
   const [autoDetectado, setAutoDetectado] = useState(false);
+  const [clientePopoverOpen, setClientePopoverOpen] = useState(false);
 
   const clientes = useQuery({
     queryKey: ["clientes", "select"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clientes")
-        .select("id,nome")
+        .select("id,nome,cpf_cnpj")
         .eq("ativo", true)
         .order("nome");
       if (error) throw new Error(error.message);
-      return (data ?? []) as Pick<Cliente, "id" | "nome">[];
+      return (data ?? []) as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
     },
   });
 
@@ -236,21 +240,49 @@ export function VeiculoForm({
           </div>
           <div className="space-y-2">
             <Label>Cliente</Label>
-            <Select
-              value={values.cliente_id ?? ""}
-              onValueChange={(value) => set({ cliente_id: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione o cliente" />
-              </SelectTrigger>
-              <SelectContent>
-                {(clientes.data ?? []).map((cliente) => (
-                  <SelectItem key={cliente.id} value={cliente.id}>
-                    {cliente.nome}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Popover open={clientePopoverOpen} onOpenChange={setClientePopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={clientePopoverOpen}
+                  className="w-full justify-between font-normal"
+                >
+                  {values.cliente_id
+                    ? (clientes.data ?? []).find((c) => c.id === values.cliente_id)?.nome ?? "Selecione o cliente"
+                    : "Selecione o cliente"}
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="Buscar por nome ou CPF..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {(clientes.data ?? []).map((cliente) => (
+                        <CommandItem
+                          key={cliente.id}
+                          value={`${cliente.nome} ${cliente.cpf_cnpj ?? ""}`}
+                          onSelect={() => {
+                            set({ cliente_id: cliente.id });
+                            setClientePopoverOpen(false);
+                          }}
+                        >
+                          <Check
+                            className={cn("mr-2 size-4", values.cliente_id === cliente.id ? "opacity-100" : "opacity-0")}
+                          />
+                          <div>
+                            <p className="text-sm">{cliente.nome}</p>
+                            {cliente.cpf_cnpj && <p className="text-xs text-muted-foreground">{cliente.cpf_cnpj}</p>}
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
           <div className="space-y-2">
             <Label htmlFor="renavam">RENAVAM</Label>
