@@ -87,7 +87,7 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
           .from("clientes")
           .select("id, nome")
           .eq("cpf_cnpj", values.cpf_cnpj ?? "")
-          .maybeSingle();
+          .maybeSingle() as { data: { id: string; nome: string } | null };
         if (existente) {
           toast.error(`CPF/CNPJ já cadastrado para "${existente.nome}".`, {
             action: {
