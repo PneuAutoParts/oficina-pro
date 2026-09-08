@@ -8,8 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { maskCNPJ, maskTelefone } from "@/lib/masks";
+import type { ConfigOficina } from "@/types/database";
 
 export const Route = createFileRoute("/_app/configuracoes/oficina")({
   head: () => ({
@@ -49,9 +51,11 @@ function ConfiguracoesOficinaPage() {
   const { config, isLoading, update } = useConfigOficina();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [cpfObrigatorio, setCpfObrigatorio] = useState<boolean>(false);
 
   useEffect(() => {
     if (!config) return;
+    const cfg = config as ConfigOficina & { cpf_cnpj_obrigatorio?: boolean };
     setForm({
       nome_oficina: config.nome_oficina ?? "",
       cnpj: config.cnpj ?? "",
@@ -61,6 +65,7 @@ function ConfiguracoesOficinaPage() {
       municipio: config.municipio ?? "",
       aliquota_iss: String(config.aliquota_iss ?? 0),
     });
+    setCpfObrigatorio(cfg.cpf_cnpj_obrigatorio ?? false);
   }, [config]);
 
   const set = (key: keyof FormState, value: string) =>
@@ -82,7 +87,8 @@ function ConfiguracoesOficinaPage() {
         endereco: form.endereco || null,
         municipio: form.municipio || null,
         aliquota_iss: Number(form.aliquota_iss) || 0,
-      });
+        cpf_cnpj_obrigatorio: cpfObrigatorio,
+      } as Partial<ConfigOficina>);
       toast.success("Configurações salvas com sucesso");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao salvar");
@@ -169,6 +175,18 @@ function ConfiguracoesOficinaPage() {
                   min="0"
                   value={form.aliquota_iss}
                   onChange={(e) => set("aliquota_iss", e.target.value)}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border p-4 sm:col-span-2">
+                <div className="space-y-0.5">
+                  <Label className="text-base">Exigir CPF / CNPJ no cadastro de clientes</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Quando ativo, CPF é obrigatório para Pessoa Física e CNPJ para Pessoa Jurídica.
+                  </p>
+                </div>
+                <Switch
+                  checked={cpfObrigatorio}
+                  onCheckedChange={setCpfObrigatorio}
                 />
               </div>
               <div className="sm:col-span-2">
