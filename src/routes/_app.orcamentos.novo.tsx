@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { OrcamentoForm } from "@/components/orcamentos/OrcamentoForm";
 
 export const Route = createFileRoute("/_app/orcamentos/novo")({
   head: () => ({
@@ -8,7 +9,22 @@ export const Route = createFileRoute("/_app/orcamentos/novo")({
       { name: "description", content: "Montagem de orçamento com serviços e peças." },
       { property: "og:title", content: "Novo orçamento | OficinaCalc Pro" },
       { property: "og:description", content: "Montagem de orçamento com serviços e peças." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <PlaceholderPage title="Novo orçamento" description="Montagem de orçamento com serviços e peças." />,
+  component: NovoOrcamento,
 });
+
+function NovoOrcamento() {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Novo orçamento"
+        description="Selecione cliente, veículo e monte os itens do orçamento."
+        breadcrumbs={[{ label: "Orçamentos", to: "/orcamentos" }, { label: "Novo" }]}
+      />
+      <OrcamentoForm />
+    </div>
+  );
+}
