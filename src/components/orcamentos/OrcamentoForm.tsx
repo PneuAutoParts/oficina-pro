@@ -1,0 +1,508 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Check, ChevronsUpDown, Loader2, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
+import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
+import { supabase } from "@/lib/supabase";
+import { formatCurrency } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { proximoNumero } from "@/hooks/useOrcamentos";
+import type { CatalogoServico, Cliente, Peca, Veiculo } from "@/types/database";
+
+interface Linha {
+  key: string;
+  tipo: "servico" | "peca";
+  servico_id: string | null;
+  nome_servico: string;
+  tempo_estimado: number;
+  valor_unitario: number;
+  quantidade: number;
+  fator_aplicado: number;
+}
+
+const novaLinhaKey = () => Math.random().toString(36).slice(2);
+
+export function OrcamentoForm() {
+  const navigate = useNavigate();
+  const { config, valorHoraBase } = useConfigOficina();
+
+  const [clienteId, setClienteId] = useState<string | null>(null);
+  const [veiculoId, setVeiculoId] = useState<string | null>(null);
+  const [observacoes, setObservacoes] = useState("");
+  const [validade, setValidade] = useState("");
+  const [desconto, setDesconto] = useState(0);
+  const [linhas, setLinhas] = useState<Linha[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [openCliente, setOpenCliente] = useState(false);
+  const [openVeiculo, setOpenVeiculo] = useState(false);
+  const [openServico, setOpenServico] = useState(false);
+  const [openPeca, setOpenPeca] = useState(false);
+
+  const clientes = useQuery({
+    queryKey: ["clientes", "select"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id,nome,cpf_cnpj")
+        .eq("ativo", true)
+        .order("nome");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
+    },
+  });
+
+  const veiculos = useQuery({
+    queryKey: ["veiculos", "select", clienteId],
+    queryFn: async () => {
+      let query = supabase
+        .from("veiculos")
+        .select("id,placa,marca,modelo,is_diesel_leve,cliente_id")
+        .eq("ativo", true)
+        .order("placa");
+      if (clienteId) query = query.eq("cliente_id", clienteId);
+      const { data, error } = await query;
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Pick<
+        Veiculo,
+        "id" | "placa" | "marca" | "modelo" | "is_diesel_leve" | "cliente_id"
+      >[];
+    },
+  });
+
+  const servicos = useQuery({
+    queryKey: ["catalogo_servicos", "select"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("catalogo_servicos")
+        .select("id,nome,tempo_padrao,fator_diesel_leve,categoria")
+        .eq("ativo", true)
+        .order("nome");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Pick<
+        CatalogoServico,
+        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria"
+      >[];
+    },
+  });
+
+  const pecas = useQuery({
+    queryKey: ["pecas", "select"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("pecas")
+        .select("id,nome,codigo,valor_venda")
+        .eq("ativo", true)
+        .order("nome");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Pick<Peca, "id" | "nome" | "codigo" | "valor_venda">[];
+    },
+  });
+
+  const veiculo = (veiculos.data ?? []).find((item) => item.id === veiculoId) ?? null;
+  const isDiesel = Boolean(veiculo?.is_diesel_leve);
+
+  const adicionarServico = (servico: {
+    id: string;
+    nome: string;
+    tempo_padrao: number;
+    fator_diesel_leve: number;
+  }) => {
+    const fator = isDiesel ? (servico.fator_diesel_leve || config?.fator_diesel_leve || 1) : 1;
+    setLinhas((prev) => [
+      ...prev,
+      {
+        key: novaLinhaKey(),
+        tipo: "servico",
+        servico_id: servico.id,
+        nome_servico: servico.nome,
+        tempo_estimado: servico.tempo_padrao,
+        valor_unitario: Number((servico.tempo_padrao * valorHoraBase * fator).toFixed(2)),
+        quantidade: 1,
+        fator_aplicado: fator,
+      },
+    ]);
+  };
+
+  const adicionarPeca = (peca: { id: string; nome: string; valor_venda: number }) => {
+    setLinhas((prev) => [
+      ...prev,
+      {
+        key: novaLinhaKey(),
+        tipo: "peca",
+        servico_id: null,
+        nome_servico: peca.nome,
+        tempo_estimado: 0,
+        valor_unitario: peca.valor_venda,
+        quantidade: 1,
+        fator_aplicado: 1,
+      },
+    ]);
+  };
+
+  const atualizarLinha = (key: string, patch: Partial<Linha>) =>
+    setLinhas((prev) => prev.map((linha) => (linha.key === key ? { ...linha, ...patch } : linha)));
+
+  const totais = useMemo(() => {
+    const mao = linhas
+      .filter((l) => l.tipo === "servico")
+      .reduce((acc, l) => acc + l.valor_unitario * l.quantidade, 0);
+    const pecasTotal = linhas
+      .filter((l) => l.tipo === "peca")
+      .reduce((acc, l) => acc + l.valor_unitario * l.quantidade, 0);
+    const tempo = linhas.reduce((acc, l) => acc + l.tempo_estimado * l.quantidade, 0);
+    const geral = Math.max(0, mao + pecasTotal - desconto);
+    return { mao, pecas: pecasTotal, tempo, geral };
+  }, [linhas, desconto]);
+
+  const salvar = async (status: "rascunho" | "enviado") => {
+    if (!clienteId) { toast.error("Selecione o cliente."); return; }
+    if (!veiculoId) { toast.error("Selecione o veículo."); return; }
+    if (linhas.length === 0) { toast.error("Adicione ao menos um serviço ou peça."); return; }
+
+    setSaving(true);
+    try {
+      const numero = await proximoNumero("orcamentos", "OR");
+      const { data, error } = await supabase
+        .from("orcamentos")
+        .insert({
+          numero,
+          cliente_id: clienteId,
+          veiculo_id: veiculoId,
+          status,
+          total_mao_obra: totais.mao,
+          total_pecas: totais.pecas,
+          desconto,
+          total_geral: totais.geral,
+          tempo_total_estimado: totais.tempo,
+          observacoes: observacoes || null,
+          data_validade: validade || null,
+        } as never)
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      const orcamentoId = (data as { id: string }).id;
+
+      const itens = linhas.map((linha, index) => ({
+        orcamento_id: orcamentoId,
+        tipo: linha.tipo,
+        servico_id: linha.servico_id,
+        nome_servico: linha.nome_servico,
+        tempo_estimado: linha.tempo_estimado,
+        valor_unitario: linha.valor_unitario,
+        quantidade: linha.quantidade,
+        subtotal: Number((linha.valor_unitario * linha.quantidade).toFixed(2)),
+        fator_aplicado: linha.fator_aplicado,
+        ordem: index,
+      }));
+      const { error: errItens } = await supabase
+        .from("orcamento_itens")
+        .insert(itens as never);
+      if (errItens) throw new Error(errItens.message);
+
+      toast.success(`Orçamento ${numero} criado.`);
+      await navigate({ to: "/orcamentos/$id", params: { id: orcamentoId } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar orçamento.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Cliente e veículo</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Cliente</Label>
+            <Popover open={openCliente} onOpenChange={setOpenCliente}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
+                  {(clientes.data ?? []).find((c) => c.id === clienteId)?.nome ?? "Selecione o cliente"}
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="Buscar por nome ou CPF..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {(clientes.data ?? []).map((cliente) => (
+                        <CommandItem
+                          key={cliente.id}
+                          value={`${cliente.nome} ${cliente.cpf_cnpj ?? ""}`}
+                          onSelect={() => {
+                            setClienteId(cliente.id);
+                            setVeiculoId(null);
+                            setOpenCliente(false);
+                          }}
+                        >
+                          <Check className={cn("mr-2 size-4", clienteId === cliente.id ? "opacity-100" : "opacity-0")} />
+                          {cliente.nome}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Veículo</Label>
+            <Popover open={openVeiculo} onOpenChange={setOpenVeiculo}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
+                  {veiculo ? `${veiculo.placa} · ${veiculo.modelo ?? ""}` : "Selecione o veículo"}
+                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="Buscar por placa ou modelo..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhum veículo encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {(veiculos.data ?? []).map((item) => (
+                        <CommandItem
+                          key={item.id}
+                          value={`${item.placa} ${item.marca ?? ""} ${item.modelo ?? ""}`}
+                          onSelect={() => {
+                            setVeiculoId(item.id);
+                            setOpenVeiculo(false);
+                          }}
+                        >
+                          <Check className={cn("mr-2 size-4", veiculoId === item.id ? "opacity-100" : "opacity-0")} />
+                          <span className="mr-2">{item.placa}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {[item.marca, item.modelo].filter(Boolean).join(" ")}
+                          </span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            {veiculo && <VeiculoBadge tipo={veiculo.is_diesel_leve ? "diesel_leve" : "linha_leve"} />}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-base">Itens</CardTitle>
+          <div className="flex gap-2">
+            <Popover open={openServico} onOpenChange={setOpenServico}>
+              <PopoverTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <Plus className="mr-1 size-4" /> Serviço
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <Command>
+                  <CommandInput placeholder="Buscar serviço..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhum serviço encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {(servicos.data ?? []).map((servico) => (
+                        <CommandItem
+                          key={servico.id}
+                          value={`${servico.nome} ${servico.categoria ?? ""}`}
+                          onSelect={() => {
+                            adicionarServico(servico);
+                            setOpenServico(false);
+                          }}
+                        >
+                          <div>
+                            <p className="text-sm">{servico.nome}</p>
+                            <p className="text-xs text-muted-foreground">{servico.tempo_padrao}h padrão</p>
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+
+            <Popover open={openPeca} onOpenChange={setOpenPeca}>
+              <PopoverTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <Plus className="mr-1 size-4" /> Peça
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <Command>
+                  <CommandInput placeholder="Buscar peça..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhuma peça encontrada.</CommandEmpty>
+                    <CommandGroup>
+                      {(pecas.data ?? []).map((peca) => (
+                        <CommandItem
+                          key={peca.id}
+                          value={`${peca.nome} ${peca.codigo ?? ""}`}
+                          onSelect={() => {
+                            adicionarPeca(peca);
+                            setOpenPeca(false);
+                          }}
+                        >
+                          <div>
+                            <p className="text-sm">{peca.nome}</p>
+                            <p className="text-xs text-muted-foreground">{formatCurrency(peca.valor_venda)}</p>
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {linhas.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Nenhum item adicionado ainda.
+            </p>
+          )}
+          {linhas.map((linha) => (
+            <div
+              key={linha.key}
+              className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_90px_130px_120px_40px] sm:items-end"
+            >
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">
+                  {linha.tipo === "servico" ? "Serviço" : "Peça"}
+                </Label>
+                <Input
+                  value={linha.nome_servico}
+                  onChange={(e) => atualizarLinha(linha.key, { nome_servico: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Qtd</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={linha.quantidade}
+                  onChange={(e) => atualizarLinha(linha.key, { quantidade: Number(e.target.value) || 1 })}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Valor unitário</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={linha.valor_unitario}
+                  onChange={(e) => atualizarLinha(linha.key, { valor_unitario: Number(e.target.value) || 0 })}
+                />
+              </div>
+              <div className="text-sm sm:pb-2">
+                <span className="text-muted-foreground sm:hidden">Subtotal: </span>
+                {formatCurrency(linha.valor_unitario * linha.quantidade)}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setLinhas((prev) => prev.filter((item) => item.key !== linha.key))}
+              >
+                <Trash2 className="size-4 text-destructive" />
+              </Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Totais</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="desconto">Desconto (R$)</Label>
+            <Input
+              id="desconto"
+              type="number"
+              step="0.01"
+              value={desconto}
+              onChange={(e) => setDesconto(Number(e.target.value) || 0)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="validade">Validade</Label>
+            <Input
+              id="validade"
+              type="date"
+              value={validade}
+              onChange={(e) => setValidade(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="obs">Observações</Label>
+            <Textarea
+              id="obs"
+              rows={3}
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1 text-sm sm:col-span-2">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Mão de obra</span>
+              <span>{formatCurrency(totais.mao)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Peças</span>
+              <span>{formatCurrency(totais.pecas)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Desconto</span>
+              <span>-{formatCurrency(desconto)}</span>
+            </div>
+            <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
+              <span>Total</span>
+              <span>{formatCurrency(totais.geral)}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Tempo estimado: {totais.tempo.toFixed(2)}h
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={saving} onClick={() => void salvar("enviado")}>
+          {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+          Salvar e enviar
+        </Button>
+        <Button variant="outline" disabled={saving} onClick={() => void salvar("rascunho")}>
+          Salvar rascunho
+        </Button>
+        <Button variant="ghost" type="button" onClick={() => navigate({ to: "/orcamentos" })}>
+          Cancelar
+        </Button>
+      </div>
+    </div>
+  );
+}
