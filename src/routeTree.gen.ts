@@ -30,6 +30,7 @@ import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.fin
 import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
 import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
 import { Route as AppOrcamentosNovoRouteImport } from './routes/_app.orcamentos.novo'
+import { Route as AppOsIndexRouteImport } from './routes/_app.os.index'
 import { Route as AppOsIdRouteImport } from './routes/_app.os.$id'
 import { Route as AppOsKanbanRouteImport } from './routes/_app.os.kanban'
 import { Route as AppOsNovaRouteImport } from './routes/_app.os.nova'
@@ -151,6 +152,11 @@ const AppOrcamentosNovoRoute = AppOrcamentosNovoRouteImport.update({
   path: '/orcamentos/novo',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOsIndexRoute = AppOsIndexRouteImport.update({
+  id: '/os/',
+  path: '/os/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOsIdRoute = AppOsIdRouteImport.update({
   id: '/os/$id',
   path: '/os/$id',
@@ -241,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes/': typeof AppClientesIndexRoute
   '/orcamentos/': typeof AppOrcamentosIndexRoute
+  '/os/': typeof AppOsIndexRoute
   '/veiculos/': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
@@ -275,6 +282,7 @@ export interface FileRoutesByTo {
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes': typeof AppClientesIndexRoute
   '/orcamentos': typeof AppOrcamentosIndexRoute
+  '/os': typeof AppOsIndexRoute
   '/veiculos': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
   '/_app/clientes/': typeof AppClientesIndexRoute
   '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
+  '/_app/os/': typeof AppOsIndexRoute
   '/_app/veiculos/': typeof AppVeiculosIndexRoute
   '/_app/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/_app/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/veiculos/novo'
     | '/clientes/'
     | '/orcamentos/'
+    | '/os/'
     | '/veiculos/'
     | '/clientes/$id/editar'
     | '/veiculos/$id/editar'
@@ -381,6 +391,7 @@ export interface FileRouteTypes {
     | '/veiculos/novo'
     | '/clientes'
     | '/orcamentos'
+    | '/os'
     | '/veiculos'
     | '/clientes/$id/editar'
     | '/veiculos/$id/editar'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/_app/veiculos/novo'
     | '/_app/clientes/'
     | '/_app/orcamentos/'
+    | '/_app/os/'
     | '/_app/veiculos/'
     | '/_app/clientes/$id/editar'
     | '/_app/veiculos/$id/editar'
@@ -578,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrcamentosNovoRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/os/': {
+      id: '/_app/os/'
+      path: '/os'
+      fullPath: '/os/'
+      preLoaderRoute: typeof AppOsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/os/$id': {
       id: '/_app/os/$id'
       path: '/os/$id'
@@ -691,6 +710,7 @@ interface AppRouteChildren {
   AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
   AppClientesIndexRoute: typeof AppClientesIndexRoute
   AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
+  AppOsIndexRoute: typeof AppOsIndexRoute
   AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
   AppClientesIdEditarRoute: typeof AppClientesIdEditarRoute
   AppVeiculosIdEditarRoute: typeof AppVeiculosIdEditarRoute
@@ -724,6 +744,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppVeiculosNovoRoute: AppVeiculosNovoRoute,
   AppClientesIndexRoute: AppClientesIndexRoute,
   AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
+  AppOsIndexRoute: AppOsIndexRoute,
   AppVeiculosIndexRoute: AppVeiculosIndexRoute,
   AppClientesIdEditarRoute: AppClientesIdEditarRoute,
   AppVeiculosIdEditarRoute: AppVeiculosIdEditarRoute,
