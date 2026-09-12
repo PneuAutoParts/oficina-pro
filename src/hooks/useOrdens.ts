@@ -80,6 +80,7 @@ export function useOrdens(params: { status?: OSStatus | "todos"; busca?: string;
   });
 }
 
+// FIX: query corrigida — usar .neq() em vez de .not("status","in",...) que retornava 0 resultados
 export function useOrdensKanban() {
   return useQuery({
     queryKey: ["ordens-kanban"],
@@ -87,7 +88,7 @@ export function useOrdensKanban() {
       const { data, error } = await supabase
         .from("ordens_servico")
         .select(OS_SELECT)
-        .not("status", "in", '("cancelada","faturada")')
+        .neq("status", "cancelada")
         .order("data_abertura", { ascending: false })
         .limit(200);
       if (error) throw new Error(error.message);
