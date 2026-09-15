@@ -56,6 +56,18 @@ export interface OSPeca {
   quantidade: number;
   valor_unitario: number;
   subtotal: number;
+  avulso: boolean;
+}
+
+export interface PecaEstoque {
+  id: string;
+  codigo: string;
+  nome: string;
+  quantidade_estoque: number;
+  quantidade_minima: number;
+  valor_custo: number;
+  valor_venda: number;
+  fornecedor: string | null;
 }
 
 const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
@@ -80,7 +92,6 @@ export function useOrdens(params: { status?: OSStatus | "todos"; busca?: string;
   });
 }
 
-// FIX: query corrigida — usar .neq() em vez de .not("status","in",...) que retornava 0 resultados
 export function useOrdensKanban() {
   return useQuery({
     queryKey: ["ordens-kanban"],
@@ -111,6 +122,28 @@ export function useOrdem(id: string) {
         pecas: (pecas ?? []) as unknown as OSPeca[],
       };
     },
+  });
+}
+
+// Busca peças no estoque com debounce via query
+export function usePecasEstoque(busca: string) {
+  return useQuery({
+    queryKey: ["pecas-estoque", busca],
+    queryFn: async () => {
+      let q = supabase
+        .from("pecas")
+        .select("id,codigo,nome,quantidade_estoque,quantidade_minima,valor_custo,valor_venda,fornecedor")
+        .eq("ativo", true)
+        .order("nome")
+        .limit(50);
+      if (busca.trim()) {
+        q = q.or(`nome.ilike.%${busca.trim()}%,codigo.ilike.%${busca.trim()}%`);
+      }
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return (data ?? []) as PecaEstoque[];
+    },
+    enabled: true,
   });
 }
 
@@ -146,6 +179,159 @@ export async function faturarOS(osId: string, os: OSRow) {
     status: "pendente",
   } as never);
   if (error) throw new Error(error.message);
+}
+
+// Adicionar peça à OS com integridade de estoque
+// Fluxo: peca do estoque → vincula peca_id + decrementa estoque
+// Fluxo avulso: sem peca_id → avulso=true, aparece como pendência no relatório
+export async function adicionarPecaOS(params: {
+  osId: string;
+  os: OSRow;
+  pecaId: string | null;         // null = avulso
+  nomePeca: string;
+  quantidade: number;
+  valorUnitario: number;
+  avulso: boolean;
+}) {
+  const subtotal = params.valorUnitario * params.quantidade;
+
+  // 1. Verifica estoque disponível se não for avulso
+  if (params.pecaId && !params.avulso) {
+    const { data: peca, error: epeca } = await supabase
+      .from("pecas")
+      .select("quantidade_estoque, nome")
+      .eq("id", params.pecaId)
+      .single();
+
+    if (epeca || !peca) throw new Error("Peça não encontrada no estoque.");
+
+    if (peca.quantidade_estoque < params.quantidade) {
+      throw new Error(
+        `Estoque insuficiente. Disponível: ${peca.quantidade_estoque} unidade(s).`
+      );
+    }
+
+    // 2. Decrementa estoque
+    const { error: edec } = await supabase
+      .from("pecas")
+      .update({ quantidade_estoque: peca.quantidade_estoque - params.quantidade } as never)
+      .eq("id", params.pecaId);
+
+    if (edec) throw new Error("Erro ao atualizar estoque: " + edec.message);
+  }
+
+  // 3. Insere em os_pecas
+  const { error: eins } = await supabase.from("os_pecas").insert({
+    os_id: params.osId,
+    peca_id: params.pecaId,
+    nome_peca: params.nomePeca,
+    quantidade: params.quantidade,
+    valor_unitario: params.valorUnitario,
+    subtotal,
+    avulso: params.avulso,
+  } as never);
+
+  if (eins) throw new Error("Erro ao adicionar peça: " + eins.message);
+
+  // 4. Recalcula totais da OS
+  const novoTotalPecas = params.os.total_pecas + subtotal;
+  const { error: etot } = await supabase
+    .from("ordens_servico")
+    .update({
+      total_pecas: novoTotalPecas,
+      total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
+    } as never)
+    .eq("id", params.osId);
+
+  if (etot) throw new Error("Erro ao recalcular totais: " + etot.message);
+}
+
+// Cadastro rápido de nova peça no estoque + adiciona à OS
+export async function cadastrarPecaEAdicionarOS(params: {
+  osId: string;
+  os: OSRow;
+  codigo: string;
+  nome: string;
+  valorCusto: number;
+  valorVenda: number;
+  quantidadeInicial: number;
+  quantidadeOS: number;
+}) {
+  // 1. Cria a peça no estoque
+  const { data: novaPeca, error: ecria } = await supabase
+    .from("pecas")
+    .insert({
+      codigo: params.codigo,
+      nome: params.nome,
+      valor_custo: params.valorCusto,
+      valor_venda: params.valorVenda,
+      quantidade_estoque: params.quantidadeInicial,
+      quantidade_minima: 0,
+      ativo: true,
+    } as never)
+    .select("id")
+    .single();
+
+  if (ecria) {
+    if (ecria.message.includes("unique") || ecria.message.includes("23505")) {
+      throw new Error(`Código "${params.codigo}" já existe no estoque. Use outro código.`);
+    }
+    throw new Error("Erro ao cadastrar peça: " + ecria.message);
+  }
+
+  const pecaId = (novaPeca as { id: string }).id;
+
+  // 2. Adiciona à OS (com decremento de estoque)
+  await adicionarPecaOS({
+    osId: params.osId,
+    os: params.os,
+    pecaId,
+    nomePeca: params.nome,
+    quantidade: params.quantidadeOS,
+    valorUnitario: params.valorVenda,
+    avulso: false,
+  });
+}
+
+// Remove peça da OS e devolve ao estoque (se tinha peca_id e não era avulsa)
+export async function removerPecaOS(params: {
+  osPecaId: string;
+  pecaId: string | null;
+  avulso: boolean;
+  quantidade: number;
+  subtotal: number;
+  osId: string;
+  os: OSRow;
+}) {
+  // 1. Devolve ao estoque se não era avulsa
+  if (params.pecaId && !params.avulso) {
+    const { data: peca } = await supabase
+      .from("pecas")
+      .select("quantidade_estoque")
+      .eq("id", params.pecaId)
+      .single();
+
+    if (peca) {
+      await supabase
+        .from("pecas")
+        .update({ quantidade_estoque: peca.quantidade_estoque + params.quantidade } as never)
+        .eq("id", params.pecaId);
+    }
+  }
+
+  // 2. Remove de os_pecas
+  const { error } = await supabase.from("os_pecas").delete().eq("id", params.osPecaId);
+  if (error) throw new Error("Erro ao remover peça: " + error.message);
+
+  // 3. Recalcula totais
+  const novoTotalPecas = Math.max(0, params.os.total_pecas - params.subtotal);
+  await supabase
+    .from("ordens_servico")
+    .update({
+      total_pecas: novoTotalPecas,
+      total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
+    } as never)
+    .eq("id", params.osId);
 }
 
 export async function criarOS(payload: {
@@ -189,7 +375,7 @@ export async function criarOS(payload: {
   }
   if (payload.pecas.length) {
     const { error: ep } = await supabase.from("os_pecas").insert(
-      payload.pecas.map((p) => ({ ...p, os_id: osId })) as never
+      payload.pecas.map((p) => ({ ...p, os_id: osId, avulso: !p.peca_id })) as never
     );
     if (ep) throw new Error(ep.message);
   }
