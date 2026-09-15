@@ -1,0 +1,36 @@
+name: OficinaCalc one-time runtime fix
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  fix-runtime:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fix estoqueaixo typo
+        shell: bash
+        run: |
+          file='src/routes/_app.os.$id.tsx'
+          if grep -q 'estoqueaixo' "$file"; then
+            sed -i 's/estoqueaixo/estoquebaixo/g' "$file"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            rm -f .github/workflows/oficinacalc-fix-runtime.yml
+            git add "$file" .github/workflows/oficinacalc-fix-runtime.yml
+            git commit -m 'fix: corrigir referencia estoqueaixo na OS'
+            git push
+          else
+            echo 'Nenhuma ocorrência de estoqueaixo encontrada.'
+            rm -f .github/workflows/oficinacalc-fix-runtime.yml
+            git add .github/workflows/oficinacalc-fix-runtime.yml
+            git commit -m 'chore: remover workflow temporario de correcao'
+            git push
+          fi
