@@ -194,6 +194,8 @@ export async function adicionarPecaOS(params: {
   avulso: boolean;
 }) {
   const subtotal = params.valorUnitario * params.quantidade;
+  let estoqueDecrementado = false;
+  let estoqueAnterior: number | null = null;
 
   // 1. Verifica estoque disponível se não for avulso
   if (params.pecaId && !params.avulso) {
@@ -211,6 +213,8 @@ export async function adicionarPecaOS(params: {
       );
     }
 
+    estoqueAnterior = peca.quantidade_estoque;
+
     // 2. Decrementa estoque
     const { error: edec } = await supabase
       .from("pecas")
@@ -218,6 +222,7 @@ export async function adicionarPecaOS(params: {
       .eq("id", params.pecaId);
 
     if (edec) throw new Error("Erro ao atualizar estoque: " + edec.message);
+    estoqueDecrementado = true;
   }
 
   // 3. Insere em os_pecas
@@ -231,7 +236,16 @@ export async function adicionarPecaOS(params: {
     avulso: params.avulso,
   } as never);
 
-  if (eins) throw new Error("Erro ao adicionar peça: " + eins.message);
+  if (eins) {
+    // Se a peça veio do estoque e a inserção falhou, desfaz o decremento.
+    if (estoqueDecrementado && params.pecaId && estoqueAnterior !== null) {
+      await supabase
+        .from("pecas")
+        .update({ quantidade_estoque: estoqueAnterior } as never)
+        .eq("id", params.pecaId);
+    }
+    throw new Error("Erro ao adicionar peça: " + eins.message);
+  }
 
   // 4. Recalcula totais da OS
   const novoTotalPecas = params.os.total_pecas + subtotal;
@@ -284,7 +298,7 @@ export async function cadastrarPecaEAdicionarOS(params: {
   // 2. Adiciona à OS (com decremento de estoque)
   await adicionarPecaOS({
     osId: params.osId,
-    os: params.os,
+    os,
     pecaId,
     nomePeca: params.nome,
     quantidade: params.quantidadeOS,
