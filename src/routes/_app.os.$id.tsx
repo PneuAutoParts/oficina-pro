@@ -242,8 +242,8 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-semibold">{p.valor_venda.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
-                      <p className={cn("text-xs", semEstoque ? "text-destructive" : estoqueaixo ? "text-amber-400" : "text-emerald-400")}>
-                        {semEstoque ? "Sem estoque" : `${p.quantidade_estoque} un.${estoqueaixo ? " ⚠️" : ""}`}
+                      <p className={cn("text-xs", semEstoque ? "text-destructive" : estoquebaixo ? "text-amber-400" : "text-emerald-400")}>
+                        {semEstoque ? "Sem estoque" : `${p.quantidade_estoque} un.${estoquebaixo ? " ⚠️" : ""}`}
                       </p>
                     </div>
                   </div>
