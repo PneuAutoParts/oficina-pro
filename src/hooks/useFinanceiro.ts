@@ -74,7 +74,8 @@ export interface MovimentacaoCaixa {
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 
-export function statusVencimento(dataVencimento: string, status: StatusReceber | StatusPagar) {
+export function statusVencimento(dataVencimento: string | null | undefined, status: string) {
+  if (!dataVencimento) return "ok";
   if (status === "pago" || status === "cancelado") return "ok";
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
