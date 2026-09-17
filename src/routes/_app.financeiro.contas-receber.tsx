@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import {
   useContasReceber, useSaldoReceber, useBaixarReceber,
-  statusVencimento, FORMAS_PAGAMENTO,
+  FORMAS_PAGAMENTO,
   type ContaReceber, type StatusReceber, type FormaPagamento,
 } from "@/hooks/useFinanceiro";
 
@@ -29,19 +29,30 @@ const STATUS_COLOR: Record<StatusReceber, string> = {
   pendente: "bg-slate-500", pago: "bg-emerald-500", parcial: "bg-amber-500",
   atrasado: "bg-red-500", cancelado: "bg-zinc-500",
 };
-const VENC_CONFIG = {
-  atrasado: { color: "text-red-400", icon: AlertTriangle, label: "Atrasado" },
-  hoje: { color: "text-amber-400", icon: Clock, label: "Vence hoje" },
-  proximo: { color: "text-blue-400", icon: Clock, label: "Vence em breve" },
-  ok: { color: "text-muted-foreground", icon: null, label: "" },
-};
 
-const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const data = (d: string) => new Date(d).toLocaleDateString("pt-BR");
+// Lógica de vencimento inline — sem depender de import que pode ser minificado
+function calcVencimento(dataVencimento: string | null | undefined, status: string) {
+  if (!dataVencimento) return "ok";
+  if (status === "pago" || status === "cancelado") return "ok";
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const venc = new Date(dataVencimento);
+  venc.setHours(0, 0, 0, 0);
+  const diff = Math.floor((venc.getTime() - hoje.getTime()) / 86400000);
+  if (diff < 0) return "atrasado";
+  if (diff === 0) return "hoje";
+  if (diff <= 3) return "proximo";
+  return "ok";
+}
+
+const moeda = (v: number | null | undefined) =>
+  (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtData = (d: string | null | undefined) =>
+  d ? new Date(d).toLocaleDateString("pt-BR") : "—";
 
 function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => void }) {
   const baixar = useBaixarReceber();
-  const [valorPago, setValorPago] = useState(conta.valor_saldo);
+  const [valorPago, setValorPago] = useState(conta.valor_saldo ?? conta.valor_original);
   const [forma, setForma] = useState<FormaPagamento>("pix");
   const [dataPag, setDataPag] = useState(new Date().toISOString().split("T")[0]);
   const [obs, setObs] = useState("");
@@ -49,8 +60,12 @@ function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => vo
   const handleConfirmar = async () => {
     if (valorPago <= 0) return;
     await baixar.mutateAsync({
-      id: conta.id, valorPago, formaPagamento: forma,
-      dataPagamento: dataPag, observacoes: obs, valorOriginal: conta.valor_original,
+      id: conta.id,
+      valorPago,
+      formaPagamento: forma,
+      dataPagamento: dataPag,
+      observacoes: obs || undefined,
+      valorOriginal: conta.valor_original,
     });
     onClose();
   };
@@ -62,8 +77,12 @@ function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => vo
         <div className="space-y-4">
           <div className="rounded-lg bg-muted/40 p-3 text-sm space-y-1">
             <p className="font-medium">{conta.descricao}</p>
-            <p className="text-muted-foreground">{conta.clientes?.nome} · {conta.numero_documento}</p>
-            <p className="text-muted-foreground">Saldo: <strong className="text-foreground">{moeda(conta.valor_saldo)}</strong></p>
+            <p className="text-muted-foreground">
+              {conta.clientes?.nome ?? "—"} · {conta.numero_documento}
+            </p>
+            <p className="text-muted-foreground">
+              Saldo: <strong className="text-foreground">{moeda(conta.valor_saldo)}</strong>
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label>Valor recebido *</Label>
@@ -84,16 +103,21 @@ function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => vo
             </div>
             <div className="space-y-1.5">
               <Label>Data do recebimento *</Label>
-              <Input type="date" value={dataPag} onChange={(e) => setDataPag(e.target.value)} />
+              <Input type="date" value={dataPag}
+                onChange={(e) => setDataPag(e.target.value)} />
             </div>
           </div>
           <div className="space-y-1.5">
             <Label>Observações</Label>
-            <Input value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Opcional..." />
+            <Input value={obs} onChange={(e) => setObs(e.target.value)}
+              placeholder="Opcional..." />
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button onClick={handleConfirmar} disabled={baixar.isPending || valorPago <= 0}>
+            <Button
+              onClick={handleConfirmar}
+              disabled={baixar.isPending || valorPago <= 0}
+            >
               {baixar.isPending ? "Salvando..." : "Confirmar Recebimento"}
             </Button>
           </div>
@@ -135,7 +159,7 @@ function ContasReceberPage() {
             <TrendingUp className="size-8 text-emerald-400 shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Total a Receber</p>
-              <p className="text-lg font-bold text-emerald-400">{moeda(saldo?.total ?? 0)}</p>
+              <p className="text-lg font-bold text-emerald-400">{moeda(saldo?.total)}</p>
               <p className="text-xs text-muted-foreground">{saldo?.quantidade ?? 0} títulos</p>
             </div>
           </CardContent>
@@ -145,7 +169,7 @@ function ContasReceberPage() {
             <Clock className="size-8 text-amber-400 shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Vence Hoje</p>
-              <p className="text-lg font-bold text-amber-400">{moeda(saldo?.hoje ?? 0)}</p>
+              <p className="text-lg font-bold text-amber-400">{moeda(saldo?.hoje)}</p>
             </div>
           </CardContent>
         </Card>
@@ -153,8 +177,8 @@ function ContasReceberPage() {
           <CardContent className="p-4 flex items-center gap-3">
             <AlertTriangle className="size-8 text-red-400 shrink-0" />
             <div>
-              <p className="text-xs text-muted-foreground">Atrasado</p>
-              <p className="text-lg font-bold text-red-400">{moeda(saldo?.atrasado ?? 0)}</p>
+              <p className="text-xs text-muted-foreground">Em Atraso</p>
+              <p className="text-lg font-bold text-red-400">{moeda(saldo?.atrasado)}</p>
             </div>
           </CardContent>
         </Card>
@@ -168,7 +192,10 @@ function ContasReceberPage() {
           onChange={(e) => { setBusca(e.target.value); setPage(0); }}
           className="sm:max-w-xs"
         />
-        <Select value={status} onValueChange={(v) => { setStatus(v as StatusReceber | "todos"); setPage(0); }}>
+        <Select
+          value={status}
+          onValueChange={(v) => { setStatus(v as StatusReceber | "todos"); setPage(0); }}
+        >
           <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos os status</SelectItem>
@@ -185,18 +212,31 @@ function ContasReceberPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/40 border-b border-border">
               <tr>
-                {["Documento", "Cliente / OS", "Vencimento", "Valor", "Saldo", "Status", ""].map((h) => (
+                {["Documento", "Cliente / OS", "Vencimento", "Valor Original", "Saldo", "Status", ""].map((h) => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">Nenhum título encontrado.</td></tr>
+                <tr>
+                  <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                    Nenhum título encontrado.
+                  </td>
+                </tr>
               )}
               {rows.map((r) => {
-                const venc = statusVencimento(r.data_vencimento, r.status);
-                const vencCfg = VENC_CONFIG[venc];
+                const venc = calcVencimento(r.data_vencimento, r.status);
+                const vencColor =
+                  venc === "atrasado" ? "text-red-400" :
+                  venc === "hoje" ? "text-amber-400" :
+                  venc === "proximo" ? "text-blue-400" :
+                  "text-muted-foreground";
+                const vencLabel =
+                  venc === "atrasado" ? "Atrasado" :
+                  venc === "hoje" ? "Vence hoje" :
+                  venc === "proximo" ? "Vence em breve" : "";
+
                 return (
                   <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3">
@@ -205,7 +245,7 @@ function ContasReceberPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p>{r.clientes?.nome ?? "—"}</p>
-                      {r.ordens_servico && (
+                      {r.ordens_servico && r.os_id && (
                         <button
                           className="text-xs text-primary hover:underline"
                           onClick={() => navigate({ to: "/os/$id", params: { id: r.os_id! } })}
@@ -215,9 +255,9 @@ function ContasReceberPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <p className={vencCfg.color}>{data(r.data_vencimento)}</p>
-                      {venc !== "ok" && (
-                        <p className={`text-xs ${vencCfg.color}`}>{vencCfg.label}</p>
+                      <p className={vencColor}>{fmtData(r.data_vencimento)}</p>
+                      {vencLabel && (
+                        <p className={`text-xs ${vencColor}`}>{vencLabel}</p>
                       )}
                     </td>
                     <td className="px-4 py-3 font-medium">{moeda(r.valor_original)}</td>
@@ -241,15 +281,19 @@ function ContasReceberPage() {
           </table>
         </div>
 
-        {/* Paginação */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-            <p className="text-xs text-muted-foreground">{total} títulos · página {page + 1} de {totalPages}</p>
+            <p className="text-xs text-muted-foreground">
+              {total} títulos · página {page + 1} de {totalPages}
+            </p>
             <div className="flex gap-1">
-              <Button size="icon" variant="outline" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+              <Button size="icon" variant="outline"
+                onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
                 <ChevronLeft className="size-4" />
               </Button>
-              <Button size="icon" variant="outline" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>
+              <Button size="icon" variant="outline"
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}>
                 <ChevronRight className="size-4" />
               </Button>
             </div>
