@@ -112,10 +112,13 @@ export function useOrdem(id: string) {
   return useQuery({
     queryKey: ["ordem", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("ordens_servico").select(OS_SELECT).eq("id", id).single();
+      const { data, error } = await supabase
+        .from("ordens_servico").select(OS_SELECT).eq("id", id).single();
       if (error) throw new Error(error.message);
-      const { data: servicos } = await supabase.from("os_servicos").select("*").eq("os_id", id).order("ordem");
-      const { data: pecas } = await supabase.from("os_pecas").select("*").eq("os_id", id);
+      const { data: servicos } = await supabase
+        .from("os_servicos").select("*").eq("os_id", id).order("ordem");
+      const { data: pecas } = await supabase
+        .from("os_pecas").select("*").eq("os_id", id);
       return {
         os: data as unknown as OSRow,
         servicos: (servicos ?? []) as unknown as OSServico[],
@@ -125,7 +128,6 @@ export function useOrdem(id: string) {
   });
 }
 
-// Busca peças no estoque com debounce via query
 export function usePecasEstoque(busca: string) {
   return useQuery({
     queryKey: ["pecas-estoque", busca],
@@ -143,7 +145,6 @@ export function usePecasEstoque(busca: string) {
       if (error) throw new Error(error.message);
       return (data ?? []) as PecaEstoque[];
     },
-    enabled: true,
   });
 }
 
@@ -154,7 +155,8 @@ export function useAtualizarStatusOS() {
       const extra: Record<string, string> = {};
       if (status === "concluida") extra["data_conclusao"] = new Date().toISOString();
       if (status === "faturada") extra["data_faturamento"] = new Date().toISOString();
-      const { error } = await supabase.from("ordens_servico").update({ status, ...extra } as never).eq("id", id);
+      const { error } = await supabase
+        .from("ordens_servico").update({ status, ...extra } as never).eq("id", id);
       if (error) throw new Error(error.message);
     },
     onSuccess: (_, vars) => {
@@ -181,51 +183,33 @@ export async function faturarOS(osId: string, os: OSRow) {
   if (error) throw new Error(error.message);
 }
 
-// Adicionar peça à OS com integridade de estoque
-// Fluxo: peca do estoque → vincula peca_id + decrementa estoque
-// Fluxo avulso: sem peca_id → avulso=true, aparece como pendência no relatório
 export async function adicionarPecaOS(params: {
   osId: string;
   os: OSRow;
-  pecaId: string | null;         // null = avulso
+  pecaId: string | null;
   nomePeca: string;
   quantidade: number;
   valorUnitario: number;
   avulso: boolean;
 }) {
   const subtotal = params.valorUnitario * params.quantidade;
-  let estoqueDecrementado = false;
   let estoqueAnterior: number | null = null;
 
-  // 1. Verifica estoque disponível se não for avulso
   if (params.pecaId && !params.avulso) {
     const { data: peca, error: epeca } = await supabase
-      .from("pecas")
-      .select("quantidade_estoque, nome")
-      .eq("id", params.pecaId)
-      .single();
-
+      .from("pecas").select("quantidade_estoque,nome").eq("id", params.pecaId).single();
     if (epeca || !peca) throw new Error("Peça não encontrada no estoque.");
-
     if (peca.quantidade_estoque < params.quantidade) {
-      throw new Error(
-        `Estoque insuficiente. Disponível: ${peca.quantidade_estoque} unidade(s).`
-      );
+      throw new Error(`Estoque insuficiente. Disponível: ${peca.quantidade_estoque} unidade(s).`);
     }
-
     estoqueAnterior = peca.quantidade_estoque;
-
-    // 2. Decrementa estoque
     const { error: edec } = await supabase
       .from("pecas")
       .update({ quantidade_estoque: peca.quantidade_estoque - params.quantidade } as never)
       .eq("id", params.pecaId);
-
     if (edec) throw new Error("Erro ao atualizar estoque: " + edec.message);
-    estoqueDecrementado = true;
   }
 
-  // 3. Insere em os_pecas
   const { error: eins } = await supabase.from("os_pecas").insert({
     os_id: params.osId,
     peca_id: params.pecaId,
@@ -237,30 +221,24 @@ export async function adicionarPecaOS(params: {
   } as never);
 
   if (eins) {
-    // Se a peça veio do estoque e a inserção falhou, desfaz o decremento.
-    if (estoqueDecrementado && params.pecaId && estoqueAnterior !== null) {
-      await supabase
-        .from("pecas")
+    // Rollback estoque se inserção falhou
+    if (params.pecaId && estoqueAnterior !== null) {
+      await supabase.from("pecas")
         .update({ quantidade_estoque: estoqueAnterior } as never)
         .eq("id", params.pecaId);
     }
-    throw new Error("Erro ao adicionar peça: " + eins.message);
+    throw new Error("Erro ao adicionar peça na OS: " + eins.message);
   }
 
-  // 4. Recalcula totais da OS
   const novoTotalPecas = params.os.total_pecas + subtotal;
-  const { error: etot } = await supabase
-    .from("ordens_servico")
-    .update({
-      total_pecas: novoTotalPecas,
-      total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
-    } as never)
-    .eq("id", params.osId);
-
+  const { error: etot } = await supabase.from("ordens_servico").update({
+    total_pecas: novoTotalPecas,
+    total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
+  } as never).eq("id", params.osId);
   if (etot) throw new Error("Erro ao recalcular totais: " + etot.message);
 }
 
-// Cadastro rápido de nova peça no estoque + adiciona à OS
+// FIX BUG-PECA-001: estava passando `os` (undefined no escopo) em vez de `params.os`
 export async function cadastrarPecaEAdicionarOS(params: {
   osId: string;
   os: OSRow;
@@ -271,7 +249,6 @@ export async function cadastrarPecaEAdicionarOS(params: {
   quantidadeInicial: number;
   quantidadeOS: number;
 }) {
-  // 1. Cria a peça no estoque
   const { data: novaPeca, error: ecria } = await supabase
     .from("pecas")
     .insert({
@@ -294,11 +271,12 @@ export async function cadastrarPecaEAdicionarOS(params: {
   }
 
   const pecaId = (novaPeca as { id: string }).id;
+  if (!pecaId) throw new Error("Peça cadastrada mas ID não retornado. Tente novamente.");
 
-  // 2. Adiciona à OS (com decremento de estoque)
+  // FIX: era `os` (undefined), agora é `params.os`
   await adicionarPecaOS({
     osId: params.osId,
-    os,
+    os: params.os,
     pecaId,
     nomePeca: params.nome,
     quantidade: params.quantidadeOS,
@@ -307,7 +285,6 @@ export async function cadastrarPecaEAdicionarOS(params: {
   });
 }
 
-// Remove peça da OS e devolve ao estoque (se tinha peca_id e não era avulsa)
 export async function removerPecaOS(params: {
   osPecaId: string;
   pecaId: string | null;
@@ -317,35 +294,22 @@ export async function removerPecaOS(params: {
   osId: string;
   os: OSRow;
 }) {
-  // 1. Devolve ao estoque se não era avulsa
   if (params.pecaId && !params.avulso) {
     const { data: peca } = await supabase
-      .from("pecas")
-      .select("quantidade_estoque")
-      .eq("id", params.pecaId)
-      .single();
-
+      .from("pecas").select("quantidade_estoque").eq("id", params.pecaId).single();
     if (peca) {
-      await supabase
-        .from("pecas")
+      await supabase.from("pecas")
         .update({ quantidade_estoque: peca.quantidade_estoque + params.quantidade } as never)
         .eq("id", params.pecaId);
     }
   }
-
-  // 2. Remove de os_pecas
   const { error } = await supabase.from("os_pecas").delete().eq("id", params.osPecaId);
   if (error) throw new Error("Erro ao remover peça: " + error.message);
-
-  // 3. Recalcula totais
   const novoTotalPecas = Math.max(0, params.os.total_pecas - params.subtotal);
-  await supabase
-    .from("ordens_servico")
-    .update({
-      total_pecas: novoTotalPecas,
-      total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
-    } as never)
-    .eq("id", params.osId);
+  await supabase.from("ordens_servico").update({
+    total_pecas: novoTotalPecas,
+    total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
+  } as never).eq("id", params.osId);
 }
 
 export async function criarOS(payload: {
@@ -364,18 +328,12 @@ export async function criarOS(payload: {
   data_prevista.setDate(data_prevista.getDate() + Math.ceil((payload.tempo_total_estimado / 8) * 1.4));
 
   const { data: os, error } = await supabase.from("ordens_servico").insert({
-    numero,
-    cliente_id: payload.cliente_id,
-    veiculo_id: payload.veiculo_id,
-    mecanico_id: payload.mecanico_id ?? null,
-    status: "aberta",
-    total_mao_obra,
-    total_pecas,
-    desconto: 0,
+    numero, cliente_id: payload.cliente_id, veiculo_id: payload.veiculo_id,
+    mecanico_id: payload.mecanico_id ?? null, status: "aberta",
+    total_mao_obra, total_pecas, desconto: 0,
     total_geral: total_mao_obra + total_pecas,
     tempo_total_estimado: payload.tempo_total_estimado,
-    tempo_total_real: 0,
-    observacoes: payload.observacoes ?? null,
+    tempo_total_real: 0, observacoes: payload.observacoes ?? null,
     data_prevista: data_prevista.toISOString(),
   } as never).select("id").single();
   if (error) throw new Error(error.message);
@@ -383,7 +341,10 @@ export async function criarOS(payload: {
 
   if (payload.servicos.length) {
     const { error: es } = await supabase.from("os_servicos").insert(
-      payload.servicos.map((s, i) => ({ ...s, os_id: osId, status: "pendente", tempo_real: 0, tempo_acumulado_segundos: 0, ordem: i })) as never
+      payload.servicos.map((s, i) => ({
+        ...s, os_id: osId, status: "pendente",
+        tempo_real: 0, tempo_acumulado_segundos: 0, ordem: i,
+      })) as never
     );
     if (es) throw new Error(es.message);
   }
