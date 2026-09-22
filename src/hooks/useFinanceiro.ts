@@ -452,10 +452,12 @@ export function useKPIsFinanceiros(mes: string) {
       const faturamento = os.reduce((s, r) => s + r.total_geral, 0);
       const ticketMedio = os.length > 0 ? faturamento / os.length : 0;
       const qtdOS = os.length;
-      const horasFaturadas = os.reduce((s, r) => s + (r.tempo_total_real ?? 0), 0);
-      const horasEstimadas = os.reduce((s, r) => s + (r.tempo_total_estimado ?? 0), 0);
-      const eficiencia = horasEstimadas > 0 ? (horasFaturadas / horasEstimadas) * 100 : 0;
-
+      
+      const osComTimer = os.filter((r) => (r.tempo_total_real ?? 0) > 0);
+      const horasReal = osComTimer.reduce((s, r) => s + (r.tempo_total_real ?? 0), 0);
+      const horasEst = osComTimer.reduce((s, r) => s + (r.tempo_total_estimado ?? 0), 0);
+      const eficiencia = horasEst > 0 ? Math.min((horasReal / horasEst) * 100, 999) : 0;
+      
       const { data: custoData } = await supabase.rpc("calcular_custo_hora_tecnica");
       const custoHora = (custoData as Array<{ custo_hora: number }>)?.[0]?.custo_hora ?? 0;
 
