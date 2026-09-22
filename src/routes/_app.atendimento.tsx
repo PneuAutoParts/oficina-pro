@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { supabase } from "@/lib/supabase";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_app/atendimento")({
   head: () => ({ meta: [{ title: "Atendimento | OficinaCalc Pro" }] }),
@@ -26,62 +26,58 @@ const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 
 function AtendimentoPage() {
   const navigate = useNavigate();
-  const qc = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  // FIX BUG-ATEND-001: usar refetch direto do hook em vez de invalidateQueries
+  const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["atendimento-dia"],
     queryFn: async () => {
       const hoje = new Date();
       const inicioDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).toISOString();
       const fimDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 23, 59, 59).toISOString();
 
-      // OS abertas hoje
-      const { data: abertas } = await supabase
-        .from("ordens_servico")
-        .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)")
-        .in("status", ["aberta", "em_execucao", "aguardando_peca"])
-        .order("data_abertura", { ascending: true });
+      const [abertas, concluidas, atrasadas, servicos, vencendoHoje] = await Promise.all([
+        supabase
+          .from("ordens_servico")
+          .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)")
+          .in("status", ["aberta", "em_execucao", "aguardando_peca"])
+          .order("data_abertura", { ascending: true }),
 
-      // OS concluídas hoje
-      const { data: concluidas } = await supabase
-        .from("ordens_servico")
-        .select("id, numero, total_geral, clientes(nome)")
-        .eq("status", "concluida")
-        .gte("data_conclusao", inicioDia)
-        .lte("data_conclusao", fimDia);
+        supabase
+          .from("ordens_servico")
+          .select("id, numero, total_geral, clientes(nome)")
+          .eq("status", "concluida")
+          .gte("data_conclusao", inicioDia)
+          .lte("data_conclusao", fimDia),
 
-      // OS atrasadas (data_prevista < hoje e não concluída)
-      const { data: atrasadas } = await supabase
-        .from("ordens_servico")
-        .select("id, numero, data_prevista, clientes(nome), veiculos(placa,modelo)")
-        .lt("data_prevista", new Date().toISOString())
-        .not("status", "in", "(concluida,faturada,cancelada)");
+        supabase
+          .from("ordens_servico")
+          .select("id, numero, data_prevista, clientes(nome), veiculos(placa,modelo)")
+          .lt("data_prevista", new Date().toISOString())
+          .not("status", "in", "(concluida,faturada,cancelada)"),
 
-      // Serviços pendentes (fila de trabalho)
-      const { data: servicos } = await supabase
-        .from("os_servicos")
-        .select("id, nome_servico, status, tempo_estimado, os_id, ordens_servico(numero, status, clientes(nome))")
-        .in("status", ["pendente", "em_execucao", "pausado"])
-        .order("ordem", { ascending: true })
-        .limit(20);
+        supabase
+          .from("os_servicos")
+          .select("id, nome_servico, status, tempo_estimado, os_id, ordens_servico(numero, status, clientes(nome))")
+          .in("status", ["pendente", "em_execucao", "pausado"])
+          .order("ordem", { ascending: true })
+          .limit(20),
 
-      // Contas vencendo hoje
-      const hoje_ = hoje.toISOString().split("T")[0];
-      const { data: vencendoHoje } = await supabase
-        .from("contas_receber")
-        .select("id, numero_documento, valor_saldo, clientes(nome)")
-        .eq("data_vencimento", hoje_)
-        .not("status", "in", "(pago,cancelado)");
+        supabase
+          .from("contas_receber")
+          .select("id, numero_documento, valor_saldo, clientes(nome)")
+          .eq("data_vencimento", hoje.toISOString().split("T")[0])
+          .not("status", "in", "(pago,cancelado)"),
+      ]);
 
       return {
-        abertas: (abertas ?? []) as Record<string, unknown>[],
-        concluidas: concluidas ?? [],
-        atrasadas: atrasadas ?? [],
-        servicos: (servicos ?? []) as Record<string, unknown>[],
-        vencendoHoje: vencendoHoje ?? [],
+        abertas: (abertas.data ?? []) as Record<string, unknown>[],
+        concluidas: concluidas.data ?? [],
+        atrasadas: atrasadas.data ?? [],
+        servicos: (servicos.data ?? []) as Record<string, unknown>[],
+        vencendoHoje: vencendoHoje.data ?? [],
       };
     },
-    refetchInterval: 60000, // Atualiza a cada 1 minuto
+    refetchInterval: 60000,
   });
 
   if (isLoading) return <LoadingSkeleton />;
@@ -91,16 +87,17 @@ function AtendimentoPage() {
     <div className="space-y-6">
       <PageHeader
         title="Painel de Atendimento"
-        description={`Visão operacional do dia — ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
+        description={`${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
         breadcrumbs={[{ label: "Atendimento" }]}
         action={
-          <Button variant="outline" size="sm" onClick={() => qc.invalidateQueries({ queryKey: ["atendimento-dia"] })}>
-            <RefreshCw className="mr-2 size-3" /> Atualizar
+          // FIX BUG-ATEND-001: chama refetch() direto
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={`mr-2 size-3 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Atualizando..." : "Atualizar"}
           </Button>
         }
       />
 
-      {/* Resumo do dia */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "OS em Aberto", value: d.abertas.length, color: "text-blue-400", icon: Clock },
@@ -120,7 +117,6 @@ function AtendimentoPage() {
         ))}
       </div>
 
-      {/* Alertas */}
       {d.atrasadas.length > 0 && (
         <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 space-y-2">
           <p className="text-sm font-semibold text-red-400 flex items-center gap-2">
@@ -162,7 +158,6 @@ function AtendimentoPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* OS em aberto */}
         <Card>
           <CardHeader>
             <CardTitle className="text-sm flex items-center justify-between">
@@ -207,7 +202,6 @@ function AtendimentoPage() {
           </CardContent>
         </Card>
 
-        {/* Fila de serviços */}
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">Fila de Serviços ({d.servicos.length})</CardTitle>
@@ -233,8 +227,7 @@ function AtendimentoPage() {
                     <span className="text-xs text-muted-foreground">{(s.tempo_estimado as number)?.toFixed(1)}h</span>
                     <Badge variant="outline" className={`text-xs ${
                       statusServico === "em_execucao" ? "text-blue-400 border-blue-400" :
-                      statusServico === "pausado" ? "text-amber-400 border-amber-400" :
-                      "text-muted-foreground"
+                      statusServico === "pausado" ? "text-amber-400 border-amber-400" : "text-muted-foreground"
                     }`}>
                       {statusServico === "em_execucao" ? "Em execução" :
                        statusServico === "pausado" ? "Pausado" : "Pendente"}
@@ -247,13 +240,14 @@ function AtendimentoPage() {
         </Card>
       </div>
 
-      {/* Concluídas hoje */}
       {d.concluidas.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-sm flex items-center gap-2">
               <CheckCircle className="size-4 text-emerald-400" />
-              Concluídas Hoje ({d.concluidas.length}) — {moeda(d.concluidas.reduce((s, c) => s + (c.total_geral as number ?? 0), 0))}
+              Concluídas Hoje ({d.concluidas.length}) — {moeda(
+                d.concluidas.reduce((s, c) => s + ((c as Record<string, number>).total_geral ?? 0), 0)
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent>
