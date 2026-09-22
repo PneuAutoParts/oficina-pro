@@ -27,7 +27,10 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
   const [modalPausa, setModalPausa] = useState(false);
   const [motivo, setMotivo] = useState("");
   const { segundos, rodando, iniciar, pausar, concluir, formatar } = useTimer(
-    servico.id, servico.tempo_acumulado_segundos, servico.timer_iniciado_em
+    servico.id,
+    servico.tempo_acumulado_segundos,
+    servico.timer_iniciado_em,
+    servico.status, // FIX BUG-TIMER: passa status para o hook nunca rodar se concluido/pausado
   );
 
   const osBloqueada = OS_BLOQUEADA.includes(osStatus);
