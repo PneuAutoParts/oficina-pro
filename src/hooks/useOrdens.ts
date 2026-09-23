@@ -139,7 +139,7 @@ export function usePecasEstoque(busca: string) {
         .order("nome")
         .limit(50);
       if (busca.trim()) {
-        q = q.or(`nome.ilike.%${busca.trim()}%,codigo.ilike.%${busca.trim()}%`);
+        q = q.or(searchMulti(["nome", "codigo"], busca.trim()));
       }
       const { data, error } = await q;
       if (error) throw new Error(error.message);
