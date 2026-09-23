@@ -135,7 +135,7 @@ export function useContasReceber(params: {
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (params.status && params.status !== "todos") q = q.eq("status", params.status);
       if (params.busca?.trim()) {
-        q = q.or(`numero_documento.ilike.%${params.busca}%,descricao.ilike.%${params.busca}%`);
+        q = q.or(searchMulti(["numero_documento", "descricao"], params.busca));
       }
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
@@ -232,7 +232,7 @@ export function useContasPagar(params: {
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (params.status && params.status !== "todos") q = q.eq("status", params.status);
       if (params.categoria && params.categoria !== "todos") q = q.eq("categoria", params.categoria);
-      if (params.busca?.trim()) q = q.or(`descricao.ilike.%${params.busca}%,favorecido.ilike.%${params.busca}%`);
+      q = q.or(searchMulti(["descricao", "favorecido"], params.busca));
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as ContaPagar[], total: count ?? 0 };
