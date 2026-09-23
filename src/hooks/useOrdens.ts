@@ -84,7 +84,7 @@ export function useOrdens(params: { status?: OSStatus | "todos"; busca?: string;
         .order("data_abertura", { ascending: false })
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (params.status && params.status !== "todos") q = q.eq("status", params.status);
-      if (params.busca?.trim()) q = q.ilike("numero", `%${params.busca.trim()}%`);
+      if (params.busca?.trim()) q = q.or(searchMulti(["numero"], params.busca));
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as OSRow[], total: count ?? 0 };
@@ -221,8 +221,7 @@ export async function adicionarPecaOS(params: {
   } as never);
 
   if (eins) {
-    // Rollback estoque se inserção falhou
-    if (params.pecaId && estoqueAnterior !== null) {
+      if (params.pecaId && estoqueAnterior !== null) {
       await supabase.from("pecas")
         .update({ quantidade_estoque: estoqueAnterior } as never)
         .eq("id", params.pecaId);
@@ -238,7 +237,6 @@ export async function adicionarPecaOS(params: {
   if (etot) throw new Error("Erro ao recalcular totais: " + etot.message);
 }
 
-// FIX BUG-PECA-001: estava passando `os` (undefined no escopo) em vez de `params.os`
 export async function cadastrarPecaEAdicionarOS(params: {
   osId: string;
   os: OSRow;
@@ -273,8 +271,7 @@ export async function cadastrarPecaEAdicionarOS(params: {
   const pecaId = (novaPeca as { id: string }).id;
   if (!pecaId) throw new Error("Peça cadastrada mas ID não retornado. Tente novamente.");
 
-  // FIX: era `os` (undefined), agora é `params.os`
-  await adicionarPecaOS({
+ await adicionarPecaOS({
     osId: params.osId,
     os: params.os,
     pecaId,
