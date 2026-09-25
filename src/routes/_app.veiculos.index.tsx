@@ -9,15 +9,11 @@ import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
 import { titleCase } from "@/lib/placa";
 import type { Veiculo } from "@/types/database";
 
@@ -27,10 +23,7 @@ export const Route = createFileRoute("/_app/veiculos/")({
       { title: "Veículos | OficinaCalc Pro" },
       { name: "description", content: "Frota atendida pela oficina, diesel leve e linha leve." },
       { property: "og:title", content: "Veículos | OficinaCalc Pro" },
-      {
-        property: "og:description",
-        content: "Frota atendida pela oficina, diesel leve e linha leve.",
-      },
+      { property: "og:description", content: "Frota atendida pela oficina, diesel leve e linha leve." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,7 +32,6 @@ export const Route = createFileRoute("/_app/veiculos/")({
 });
 
 const PAGE_SIZE = 20;
-
 type Row = Veiculo & { clientes: { nome: string } | null };
 
 function VeiculosPage() {
@@ -52,10 +44,7 @@ function VeiculosPage() {
   const [target, setTarget] = useState<Row | null>(null);
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      setTerm(search);
-      setPage(0);
-    }, 300);
+    const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
     return () => clearTimeout(id);
   }, [search]);
 
@@ -70,13 +59,12 @@ function VeiculosPage() {
 
       if (filtro !== "todos") request = request.eq("is_diesel_leve", filtro === "diesel");
       if (term.trim()) {
-        const like = `%${term.trim()}%`;
-        request = request.or(`placa.ilike.${like},modelo.ilike.${like},marca.ilike.${like}`);
+        // FIX BUG-BUSCA-001: busca com e sem acento em placa, marca e modelo
+        request = request.or(searchMulti(["placa", "modelo", "marca"], term));
       }
 
       const { data, error, count } = await request.range(
-        page * PAGE_SIZE,
-        page * PAGE_SIZE + PAGE_SIZE - 1,
+        page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1,
       );
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as Row[], count: count ?? 0 };
@@ -85,10 +73,7 @@ function VeiculosPage() {
 
   const inativar = useMutation({
     mutationFn: async (veiculo: Row) => {
-      const { error } = await supabase
-        .from("veiculos")
-        .update({ ativo: false } as never)
-        .eq("id", veiculo.id);
+      const { error } = await supabase.from("veiculos").update({ ativo: false } as never).eq("id", veiculo.id);
       if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
@@ -124,13 +109,7 @@ function VeiculosPage() {
             className="pl-9"
           />
         </div>
-        <Tabs
-          value={filtro}
-          onValueChange={(value) => {
-            setFiltro(value as typeof filtro);
-            setPage(0);
-          }}
-        >
+        <Tabs value={filtro} onValueChange={(value) => { setFiltro(value as typeof filtro); setPage(0); }}>
           <TabsList>
             <TabsTrigger value="todos">Todos</TabsTrigger>
             <TabsTrigger value="diesel">Diesel leve</TabsTrigger>
@@ -174,9 +153,7 @@ function VeiculosPage() {
                 onClick={() => navigate({ to: "/veiculos/$id", params: { id: veiculo.id } })}
               >
                 <TableCell className="font-mono font-medium">{veiculo.placa}</TableCell>
-                <TableCell>
-                  {[veiculo.marca, veiculo.modelo].filter(Boolean).join(" ") || "—"}
-                </TableCell>
+                <TableCell>{[veiculo.marca, veiculo.modelo].filter(Boolean).join(" ") || "—"}</TableCell>
                 <TableCell>{veiculo.ano ?? "—"}</TableCell>
                 <TableCell>{veiculo.clientes?.nome ?? "—"}</TableCell>
                 <TableCell>{veiculo.combustivel ? titleCase(veiculo.combustivel) : "—"}</TableCell>
@@ -189,12 +166,7 @@ function VeiculosPage() {
                       <Pencil className="size-4" />
                     </Link>
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Inativar"
-                    onClick={() => setTarget(veiculo)}
-                  >
+                  <Button variant="ghost" size="icon" aria-label="Inativar" onClick={() => setTarget(veiculo)}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </TableCell>
@@ -205,21 +177,10 @@ function VeiculosPage() {
       </div>
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          Página {page + 1} de {totalPages} · {query.data?.count ?? 0} veículos
-        </span>
+        <span>Página {page + 1} de {totalPages} · {query.data?.count ?? 0} veículos</span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Anterior
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages - 1}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Próxima
-          </Button>
+          <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
+          <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}>Próxima</Button>
         </div>
       </div>
 
