@@ -7,41 +7,18 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
 import { formatCurrency } from "@/lib/format";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import {
-  CATEGORIAS_SERVICO,
-  CATEGORIA_SERVICO_CLASS,
-  COMPLEXIDADES,
-  titleCase,
-} from "@/lib/placa";
+import { CATEGORIAS_SERVICO, CATEGORIA_SERVICO_CLASS, COMPLEXIDADES, titleCase } from "@/lib/placa";
 import type { CatalogoServico } from "@/types/database";
 
 export const Route = createFileRoute("/_app/catalogo/servicos")({
@@ -50,19 +27,13 @@ export const Route = createFileRoute("/_app/catalogo/servicos")({
       { title: "Catálogo de serviços | OficinaCalc Pro" },
       { name: "description", content: "Serviços padronizados com tempo e valor sugerido." },
       { property: "og:title", content: "Catálogo de serviços | OficinaCalc Pro" },
-      {
-        property: "og:description",
-        content: "Serviços padronizados com tempo e valor sugerido.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:description", content: "Serviços padronizados com tempo e valor sugerido." },
     ],
   }),
   component: ServicosPage,
 });
 
 const PAGE_SIZE = 20;
-
 type Values = Partial<CatalogoServico>;
 
 function ServicosPage() {
@@ -80,10 +51,7 @@ function ServicosPage() {
   const fatorPadrao = config?.fator_diesel_leve ?? 1;
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      setTerm(search);
-      setPage(0);
-    }, 300);
+    const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
     return () => clearTimeout(id);
   }, [search]);
 
@@ -96,12 +64,11 @@ function ServicosPage() {
         .order("nome");
       if (categoria !== "todas") request = request.eq("categoria", categoria);
       if (term.trim()) {
-        const like = `%${term.trim()}%`;
-        request = request.or(`nome.ilike.${like},codigo.ilike.${like}`);
+        // FIX BUG-BUSCA-001: busca com e sem acento
+        request = request.or(searchMulti(["nome", "codigo"], term));
       }
       const { data, error, count } = await request.range(
-        page * PAGE_SIZE,
-        page * PAGE_SIZE + PAGE_SIZE - 1,
+        page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1,
       );
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as CatalogoServico[], count: count ?? 0 };
@@ -123,12 +90,8 @@ function ServicosPage() {
         fator_diesel_leve: Number(editing.fator_diesel_leve ?? fatorPadrao),
         ativo: editing.ativo ?? true,
       } as never;
-
       if (editing.id) {
-        const { error } = await supabase
-          .from("catalogo_servicos")
-          .update(payload)
-          .eq("id", editing.id);
+        const { error } = await supabase.from("catalogo_servicos").update(payload).eq("id", editing.id);
         if (error) throw new Error(error.message);
         toast.success("Serviço atualizado.");
       } else {
@@ -147,10 +110,7 @@ function ServicosPage() {
 
   const inativar = useMutation({
     mutationFn: async (servico: CatalogoServico) => {
-      const { error } = await supabase
-        .from("catalogo_servicos")
-        .update({ ativo: false } as never)
-        .eq("id", servico.id);
+      const { error } = await supabase.from("catalogo_servicos").update({ ativo: false } as never).eq("id", servico.id);
       if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
@@ -163,15 +123,10 @@ function ServicosPage() {
 
   const toggleAtivo = useMutation({
     mutationFn: async (servico: CatalogoServico) => {
-      const { error } = await supabase
-        .from("catalogo_servicos")
-        .update({ ativo: !servico.ativo } as never)
-        .eq("id", servico.id);
+      const { error } = await supabase.from("catalogo_servicos").update({ ativo: !servico.ativo } as never).eq("id", servico.id);
       if (error) throw new Error(error.message);
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["catalogo_servicos"] });
-    },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["catalogo_servicos"] }); },
     onError: (error: Error) => toast.error(error.message),
   });
 
@@ -186,11 +141,7 @@ function ServicosPage() {
         description="Serviços padronizados com tempo e valor sugerido."
         breadcrumbs={[{ label: "Início", to: "/dashboard" }, { label: "Serviços" }]}
         action={
-          <Button
-            onClick={() =>
-              setEditing({ tempo_padrao: 1, fator_diesel_leve: fatorPadrao, ativo: true })
-            }
-          >
+          <Button onClick={() => setEditing({ tempo_padrao: 1, fator_diesel_leve: fatorPadrao, ativo: true })}>
             <Plus className="mr-2 size-4" /> Novo serviço
           </Button>
         }
@@ -206,22 +157,12 @@ function ServicosPage() {
             className="pl-9"
           />
         </div>
-        <Select
-          value={categoria}
-          onValueChange={(value) => {
-            setCategoria(value);
-            setPage(0);
-          }}
-        >
-          <SelectTrigger className="sm:w-56">
-            <SelectValue />
-          </SelectTrigger>
+        <Select value={categoria} onValueChange={(value) => { setCategoria(value); setPage(0); }}>
+          <SelectTrigger className="sm:w-56"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todas">Todas as categorias</SelectItem>
             {CATEGORIAS_SERVICO.map((item) => (
-              <SelectItem key={item} value={item}>
-                {titleCase(item)}
-              </SelectItem>
+              <SelectItem key={item} value={item}>{titleCase(item)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -250,7 +191,7 @@ function ServicosPage() {
                 </TableCell>
               </TableRow>
             )}
-            {query.data?.rows.length === 0 && (
+            {!query.isLoading && (query.data?.rows.length ?? 0) === 0 && (
               <TableRow>
                 <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
                   Nenhum serviço encontrado.
@@ -263,31 +204,19 @@ function ServicosPage() {
                 <TableCell className="font-medium">{servico.nome}</TableCell>
                 <TableCell>
                   {servico.categoria ? (
-                    <Badge
-                      variant="outline"
-                      className={CATEGORIA_SERVICO_CLASS[servico.categoria] ?? ""}
-                    >
+                    <Badge variant="outline" className={CATEGORIA_SERVICO_CLASS[servico.categoria] ?? ""}>
                       {titleCase(servico.categoria)}
                     </Badge>
-                  ) : (
-                    "—"
-                  )}
+                  ) : "—"}
                 </TableCell>
                 <TableCell>{servico.tempo_padrao}h</TableCell>
-                <TableCell>
-                  {servico.complexidade ? titleCase(servico.complexidade) : "—"}
-                </TableCell>
+                <TableCell>{servico.complexidade ? titleCase(servico.complexidade) : "—"}</TableCell>
                 <TableCell>{formatCurrency(servico.tempo_padrao * valorHora)}</TableCell>
                 <TableCell className="text-diesel">
-                  {formatCurrency(
-                    servico.tempo_padrao * valorHora * (servico.fator_diesel_leve || 1),
-                  )}
+                  {formatCurrency(servico.tempo_padrao * valorHora * (servico.fator_diesel_leve || 1))}
                 </TableCell>
                 <TableCell>
-                  <Switch
-                    checked={servico.ativo}
-                    onCheckedChange={() => toggleAtivo.mutate(servico)}
-                  />
+                  <Switch checked={servico.ativo} onCheckedChange={() => toggleAtivo.mutate(servico)} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Button variant="ghost" size="icon" onClick={() => setEditing(servico)}>
@@ -306,25 +235,9 @@ function ServicosPage() {
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{query.data?.count ?? 0} serviços</span>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 0}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            Anterior
-          </Button>
-          <span>
-            {page + 1} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page + 1 >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Próxima
-          </Button>
+          <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
+          <span>{page + 1} / {totalPages}</span>
+          <Button variant="outline" size="sm" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>Próxima</Button>
         </div>
       </div>
 
@@ -335,110 +248,54 @@ function ServicosPage() {
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="codigo">Código</Label>
-              <Input
-                id="codigo"
-                value={editing?.codigo ?? ""}
-                onChange={(e) => setEditing((prev) => ({ ...prev, codigo: e.target.value }))}
-              />
+              <Label>Código</Label>
+              <Input value={editing?.codigo ?? ""} onChange={(e) => setEditing((p) => ({ ...p, codigo: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="nome">Nome *</Label>
-              <Input
-                id="nome"
-                value={editing?.nome ?? ""}
-                onChange={(e) => setEditing((prev) => ({ ...prev, nome: e.target.value }))}
-              />
+              <Label>Nome *</Label>
+              <Input value={editing?.nome ?? ""} onChange={(e) => setEditing((p) => ({ ...p, nome: e.target.value }))} />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="descricao">Descrição</Label>
-              <Textarea
-                id="descricao"
-                value={editing?.descricao ?? ""}
-                onChange={(e) => setEditing((prev) => ({ ...prev, descricao: e.target.value }))}
-              />
+              <Label>Descrição</Label>
+              <Textarea value={editing?.descricao ?? ""} onChange={(e) => setEditing((p) => ({ ...p, descricao: e.target.value }))} />
             </div>
             <div className="space-y-2">
               <Label>Categoria</Label>
-              <Select
-                value={editing?.categoria ?? ""}
-                onValueChange={(value) => setEditing((prev) => ({ ...prev, categoria: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
+              <Select value={editing?.categoria ?? ""} onValueChange={(v) => setEditing((p) => ({ ...p, categoria: v }))}>
+                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {CATEGORIAS_SERVICO.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {titleCase(item)}
-                    </SelectItem>
-                  ))}
+                  {CATEGORIAS_SERVICO.map((item) => <SelectItem key={item} value={item}>{titleCase(item)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Complexidade</Label>
-              <Select
-                value={editing?.complexidade ?? ""}
-                onValueChange={(value) =>
-                  setEditing((prev) => ({
-                    ...prev,
-                    complexidade: value as CatalogoServico["complexidade"],
-                  }))
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
+              <Select value={editing?.complexidade ?? ""} onValueChange={(v) => setEditing((p) => ({ ...p, complexidade: v as CatalogoServico["complexidade"] }))}>
+                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {COMPLEXIDADES.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {titleCase(item)}
-                    </SelectItem>
-                  ))}
+                  {COMPLEXIDADES.map((item) => <SelectItem key={item} value={item}>{titleCase(item)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="tempo">Tempo padrão (h)</Label>
-              <Input
-                id="tempo"
-                type="number"
-                step="0.25"
-                min="0"
-                value={editing?.tempo_padrao ?? 0}
-                onChange={(e) =>
-                  setEditing((prev) => ({ ...prev, tempo_padrao: Number(e.target.value) }))
-                }
-              />
+              <Label>Tempo padrão (h)</Label>
+              <Input type="number" step="0.25" min="0" value={editing?.tempo_padrao ?? 0}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setEditing((p) => ({ ...p, tempo_padrao: Number(e.target.value) }))} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="fator">Fator diesel leve</Label>
-              <Input
-                id="fator"
-                type="number"
-                step="0.05"
-                min="1"
-                value={editing?.fator_diesel_leve ?? fatorPadrao}
-                onChange={(e) =>
-                  setEditing((prev) => ({ ...prev, fator_diesel_leve: Number(e.target.value) }))
-                }
-              />
+              <Label>Fator diesel leve</Label>
+              <Input type="number" step="0.05" min="1" value={editing?.fator_diesel_leve ?? fatorPadrao}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setEditing((p) => ({ ...p, fator_diesel_leve: Number(e.target.value) }))} />
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm sm:col-span-2">
-              <p className="text-muted-foreground">
-                Valor hora: <strong>{formatCurrency(valorHora)}</strong>
-              </p>
-              <p>
-                Valor base: <strong>{formatCurrency(previewBase)}</strong> · Diesel leve:{" "}
-                <strong className="text-diesel">{formatCurrency(previewDiesel)}</strong>
-              </p>
+              <p className="text-muted-foreground">Valor hora: <strong>{formatCurrency(valorHora)}</strong></p>
+              <p>Base: <strong>{formatCurrency(previewBase)}</strong> · Diesel: <strong className="text-diesel">{formatCurrency(previewDiesel)}</strong></p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>
-              Cancelar
-            </Button>
+            <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
             <Button onClick={() => void salvar()} disabled={saving}>
               {saving && <Loader2 className="mr-2 size-4 animate-spin" />} Salvar
             </Button>
