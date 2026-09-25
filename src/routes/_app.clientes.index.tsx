@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
 import type { Cliente } from "@/types/database";
 
 export const Route = createFileRoute("/_app/clientes/")({
@@ -63,8 +64,8 @@ function ClientesPage() {
 
       if (tipo !== "todos") request = request.eq("tipo_pessoa", tipo);
       if (term.trim()) {
-        const like = `%${term.trim()}%`;
-        request = request.or(`nome.ilike.${like},cpf_cnpj.ilike.${like},telefone.ilike.${like}`);
+        // FIX BUG-BUSCA-001: busca com e sem acento
+        request = request.or(searchMulti(["nome", "cpf_cnpj", "telefone", "email", "cidade"], term));
       }
 
       const { data, error, count } = await request.range(
