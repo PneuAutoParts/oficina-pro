@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search";
 
 export interface OrcamentoRow {
   id: string;
@@ -57,7 +58,8 @@ export function useOrcamentos(params: { busca: string; status: string; page: num
         .order("created_at", { ascending: false })
         .range(params.page * pageSize, params.page * pageSize + pageSize - 1);
       if (params.status !== "todos") query = query.eq("status", params.status);
-      if (params.busca.trim()) query = query.ilike("numero", `%${params.busca.trim()}%`);
+      // busca com e sem acento (BUG-BUSCA-001)
+      if (params.busca.trim()) query = query.or(searchMulti(["numero"], params.busca));
       const { data, error, count } = await query;
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as OrcamentoRow[], total: count ?? 0 };

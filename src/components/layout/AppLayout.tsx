@@ -4,7 +4,8 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useAuth } from "@/context/AuthContext";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
-import { BottomNav } from "./BottomNav";
+import { MobileNav } from "./MobileNav"; // FE-014: substitui o BottomNav (5 atalhos + safe-area iPhone)
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { NAV_ITEMS } from "./nav-items";
 
 const OS_ATRASADAS = 3;
@@ -24,10 +25,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { session, loading } = useAuth();
   const navigate = useNavigate();
+  const { config, isLoading: configLoading, error: configError } = useConfigOficina();
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login", replace: true });
   }, [loading, session, navigate]);
+
+  // INF-004: oficina sem config_oficina vai para o onboarding (só após carregar e sem erro)
+  useEffect(() => {
+    if (loading || !session || configLoading || configError) return;
+    if (!config && !pathname.startsWith("/onboarding")) navigate({ to: "/onboarding", replace: true });
+  }, [loading, session, configLoading, configError, config, pathname, navigate]);
 
   if (loading || !session) {
     return (
@@ -60,9 +68,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">{children}</main>
       </div>
 
-      <div className="contents print:hidden">
-        <BottomNav />
-      </div>
+      <MobileNav />
     </div>
   );
 }

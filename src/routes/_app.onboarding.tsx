@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/onboarding")({
@@ -38,6 +39,7 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
 
 function OnboardingPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
   const [salvando, setSalvando] = useState(false);
 
@@ -108,12 +110,16 @@ function OnboardingPage() {
         updated_at: new Date().toISOString(),
       };
 
-      if (existing?.id) {
-        await supabase.from("config_oficina").update(payload as never).eq("id", existing.id);
-      } else {
-        await supabase.from("config_oficina").insert(payload as never);
-      }
+      const { error: errSalvar } = existing?.id
+        ? await supabase.from("config_oficina").update(payload as never).eq("id", existing.id)
+        : await supabase.from("config_oficina").insert(payload as never);
+      if (errSalvar) throw new Error(errSalvar.message);
 
+      // atualiza o cache para o redirect de onboarding do AppLayout não voltar para cá
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["config_oficina"] }),
+        queryClient.invalidateQueries({ queryKey: ["precificacao"] }),
+      ]);
       toast.success("Oficina configurada com sucesso!");
       navigate({ to: "/dashboard" });
     } catch (e) {

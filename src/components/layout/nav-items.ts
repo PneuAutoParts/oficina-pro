@@ -14,6 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "🔧",
     children: [
       { label: "Kanban", to: "/os/kanban" },
+      { label: "Lista", to: "/os/lista" },
       { label: "Nova OS", to: "/os/nova" },
     ],
   },
