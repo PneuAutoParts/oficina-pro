@@ -123,6 +123,7 @@ export interface CatalogoServico {
   tempo_padrao: number;
   complexidade: Complexidade | null;
   fator_diesel_leve: number;
+  valor_venda: number | null; // FEAT-CATALOGO-001 (migration 017)
   ativo: boolean;
   created_at: Timestamp;
   updated_at: Timestamp;

@@ -90,13 +90,13 @@ export function OrcamentoForm() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("catalogo_servicos")
-        .select("id,nome,tempo_padrao,fator_diesel_leve,categoria")
+        .select("id,nome,tempo_padrao,fator_diesel_leve,categoria,valor_venda")
         .eq("ativo", true)
         .order("nome");
       if (error) throw new Error(error.message);
       return (data ?? []) as Pick<
         CatalogoServico,
-        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria"
+        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria" | "valor_venda"
       >[];
     },
   });
@@ -122,8 +122,12 @@ export function OrcamentoForm() {
     nome: string;
     tempo_padrao: number;
     fator_diesel_leve: number;
+    valor_venda?: number | null;
   }) => {
     const fator = isDiesel ? (servico.fator_diesel_leve || config?.fator_diesel_leve || 1) : 1;
+    // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade sobre o calculado
+    const valorCalculado = servico.tempo_padrao * valorHoraBase * fator;
+    const valor = servico.valor_venda != null && servico.valor_venda > 0 ? servico.valor_venda : valorCalculado;
     setLinhas((prev) => [
       ...prev,
       {
@@ -132,7 +136,7 @@ export function OrcamentoForm() {
         servico_id: servico.id,
         nome_servico: servico.nome,
         tempo_estimado: servico.tempo_padrao,
-        valor_unitario: Number((servico.tempo_padrao * valorHoraBase * fator).toFixed(2)),
+        valor_unitario: Number(valor.toFixed(2)),
         quantidade: 1,
         fator_aplicado: fator,
       },

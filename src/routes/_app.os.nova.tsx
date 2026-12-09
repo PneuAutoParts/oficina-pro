@@ -12,6 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { criarOS } from "@/hooks/useOrdens";
 import { supabase } from "@/lib/supabase";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -40,6 +41,7 @@ function NovaOSPage() {
   const [veiculoOpen, setVeiculoOpen] = useState(false);
   const [servicos, setServicos] = useState<ServicoLinha[]>([]);
   const [pecas, setPecas] = useState<PecaLinha[]>([]);
+  const { valorHoraBase } = useConfigOficina();
 
   const clientes = useQuery({
     queryKey: ["clientes-select"],
@@ -61,15 +63,18 @@ function NovaOSPage() {
   const catalogo = useQuery({
     queryKey: ["catalogo-select"],
     queryFn: async () => {
-      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve").eq("ativo", true).order("nome").limit(500);
-      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number }>;
+      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,valor_venda").eq("ativo", true).order("nome").limit(500);
+      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null }>;
     },
   });
 
-  const addServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number }) => {
+  const addServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null }) => {
     const veiculo = (veiculos.data ?? []).find((v) => v.id === veiculoId);
     const fator = veiculo?.is_diesel_leve ? s.fator_diesel_leve : 1;
-    const valor = s.tempo_padrao * 80 * fator;
+    // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade; senão tempo × valor hora × fator
+    const valor = s.valor_venda != null && s.valor_venda > 0
+      ? s.valor_venda
+      : Number((s.tempo_padrao * valorHoraBase * fator).toFixed(2));
     setServicos((prev) => [...prev, { nome_servico: s.nome, tempo_estimado: s.tempo_padrao * fator, valor_unitario: valor, quantidade: 1, subtotal: valor, fator_complexidade: fator }]);
   };
 
@@ -171,7 +176,7 @@ function NovaOSPage() {
             <Command><CommandInput placeholder="Buscar serviço..." /><CommandList>
               <CommandEmpty>Nenhum serviço.</CommandEmpty>
               <CommandGroup>{(catalogo.data ?? []).map((s) => (
-                <CommandItem key={s.id} value={s.nome} onSelect={() => addServico({ id: s.id, nome: s.nome, tempo_padrao: s.tempo_padrao, fator_diesel_leve: s.fator_diesel_leve })}>
+                <CommandItem key={s.id} value={s.nome} onSelect={() => addServico({ id: s.id, nome: s.nome, tempo_padrao: s.tempo_padrao, fator_diesel_leve: s.fator_diesel_leve, valor_venda: s.valor_venda })}>
                   {s.nome} ({s.tempo_padrao}h)
                 </CommandItem>
               ))}</CommandGroup>

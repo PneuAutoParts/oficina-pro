@@ -23,6 +23,7 @@ import {
 } from "@/hooks/useOrdens";
 import type { OSStatus, PecaEstoque } from "@/hooks/useOrdens";
 import { supabase } from "@/lib/supabase";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -395,11 +396,12 @@ function OSDetalhePage() {
   const [servicoOpen, setServicoOpen] = useState(false);
   const [novoServico, setNovoServico] = useState({ servico_id: "", nome_servico: "", tempo_estimado: 0, valor_unitario: 0, quantidade: 1 });
   const [salvandoServico, setSalvandoServico] = useState(false);
+  const { valorHoraBase } = useConfigOficina();
 
   const catalogo = useQuery({
     queryKey: ["catalogo-select"],
     queryFn: async () => {
-      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve").eq("ativo", true).order("nome").limit(500);
+      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,valor_venda").eq("ativo", true).order("nome").limit(500);
       return data ?? [];
     },
   });
@@ -489,9 +491,12 @@ function OSDetalhePage() {
     }
   };
 
-  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number }) => {
+  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda?: number | null }) => {
     const fator = os.veiculos?.is_diesel_leve ? s.fator_diesel_leve : 1;
-    const valor = s.tempo_padrao * 80 * fator;
+    // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade; senão tempo × valor hora × fator
+    const valor = s.valor_venda != null && s.valor_venda > 0
+      ? s.valor_venda
+      : Number((s.tempo_padrao * valorHoraBase * fator).toFixed(2));
     setNovoServico({ servico_id: s.id, nome_servico: s.nome, tempo_estimado: s.tempo_padrao * fator, valor_unitario: valor, quantidade: 1 });
     setServicoOpen(false);
   };

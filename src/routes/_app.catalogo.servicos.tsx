@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { supabase } from "@/lib/supabase";
 import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
 import { formatCurrency } from "@/lib/format";
+import { NumericInput } from "@/components/layout/NumericInput";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { CATEGORIAS_SERVICO, CATEGORIA_SERVICO_CLASS, COMPLEXIDADES, titleCase } from "@/lib/placa";
 import type { CatalogoServico } from "@/types/database";
@@ -88,6 +89,8 @@ function ServicosPage() {
         tempo_padrao: Number(editing.tempo_padrao ?? 0),
         complexidade: editing.complexidade ?? null,
         fator_diesel_leve: Number(editing.fator_diesel_leve ?? fatorPadrao),
+        // FEAT-CATALOGO-001: valor real cobrado (null = usa o calculado)
+        valor_venda: editing.valor_venda != null && Number(editing.valor_venda) > 0 ? Number(editing.valor_venda) : null,
         ativo: editing.ativo ?? true,
       } as never;
       if (editing.id) {
@@ -179,6 +182,7 @@ function ServicosPage() {
               <TableHead>Complexidade</TableHead>
               <TableHead>Valor base</TableHead>
               <TableHead>Valor diesel</TableHead>
+              <TableHead>Valor venda</TableHead>
               <TableHead>Ativo</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -186,14 +190,14 @@ function ServicosPage() {
           <TableBody>
             {query.isLoading && (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                   <Loader2 className="mx-auto size-5 animate-spin" />
                 </TableCell>
               </TableRow>
             )}
             {!query.isLoading && (query.data?.rows.length ?? 0) === 0 && (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                   Nenhum serviço encontrado.
                 </TableCell>
               </TableRow>
@@ -214,6 +218,9 @@ function ServicosPage() {
                 <TableCell>{formatCurrency(servico.tempo_padrao * valorHora)}</TableCell>
                 <TableCell className="text-diesel">
                   {formatCurrency(servico.tempo_padrao * valorHora * (servico.fator_diesel_leve || 1))}
+                </TableCell>
+                <TableCell className="font-medium">
+                  {servico.valor_venda != null && servico.valor_venda > 0 ? formatCurrency(servico.valor_venda) : "—"}
                 </TableCell>
                 <TableCell>
                   <Switch checked={servico.ativo} onCheckedChange={() => toggleAtivo.mutate(servico)} />
@@ -288,6 +295,13 @@ function ServicosPage() {
               <Input type="number" step="0.05" min="1" value={editing?.fator_diesel_leve ?? fatorPadrao}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setEditing((p) => ({ ...p, fator_diesel_leve: Number(e.target.value) }))} />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Valor de venda (valor real cobrado)</Label>
+              <NumericInput step="0.01" min="0" placeholder="Deixe vazio para usar o valor calculado"
+                value={editing?.valor_venda ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, valor_venda: e.target.value === "" ? null : Number(e.target.value) }))} />
+              <p className="text-xs text-muted-foreground">Se preenchido, é usado no orçamento e na OS no lugar de tempo × valor hora × fator.</p>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm sm:col-span-2">
               <p className="text-muted-foreground">Valor hora: <strong>{formatCurrency(valorHora)}</strong></p>
