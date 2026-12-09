@@ -10,7 +10,8 @@ export type StatusOS =
   | "concluida"
   | "faturada"
   | "cancelada";
-export type StatusOrcamento = "rascunho" | "enviado" | "aprovado" | "recusado" | "expirado";
+// Valores aceitos pela constraint orcamentos_status_check
+export type StatusOrcamento = "rascunho" | "enviado" | "aprovado" | "reprovado" | "expirado" | "convertido";
 export type StatusConta = "pendente" | "pago" | "atrasado" | "cancelado";
 export type TipoMovimentacao = "entrada" | "saida";
 export type UserRole = "admin" | "gestor" | "mecanico" | "atendente";

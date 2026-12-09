@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, Loader2, MessageCircle, Printer } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRightLeft, Loader2, MessageCircle, Package, Plus, Printer, Trash2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -17,9 +17,41 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { converterEmOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
+
+// FEAT-ORC-002: status em que o orçamento não pode mais ser editado
+const STATUS_BLOQUEADOS = ["aprovado", "convertido"];
+
+// FEAT-ORC-002: recalcula os totais a partir dos itens gravados (mesma regra do OrcamentoForm)
+async function recalcularTotaisOrcamento(orcamentoId: string, desconto: number) {
+  const { data, error } = await supabase
+    .from("orcamento_itens")
+    .select("tipo,valor_unitario,quantidade,tempo_estimado")
+    .eq("orcamento_id", orcamentoId);
+  if (error) throw new Error(error.message);
+  const itens = (data ?? []) as unknown as Array<{ tipo: string | null; valor_unitario: number; quantidade: number; tempo_estimado: number }>;
+  const soma = (tipo: string) => itens
+    .filter((i) => (i.tipo ?? "servico") === tipo)
+    .reduce((acc, i) => acc + Number(i.valor_unitario) * Number(i.quantidade ?? 1), 0);
+  const mao = Number(soma("servico").toFixed(2));
+  const pecas = Number(soma("peca").toFixed(2));
+  const tempo = itens.reduce((acc, i) => acc + Number(i.tempo_estimado ?? 0) * Number(i.quantidade ?? 1), 0);
+  const { error: errUpd } = await supabase
+    .from("orcamentos")
+    .update({
+      total_mao_obra: mao,
+      total_pecas: pecas,
+      total_geral: Number(Math.max(0, mao + pecas - desconto).toFixed(2)),
+      tempo_total_estimado: Number(tempo.toFixed(2)),
+    } as never)
+    .eq("id", orcamentoId);
+  if (errUpd) throw new Error(errUpd.message);
+}
 
 export const Route = createFileRoute("/_app/orcamentos/$id")({
   head: () => ({
@@ -41,6 +73,38 @@ function OrcamentoDetalhe() {
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useOrcamento(id);
   const [acao, setAcao] = useState<string | null>(null);
+  const [openServico, setOpenServico] = useState(false);
+  const [openPeca, setOpenPeca] = useState(false);
+  const { config, valorHoraBase } = useConfigOficina();
+  const editavel = Boolean(data) && !STATUS_BLOQUEADOS.includes(data?.orcamento.status ?? "");
+
+  // FEAT-ORC-002: catálogos só são carregados quando o orçamento pode ser editado
+  const catalogoServicos = useQuery({
+    queryKey: ["catalogo_servicos", "select-orc-edit"],
+    enabled: editavel,
+    queryFn: async () => {
+      const { data: rows, error: err } = await supabase
+        .from("catalogo_servicos")
+        .select("id,nome,tempo_padrao,fator_diesel_leve,valor_venda,categoria")
+        .eq("ativo", true)
+        .order("nome");
+      if (err) throw new Error(err.message);
+      return (rows ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null; categoria: string | null }>;
+    },
+  });
+  const catalogoPecas = useQuery({
+    queryKey: ["pecas", "select-orc-edit"],
+    enabled: editavel,
+    queryFn: async () => {
+      const { data: rows, error: err } = await supabase
+        .from("pecas")
+        .select("id,nome,codigo,valor_venda")
+        .eq("ativo", true)
+        .order("nome");
+      if (err) throw new Error(err.message);
+      return (rows ?? []) as unknown as Array<{ id: string; nome: string; codigo: string | null; valor_venda: number }>;
+    },
+  });
 
   if (isLoading) return <LoadingSkeleton cards={3} />;
   if (error || !data) {
@@ -66,6 +130,66 @@ function OrcamentoDetalhe() {
       toast.success("Status atualizado.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao atualizar status.");
+    } finally {
+      setAcao(null);
+    }
+  };
+
+  // FEAT-ORC-002: adiciona um item e recalcula os totais
+  const adicionarItem = async (item: { tipo: "servico" | "peca"; servico_id: string | null; nome: string; tempo: number; valor: number; fator: number }) => {
+    setAcao("item");
+    try {
+      const proximaOrdem = itens.reduce((max, i) => Math.max(max, i.ordem ?? 0), -1) + 1;
+      const { error: errIns } = await supabase.from("orcamento_itens").insert({
+        orcamento_id: id,
+        tipo: item.tipo,
+        servico_id: item.servico_id,
+        nome_servico: item.nome,
+        tempo_estimado: item.tempo,
+        valor_unitario: Number(item.valor.toFixed(2)),
+        quantidade: 1,
+        subtotal: Number(item.valor.toFixed(2)),
+        fator_aplicado: item.fator,
+        ordem: proximaOrdem,
+      } as never);
+      if (errIns) throw new Error(errIns.message);
+      await recalcularTotaisOrcamento(id, Number(orcamento.desconto ?? 0));
+      await queryClient.invalidateQueries({ queryKey: ["orcamento", id] });
+      await queryClient.invalidateQueries({ queryKey: ["orcamentos"] });
+      toast.success("Item adicionado.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao adicionar item.");
+    } finally {
+      setAcao(null);
+    }
+  };
+
+  const adicionarServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null }) => {
+    const isDiesel = Boolean(orcamento.veiculos?.is_diesel_leve);
+    const fator = isDiesel ? (s.fator_diesel_leve || config?.fator_diesel_leve || 1) : 1;
+    // valor_venda do catálogo tem prioridade (FEAT-CATALOGO-001)
+    const valor = s.valor_venda != null && s.valor_venda > 0 ? s.valor_venda : s.tempo_padrao * valorHoraBase * fator;
+    setOpenServico(false);
+    void adicionarItem({ tipo: "servico", servico_id: s.id, nome: s.nome, tempo: s.tempo_padrao, valor, fator });
+  };
+
+  const adicionarPeca = (p: { id: string; nome: string; valor_venda: number }) => {
+    setOpenPeca(false);
+    void adicionarItem({ tipo: "peca", servico_id: null, nome: p.nome, tempo: 0, valor: Number(p.valor_venda ?? 0), fator: 1 });
+  };
+
+  // FEAT-ORC-002: remove a linha do orçamento (linha de rascunho, sem coluna ativo) e recalcula
+  const removerItem = async (itemId: string) => {
+    setAcao(`remover-${itemId}`);
+    try {
+      const { error: errDel } = await supabase.from("orcamento_itens").delete().eq("id", itemId).eq("orcamento_id", id);
+      if (errDel) throw new Error(errDel.message);
+      await recalcularTotaisOrcamento(id, Number(orcamento.desconto ?? 0));
+      await queryClient.invalidateQueries({ queryKey: ["orcamento", id] });
+      await queryClient.invalidateQueries({ queryKey: ["orcamentos"] });
+      toast.success("Item removido.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao remover item.");
     } finally {
       setAcao(null);
     }
@@ -119,12 +243,12 @@ function OrcamentoDetalhe() {
             Marcar como enviado
           </Button>
         )}
-        {orcamento.status !== "recusado" && orcamento.status !== "aprovado" && (
+        {orcamento.status !== "reprovado" && !STATUS_BLOQUEADOS.includes(orcamento.status) && (
           <Button
             variant="outline"
             size="sm"
             disabled={acao !== null}
-            onClick={() => void mudarStatus("recusado")}
+            onClick={() => void mudarStatus("reprovado")}
           >
             Recusar
           </Button>
@@ -168,8 +292,66 @@ function OrcamentoDetalhe() {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Itens</CardTitle>
+          {editavel ? (
+            <div className="flex gap-2 print:hidden">
+              <Popover open={openServico} onOpenChange={setOpenServico}>
+                <PopoverTrigger asChild>
+                  <Button size="sm" variant="outline" disabled={acao !== null}>
+                    <Wrench className="mr-1 size-4" /> <Plus className="size-3" /> Serviço
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0" align="end">
+                  <Command>
+                    <CommandInput placeholder="Buscar serviço..." />
+                    <CommandList>
+                      <CommandEmpty>Nenhum serviço encontrado.</CommandEmpty>
+                      <CommandGroup>
+                        {(catalogoServicos.data ?? []).map((s) => (
+                          <CommandItem key={s.id} value={`${s.nome} ${s.categoria ?? ""}`} onSelect={() => adicionarServico(s)}>
+                            <div>
+                              <p className="text-sm">{s.nome}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {s.tempo_padrao}h padrão{s.valor_venda ? ` · ${formatCurrency(s.valor_venda)}` : ""}
+                              </p>
+                            </div>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              <Popover open={openPeca} onOpenChange={setOpenPeca}>
+                <PopoverTrigger asChild>
+                  <Button size="sm" variant="outline" disabled={acao !== null}>
+                    <Package className="mr-1 size-4" /> <Plus className="size-3" /> Peça
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0" align="end">
+                  <Command>
+                    <CommandInput placeholder="Buscar peça..." />
+                    <CommandList>
+                      <CommandEmpty>Nenhuma peça encontrada.</CommandEmpty>
+                      <CommandGroup>
+                        {(catalogoPecas.data ?? []).map((p) => (
+                          <CommandItem key={p.id} value={`${p.nome} ${p.codigo ?? ""}`} onSelect={() => adicionarPeca(p)}>
+                            <div>
+                              <p className="text-sm">{p.nome}</p>
+                              <p className="text-xs text-muted-foreground">{p.codigo ?? ""} · {formatCurrency(p.valor_venda ?? 0)}</p>
+                            </div>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </div>
+          ) : (
+            <span className="text-xs text-muted-foreground print:hidden">Orçamento {orcamento.status}: itens bloqueados para edição.</span>
+          )}
         </CardHeader>
         <CardContent className="overflow-x-auto p-0 sm:p-0">
           <Table>
@@ -180,12 +362,13 @@ function OrcamentoDetalhe() {
                 <TableHead>Qtd</TableHead>
                 <TableHead>Unitário</TableHead>
                 <TableHead>Subtotal</TableHead>
+                {editavel && <TableHead className="w-10 print:hidden" />}
               </TableRow>
             </TableHeader>
             <TableBody>
               {itens.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={editavel ? 6 : 5} className="py-8 text-center text-sm text-muted-foreground">
                     Nenhum item neste orçamento.
                   </TableCell>
                 </TableRow>
@@ -197,6 +380,13 @@ function OrcamentoDetalhe() {
                     <TableCell>{item.quantidade}</TableCell>
                     <TableCell>{formatCurrency(item.valor_unitario ?? 0)}</TableCell>
                     <TableCell>{formatCurrency(item.subtotal ?? 0)}</TableCell>
+                    {editavel && (
+                      <TableCell className="print:hidden">
+                        <Button variant="ghost" size="icon" disabled={acao !== null} onClick={() => void removerItem(item.id)} aria-label="Remover item">
+                          {acao === `remover-${item.id}` ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4 text-destructive" />}
+                        </Button>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))
               )}

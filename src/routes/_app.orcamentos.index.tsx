@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_app/orcamentos/")({
   component: OrcamentosPage,
 });
 
-const STATUS = ["todos", "rascunho", "enviado", "aprovado", "recusado", "expirado"];
+const STATUS = ["todos", "rascunho", "enviado", "aprovado", "reprovado", "expirado"];
 
 function OrcamentosPage() {
   const [busca, setBusca] = useState("");

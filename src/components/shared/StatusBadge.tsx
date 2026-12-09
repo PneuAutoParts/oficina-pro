@@ -19,8 +19,9 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
   rascunho: { label: "Rascunho", className: "bg-secondary text-secondary-foreground" },
   enviado: { label: "Enviado", className: "bg-primary/15 text-primary border-primary/30" },
   aprovado: { label: "Aprovado", className: "bg-leve/15 text-leve border-leve/30" },
-  recusado: {
-    label: "Recusado",
+  convertido: { label: "Convertido", className: "bg-leve/15 text-leve border-leve/30" },
+  reprovado: {
+    label: "Reprovado",
     className: "bg-destructive/15 text-destructive border-destructive/30",
   },
   expirado: { label: "Expirado", className: "bg-diesel/15 text-diesel border-diesel/30" },

@@ -22,6 +22,7 @@ export interface OrcamentoRow {
 export interface OrcamentoItemRow {
   id: string;
   orcamento_id: string;
+  tipo: "servico" | "peca" | null;
   servico_id: string | null;
   nome_servico: string;
   tempo_estimado: number;
