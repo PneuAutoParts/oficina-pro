@@ -21,6 +21,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { converterEmOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
+import type { OrcamentoItemRow, OrcamentoRow } from "@/hooks/useOrcamentos";
+import type { ConfigOficina } from "@/types/database";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -215,7 +217,10 @@ function OrcamentoDetalhe() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+    {/* FEAT-ORC-003: layout exclusivo de impressão/PDF */}
+    <ImpressaoOrcamento orcamento={orcamento} itens={itens} oficina={config} />
+    <div className="space-y-6 print:hidden">
       <PageHeader
         title={`Orçamento ${orcamento.numero}`}
         description={`Criado em ${formatDate(orcamento.created_at)}`}
@@ -445,6 +450,121 @@ function OrcamentoDetalhe() {
           )}
         </CardContent>
       </Card>
+    </div>
+    </>
+  );
+}
+
+// FEAT-ORC-003: folha de impressão do orçamento (só aparece no window.print / salvar como PDF)
+function ImpressaoOrcamento({
+  orcamento,
+  itens,
+  oficina,
+}: {
+  orcamento: OrcamentoRow;
+  itens: OrcamentoItemRow[];
+  oficina: ConfigOficina | null;
+}) {
+  const servicos = itens.filter((i) => i.tipo !== "peca");
+  const pecas = itens.filter((i) => i.tipo === "peca");
+  const contato = [oficina?.telefone, oficina?.email].filter(Boolean).join(" · ");
+  const veiculo = [orcamento.veiculos?.marca, orcamento.veiculos?.modelo].filter(Boolean).join(" ");
+
+  const tabela = (titulo: string, linhas: OrcamentoItemRow[]) =>
+    linhas.length === 0 ? null : (
+      <div className="mb-4 break-inside-avoid">
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">{titulo}</p>
+        <table className="w-full border-collapse text-[12px]">
+          <thead>
+            <tr className="border-b border-neutral-400 text-left">
+              <th className="py-1 pr-2 font-semibold">Descrição</th>
+              <th className="w-12 py-1 pr-2 text-right font-semibold">Qtd</th>
+              <th className="w-24 py-1 pr-2 text-right font-semibold">Unitário</th>
+              <th className="w-24 py-1 text-right font-semibold">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((item) => (
+              <tr key={item.id} className="border-b border-neutral-200">
+                <td className="py-1 pr-2">{item.nome_servico}</td>
+                <td className="py-1 pr-2 text-right">{item.quantidade}</td>
+                <td className="py-1 pr-2 text-right">{formatCurrency(item.valor_unitario ?? 0)}</td>
+                <td className="py-1 text-right">{formatCurrency(item.subtotal ?? 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+
+  return (
+    <div className="hidden bg-white font-sans text-black print:block">
+      <header className="mb-4 flex items-start justify-between gap-4 border-b-2 border-neutral-800 pb-3">
+        <div className="flex items-start gap-3">
+          {oficina?.logo_url && (
+            <img src={oficina.logo_url} alt="" className="h-14 w-auto object-contain" />
+          )}
+          <div className="text-[11px] leading-snug">
+            <p className="text-base font-bold">{oficina?.nome_oficina ?? "Oficina"}</p>
+            {oficina?.cnpj && <p>CNPJ: {oficina.cnpj}</p>}
+            {oficina?.endereco && <p>{oficina.endereco}</p>}
+            {contato && <p>{contato}</p>}
+          </div>
+        </div>
+        <div className="text-right text-[11px] leading-snug">
+          <p className="text-lg font-bold">ORÇAMENTO</p>
+          <p className="font-semibold">Nº {orcamento.numero}</p>
+          <p>Emissão: {formatDate(orcamento.created_at)}</p>
+          {orcamento.data_validade && <p>Válido até: {formatDate(orcamento.data_validade)}</p>}
+        </div>
+      </header>
+
+      <section className="mb-4 grid grid-cols-2 gap-4 text-[12px]">
+        <div className="rounded border border-neutral-300 p-2">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">Cliente</p>
+          <p className="font-semibold">{orcamento.clientes?.nome ?? "—"}</p>
+          {orcamento.clientes?.cpf_cnpj && <p>CPF/CNPJ: {orcamento.clientes.cpf_cnpj}</p>}
+          {orcamento.clientes?.telefone && <p>Telefone: {orcamento.clientes.telefone}</p>}
+        </div>
+        <div className="rounded border border-neutral-300 p-2">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">Veículo</p>
+          <p className="font-semibold">{orcamento.veiculos?.placa ?? "—"}</p>
+          {veiculo && <p>{veiculo}</p>}
+          {orcamento.veiculos?.is_diesel_leve && <p>Linha diesel leve</p>}
+        </div>
+      </section>
+
+      {tabela("Serviços (mão de obra)", servicos)}
+      {tabela("Peças", pecas)}
+
+      <section className="mb-4 ml-auto w-64 break-inside-avoid text-[12px]">
+        <div className="flex justify-between py-0.5"><span>Mão de obra</span><span>{formatCurrency(orcamento.total_mao_obra ?? 0)}</span></div>
+        <div className="flex justify-between py-0.5"><span>Peças</span><span>{formatCurrency(orcamento.total_pecas ?? 0)}</span></div>
+        {Number(orcamento.desconto ?? 0) > 0 && (
+          <div className="flex justify-between py-0.5"><span>Desconto</span><span>-{formatCurrency(orcamento.desconto ?? 0)}</span></div>
+        )}
+        <div className="mt-1 flex justify-between border-t-2 border-neutral-800 pt-1 text-sm font-bold">
+          <span>TOTAL</span><span>{formatCurrency(orcamento.total_geral ?? 0)}</span>
+        </div>
+      </section>
+
+      {orcamento.observacoes && (
+        <section className="mb-4 break-inside-avoid text-[12px]">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">Observações</p>
+          <p className="whitespace-pre-line">{orcamento.observacoes}</p>
+        </section>
+      )}
+
+      <section className="mt-10 grid grid-cols-2 gap-10 break-inside-avoid text-center text-[11px]">
+        <div className="border-t border-neutral-600 pt-1">Assinatura do cliente (aprovação)</div>
+        <div className="border-t border-neutral-600 pt-1">{oficina?.nome_oficina ?? "Responsável"}</div>
+      </section>
+
+      {orcamento.data_validade && (
+        <p className="mt-6 text-center text-[10px] text-neutral-500">
+          Orçamento válido até {formatDate(orcamento.data_validade)}.
+        </p>
+      )}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export interface OrcamentoRow {
   observacoes: string | null;
   data_validade: string | null;
   created_at: string;
-  clientes?: { id: string; nome: string; telefone: string | null } | null;
+  clientes?: { id: string; nome: string; telefone: string | null; cpf_cnpj: string | null } | null;
   veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean } | null;
 }
 
@@ -34,7 +34,7 @@ export interface OrcamentoItemRow {
 }
 
 const SELECT =
-  "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
+  "*, clientes(id,nome,telefone,cpf_cnpj), veiculos(id,placa,marca,modelo,is_diesel_leve)";
 
 export async function proximoNumero(tabela: "orcamentos" | "ordens_servico", prefixo: string) {
   const ano = new Date().getFullYear();

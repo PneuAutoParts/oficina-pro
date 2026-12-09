@@ -38,8 +38,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <div className="hidden lg:block">
+    <div className="flex min-h-screen bg-background print:block print:min-h-0 print:bg-white">
+      <div className="hidden lg:block print:hidden">
         <AppSidebar />
       </div>
 
@@ -50,15 +50,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader
-          title={resolveTitle(pathname)}
-          osAtrasadas={OS_ATRASADAS}
-          onOpenSidebar={() => setMobileOpen(true)}
-        />
-        <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6">{children}</main>
+        <div className="contents print:hidden">
+          <AppHeader
+            title={resolveTitle(pathname)}
+            osAtrasadas={OS_ATRASADAS}
+            onOpenSidebar={() => setMobileOpen(true)}
+          />
+        </div>
+        <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">{children}</main>
       </div>
 
-      <BottomNav />
+      <div className="contents print:hidden">
+        <BottomNav />
+      </div>
     </div>
   );
 }
