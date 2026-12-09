@@ -36,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Contas a receber", to: "/financeiro/contas-receber" },
       { label: "Contas a pagar", to: "/financeiro/contas-pagar" },
+      { label: "Entrada de notas", to: "/financeiro/entrada-notas" },
       { label: "Caixa", to: "/financeiro/caixa" },
       { label: "Notas fiscais", to: "/financeiro/notas-fiscais" },
       { label: "DRE", to: "/financeiro/dre" },

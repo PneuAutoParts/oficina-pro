@@ -27,6 +27,7 @@ import { Route as AppFinanceiroCaixaRouteImport } from './routes/_app.financeiro
 import { Route as AppFinanceiroContasPagarRouteImport } from './routes/_app.financeiro.contas-pagar'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/_app.financeiro.contas-receber'
 import { Route as AppFinanceiroDreRouteImport } from './routes/_app.financeiro.dre'
+import { Route as AppFinanceiroEntradaNotasRouteImport } from './routes/_app.financeiro.entrada-notas'
 import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.financeiro.notas-fiscais'
 import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
 import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
@@ -140,6 +141,12 @@ const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
   path: '/financeiro/dre',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroEntradaNotasRoute =
+  AppFinanceiroEntradaNotasRouteImport.update({
+    id: '/financeiro/entrada-notas',
+    path: '/financeiro/entrada-notas',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppFinanceiroNotasFiscaisRoute =
   AppFinanceiroNotasFiscaisRouteImport.update({
     id: '/financeiro/notas-fiscais',
@@ -260,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -299,6 +307,7 @@ export interface FileRoutesByTo {
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -340,6 +349,7 @@ export interface FileRoutesById {
   '/_app/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/_app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/_app/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/_app/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/_app/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -381,6 +391,7 @@ export interface FileRouteTypes {
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/dre'
+    | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/dre'
+    | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
@@ -460,6 +472,7 @@ export interface FileRouteTypes {
     | '/_app/financeiro/contas-pagar'
     | '/_app/financeiro/contas-receber'
     | '/_app/financeiro/dre'
+    | '/_app/financeiro/entrada-notas'
     | '/_app/financeiro/notas-fiscais'
     | '/_app/orcamentos/$id'
     | '/_app/orcamentos/novo'
@@ -615,6 +628,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro/dre'
       fullPath: '/financeiro/dre'
       preLoaderRoute: typeof AppFinanceiroDreRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/entrada-notas': {
+      id: '/_app/financeiro/entrada-notas'
+      path: '/financeiro/entrada-notas'
+      fullPath: '/financeiro/entrada-notas'
+      preLoaderRoute: typeof AppFinanceiroEntradaNotasRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/financeiro/notas-fiscais': {
@@ -775,6 +795,7 @@ interface AppRouteChildren {
   AppFinanceiroContasPagarRoute: typeof AppFinanceiroContasPagarRoute
   AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
   AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
+  AppFinanceiroEntradaNotasRoute: typeof AppFinanceiroEntradaNotasRoute
   AppFinanceiroNotasFiscaisRoute: typeof AppFinanceiroNotasFiscaisRoute
   AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
   AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
@@ -813,6 +834,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroContasPagarRoute: AppFinanceiroContasPagarRoute,
   AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
   AppFinanceiroDreRoute: AppFinanceiroDreRoute,
+  AppFinanceiroEntradaNotasRoute: AppFinanceiroEntradaNotasRoute,
   AppFinanceiroNotasFiscaisRoute: AppFinanceiroNotasFiscaisRoute,
   AppOrcamentosIdRoute: AppOrcamentosIdRoute,
   AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,
