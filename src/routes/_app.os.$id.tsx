@@ -574,7 +574,9 @@ function OSDetalhePage() {
         <CardContent className="divide-y divide-border">
           {servicos.length === 0 && <p className="text-sm text-muted-foreground py-4">Nenhum serviço adicionado.</p>}
           {servicos.map((s) => {
-            const temOutroAtivo = !!(servicoAtivoId && servicoAtivoId !== s.id);
+            // FEAT-OS-001: considera também o serviço já em execução no banco (ex.: OS criada com execução iniciada)
+            const ativoId = servicoAtivoId ?? servicos.find((x) => x.status === "em_execucao")?.id ?? null;
+            const temOutroAtivo = !!(ativoId && ativoId !== s.id);
             const podeRemover = podeEditar && s.status === "pendente";
             return (
               <div key={s.id} className="py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

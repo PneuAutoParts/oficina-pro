@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { converterEmOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { supabase } from "@/lib/supabase";
@@ -75,6 +76,7 @@ function OrcamentoDetalhe() {
   const [acao, setAcao] = useState<string | null>(null);
   const [openServico, setOpenServico] = useState(false);
   const [openPeca, setOpenPeca] = useState(false);
+  const [confirmarConversao, setConfirmarConversao] = useState(false);
   const { config, valorHoraBase } = useConfigOficina();
   const editavel = Boolean(data) && !STATUS_BLOQUEADOS.includes(data?.orcamento.status ?? "");
 
@@ -195,13 +197,15 @@ function OrcamentoDetalhe() {
     }
   };
 
-  const converter = async () => {
+  // FEAT-OS-001: pergunta se a execução já começa ao converter
+  const converter = async (iniciarExecucao: boolean) => {
+    setConfirmarConversao(false);
     setAcao("converter");
     try {
-      const osId = await converterEmOS(id);
+      const osId = await converterEmOS(id, { iniciarExecucao });
       await queryClient.invalidateQueries({ queryKey: ["orcamento", id] });
       await queryClient.invalidateQueries({ queryKey: ["orcamentos"] });
-      toast.success("Ordem de serviço criada.");
+      toast.success(iniciarExecucao ? "OS criada e execução iniciada." : "Ordem de serviço criada.");
       await navigate({ to: "/os/$id", params: { id: osId } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao converter em OS.");
@@ -228,8 +232,8 @@ function OrcamentoDetalhe() {
         <Button variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-1 size-4" /> Imprimir
         </Button>
-        {orcamento.status !== "aprovado" && (
-          <Button size="sm" disabled={acao !== null} onClick={() => void converter()}>
+        {!STATUS_BLOQUEADOS.includes(orcamento.status) && (
+          <Button size="sm" disabled={acao !== null} onClick={() => setConfirmarConversao(true)}>
             {acao === "converter" ? (
               <Loader2 className="mr-1 size-4 animate-spin" />
             ) : (
@@ -254,6 +258,21 @@ function OrcamentoDetalhe() {
           </Button>
         )}
       </div>
+
+      <Dialog open={confirmarConversao} onOpenChange={setConfirmarConversao}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Converter em OS</DialogTitle>
+            <DialogDescription>
+              Iniciar a execução agora? A OS fica "Em execução" e o timer do primeiro serviço começa a contar.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => void converter(false)}>Só converter</Button>
+            <Button onClick={() => void converter(true)}>Converter e iniciar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
