@@ -1,0 +1,2387 @@
+// GERADO a partir do banco de produção (Supabase mdltfalemremexylbizc) via Supabase MCP.
+// Não editar à mão: regenerar após cada migration (generate_typescript_types).
+// Não confundir com src/integrations/supabase/types.ts (gerado pelo Lovable para outro banco).
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.15"
+  }
+  public: {
+    Tables: {
+      catalogo_servicos: {
+        Row: {
+          ativo: boolean | null
+          categoria: string
+          codigo: string
+          complexidade: string | null
+          created_at: string | null
+          descricao: string | null
+          fator_diesel_leve: number | null
+          filial_id: string | null
+          id: string
+          nome: string
+          tempo_padrao: number
+          updated_at: string | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          categoria: string
+          codigo: string
+          complexidade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          fator_diesel_leve?: number | null
+          filial_id?: string | null
+          id?: string
+          nome: string
+          tempo_padrao: number
+          updated_at?: string | null
+          valor_venda?: number | null
+        }
+        Update: {
+          ativo?: boolean | null
+          categoria?: string
+          codigo?: string
+          complexidade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          fator_diesel_leve?: number | null
+          filial_id?: string | null
+          id?: string
+          nome?: string
+          tempo_padrao?: number
+          updated_at?: string | null
+          valor_venda?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_servicos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          ativo: boolean | null
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
+          complemento: string | null
+          cpf_cnpj: string | null
+          created_at: string | null
+          email: string | null
+          endereco: string | null
+          filial_id: string | null
+          id: string
+          nome: string
+          numero: string | null
+          observacoes: string | null
+          telefone: string
+          telefone2: string | null
+          tipo_pessoa: string | null
+          uf: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          created_at?: string | null
+          email?: string | null
+          endereco?: string | null
+          filial_id?: string | null
+          id?: string
+          nome: string
+          numero?: string | null
+          observacoes?: string | null
+          telefone: string
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          created_at?: string | null
+          email?: string | null
+          endereco?: string | null
+          filial_id?: string | null
+          id?: string
+          nome?: string
+          numero?: string | null
+          observacoes?: string | null
+          telefone?: string
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      config_oficina: {
+        Row: {
+          absenteismo_percentual: number | null
+          aliquota_iss: number | null
+          beneficios_por_func: number | null
+          cnpj: string | null
+          condicoes_pagamento: Json | null
+          cpf_cnpj_obrigatorio: boolean | null
+          created_at: string | null
+          custos_fixos: Json | null
+          custos_variaveis: Json | null
+          dias_uteis: number | null
+          eficiencia_percentual: number | null
+          email: string | null
+          encargos_percentual: number | null
+          endereco: string | null
+          fator_diesel_leve: number | null
+          fator_injecao_diesel: number | null
+          fator_linha_leve: number | null
+          filial_id: string | null
+          horas_dia: number | null
+          id: string
+          limite_reaprovacao_percentual: number | null
+          logo_url: string | null
+          margem_lucro: number | null
+          municipio: string | null
+          nome_oficina: string | null
+          num_mecanicos: number | null
+          salario_medio: number | null
+          telefone: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          absenteismo_percentual?: number | null
+          aliquota_iss?: number | null
+          beneficios_por_func?: number | null
+          cnpj?: string | null
+          condicoes_pagamento?: Json | null
+          cpf_cnpj_obrigatorio?: boolean | null
+          created_at?: string | null
+          custos_fixos?: Json | null
+          custos_variaveis?: Json | null
+          dias_uteis?: number | null
+          eficiencia_percentual?: number | null
+          email?: string | null
+          encargos_percentual?: number | null
+          endereco?: string | null
+          fator_diesel_leve?: number | null
+          fator_injecao_diesel?: number | null
+          fator_linha_leve?: number | null
+          filial_id?: string | null
+          horas_dia?: number | null
+          id?: string
+          limite_reaprovacao_percentual?: number | null
+          logo_url?: string | null
+          margem_lucro?: number | null
+          municipio?: string | null
+          nome_oficina?: string | null
+          num_mecanicos?: number | null
+          salario_medio?: number | null
+          telefone?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          absenteismo_percentual?: number | null
+          aliquota_iss?: number | null
+          beneficios_por_func?: number | null
+          cnpj?: string | null
+          condicoes_pagamento?: Json | null
+          cpf_cnpj_obrigatorio?: boolean | null
+          created_at?: string | null
+          custos_fixos?: Json | null
+          custos_variaveis?: Json | null
+          dias_uteis?: number | null
+          eficiencia_percentual?: number | null
+          email?: string | null
+          encargos_percentual?: number | null
+          endereco?: string | null
+          fator_diesel_leve?: number | null
+          fator_injecao_diesel?: number | null
+          fator_linha_leve?: number | null
+          filial_id?: string | null
+          horas_dia?: number | null
+          id?: string
+          limite_reaprovacao_percentual?: number | null
+          logo_url?: string | null
+          margem_lucro?: number | null
+          municipio?: string | null
+          nome_oficina?: string | null
+          num_mecanicos?: number | null
+          salario_medio?: number | null
+          telefone?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "config_oficina_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contas_pagar: {
+        Row: {
+          categoria: string
+          comprovante_url: string | null
+          conta_pai_id: string | null
+          created_at: string | null
+          created_by: string | null
+          data_emissao: string | null
+          data_pagamento: string | null
+          data_vencimento: string
+          descricao: string
+          favorecido: string
+          filial_id: string | null
+          forma_pagamento: string | null
+          id: string
+          nota_fiscal_url: string | null
+          numero_documento: string
+          observacoes: string | null
+          periodicidade: string | null
+          recorrente: boolean | null
+          status: string | null
+          updated_at: string | null
+          valor_desconto: number | null
+          valor_juros: number | null
+          valor_multa: number | null
+          valor_original: number
+          valor_pago: number | null
+          valor_saldo: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria: string
+          comprovante_url?: string | null
+          conta_pai_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_emissao?: string | null
+          data_pagamento?: string | null
+          data_vencimento: string
+          descricao: string
+          favorecido: string
+          filial_id?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          nota_fiscal_url?: string | null
+          numero_documento: string
+          observacoes?: string | null
+          periodicidade?: string | null
+          recorrente?: boolean | null
+          status?: string | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_juros?: number | null
+          valor_multa?: number | null
+          valor_original: number
+          valor_pago?: number | null
+          valor_saldo?: never
+        }
+        Update: {
+          categoria?: string
+          comprovante_url?: string | null
+          conta_pai_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_emissao?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string
+          descricao?: string
+          favorecido?: string
+          filial_id?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          nota_fiscal_url?: string | null
+          numero_documento?: string
+          observacoes?: string | null
+          periodicidade?: string | null
+          recorrente?: boolean | null
+          status?: string | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_juros?: number | null
+          valor_multa?: number | null
+          valor_original?: number
+          valor_pago?: number | null
+          valor_saldo?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_pagar_conta_pai_id_fkey"
+            columns: ["conta_pai_id"]
+            isOneToOne: false
+            referencedRelation: "contas_pagar"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contas_receber: {
+        Row: {
+          cliente_id: string
+          complemento_id: string | null
+          comprovante_url: string | null
+          created_at: string | null
+          created_by: string | null
+          data_emissao: string | null
+          data_pagamento: string | null
+          data_vencimento: string
+          descricao: string
+          filial_id: string | null
+          forma_pagamento: string | null
+          id: string
+          numero_documento: string
+          numero_parcela: number | null
+          observacoes: string | null
+          os_id: string | null
+          parcela_pai_id: string | null
+          status: string | null
+          total_parcelas: number | null
+          updated_at: string | null
+          valor_desconto: number | null
+          valor_juros: number | null
+          valor_multa: number | null
+          valor_original: number
+          valor_pago: number | null
+          valor_saldo: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          complemento_id?: string | null
+          comprovante_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_emissao?: string | null
+          data_pagamento?: string | null
+          data_vencimento: string
+          descricao: string
+          filial_id?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          numero_documento: string
+          numero_parcela?: number | null
+          observacoes?: string | null
+          os_id?: string | null
+          parcela_pai_id?: string | null
+          status?: string | null
+          total_parcelas?: number | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_juros?: number | null
+          valor_multa?: number | null
+          valor_original: number
+          valor_pago?: number | null
+          valor_saldo?: never
+        }
+        Update: {
+          cliente_id?: string
+          complemento_id?: string | null
+          comprovante_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_emissao?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string
+          descricao?: string
+          filial_id?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          numero_documento?: string
+          numero_parcela?: number | null
+          observacoes?: string | null
+          os_id?: string | null
+          parcela_pai_id?: string | null
+          status?: string | null
+          total_parcelas?: number | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_juros?: number | null
+          valor_multa?: number | null
+          valor_original?: number
+          valor_pago?: number | null
+          valor_saldo?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_receber_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_complemento_id_fkey"
+            columns: ["complemento_id"]
+            isOneToOne: false
+            referencedRelation: "os_complementos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_parcela_pai_id_fkey"
+            columns: ["parcela_pai_id"]
+            isOneToOne: false
+            referencedRelation: "contas_receber"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      empresas: {
+        Row: {
+          ativo: boolean | null
+          cnpj: string | null
+          created_at: string | null
+          id: string
+          nome: string
+          plano: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          cnpj?: string | null
+          created_at?: string | null
+          id?: string
+          nome: string
+          plano?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          cnpj?: string | null
+          created_at?: string | null
+          id?: string
+          nome?: string
+          plano?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      entrada_notas: {
+        Row: {
+          ativo: boolean
+          conta_pagar_id: string | null
+          created_at: string
+          created_by: string | null
+          data_emissao: string | null
+          data_vencimento: string | null
+          filial_id: string | null
+          fornecedor: string
+          id: string
+          itens: NonNullable<Json>
+          numero_nf: string
+          observacoes: string | null
+          status: string
+          updated_at: string
+          valor_total: number
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          conta_pagar_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_emissao?: string | null
+          data_vencimento?: string | null
+          filial_id?: string | null
+          fornecedor: string
+          id?: string
+          itens?: NonNullable<Json>
+          numero_nf: string
+          observacoes?: string | null
+          status?: string
+          updated_at?: string
+          valor_total?: number
+        }
+        Update: {
+          ativo?: boolean
+          conta_pagar_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_emissao?: string | null
+          data_vencimento?: string | null
+          filial_id?: string | null
+          fornecedor?: string
+          id?: string
+          itens?: NonNullable<Json>
+          numero_nf?: string
+          observacoes?: string | null
+          status?: string
+          updated_at?: string
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entrada_notas_conta_pagar_id_fkey"
+            columns: ["conta_pagar_id"]
+            isOneToOne: false
+            referencedRelation: "contas_pagar"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entrada_notas_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fechamento_caixa: {
+        Row: {
+          created_at: string | null
+          data_fechado: string | null
+          data_fechamento: string
+          diferenca_caixa: number | null
+          entradas_os: number | null
+          entradas_outros: number | null
+          fechado_por: string | null
+          filial_id: string | null
+          id: string
+          observacoes: string | null
+          saidas_despesas: number | null
+          saidas_fornecedores: number | null
+          saidas_impostos: number | null
+          saidas_salarios: number | null
+          saldo_anterior: number | null
+          saldo_final: number | null
+          saldo_fisico_informado: number | null
+          status: string | null
+          tipo: string
+          total_entradas: number | null
+          total_saidas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          data_fechado?: string | null
+          data_fechamento: string
+          diferenca_caixa?: never
+          entradas_os?: number | null
+          entradas_outros?: number | null
+          fechado_por?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          saidas_despesas?: number | null
+          saidas_fornecedores?: number | null
+          saidas_impostos?: number | null
+          saidas_salarios?: number | null
+          saldo_anterior?: number | null
+          saldo_final?: never
+          saldo_fisico_informado?: number | null
+          status?: string | null
+          tipo: string
+          total_entradas?: number | null
+          total_saidas?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          data_fechado?: string | null
+          data_fechamento?: string
+          diferenca_caixa?: never
+          entradas_os?: number | null
+          entradas_outros?: number | null
+          fechado_por?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          saidas_despesas?: number | null
+          saidas_fornecedores?: number | null
+          saidas_impostos?: number | null
+          saidas_salarios?: number | null
+          saldo_anterior?: number | null
+          saldo_final?: never
+          saldo_fisico_informado?: number | null
+          status?: string | null
+          tipo?: string
+          total_entradas?: number | null
+          total_saidas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fechamento_caixa_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      filiais: {
+        Row: {
+          ativo: boolean | null
+          cidade: string | null
+          cnpj: string | null
+          created_at: string | null
+          empresa_id: string
+          endereco: string | null
+          id: string
+          mecanico_ve_valores: boolean | null
+          nome: string
+          telefone: string | null
+          uf: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          cidade?: string | null
+          cnpj?: string | null
+          created_at?: string | null
+          empresa_id: string
+          endereco?: string | null
+          id?: string
+          mecanico_ve_valores?: boolean | null
+          nome: string
+          telefone?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          cidade?: string | null
+          cnpj?: string | null
+          created_at?: string | null
+          empresa_id?: string
+          endereco?: string | null
+          id?: string
+          mecanico_ve_valores?: boolean | null
+          nome?: string
+          telefone?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "filiais_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      movimentacoes_caixa: {
+        Row: {
+          categoria: string
+          comprovante_url: string | null
+          conta_pagar_id: string | null
+          conta_receber_id: string | null
+          created_at: string | null
+          created_by: string | null
+          data_movimentacao: string | null
+          descricao: string
+          destino: string | null
+          filial_id: string | null
+          id: string
+          observacoes: string | null
+          origem: string
+          os_id: string | null
+          tipo: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          categoria: string
+          comprovante_url?: string | null
+          conta_pagar_id?: string | null
+          conta_receber_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_movimentacao?: string | null
+          descricao: string
+          destino?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          origem: string
+          os_id?: string | null
+          tipo: string
+          valor: number
+        }
+        Update: {
+          categoria?: string
+          comprovante_url?: string | null
+          conta_pagar_id?: string | null
+          conta_receber_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_movimentacao?: string | null
+          descricao?: string
+          destino?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          origem?: string
+          os_id?: string | null
+          tipo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movimentacoes_caixa_conta_pagar_id_fkey"
+            columns: ["conta_pagar_id"]
+            isOneToOne: false
+            referencedRelation: "contas_pagar"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_caixa_conta_receber_id_fkey"
+            columns: ["conta_receber_id"]
+            isOneToOne: false
+            referencedRelation: "contas_receber"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_caixa_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_caixa_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_caixa_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notas_fiscais: {
+        Row: {
+          aliquota_iss: number | null
+          base_calculo_iss: number | null
+          cliente_cpf_cnpj: string
+          cliente_email: string | null
+          cliente_endereco: string | null
+          cliente_id: string
+          cliente_nome: string
+          codigo_verificacao: string | null
+          complemento_id: string | null
+          created_at: string | null
+          created_by: string | null
+          data_cancelamento: string | null
+          data_competencia: string | null
+          data_emissao: string | null
+          filial_id: string | null
+          id: string
+          link_nfe: string | null
+          motivo_cancelamento: string | null
+          motivo_erro: string | null
+          numero_nfe: string | null
+          observacoes: string | null
+          os_id: string | null
+          pdf_url: string | null
+          protocolo: string | null
+          serie: string | null
+          status: string | null
+          updated_at: string | null
+          valor_desconto: number | null
+          valor_iss: number | null
+          valor_outras_deducoes: number | null
+          valor_pecas: number | null
+          valor_servicos: number
+          valor_total_nfe: number
+          xml_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aliquota_iss?: number | null
+          base_calculo_iss?: number | null
+          cliente_cpf_cnpj: string
+          cliente_email?: string | null
+          cliente_endereco?: string | null
+          cliente_id: string
+          cliente_nome: string
+          codigo_verificacao?: string | null
+          complemento_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_cancelamento?: string | null
+          data_competencia?: string | null
+          data_emissao?: string | null
+          filial_id?: string | null
+          id?: string
+          link_nfe?: string | null
+          motivo_cancelamento?: string | null
+          motivo_erro?: string | null
+          numero_nfe?: string | null
+          observacoes?: string | null
+          os_id?: string | null
+          pdf_url?: string | null
+          protocolo?: string | null
+          serie?: string | null
+          status?: string | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_iss?: number | null
+          valor_outras_deducoes?: number | null
+          valor_pecas?: number | null
+          valor_servicos?: number
+          valor_total_nfe: number
+          xml_url?: string | null
+        }
+        Update: {
+          aliquota_iss?: number | null
+          base_calculo_iss?: number | null
+          cliente_cpf_cnpj?: string
+          cliente_email?: string | null
+          cliente_endereco?: string | null
+          cliente_id?: string
+          cliente_nome?: string
+          codigo_verificacao?: string | null
+          complemento_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_cancelamento?: string | null
+          data_competencia?: string | null
+          data_emissao?: string | null
+          filial_id?: string | null
+          id?: string
+          link_nfe?: string | null
+          motivo_cancelamento?: string | null
+          motivo_erro?: string | null
+          numero_nfe?: string | null
+          observacoes?: string | null
+          os_id?: string | null
+          pdf_url?: string | null
+          protocolo?: string | null
+          serie?: string | null
+          status?: string | null
+          updated_at?: string | null
+          valor_desconto?: number | null
+          valor_iss?: number | null
+          valor_outras_deducoes?: number | null
+          valor_pecas?: number | null
+          valor_servicos?: number
+          valor_total_nfe?: number
+          xml_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notas_fiscais_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_fiscais_complemento_id_fkey"
+            columns: ["complemento_id"]
+            isOneToOne: false
+            referencedRelation: "os_complementos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_fiscais_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_fiscais_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_fiscais_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orcamento_itens: {
+        Row: {
+          codigo_peca: string | null
+          created_at: string | null
+          desconto_item: number | null
+          fator_aplicado: number | null
+          id: string
+          nome_servico: string
+          orcamento_id: string
+          ordem: number | null
+          peca_id: string | null
+          quantidade: number | null
+          servico_id: string | null
+          subtotal: number
+          tempo_estimado: number
+          tipo: string | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_peca?: string | null
+          created_at?: string | null
+          desconto_item?: number | null
+          fator_aplicado?: number | null
+          id?: string
+          nome_servico: string
+          orcamento_id: string
+          ordem?: number | null
+          peca_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          subtotal: number
+          tempo_estimado: number
+          tipo?: string | null
+          valor_unitario: number
+        }
+        Update: {
+          codigo_peca?: string | null
+          created_at?: string | null
+          desconto_item?: number | null
+          fator_aplicado?: number | null
+          id?: string
+          nome_servico?: string
+          orcamento_id?: string
+          ordem?: number | null
+          peca_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          subtotal?: number
+          tempo_estimado?: number
+          tipo?: string | null
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamento_itens_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orcamentos: {
+        Row: {
+          aprovado_em: string | null
+          cliente_id: string | null
+          condicao_pagamento: string | null
+          convertido_em: string | null
+          created_at: string | null
+          created_by: string | null
+          data_validade: string | null
+          desconto: number | null
+          enviado_em: string | null
+          filial_id: string | null
+          id: string
+          numero: string
+          observacoes: string | null
+          observacoes_internas: string | null
+          status: string | null
+          tempo_total_estimado: number | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_pecas: number | null
+          updated_at: string | null
+          validade_dias: number | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_em?: string | null
+          cliente_id?: string | null
+          condicao_pagamento?: string | null
+          convertido_em?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_validade?: string | null
+          desconto?: number | null
+          enviado_em?: string | null
+          filial_id?: string | null
+          id?: string
+          numero: string
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          validade_dias?: number | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          aprovado_em?: string | null
+          cliente_id?: string | null
+          condicao_pagamento?: string | null
+          convertido_em?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_validade?: string | null
+          desconto?: number | null
+          enviado_em?: string | null
+          filial_id?: string | null
+          id?: string
+          numero?: string
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          validade_dias?: number | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ordens_servico: {
+        Row: {
+          cliente_id: string | null
+          created_at: string | null
+          created_by: string | null
+          data_abertura: string | null
+          data_conclusao: string | null
+          data_faturamento: string | null
+          data_prevista: string | null
+          desconto: number | null
+          filial_id: string | null
+          id: string
+          km_entrada: number | null
+          km_saida: number | null
+          mecanico_id: string | null
+          numero: string
+          observacoes: string | null
+          observacoes_internas: string | null
+          orcamento_id: string | null
+          prioridade: string | null
+          status: string | null
+          tempo_total_estimado: number | null
+          tempo_total_real: number | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_pecas: number | null
+          updated_at: string | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          data_prevista?: string | null
+          desconto?: number | null
+          filial_id?: string | null
+          id?: string
+          km_entrada?: number | null
+          km_saida?: number | null
+          mecanico_id?: string | null
+          numero: string
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          orcamento_id?: string | null
+          prioridade?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          tempo_total_real?: number | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          data_prevista?: string | null
+          desconto?: number | null
+          filial_id?: string | null
+          id?: string
+          km_entrada?: number | null
+          km_saida?: number | null
+          mecanico_id?: string | null
+          numero?: string
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          orcamento_id?: string | null
+          prioridade?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          tempo_total_real?: number | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ordens_servico_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_aprovacoes_acrescimo: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          aprovado_por_id: string | null
+          created_at: string | null
+          enviado_email: boolean | null
+          enviado_whatsapp: boolean | null
+          expira_em: string | null
+          filial_id: string | null
+          id: string
+          itens_acrescimo: Json | null
+          motivo_reprovacao: string | null
+          os_id: string
+          percentual_acrescimo: number
+          resposta_cliente: string | null
+          status: string | null
+          valor_novo: number
+          valor_original: number
+          whatsapp_enviado_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aprovado_por_id?: string | null
+          created_at?: string | null
+          enviado_email?: boolean | null
+          enviado_whatsapp?: boolean | null
+          expira_em?: string | null
+          filial_id?: string | null
+          id?: string
+          itens_acrescimo?: Json | null
+          motivo_reprovacao?: string | null
+          os_id: string
+          percentual_acrescimo: number
+          resposta_cliente?: string | null
+          status?: string | null
+          valor_novo: number
+          valor_original: number
+          whatsapp_enviado_em?: string | null
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aprovado_por_id?: string | null
+          created_at?: string | null
+          enviado_email?: boolean | null
+          enviado_whatsapp?: boolean | null
+          expira_em?: string | null
+          filial_id?: string | null
+          id?: string
+          itens_acrescimo?: Json | null
+          motivo_reprovacao?: string | null
+          os_id?: string
+          percentual_acrescimo?: number
+          resposta_cliente?: string | null
+          status?: string | null
+          valor_novo?: number
+          valor_original?: number
+          whatsapp_enviado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_aprovacoes_acrescimo_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_aprovacoes_acrescimo_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_aprovacoes_acrescimo_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_complemento_pecas: {
+        Row: {
+          complemento_id: string
+          created_at: string | null
+          id: string
+          nome_peca: string
+          peca_id: string | null
+          quantidade: number | null
+          subtotal: number
+          valor_custo: number | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          complemento_id: string
+          created_at?: string | null
+          id?: string
+          nome_peca: string
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal: number
+          valor_custo?: number | null
+          valor_unitario: number
+        }
+        Update: {
+          complemento_id?: string
+          created_at?: string | null
+          id?: string
+          nome_peca?: string
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal?: number
+          valor_custo?: number | null
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_complemento_pecas_complemento_id_fkey"
+            columns: ["complemento_id"]
+            isOneToOne: false
+            referencedRelation: "os_complementos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_complemento_pecas_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_complemento_servicos: {
+        Row: {
+          complemento_id: string
+          created_at: string | null
+          id: string
+          nome_servico: string
+          quantidade: number | null
+          servico_id: string | null
+          status: string | null
+          subtotal: number
+          tempo_acumulado_segundos: number | null
+          tempo_estimado: number
+          tempo_real: number | null
+          timer_iniciado_em: string | null
+          timer_pausado_em: string | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          complemento_id: string
+          created_at?: string | null
+          id?: string
+          nome_servico: string
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal: number
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado: number
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          valor_unitario: number
+        }
+        Update: {
+          complemento_id?: string
+          created_at?: string | null
+          id?: string
+          nome_servico?: string
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal?: number
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado?: number
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_complemento_servicos_complemento_id_fkey"
+            columns: ["complemento_id"]
+            isOneToOne: false
+            referencedRelation: "os_complementos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_complemento_servicos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_complementos: {
+        Row: {
+          aprovado_por_cliente: boolean | null
+          created_at: string | null
+          created_by: string | null
+          data_aprovacao_cliente: string | null
+          data_conclusao: string | null
+          data_faturamento: string | null
+          faturado_junto: boolean | null
+          filial_id: string | null
+          id: string
+          mecanico_id: string | null
+          motivo: string
+          numero_complemento: string
+          os_original_id: string
+          requer_aprovacao_cliente: boolean | null
+          status: string | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_pecas: number | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_por_cliente?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          data_aprovacao_cliente?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          faturado_junto?: boolean | null
+          filial_id?: string | null
+          id?: string
+          mecanico_id?: string | null
+          motivo: string
+          numero_complemento: string
+          os_original_id: string
+          requer_aprovacao_cliente?: boolean | null
+          status?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          aprovado_por_cliente?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          data_aprovacao_cliente?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          faturado_junto?: boolean | null
+          filial_id?: string | null
+          id?: string
+          mecanico_id?: string | null
+          motivo?: string
+          numero_complemento?: string
+          os_original_id?: string
+          requer_aprovacao_cliente?: boolean | null
+          status?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_complementos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_complementos_os_original_id_fkey"
+            columns: ["os_original_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_complementos_os_original_id_fkey"
+            columns: ["os_original_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_historico_alteracoes: {
+        Row: {
+          created_at: string | null
+          dados_anterior: Json | null
+          dados_novo: Json | null
+          descricao: string
+          diferenca_valor: number | null
+          filial_id: string | null
+          id: string
+          motivo_alteracao: string | null
+          os_id: string
+          status_os_na_alteracao: string
+          tipo_alteracao: string
+          usuario_id: string | null
+          usuario_nome: string
+          usuario_role: string | null
+          valor_anterior: number | null
+          valor_novo: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          dados_anterior?: Json | null
+          dados_novo?: Json | null
+          descricao: string
+          diferenca_valor?: never
+          filial_id?: string | null
+          id?: string
+          motivo_alteracao?: string | null
+          os_id: string
+          status_os_na_alteracao: string
+          tipo_alteracao: string
+          usuario_id?: string | null
+          usuario_nome: string
+          usuario_role?: string | null
+          valor_anterior?: number | null
+          valor_novo?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          dados_anterior?: Json | null
+          dados_novo?: Json | null
+          descricao?: string
+          diferenca_valor?: never
+          filial_id?: string | null
+          id?: string
+          motivo_alteracao?: string | null
+          os_id?: string
+          status_os_na_alteracao?: string
+          tipo_alteracao?: string
+          usuario_id?: string | null
+          usuario_nome?: string
+          usuario_role?: string | null
+          valor_anterior?: number | null
+          valor_novo?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_historico_alteracoes_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_historico_alteracoes_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_historico_alteracoes_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_pecas: {
+        Row: {
+          avulso: boolean
+          created_at: string | null
+          filial_id: string | null
+          id: string
+          nome_peca: string
+          os_id: string
+          peca_id: string | null
+          quantidade: number | null
+          subtotal: number
+          valor_custo: number | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          avulso?: boolean
+          created_at?: string | null
+          filial_id?: string | null
+          id?: string
+          nome_peca: string
+          os_id: string
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal: number
+          valor_custo?: number | null
+          valor_unitario: number
+        }
+        Update: {
+          avulso?: boolean
+          created_at?: string | null
+          filial_id?: string | null
+          id?: string
+          nome_peca?: string
+          os_id?: string
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal?: number
+          valor_custo?: number | null
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_pecas_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_pecas_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_pecas_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_pecas_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_servicos: {
+        Row: {
+          created_at: string | null
+          fator_complexidade: number | null
+          filial_id: string | null
+          id: string
+          mecanico_timer_id: string | null
+          motivo_pausa: string | null
+          nome_servico: string
+          ordem: number | null
+          os_id: string
+          quantidade: number | null
+          servico_id: string | null
+          status: string | null
+          subtotal: number
+          tempo_acumulado_segundos: number | null
+          tempo_estimado: number
+          tempo_real: number | null
+          timer_iniciado_em: string | null
+          timer_pausado_em: string | null
+          updated_at: string | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          fator_complexidade?: number | null
+          filial_id?: string | null
+          id?: string
+          mecanico_timer_id?: string | null
+          motivo_pausa?: string | null
+          nome_servico: string
+          ordem?: number | null
+          os_id: string
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal: number
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado: number
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          updated_at?: string | null
+          valor_unitario: number
+        }
+        Update: {
+          created_at?: string | null
+          fator_complexidade?: number | null
+          filial_id?: string | null
+          id?: string
+          mecanico_timer_id?: string | null
+          motivo_pausa?: string | null
+          nome_servico?: string
+          ordem?: number | null
+          os_id?: string
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal?: number
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado?: number
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          updated_at?: string | null
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_servicos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_servicos_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_servicos_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_servicos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pecas: {
+        Row: {
+          aplicacoes: string | null
+          ativo: boolean | null
+          categoria: string | null
+          codigo: string
+          codigo_barras: string | null
+          codigo_importacao: string | null
+          codigo_similaridade: string | null
+          created_at: string | null
+          descricao: string | null
+          filial_id: string | null
+          fornecedor: string | null
+          id: string
+          informacao_complementar: string | null
+          localizacao: string | null
+          markup_percentual: number | null
+          ncm: string | null
+          nome: string
+          quantidade_estoque: number | null
+          quantidade_minima: number | null
+          referencia_fabricante: string | null
+          unidade: string | null
+          updated_at: string | null
+          valor_custo: number | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo: string
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome: string
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Update: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo?: string
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome?: string
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pecas_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usuario_perfis: {
+        Row: {
+          ativo: boolean | null
+          created_at: string | null
+          empresa_id: string
+          filiais_permitidas: string[] | null
+          filial_id: string | null
+          id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string | null
+          empresa_id: string
+          filiais_permitidas?: string[] | null
+          filial_id?: string | null
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string | null
+          empresa_id?: string
+          filiais_permitidas?: string[] | null
+          filial_id?: string | null
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuario_perfis_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usuario_perfis_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      veiculos: {
+        Row: {
+          ano: number | null
+          ano_modelo: number | null
+          ativo: boolean | null
+          categoria: string
+          chassi: string | null
+          cliente_id: string | null
+          combustivel: string
+          cor: string | null
+          created_at: string | null
+          dados_api: Json | null
+          filial_id: string | null
+          id: string
+          is_diesel_leve: boolean | null
+          marca: string
+          modelo: string
+          observacoes: string | null
+          placa: string
+          quilometragem: number | null
+          renavam: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ano?: number | null
+          ano_modelo?: number | null
+          ativo?: boolean | null
+          categoria: string
+          chassi?: string | null
+          cliente_id?: string | null
+          combustivel: string
+          cor?: string | null
+          created_at?: string | null
+          dados_api?: Json | null
+          filial_id?: string | null
+          id?: string
+          is_diesel_leve?: boolean | null
+          marca: string
+          modelo: string
+          observacoes?: string | null
+          placa: string
+          quilometragem?: number | null
+          renavam?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ano?: number | null
+          ano_modelo?: number | null
+          ativo?: boolean | null
+          categoria?: string
+          chassi?: string | null
+          cliente_id?: string | null
+          combustivel?: string
+          cor?: string | null
+          created_at?: string | null
+          dados_api?: Json | null
+          filial_id?: string | null
+          id?: string
+          is_diesel_leve?: boolean | null
+          marca?: string
+          modelo?: string
+          observacoes?: string | null
+          placa?: string
+          quilometragem?: number | null
+          renavam?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "veiculos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "veiculos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      alertas_vencimento: {
+        Row: {
+          cliente_nome: string | null
+          data_vencimento: string | null
+          dias_atraso: number | null
+          id: string | null
+          numero_documento: string | null
+          situacao: string | null
+          tipo: string | null
+          valor_saldo: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      os_completa: {
+        Row: {
+          cliente_id: string | null
+          created_at: string | null
+          data_abertura: string | null
+          data_conclusao: string | null
+          data_faturamento: string | null
+          data_prevista: string | null
+          id: string | null
+          mecanico_id: string | null
+          numero: string | null
+          prioridade: string | null
+          status: string | null
+          tempo_total_estimado: number | null
+          tempo_total_real: number | null
+          valor_complementos: number | null
+          valor_original: number | null
+          valor_total_real: number | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "ordens_servico_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posicao_financeira: {
+        Row: {
+          qtd_titulos_pagar: number | null
+          qtd_titulos_receber: number | null
+          saldo_caixa_atual: number | null
+          total_a_pagar: number | null
+          total_a_receber: number | null
+          total_atrasado_pagar: number | null
+          total_atrasado_receber: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+    }
+    Functions: {
+      calcular_custo_hora_tecnica: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          custo_fixo_total: number
+          custo_hora: number
+          custo_pessoal_total: number
+          custo_variavel_total: number
+          horas_produtivas: number
+          valor_diesel_leve: number
+          valor_injecao_diesel: number
+          valor_linha_leve: number
+          valor_venda_base: number
+        }[]
+      }
+      calcular_tempo_real_segundos: {
+        Args: { p_servico_id: string }
+        Returns: number
+      }
+      calcular_total_os: {
+        Args: { p_os_id: string }
+        Returns: {
+          tempo_estimado: number
+          tempo_real: number
+          total_geral: number
+          total_mao_obra: number
+          total_pecas: number
+        }[]
+      }
+      converter_orcamento_em_os: {
+        Args: {
+          p_iniciar?: boolean
+          p_numero: string
+          p_orcamento_id: string
+          p_pecas?: Json
+        }
+        Returns: string
+      }
+      gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
+      gerar_codigo_servico: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      gerar_dre: {
+        Args: { p_data_fim: string; p_data_inicio: string }
+        Returns: {
+          custo_mao_obra: number
+          custo_pecas: number
+          deducoes: number
+          despesas_operacionais: number
+          lucro_bruto: number
+          lucro_liquido: number
+          margem_bruta: number
+          margem_liquida: number
+          receita_bruta: number
+          receita_liquida: number
+        }[]
+      }
+      gerar_numero_complemento: {
+        Args: { p_numero_os: string }
+        Returns: string
+      }
+      gerar_numero_conta_pagar: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      gerar_numero_conta_receber: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      gerar_numero_orcamento: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      gerar_numero_os: { Args: Record<PropertyKey, never>; Returns: string }
+      get_dashboard_kpis: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          custo_hora_tecnica: number
+          eficiencia_produtiva: number
+          faturamento_mes: number
+          faturamento_mes_anterior: number
+          os_atrasadas: number
+          os_em_aberto: number
+          qtd_os_mes: number
+          ticket_medio: number
+        }[]
+      }
+      get_filiais_permitidas: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      get_grafico_diesel_leve: {
+        Args: { p_fim?: string; p_inicio?: string }
+        Returns: {
+          cor: string
+          qtd: number
+          tipo: string
+          valor: number
+        }[]
+      }
+      get_top_servicos: {
+        Args: { p_fim?: string; p_inicio?: string; p_limite?: number }
+        Returns: {
+          categoria: string
+          nome_servico: string
+          qtd_execucoes: number
+          tempo_medio: number
+          total_valor: number
+        }[]
+      }
+      get_user_empresa: { Args: Record<PropertyKey, never>; Returns: string }
+      get_user_filial: { Args: Record<PropertyKey, never>; Returns: string }
+      get_user_role: { Args: Record<PropertyKey, never>; Returns: string }
+      listar_usuarios_empresa: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ativo: boolean
+          criado_em: string
+          email: string
+          filial_id: string
+          filial_nome: string
+          perfil_id: string
+          role: string
+          ultimo_acesso: string
+          user_id: string
+        }[]
+      }
+      normalize_search: { Args: { txt: string }; Returns: string }
+      registrar_alteracao_os: {
+        Args: {
+          p_dados_anterior?: Json
+          p_dados_novo?: Json
+          p_descricao: string
+          p_motivo?: string
+          p_os_id: string
+          p_tipo_alteracao: string
+          p_usuario_id: string
+          p_usuario_nome: string
+          p_usuario_role: string
+          p_valor_anterior?: number
+          p_valor_novo?: number
+        }
+        Returns: undefined
+      }
+      unaccent: { Args: { "": string }; Returns: string }
+      verificar_reaprovacao: {
+        Args: { p_os_id: string; p_valor_novo: number }
+        Returns: {
+          limite_configurado: number
+          percentual_acrescimo: number
+          precisa_reaprovacao: boolean
+          valor_original: number
+        }[]
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

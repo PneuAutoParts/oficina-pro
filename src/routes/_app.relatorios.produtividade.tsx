@@ -22,8 +22,8 @@ const pct = (v: number) => `${v.toFixed(0)}%`;
 function getPeriodos() {
   const hoje = new Date();
   return {
-    inicioMes: new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().split("T")[0],
-    hoje: hoje.toISOString().split("T")[0],
+    inicioMes: new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10),
+    hoje: hoje.toISOString().slice(0, 10),
   };
 }
 
@@ -37,11 +37,11 @@ function RelatorioProdutividadePage() {
     setPeriodo(p);
     const hoje = new Date();
     if (p === "mes_atual") {
-      setDataInicio(new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().split("T")[0]);
-      setDataFim(hoje.toISOString().split("T")[0]);
+      setDataInicio(new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10));
+      setDataFim(hoje.toISOString().slice(0, 10));
     } else if (p === "mes_anterior") {
-      setDataInicio(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().split("T")[0]);
-      setDataFim(new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().split("T")[0]);
+      setDataInicio(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().slice(0, 10));
+      setDataFim(new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().slice(0, 10));
     }
   }
 

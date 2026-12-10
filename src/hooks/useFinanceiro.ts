@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search"; // BUG-BUSCA-001: faltava o import (erro ao buscar)
 import { toast } from "sonner";
 
 // ─── TIPOS ────────────────────────────────────────────────────────────────────
@@ -232,7 +233,8 @@ export function useContasPagar(params: {
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (params.status && params.status !== "todos") q = q.eq("status", params.status);
       if (params.categoria && params.categoria !== "todos") q = q.eq("categoria", params.categoria);
-      q = q.or(searchMulti(["descricao", "favorecido"], params.busca));
+      // só filtra quando há busca (antes filtrava sempre, inclusive com texto vazio)
+      if (params.busca?.trim()) q = q.or(searchMulti(["descricao", "favorecido"], params.busca));
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as ContaPagar[], total: count ?? 0 };
@@ -328,7 +330,7 @@ export function useBaixarPagar() {
           categoria: params.categoria, favorecido: params.favorecido,
           valor_original: params.valorOriginal, valor_pago: 0, valor_desconto: 0,
           valor_juros: 0, valor_multa: 0,
-          data_vencimento: proxVenc.toISOString().split("T")[0],
+          data_vencimento: proxVenc.toISOString().slice(0, 10),
           status: "pendente", recorrente: true, periodicidade: params.periodicidade,
         } as never);
         toast.info("Próxima parcela gerada automaticamente.");
@@ -434,9 +436,9 @@ export function useDRE(dataInicio: string, dataFim: string) {
 // ─── KPIs DASHBOARD ───────────────────────────────────────────────────────────
 
 export function useKPIsFinanceiros(mes: string) {
-  const [ano, m] = mes.split("-");
+  const [ano = "", m = ""] = mes.split("-");
   const inicio = `${mes}-01`;
-  const fim = new Date(parseInt(ano), parseInt(m), 0).toISOString().split("T")[0];
+  const fim = new Date(parseInt(ano), parseInt(m), 0).toISOString().slice(0, 10);
 
   return useQuery({
     queryKey: ["kpis-financeiros", mes],
@@ -449,7 +451,7 @@ export function useKPIsFinanceiros(mes: string) {
         .lte("data_faturamento", fim + "T23:59:59");
 
       const os = osData ?? [];
-      const faturamento = os.reduce((s, r) => s + r.total_geral, 0);
+      const faturamento = os.reduce((s, r) => s + Number(r.total_geral ?? 0), 0);
       const ticketMedio = os.length > 0 ? faturamento / os.length : 0;
       const qtdOS = os.length;
       

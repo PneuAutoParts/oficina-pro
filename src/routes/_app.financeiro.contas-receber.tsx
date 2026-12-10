@@ -54,7 +54,7 @@ function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => vo
   const baixar = useBaixarReceber();
   const [valorPago, setValorPago] = useState(conta.valor_saldo ?? conta.valor_original);
   const [forma, setForma] = useState<FormaPagamento>("pix");
-  const [dataPag, setDataPag] = useState(new Date().toISOString().split("T")[0]);
+  const [dataPag, setDataPag] = useState(new Date().toISOString().slice(0, 10));
   const [obs, setObs] = useState("");
 
   const handleConfirmar = async () => {
@@ -64,7 +64,7 @@ function ModalBaixa({ conta, onClose }: { conta: ContaReceber; onClose: () => vo
       valorPago,
       formaPagamento: forma,
       dataPagamento: dataPag,
-      observacoes: obs || undefined,
+      ...(obs ? { observacoes: obs } : {}),
       valorOriginal: conta.valor_original,
     });
     onClose();

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
+import type { Database } from "@/types/supabase.gen";
 
 // Banco próprio do projeto (não o banco gerenciado pela plataforma).
 const FALLBACK_URL = "https://mdltfalemremexylbizc.supabase.co";

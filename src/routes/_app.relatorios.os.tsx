@@ -31,28 +31,41 @@ const fmtHoras = (h: number | null) => h ? `${h.toFixed(1)}h` : "—";
 
 function getPeriodos() {
   const hoje = new Date();
-  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().split("T")[0];
-  const mesPassadoInicio = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().split("T")[0];
-  const mesPassadoFim = new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().split("T")[0];
-  const ultimos7 = new Date(hoje.getTime() - 7 * 86400000).toISOString().split("T")[0];
-  const ultimos30 = new Date(hoje.getTime() - 30 * 86400000).toISOString().split("T")[0];
-  const hoje_ = hoje.toISOString().split("T")[0];
+  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
+  const mesPassadoInicio = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().slice(0, 10);
+  const mesPassadoFim = new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().slice(0, 10);
+  const ultimos7 = new Date(hoje.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  const ultimos30 = new Date(hoje.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+  const hoje_ = hoje.toISOString().slice(0, 10);
   return { inicioMes, mesPassadoInicio, mesPassadoFim, ultimos7, ultimos30, hoje: hoje_ };
 }
 
-function exportarCSV(rows: Record<string, unknown>[]) {
+// Linha do relatório (consulta abaixo, com clientes e veículos embutidos)
+interface LinhaOS {
+  id: string;
+  numero: string;
+  data_abertura: string | null;
+  status: string | null;
+  tempo_total_estimado: number | null;
+  tempo_total_real: number | null;
+  total_geral: number | null;
+  clientes: { nome: string } | null;
+  veiculos: { placa: string; marca: string; modelo: string; is_diesel_leve: boolean | null } | null;
+}
+
+function exportarCSV(rows: LinhaOS[]) {
   if (!rows.length) return;
   const headers = ["Número", "Data Abertura", "Cliente", "Placa", "Veículo", "Tipo", "Status", "Tempo Est.", "Tempo Real", "Total"];
   const lines = rows.map((r) => [
-    r.numero, fmtData(r.data_abertura as string),
-    (r as Record<string, Record<string, string>>).clientes?.nome ?? "",
-    (r as Record<string, Record<string, string>>).veiculos?.placa ?? "",
-    `${(r as Record<string, Record<string, string>>).veiculos?.marca ?? ""} ${(r as Record<string, Record<string, string>>).veiculos?.modelo ?? ""}`.trim(),
-    (r as Record<string, Record<string, boolean>>).veiculos?.is_diesel_leve ? "Diesel Leve" : "Linha Leve",
-    STATUS_LABEL[r.status as string] ?? r.status,
-    fmtHoras(r.tempo_total_estimado as number),
-    fmtHoras(r.tempo_total_real as number),
-    moeda(r.total_geral as number),
+    r.numero, fmtData(r.data_abertura),
+    r.clientes?.nome ?? "",
+    r.veiculos?.placa ?? "",
+    `${r.veiculos?.marca ?? ""} ${r.veiculos?.modelo ?? ""}`.trim(),
+    r.veiculos?.is_diesel_leve ? "Diesel Leve" : "Linha Leve",
+    STATUS_LABEL[r.status ?? ""] ?? r.status,
+    fmtHoras(r.tempo_total_estimado),
+    fmtHoras(r.tempo_total_real),
+    moeda(r.total_geral),
   ].join(";"));
   const csv = [headers.join(";"), ...lines].join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -95,18 +108,18 @@ function RelatorioOSPage() {
       if (status !== "todos") q = q.eq("status", status);
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
-      let rows = (data ?? []) as Record<string, unknown>[];
-      if (tipoVeiculo === "diesel") rows = rows.filter((r) => (r as Record<string, Record<string, boolean>>).veiculos?.is_diesel_leve);
-      if (tipoVeiculo === "leve") rows = rows.filter((r) => !(r as Record<string, Record<string, boolean>>).veiculos?.is_diesel_leve);
+      let rows = (data ?? []) as unknown as LinhaOS[];
+      if (tipoVeiculo === "diesel") rows = rows.filter((r) => r.veiculos?.is_diesel_leve);
+      if (tipoVeiculo === "leve") rows = rows.filter((r) => !r.veiculos?.is_diesel_leve);
       return { rows, total: count ?? 0 };
     },
   });
 
   // Totalizadores
   const rows = data?.rows ?? [];
-  const totalGeral = rows.reduce((s, r) => s + (r.total_geral as number ?? 0), 0);
-  const totalHorasEst = rows.reduce((s, r) => s + (r.tempo_total_estimado as number ?? 0), 0);
-  const totalHorasReal = rows.reduce((s, r) => s + (r.tempo_total_real as number ?? 0), 0);
+  const totalGeral = rows.reduce((s, r) => s + (r.total_geral ?? 0), 0);
+  const totalHorasEst = rows.reduce((s, r) => s + (r.tempo_total_estimado ?? 0), 0);
+  const totalHorasReal = rows.reduce((s, r) => s + (r.tempo_total_real ?? 0), 0);
   const totalPages = Math.ceil((data?.total ?? 0) / pageSize);
 
   return (
@@ -192,37 +205,37 @@ function RelatorioOSPage() {
                   <tr><td colSpan={9} className="px-4 py-12 text-center text-muted-foreground">Nenhuma OS no período.</td></tr>
                 )}
                 {rows.map((r) => {
-                  const v = (r as Record<string, Record<string, unknown>>).veiculos;
+                  const v = r.veiculos;
                   const isDiesel = v?.is_diesel_leve as boolean;
                   return (
-                    <tr key={r.id as string} className="hover:bg-muted/30 transition-colors">
-                      <td className="px-4 py-3 font-medium">{r.numero as string}</td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs">{fmtData(r.data_abertura as string)}</td>
-                      <td className="px-4 py-3">{(r as Record<string, Record<string, string>>).clientes?.nome ?? "—"}</td>
+                    <tr key={r.id} className="hover:bg-muted/30 transition-colors">
+                      <td className="px-4 py-3 font-medium">{r.numero}</td>
+                      <td className="px-4 py-3 text-muted-foreground text-xs">{fmtData(r.data_abertura)}</td>
+                      <td className="px-4 py-3">{r.clientes?.nome ?? "—"}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1">
                           {isDiesel ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}
-                          <span className="text-xs">{v?.placa as string} {v?.modelo as string}</span>
+                          <span className="text-xs">{v?.placa} {v?.modelo}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <Badge className={`${STATUS_COLOR[r.status as string] ?? "bg-slate-500"} text-white text-xs`}>
-                          {STATUS_LABEL[r.status as string] ?? r.status as string}
+                        <Badge className={`${STATUS_COLOR[r.status ?? ""] ?? "bg-slate-500"} text-white text-xs`}>
+                          {STATUS_LABEL[r.status ?? ""] ?? r.status}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">{fmtHoras(r.tempo_total_estimado as number)}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{fmtHoras(r.tempo_total_estimado)}</td>
                       <td className="px-4 py-3">
-                        {r.tempo_total_real as number > 0 && r.tempo_total_estimado as number > 0 && (
-                          <span className={(r.tempo_total_real as number) > (r.tempo_total_estimado as number) * 1.2 ? "text-amber-400" : ""}>
-                            {fmtHoras(r.tempo_total_real as number)}
+                        {(r.tempo_total_real ?? 0) > 0 && (r.tempo_total_estimado ?? 0) > 0 && (
+                          <span className={(r.tempo_total_real ?? 0) > (r.tempo_total_estimado ?? 0) * 1.2 ? "text-amber-400" : ""}>
+                            {fmtHoras(r.tempo_total_real)}
                           </span>
                         )}
-                        {!(r.tempo_total_real as number > 0) && <span className="text-muted-foreground">—</span>}
+                        {!((r.tempo_total_real ?? 0) > 0) && <span className="text-muted-foreground">—</span>}
                       </td>
-                      <td className="px-4 py-3 font-semibold">{moeda(r.total_geral as number)}</td>
+                      <td className="px-4 py-3 font-semibold">{moeda(r.total_geral)}</td>
                       <td className="px-4 py-3">
                         <Button size="sm" variant="ghost"
-                          onClick={() => navigate({ to: "/os/$id", params: { id: r.id as string } })}>
+                          onClick={() => navigate({ to: "/os/$id", params: { id: r.id } })}>
                           Ver
                         </Button>
                       </td>

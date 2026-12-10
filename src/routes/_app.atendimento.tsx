@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, string> = {
   aguardando_peca: "Aguard. Peça", concluida: "Concluída",
 };
 
-const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const moeda = (v: number | null) => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function AtendimentoPage() {
   const navigate = useNavigate();
@@ -65,15 +65,15 @@ function AtendimentoPage() {
         supabase
           .from("contas_receber")
           .select("id, numero_documento, valor_saldo, clientes(nome)")
-          .eq("data_vencimento", hoje.toISOString().split("T")[0])
+          .eq("data_vencimento", hoje.toISOString().slice(0, 10))
           .not("status", "in", "(pago,cancelado)"),
       ]);
 
       return {
-        abertas: (abertas.data ?? []) as Record<string, unknown>[],
+        abertas: abertas.data ?? [],
         concluidas: concluidas.data ?? [],
         atrasadas: atrasadas.data ?? [],
-        servicos: (servicos.data ?? []) as Record<string, unknown>[],
+        servicos: servicos.data ?? [],
         vencendoHoje: vencendoHoje.data ?? [],
       };
     },
@@ -124,10 +124,10 @@ function AtendimentoPage() {
           </p>
           <div className="space-y-1">
             {d.atrasadas.map((os) => (
-              <div key={os.id as string} className="flex items-center justify-between text-sm">
-                <span className="text-red-300">{os.numero as string} — {(os.clientes as Record<string, string>)?.nome}</span>
+              <div key={os.id} className="flex items-center justify-between text-sm">
+                <span className="text-red-300">{os.numero} — {os.clientes?.nome}</span>
                 <Button size="sm" variant="ghost" className="text-red-400 h-6 text-xs"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id as string } })}>
+                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}>
                   Ver OS <ArrowRight className="ml-1 size-3" />
                 </Button>
               </div>
@@ -143,9 +143,9 @@ function AtendimentoPage() {
           </p>
           <div className="space-y-1">
             {d.vencendoHoje.map((t) => (
-              <div key={t.id as string} className="flex items-center justify-between text-sm">
+              <div key={t.id} className="flex items-center justify-between text-sm">
                 <span className="text-amber-300">
-                  {(t.clientes as Record<string, string>)?.nome} — {moeda(t.valor_saldo as number)}
+                  {t.clientes?.nome} — {moeda(t.valor_saldo)}
                 </span>
                 <Button size="sm" variant="ghost" className="text-amber-400 h-6 text-xs"
                   onClick={() => navigate({ to: "/financeiro/contas-receber" })}>
@@ -172,29 +172,29 @@ function AtendimentoPage() {
               <p className="text-sm text-muted-foreground py-4 text-center">Nenhuma OS em aberto.</p>
             )}
             {d.abertas.map((os) => {
-              const v = os.veiculos as Record<string, unknown>;
+              const v = os.veiculos;
               return (
-                <div key={os.id as string}
+                <div key={os.id}
                   className="py-3 flex items-center justify-between cursor-pointer hover:bg-muted/30 -mx-2 px-2 rounded transition-colors"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id as string } })}>
+                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">{os.numero as string}</span>
-                      <Badge className={`${STATUS_COR[os.status as string] ?? "bg-slate-500"} text-white text-xs`}>
-                        {STATUS_LABEL[os.status as string] ?? os.status as string}
+                      <span className="font-medium text-sm">{os.numero}</span>
+                      <Badge className={`${STATUS_COR[os.status ?? ""] ?? "bg-slate-500"} text-white text-xs`}>
+                        {STATUS_LABEL[os.status ?? ""] ?? os.status}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {(os.clientes as Record<string, string>)?.nome}
+                      {os.clientes?.nome}
                     </p>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       {v?.is_diesel_leve ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}
-                      {v?.placa as string} · {v?.modelo as string}
+                      {v?.placa} · {v?.modelo}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-sm">{moeda(os.total_geral as number)}</p>
-                    <p className="text-xs text-muted-foreground">{(os.tempo_total_estimado as number)?.toFixed(1)}h est.</p>
+                    <p className="font-semibold text-sm">{moeda(os.total_geral)}</p>
+                    <p className="text-xs text-muted-foreground">{os.tempo_total_estimado?.toFixed(1)}h est.</p>
                   </div>
                 </div>
               );
@@ -211,20 +211,20 @@ function AtendimentoPage() {
               <p className="text-sm text-muted-foreground py-4 text-center">Nenhum serviço pendente.</p>
             )}
             {d.servicos.map((s) => {
-              const os = s.ordens_servico as Record<string, unknown>;
-              const statusServico = s.status as string;
+              const os = s.ordens_servico;
+              const statusServico = s.status ?? "";
               return (
-                <div key={s.id as string}
+                <div key={s.id}
                   className="py-3 flex items-center justify-between cursor-pointer hover:bg-muted/30 -mx-2 px-2 rounded transition-colors"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: s.os_id as string } })}>
+                  onClick={() => navigate({ to: "/os/$id", params: { id: s.os_id } })}>
                   <div>
-                    <p className="font-medium text-sm">{s.nome_servico as string}</p>
+                    <p className="font-medium text-sm">{s.nome_servico}</p>
                     <p className="text-xs text-muted-foreground">
-                      {(os?.clientes as Record<string, string>)?.nome} · {os?.numero as string}
+                      {os?.clientes?.nome} · {os?.numero}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{(s.tempo_estimado as number)?.toFixed(1)}h</span>
+                    <span className="text-xs text-muted-foreground">{s.tempo_estimado?.toFixed(1)}h</span>
                     <Badge variant="outline" className={`text-xs ${
                       statusServico === "em_execucao" ? "text-blue-400 border-blue-400" :
                       statusServico === "pausado" ? "text-amber-400 border-amber-400" : "text-muted-foreground"
@@ -246,18 +246,18 @@ function AtendimentoPage() {
             <CardTitle className="text-sm flex items-center gap-2">
               <CheckCircle className="size-4 text-emerald-400" />
               Concluídas Hoje ({d.concluidas.length}) — {moeda(
-                d.concluidas.reduce((s, c) => s + ((c as Record<string, number>).total_geral ?? 0), 0)
+                d.concluidas.reduce((s, c) => s + Number(c.total_geral ?? 0), 0)
               )}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {d.concluidas.map((os) => (
-                <button key={os.id as string}
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id as string } })}
+                <button key={os.id}
+                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}
                   className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-sm hover:bg-emerald-500/20 transition-colors text-left">
-                  <span className="font-medium text-emerald-400">{os.numero as string}</span>
-                  <span className="text-muted-foreground ml-2">{(os.clientes as Record<string, string>)?.nome}</span>
+                  <span className="font-medium text-emerald-400">{os.numero}</span>
+                  <span className="text-muted-foreground ml-2">{os.clientes?.nome}</span>
                 </button>
               ))}
             </div>

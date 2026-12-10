@@ -78,7 +78,7 @@ function KPICard({ label, value, sub, icon: Icon, color, trend }: {
 
 function DashboardPage() {
   const meses = getMesesDisponiveis();
-  const [mes, setMes] = useState(meses[0].value);
+  const [mes, setMes] = useState(meses[0]?.value ?? "");
 
   const { data: kpis, isLoading: kpiLoading } = useKPIsFinanceiros(mes);
   const { data: ordens } = useOrdensKanban();

@@ -23,14 +23,16 @@ const CORES_GRAFICO = ["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d
 function getPeriodos() {
   const hoje = new Date();
   return {
-    inicioMes: new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().split("T")[0],
-    mesPassadoInicio: new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().split("T")[0],
-    mesPassadoFim: new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().split("T")[0],
-    hoje: hoje.toISOString().split("T")[0],
+    inicioMes: new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10),
+    mesPassadoInicio: new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1).toISOString().slice(0, 10),
+    mesPassadoFim: new Date(hoje.getFullYear(), hoje.getMonth(), 0).toISOString().slice(0, 10),
+    hoje: hoje.toISOString().slice(0, 10),
   };
 }
 
-function exportarCSV(receitas: Record<string, unknown>[], despesas: Record<string, unknown>[]) {
+type LinhaFin = { descricao: string | null; valor_original: number | null; data_emissao: string | null };
+
+function exportarCSV(receitas: LinhaFin[], despesas: LinhaFin[]) {
   const linhas = [
     "Tipo;Descricao;Valor;Data",
     ...receitas.map((r) => `Receita;${r.descricao};${r.valor_original};${r.data_emissao}`),
@@ -113,7 +115,7 @@ function RelatorioFinanceiroPage() {
         description="Receitas, despesas e resultado do período"
         breadcrumbs={[{ label: "Relatórios" }, { label: "Financeiro" }]}
         action={
-          <Button variant="outline" onClick={() => exportarCSV(d.receitas as Record<string, unknown>[], d.despesas as Record<string, unknown>[])} disabled={!d.receitas.length && !d.despesas.length}>
+          <Button variant="outline" onClick={() => exportarCSV(d.receitas, d.despesas)} disabled={!d.receitas.length && !d.despesas.length}>
             <Download className="mr-2 size-4" /> Exportar CSV
           </Button>
         }

@@ -55,11 +55,11 @@ function LinhaItem({ label, valor, destaque = false, negativo = false, margem }:
 
 function DREPage() {
   const meses = getMesesDisponiveis();
-  const [mesSelecionado, setMesSelecionado] = useState(meses[0].value);
+  const [mesSelecionado, setMesSelecionado] = useState(meses[0]?.value ?? "");
 
-  const [ano, m] = mesSelecionado.split("-");
+  const [ano = "", m = ""] = mesSelecionado.split("-");
   const inicio = `${mesSelecionado}-01`;
-  const fim = new Date(parseInt(ano), parseInt(m), 0).toISOString().split("T")[0];
+  const fim = new Date(parseInt(ano), parseInt(m), 0).toISOString().slice(0, 10);
 
   const { data: dre, isLoading, refetch, isFetching } = useDRE(inicio, fim);
 

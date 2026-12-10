@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { searchMulti } from "@/lib/search"; // BUG-BUSCA-001: faltava o import (erro ao buscar)
 import { toast } from "sonner";
 import { proximoNumero } from "./useOrcamentos";
 
@@ -177,7 +178,7 @@ export async function faturarOS(osId: string, os: OSRow) {
     numero_documento: numeroDoc,
     descricao: `Pagamento ${os.numero}`,
     valor_original: os.total_geral,
-    data_vencimento: new Date().toISOString().split("T")[0],
+    data_vencimento: new Date().toISOString().slice(0, 10),
     status: "pendente",
   } as never);
   if (error) throw new Error(error.message);
@@ -199,13 +200,14 @@ export async function adicionarPecaOS(params: {
     const { data: peca, error: epeca } = await supabase
       .from("pecas").select("quantidade_estoque,nome").eq("id", params.pecaId).single();
     if (epeca || !peca) throw new Error("Peça não encontrada no estoque.");
-    if (peca.quantidade_estoque < params.quantidade) {
-      throw new Error(`Estoque insuficiente. Disponível: ${peca.quantidade_estoque} unidade(s).`);
+    const saldo = Number(peca.quantidade_estoque ?? 0);
+    if (saldo < params.quantidade) {
+      throw new Error(`Estoque insuficiente. Disponível: ${saldo} unidade(s).`);
     }
-    estoqueAnterior = peca.quantidade_estoque;
+    estoqueAnterior = saldo;
     const { error: edec } = await supabase
       .from("pecas")
-      .update({ quantidade_estoque: peca.quantidade_estoque - params.quantidade } as never)
+      .update({ quantidade_estoque: saldo - params.quantidade } as never)
       .eq("id", params.pecaId);
     if (edec) throw new Error("Erro ao atualizar estoque: " + edec.message);
   }
@@ -296,7 +298,7 @@ export async function removerPecaOS(params: {
       .from("pecas").select("quantidade_estoque").eq("id", params.pecaId).single();
     if (peca) {
       await supabase.from("pecas")
-        .update({ quantidade_estoque: peca.quantidade_estoque + params.quantidade } as never)
+        .update({ quantidade_estoque: Number(peca.quantidade_estoque ?? 0) + params.quantidade } as never)
         .eq("id", params.pecaId);
     }
   }

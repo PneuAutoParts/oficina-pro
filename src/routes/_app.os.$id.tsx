@@ -491,8 +491,8 @@ function OSDetalhePage() {
     }
   };
 
-  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda?: number | null }) => {
-    const fator = os.veiculos?.is_diesel_leve ? s.fator_diesel_leve : 1;
+  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number | null; valor_venda?: number | null }) => {
+    const fator = os.veiculos?.is_diesel_leve ? (s.fator_diesel_leve ?? 1) : 1;
     // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade; senão tempo × valor hora × fator
     const valor = s.valor_venda != null && s.valor_venda > 0
       ? s.valor_venda

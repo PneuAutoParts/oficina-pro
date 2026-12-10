@@ -66,7 +66,7 @@ function ModalNovaConta({ onClose }: { onClose: () => void }) {
     categoria: "outros" as CategoriaPagar,
     favorecido: "",
     valor_original: 0,
-    data_vencimento: new Date().toISOString().split("T")[0],
+    data_vencimento: new Date().toISOString().slice(0, 10),
     recorrente: false,
     periodicidade: null as string | null,
     observacoes: "",
@@ -171,7 +171,7 @@ function ModalBaixa({ conta, onClose }: { conta: ContaPagar; onClose: () => void
   const baixar = useBaixarPagar();
   const [valorPago, setValorPago] = useState(conta.valor_saldo ?? conta.valor_original);
   const [forma, setForma] = useState("pix");
-  const [dataPag, setDataPag] = useState(new Date().toISOString().split("T")[0]);
+  const [dataPag, setDataPag] = useState(new Date().toISOString().slice(0, 10));
 
   const handleConfirmar = async () => {
     if (valorPago <= 0) return;

@@ -26,7 +26,7 @@ function RelatorioVeiculosPage() {
     queryFn: async () => {
       const mesesAtras = new Date();
       mesesAtras.setMonth(mesesAtras.getMonth() - parseInt(periodo));
-      const dataCorte = mesesAtras.toISOString().split("T")[0];
+      const dataCorte = mesesAtras.toISOString().slice(0, 10);
 
       const { data: os } = await supabase
         .from("ordens_servico")
