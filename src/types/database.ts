@@ -167,6 +167,8 @@ export interface Peca {
   ativo: boolean;
   created_at: Timestamp;
   updated_at: Timestamp;
+  data_ultima_venda?: string | null; // FEAT-EST-003
+  data_ultima_compra?: string | null;
 }
 
 export interface OrdemServico {

@@ -42,3 +42,9 @@ export function rotaInicial(role: UserRole | null | undefined): string {
   if (role === "atendente") return "/atendimento";
   return "/dashboard";
 }
+
+// FEAT-EST-003: ajuste de estoque, inventário e sugestão de compra — só gestão.
+// (O banco também bloqueia: private.estoque_aplicar recusa outros papéis.)
+export function podeGerirEstoque(role: UserRole | null | undefined): boolean {
+  return !!role && GESTAO.includes(role);
+}

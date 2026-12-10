@@ -201,6 +201,8 @@ export async function faturarOS(osId: string, os: OSRow) {
   if (error) throw new Error(error.message);
 }
 
+// FEAT-EST-003: baixa de estoque + kardex + item + totais numa única transação no banco
+// (RPC os_adicionar_peca). Antes era feito em 3 chamadas com "rollback" manual no cliente.
 export async function adicionarPecaOS(params: {
   osId: string;
   os: OSRow;
@@ -210,50 +212,15 @@ export async function adicionarPecaOS(params: {
   valorUnitario: number;
   avulso: boolean;
 }) {
-  const subtotal = params.valorUnitario * params.quantidade;
-  let estoqueAnterior: number | null = null;
-
-  if (params.pecaId && !params.avulso) {
-    const { data: peca, error: epeca } = await supabase
-      .from("pecas").select("quantidade_estoque,nome").eq("id", params.pecaId).single();
-    if (epeca || !peca) throw new Error("Peça não encontrada no estoque.");
-    const saldo = Number(peca.quantidade_estoque ?? 0);
-    if (saldo < params.quantidade) {
-      throw new Error(`Estoque insuficiente. Disponível: ${saldo} unidade(s).`);
-    }
-    estoqueAnterior = saldo;
-    const { error: edec } = await supabase
-      .from("pecas")
-      .update({ quantidade_estoque: saldo - params.quantidade } as never)
-      .eq("id", params.pecaId);
-    if (edec) throw new Error("Erro ao atualizar estoque: " + edec.message);
-  }
-
-  const { error: eins } = await supabase.from("os_pecas").insert({
-    os_id: params.osId,
-    peca_id: params.pecaId,
-    nome_peca: params.nomePeca,
-    quantidade: params.quantidade,
-    valor_unitario: params.valorUnitario,
-    subtotal,
-    avulso: params.avulso,
-  } as never);
-
-  if (eins) {
-      if (params.pecaId && estoqueAnterior !== null) {
-      await supabase.from("pecas")
-        .update({ quantidade_estoque: estoqueAnterior } as never)
-        .eq("id", params.pecaId);
-    }
-    throw new Error("Erro ao adicionar peça na OS: " + eins.message);
-  }
-
-  const novoTotalPecas = params.os.total_pecas + subtotal;
-  const { error: etot } = await supabase.from("ordens_servico").update({
-    total_pecas: novoTotalPecas,
-    total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
-  } as never).eq("id", params.osId);
-  if (etot) throw new Error("Erro ao recalcular totais: " + etot.message);
+  const { error } = await supabase.rpc("os_adicionar_peca", {
+    p_os_id: params.osId,
+    p_peca_id: params.pecaId as string, // null = avulsa (a RPC aceita)
+    p_nome_peca: params.nomePeca,
+    p_quantidade: params.quantidade,
+    p_valor_unitario: params.valorUnitario,
+    p_avulso: params.avulso,
+  });
+  if (error) throw new Error(error.message);
 }
 
 export async function cadastrarPecaEAdicionarOS(params: {
@@ -301,6 +268,8 @@ export async function cadastrarPecaEAdicionarOS(params: {
   });
 }
 
+// FEAT-EST-003: estorno no kardex + remoção + totais numa transação (RPC os_remover_peca).
+// OS do histórico importado (H-xxxx) não baixaram estoque, então não estornam.
 export async function removerPecaOS(params: {
   osPecaId: string;
   pecaId: string | null;
@@ -310,22 +279,8 @@ export async function removerPecaOS(params: {
   osId: string;
   os: OSRow;
 }) {
-  if (params.pecaId && !params.avulso) {
-    const { data: peca } = await supabase
-      .from("pecas").select("quantidade_estoque").eq("id", params.pecaId).single();
-    if (peca) {
-      await supabase.from("pecas")
-        .update({ quantidade_estoque: Number(peca.quantidade_estoque ?? 0) + params.quantidade } as never)
-        .eq("id", params.pecaId);
-    }
-  }
-  const { error } = await supabase.from("os_pecas").delete().eq("id", params.osPecaId);
+  const { error } = await supabase.rpc("os_remover_peca", { p_os_peca_id: params.osPecaId });
   if (error) throw new Error("Erro ao remover peça: " + error.message);
-  const novoTotalPecas = Math.max(0, params.os.total_pecas - params.subtotal);
-  await supabase.from("ordens_servico").update({
-    total_pecas: novoTotalPecas,
-    total_geral: params.os.total_mao_obra + novoTotalPecas - params.os.desconto,
-  } as never).eq("id", params.osId);
 }
 
 export async function criarOS(payload: {

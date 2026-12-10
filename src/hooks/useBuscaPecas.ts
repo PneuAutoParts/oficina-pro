@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 export const COLUNAS_PECA_BUSCA =
   "id,codigo,nome,descricao,categoria,unidade,quantidade_estoque,quantidade_minima,valor_custo,valor_venda," +
   "fornecedor,localizacao,ativo,codigo_barras,codigo_importacao,referencia_fabricante,codigo_similaridade," +
-  "informacao_complementar,aplicacoes,ncm,markup_percentual,created_at,updated_at";
+  "informacao_complementar,aplicacoes,ncm,markup_percentual,created_at,updated_at,data_ultima_venda,data_ultima_compra";
 
 export type FiltroEstoque = "todas" | "ativas" | "zeradas";
 
@@ -35,6 +35,8 @@ export interface PecaBusca {
   markup_percentual: number | null;
   created_at: string | null;
   updated_at: string | null;
+  data_ultima_venda?: string | null;
+  data_ultima_compra?: string | null;
 }
 
 export async function buscarPecas(params: {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Boxes, Download, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -22,6 +22,7 @@ import { MSG_BUSCA_VAZIA } from "@/lib/buscaPecas";
 import { formatCurrency } from "@/lib/format";
 import { NumericInput } from "@/components/layout/NumericInput";
 import type { Peca } from "@/types/database";
+import { EstoquePecaDialog, type PecaEstoqueResumo } from "@/components/pecas/EstoquePecaDialog";
 
 export const Route = createFileRoute("/_app/catalogo/pecas")({
   head: () => ({
@@ -48,6 +49,9 @@ function PecasPage() {
   const [editing, setEditing] = useState<Values | null>(null);
   const [target, setTarget] = useState<Peca | null>(null);
   const [saving, setSaving] = useState(false);
+  // FEAT-EST-003: ajustar estoque / histórico (kardex)
+  const [estoquePeca, setEstoquePeca] = useState<PecaEstoqueResumo | null>(null);
+  const [estoqueAba, setEstoqueAba] = useState<"ajustar" | "historico">("ajustar");
 
   const query = useBuscaPecas({ termo: term, filtro, pagina: page, tamanho: PAGE_SIZE });
   const invalidarPecas = () => Promise.all([
@@ -67,7 +71,8 @@ function PecasPage() {
         // campo vazio continua vazio (não vira 0) — peças importadas podem não ter estoque/custo informado
         valor_custo: editing.valor_custo == null ? null : Number(editing.valor_custo),
         valor_venda: Number(editing.valor_venda ?? 0),
-        quantidade_estoque: editing.quantidade_estoque == null ? null : Number(editing.quantidade_estoque),
+        // FEAT-EST-003: saldo só no cadastro (vira "saldo inicial" no kardex); depois, só por Ajustar estoque
+        ...(editing.id ? {} : { quantidade_estoque: editing.quantidade_estoque == null ? null : Number(editing.quantidade_estoque) }),
         quantidade_minima: editing.quantidade_minima == null ? null : Number(editing.quantidade_minima),
         fornecedor: editing.fornecedor ?? null,
         codigo_barras: editing.codigo_barras ?? null,
@@ -221,15 +226,20 @@ function PecasPage() {
                     {peca.fornecedor && <p className="text-[11px] text-muted-foreground">{peca.fornecedor}</p>}
                     {/* celular: estoque e preço visíveis sem rolar a tabela */}
                     <p className="mt-1 text-xs sm:hidden">
-                      <span className={semEstoque ? "text-red-400" : "text-leve"}>{semEstoque ? "Sem estoque" : `${qtd} em estoque`}</span>
+                      <button type="button" onClick={() => { setEstoqueAba("ajustar"); setEstoquePeca(peca); }}
+                        className={`underline underline-offset-2 ${semEstoque ? "text-red-400" : "text-leve"}`}>
+                        {peca.quantidade_estoque == null ? "Estoque não informado" : semEstoque ? "Sem estoque" : `${qtd} em estoque`}
+                      </button>
                       {" · "}{formatCurrency(peca.valor_venda ?? 0)}
                       {peca.localizacao ? <span className="text-muted-foreground"> · {peca.localizacao}</span> : null}
                     </p>
                   </TableCell>
                   <TableCell className="text-right">
-                    <span className={semEstoque ? "font-semibold text-red-400" : estoqueBaixo ? "font-semibold text-amber-400" : ""}>
+                    <button type="button" title="Estoque: ajustar / histórico"
+                      onClick={() => { setEstoqueAba("historico"); setEstoquePeca(peca); }}
+                      className={`underline-offset-2 hover:underline ${semEstoque ? "font-semibold text-red-400" : estoqueBaixo ? "font-semibold text-amber-400" : ""}`}>
                       {peca.quantidade_estoque ?? "—"}
-                    </span>
+                    </button>
                   </TableCell>
                   <TableCell className="text-right font-medium">{formatCurrency(peca.valor_venda ?? 0)}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{peca.valor_custo != null ? formatCurrency(peca.valor_custo) : "—"}</TableCell>
@@ -248,6 +258,9 @@ function PecasPage() {
                     )}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
+                    <Button variant="ghost" size="icon" onClick={() => { setEstoqueAba("ajustar"); setEstoquePeca(peca); }} aria-label="Ajustar estoque" title="Ajustar estoque / histórico">
+                      <Boxes className="size-4" />
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => setEditing(peca as unknown as Peca)} aria-label="Editar">
                       <Pencil className="size-4" />
                     </Button>
@@ -307,8 +320,9 @@ function PecasPage() {
             </div>
             <div className="space-y-2">
               <Label>Qtd. em estoque</Label>
-              <NumericInput min={0} value={editing?.quantidade_estoque ?? ""}
+              <NumericInput min={0} value={editing?.quantidade_estoque ?? ""} disabled={Boolean(editing?.id)}
                 onChange={(e) => setEditing((p) => ({ ...p, quantidade_estoque: e.target.value === "" ? null : Number(e.target.value) }))} />
+              {editing?.id && <p className="text-xs text-muted-foreground">Para mudar o saldo use "Ajustar estoque" (fica no histórico).</p>}
             </div>
             <div className="space-y-2">
               <Label>Qtd. mínima (alerta)</Label>
@@ -366,6 +380,8 @@ function PecasPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <EstoquePecaDialog peca={estoquePeca} aba={estoqueAba} onOpenChange={(o) => !o && setEstoquePeca(null)} />
 
       <ConfirmDialog
         open={Boolean(target)}

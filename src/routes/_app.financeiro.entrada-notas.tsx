@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileInput, Loader2, Plus, Search, Trash2, XCircle } from "lucide-react";
+import { Boxes, FileInput, Loader2, Plus, Search, Trash2, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -19,6 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/lib/supabase";
 import { searchMulti } from "@/lib/search";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 
 export const Route = createFileRoute("/_app/financeiro/entrada-notas")({
   head: () => ({
@@ -34,6 +36,9 @@ interface ItemNota {
   descricao: string;
   quantidade: number;
   valor_unitario: number;
+  /** FEAT-EST-003: item vinculado a uma peça do estoque → entrada no kardex ao lançar */
+  peca_id?: string | null;
+  codigo?: string | null;
 }
 
 interface EntradaNota {
@@ -142,6 +147,9 @@ function EntradaNotasPage() {
       toast.error("Preencha descrição e quantidade de todos os itens."); return;
     }
     if (valorFinal <= 0) { toast.error("O valor total da nota deve ser maior que zero."); return; }
+    if (form.itens.some((i) => i.peca_id && !Number.isInteger(Number(i.quantidade)))) {
+      toast.error("Itens vinculados ao estoque precisam de quantidade inteira."); return;
+    }
 
     setSalvando(true);
     try {
@@ -158,6 +166,7 @@ function EntradaNotasPage() {
             descricao: i.descricao.trim(),
             quantidade: Number(i.quantidade),
             valor_unitario: Number(i.valor_unitario),
+            ...(i.peca_id ? { peca_id: i.peca_id, codigo: i.codigo ?? null } : {}),
           })),
           observacoes: form.observacoes.trim() || null,
           status: "lancada",
@@ -206,6 +215,14 @@ function EntradaNotasPage() {
         .eq("id", notaId);
       if (errLink) toast.warning(`Conta a pagar criada, mas o vínculo com a nota falhou: ${errLink.message}`);
 
+      // 4. FEAT-EST-003: entrada no estoque (kardex) dos itens vinculados a peças
+      const vinculados = form.itens.filter((i) => i.peca_id).length;
+      if (vinculados > 0) {
+        const { error: errEst } = await supabase.rpc("entrada_nota_estoque", { p_nota_id: notaId });
+        if (errEst) toast.warning(`Nota lançada, mas a entrada no estoque falhou: ${errEst.message}`);
+        else toast.success(`${vinculados} ${vinculados === 1 ? "item entrou" : "itens entraram"} no estoque.`);
+      }
+
       toast.success(`NF ${numero} lançada. Conta a pagar de ${moeda(valorFinal)} gerada.`);
       setForm(null);
       await Promise.all([
@@ -226,6 +243,11 @@ function EntradaNotasPage() {
       const pago = Number(nota.contas_pagar?.valor_pago ?? 0);
       if (nota.contas_pagar && (pago > 0 || nota.contas_pagar.status === "pago" || nota.contas_pagar.status === "parcial")) {
         throw new Error("A conta a pagar desta nota já tem pagamento. Estorne em Contas a Pagar antes de cancelar.");
+      }
+      // FEAT-EST-003: estorna a entrada no estoque antes (se as peças já saíram, o banco recusa e nada é cancelado)
+      if ((nota.itens ?? []).some((i) => i.peca_id)) {
+        const { error: errEst } = await supabase.rpc("entrada_nota_estoque", { p_nota_id: nota.id, p_estornar: true });
+        if (errEst) throw new Error(`Não foi possível estornar o estoque desta nota: ${errEst.message}`);
       }
       const { error } = await supabase
         .from("entrada_notas" as never)
@@ -401,10 +423,33 @@ function EntradaNotasPage() {
                   <p className="text-xs text-muted-foreground">Sem itens: informe só o valor total. Com itens, o total é a soma deles.</p>
                 )}
                 {form.itens.map((item, index) => (
-                  <div key={index} className="grid grid-cols-[1fr_5rem_7rem_2.25rem] items-end gap-2">
+                  <div key={index} className="grid grid-cols-[1fr_5rem_7rem_2.25rem] items-start gap-2">
                     <div className="space-y-1">
                       {index === 0 && <Label className="text-xs">Descrição</Label>}
                       <Input value={item.descricao} onChange={(e) => setItem(index, { descricao: e.target.value })} />
+                      {item.peca_id ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] text-emerald-400">
+                          <Boxes className="size-3" /> Estoque: {item.codigo ?? "peça"}
+                          <button type="button" aria-label="Desvincular peça" onClick={() => setItem(index, { peca_id: null, codigo: null })}>
+                            <X className="size-3" />
+                          </button>
+                        </span>
+                      ) : (
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button type="button" className="text-[11px] text-primary underline-offset-2 hover:underline">
+                              + vincular peça do estoque (dá entrada no saldo)
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[min(92vw,26rem)] p-0" align="start">
+                            <PecaSeletor onSelecionar={(p) => setItem(index, {
+                              peca_id: p.id, codigo: p.codigo,
+                              descricao: item.descricao.trim() ? item.descricao : p.nome,
+                              valor_unitario: item.valor_unitario || Number(p.valor_custo ?? 0),
+                            })} />
+                          </PopoverContent>
+                        </Popover>
+                      )}
                     </div>
                     <div className="space-y-1">
                       {index === 0 && <Label className="text-xs">Qtd</Label>}
@@ -454,7 +499,10 @@ function EntradaNotasPage() {
             <TableBody>
               {(detalhe?.itens ?? []).map((item, i) => (
                 <TableRow key={i}>
-                  <TableCell>{item.descricao}</TableCell>
+                  <TableCell>
+                    {item.descricao}
+                    {item.peca_id && <span className="ml-1 text-[11px] text-emerald-400">· estoque {item.codigo ?? ""}</span>}
+                  </TableCell>
                   <TableCell className="text-right">{item.quantidade}</TableCell>
                   <TableCell className="text-right">{moeda(item.valor_unitario)}</TableCell>
                   <TableCell className="text-right">{moeda(item.quantidade * item.valor_unitario)}</TableCell>
