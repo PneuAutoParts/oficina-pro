@@ -1,6 +1,7 @@
 // FEAT-EST-006 — sugestão de compra v1: ruptura com demanda + abaixo do mínimo.
 // Quantidade sugerida só quando há mínimo (mínimo − saldo); sem mínimo fica em branco para o gestor.
-// Exporta/imprime por fornecedor; a entrada de nota marca os aprovados como comprados.
+// Agrupa/exporta/imprime por MARCA (FEAT-PECA-002); mostra o fornecedor da última NF quando houver.
+// A entrada de nota marca os aprovados como comprados.
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Download, Loader2, Plus, Printer, Trash2 } from "lucide-react";
@@ -14,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { baixarCSV } from "@/hooks/useInventario";
+import { PrazoReposicaoDialog } from "@/components/estoque/PrazoReposicaoDialog";
 import {
   MOTIVO_COMPRA_LABEL, STATUS_COMPRA_LABEL, useAtualizarItens, useConsumoMensal, useDefinirMinimo,
   useEncerrarSugestao, useGerarSugestao, useItensSugestao, useSugestoes, type ItemCompra, type StatusItemCompra,
@@ -34,14 +36,14 @@ const STATUS_CLASS: Record<StatusItemCompra, string> = {
 const fmtData = (d: string | null | undefined) => (d ? d.split("-").reverse().join("/") : "—");
 const qtdFinal = (i: ItemCompra) => i.quantidade_aprovada ?? i.quantidade_sugerida;
 
-function imprimir(fornecedor: string, itens: ItemCompra[]) {
-  const linhas = itens.map((i) => `<tr><td>${i.pecas?.codigo ?? ""}</td><td>${i.pecas?.nome ?? ""}</td><td style="text-align:right">${Number(qtdFinal(i) ?? 0)}</td><td style="text-align:right">${formatCurrency(Number(i.custo_unitario ?? 0))}</td><td style="text-align:right">${formatCurrency(Number(qtdFinal(i) ?? 0) * Number(i.custo_unitario ?? 0))}</td></tr>`).join("");
+function imprimir(marca: string, itens: ItemCompra[]) {
+  const linhas = itens.map((i) => `<tr><td>${i.pecas?.codigo ?? ""}</td><td>${i.pecas?.nome ?? ""}${i.fornecedor_sugerido ? ` <small>(últ. fornecedor: ${i.fornecedor_sugerido})</small>` : ""}</td><td style="text-align:right">${Number(qtdFinal(i) ?? 0)}</td><td style="text-align:right">${formatCurrency(Number(i.custo_unitario ?? 0))}</td><td style="text-align:right">${formatCurrency(Number(qtdFinal(i) ?? 0) * Number(i.custo_unitario ?? 0))}</td></tr>`).join("");
   const total = itens.reduce((s, i) => s + Number(qtdFinal(i) ?? 0) * Number(i.custo_unitario ?? 0), 0);
   const w = window.open("", "_blank");
   if (!w) { toast.error("O navegador bloqueou a janela de impressão."); return; }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Pedido — ${fornecedor}</title>
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Pedido — ${marca}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:24px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}h1{font-size:16px}</style></head>
-    <body><h1>Pedido de compra — ${fornecedor}</h1><p>${new Date().toLocaleDateString("pt-BR")}</p>
+    <body><h1>Pedido de compra — marca ${marca}</h1><p>${new Date().toLocaleDateString("pt-BR")}</p>
     <table><thead><tr><th>Código</th><th>Peça</th><th style="text-align:right">Qtd</th><th style="text-align:right">Custo unit.</th><th style="text-align:right">Total</th></tr></thead>
     <tbody>${linhas}</tbody><tfoot><tr><th colspan="4">Total estimado</th><th style="text-align:right">${formatCurrency(total)}</th></tr></tfoot></table>
     <script>window.onload=()=>{window.print()}</script></body></html>`);
@@ -72,7 +74,7 @@ function ComprasPage() {
   const visiveis = todos.filter((i) => filtro === "todos" || (filtro === "ativos" ? i.status === "sugerida" || i.status === "aprovada" : i.status === filtro));
   const grupos = useMemo(() => {
     const m = new Map<string, ItemCompra[]>();
-    for (const i of visiveis) { const k = i.fornecedor_sugerido || "(sem marca/fornecedor)"; m.set(k, [...(m.get(k) ?? []), i]); }
+    for (const i of visiveis) { const k = i.marca || "(sem marca)"; m.set(k, [...(m.get(k) ?? []), i]); }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [visiveis]);
   const semQtd = todos.filter((i) => i.status === "sugerida" && qtdFinal(i) == null).length;
@@ -99,9 +101,9 @@ function ComprasPage() {
     setSel(new Set());
     toast.success(`${lista.length} item(ns) aprovado(s).`);
   };
-  const exportar = (fornecedor: string, lista: ItemCompra[]) => {
+  const exportar = (_marca: string, lista: ItemCompra[]) => {
     const ap = lista.filter((i) => i.status === "aprovada");
-    if (!ap.length) { toast.error("Aprove itens deste fornecedor antes de exportar o pedido."); return null; }
+    if (!ap.length) { toast.error("Aprove itens desta marca antes de exportar o pedido."); return null; }
     return ap;
   };
 
@@ -140,6 +142,7 @@ function ComprasPage() {
               </SelectContent>
             </Select>
             {sug?.status === "aberta" && <Button variant="ghost" size="sm" onClick={() => setConfirmarEncerrar(true)}>Encerrar sugestão</Button>}
+            <PrazoReposicaoDialog />
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -186,10 +189,10 @@ function ComprasPage() {
                     <Checkbox checked={lista.every((i) => sel.has(i.id))}
                       onCheckedChange={(v) => setSel((s) => { const n = new Set(s); lista.forEach((i) => (v ? n.add(i.id) : n.delete(i.id))); return n; })} />
                     <h3 className="font-semibold">{forn}</h3>
-                    <span className="text-xs text-muted-foreground">{lista.length} item(ns) · {formatCurrency(totalG)}</span>
+                    <span className="text-xs text-muted-foreground">marca · {lista.length} item(ns) · {formatCurrency(totalG)}</span>
                   </div>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => { const ap = exportar(forn, lista); if (ap) baixarCSV(`pedido_${forn.replace(/\W+/g, "_")}.csv`, [["Código", "Peça", "Quantidade", "Custo unit.", "Total"], ...ap.map((i) => [i.pecas?.codigo, i.pecas?.nome, Number(qtdFinal(i)), i.custo_unitario, Number(i.total_estimado)])]); }}>
+                    <Button variant="ghost" size="sm" onClick={() => { const ap = exportar(forn, lista); if (ap) baixarCSV(`pedido_marca_${forn.replace(/\W+/g, "_")}.csv`, [["Código", "Peça", "Marca", "Último fornecedor (NF)", "Quantidade", "Custo unit.", "Total"], ...ap.map((i) => [i.pecas?.codigo, i.pecas?.nome, i.marca, i.fornecedor_sugerido, Number(qtdFinal(i)), i.custo_unitario, Number(i.total_estimado)])]); }}>
                       <Download className="mr-1 size-4" /> CSV
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => { const ap = exportar(forn, lista); if (ap) imprimir(forn, ap); }}>
@@ -209,6 +212,7 @@ function ComprasPage() {
                           <p className="text-sm font-medium">{i.pecas?.nome}</p>
                           <p className="text-xs text-muted-foreground">
                             {i.pecas?.codigo} · saldo {i.pecas?.quantidade_estoque ?? "não inf."} · mínimo {i.pecas?.quantidade_minima || "—"}
+                            {i.fornecedor_sugerido ? ` · últ. fornecedor ${i.fornecedor_sugerido}` : ""}
                             {" · "}últ. venda {fmtData(i.pecas?.data_ultima_venda)}
                             {" · "}consumo/mês {cm == null ? <span title="menos de 3 meses de dados">s/ dados</span> : cm}
                           </p>

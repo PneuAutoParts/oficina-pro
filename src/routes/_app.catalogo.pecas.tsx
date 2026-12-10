@@ -8,10 +8,6 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase";
@@ -20,9 +16,14 @@ import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
 import { useBuscaPecas } from "@/hooks/useBuscaPecas";
 import { MSG_BUSCA_VAZIA } from "@/lib/buscaPecas";
 import { formatCurrency } from "@/lib/format";
-import { NumericInput } from "@/components/layout/NumericInput";
 import type { Peca } from "@/types/database";
 import { EstoquePecaDialog, type PecaEstoqueResumo } from "@/components/pecas/EstoquePecaDialog";
+import { PecaFormCampos } from "@/components/pecas/PecaFormCampos";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAreas, useGrupoArea, useGruposEMarcas, useGruposSemArea } from "@/hooks/useTaxonomiaPecas";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/context/AuthContext";
+import { podeGerirEstoque } from "@/lib/permissoes";
 
 export const Route = createFileRoute("/_app/catalogo/pecas")({
   head: () => ({
@@ -53,7 +54,23 @@ function PecasPage() {
   const [estoquePeca, setEstoquePeca] = useState<PecaEstoqueResumo | null>(null);
   const [estoqueAba, setEstoqueAba] = useState<"ajustar" | "historico">("ajustar");
 
-  const query = useBuscaPecas({ termo: term, filtro, pagina: page, tamanho: PAGE_SIZE });
+  // FEAT-PECA-002: filtros por marca, grupo e área
+  const [fMarca, setFMarca] = useState("");
+  const [fGrupo, setFGrupo] = useState("");
+  const [fArea, setFArea] = useState("");
+  const { role } = useAuth();
+  const gestor = podeGerirEstoque(role);
+  const semArea = useGruposSemArea(gestor);
+  const { grupos, marcas } = useGruposEMarcas();
+  const areas = useAreas();
+  const grupoArea = useGrupoArea();
+  const mapeados = [...(grupoArea.data?.keys() ?? [])];
+  const categoriasDaArea = fArea && fArea !== "__sem__" ? mapeados.filter((c) => grupoArea.data?.get(c) === fArea) : undefined;
+  const query = useBuscaPecas({
+    termo: term, filtro, pagina: page, tamanho: PAGE_SIZE,
+    marca: fMarca || undefined, categoria: fGrupo || undefined,
+    categorias: categoriasDaArea, semAreaExcluir: fArea === "__sem__" ? mapeados : undefined,
+  });
   const invalidarPecas = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ["pecas"] }),
     queryClient.invalidateQueries({ queryKey: ["busca-pecas"] }),
@@ -74,10 +91,12 @@ function PecasPage() {
         // FEAT-EST-003: saldo só no cadastro (vira "saldo inicial" no kardex); depois, só por Ajustar estoque
         ...(editing.id ? {} : { quantidade_estoque: editing.quantidade_estoque == null ? null : Number(editing.quantidade_estoque) }),
         quantidade_minima: editing.quantidade_minima == null ? null : Number(editing.quantidade_minima),
-        fornecedor: editing.fornecedor ?? null,
+        // FEAT-PECA-002: marca (pecas.fornecedor é legado e não é mais gravado pela tela)
+        marca: editing.marca?.trim() || null,
+        categoria: editing.categoria?.trim() || null,
         codigo_barras: editing.codigo_barras ?? null,
         referencia_fabricante: editing.referencia_fabricante ?? null,
-        ncm: editing.ncm ?? null,
+        ncm: editing.ncm ? editing.ncm.replace(/\D/g, "") || null : null,
         // FEAT-BUSCA-001: campos que entram na busca
         aplicacoes: editing.aplicacoes ?? null,
         codigo_similaridade: editing.codigo_similaridade ?? null,
@@ -126,9 +145,9 @@ function PecasPage() {
     const rows = query.data?.rows ?? [];
     if (!rows.length) return;
     const lines = [
-      "Código;Nome;Fornecedor;Qtd Estoque;Qtd Mínima;Valor Custo;Valor Venda;Cód Barras;Ref Fabricante;NCM",
+      "Código;Nome;Marca;Grupo;Qtd Estoque;Qtd Mínima;Valor Custo;Valor Venda;Cód Barras;Ref Fabricante;NCM",
       ...rows.map((p) => [
-        p.codigo, p.nome, p.fornecedor ?? "",
+        p.codigo, p.nome, p.marca ?? "", p.categoria ?? "",
         p.quantidade_estoque, p.quantidade_minima,
         p.valor_custo?.toFixed(2), p.valor_venda?.toFixed(2),
         p.codigo_barras ?? "", p.referencia_fabricante ?? "", p.ncm ?? "",
@@ -160,12 +179,44 @@ function PecasPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {gestor && (semArea.data?.length ?? 0) > 0 && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm">
+          {semArea.data!.length} grupo(s) sem área ({semArea.data!.reduce((t, g) => t + Number(g.pecas), 0)} peças).{" "}
+          <Link to="/estoque/grupos-sem-area" className="font-medium underline">Atribuir área</Link>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <PecaBuscaInput
           className="max-w-xl flex-1"
           carregando={query.isFetching}
           onBuscar={(t) => { setTerm(t); setPage(0); }}
         />
+        <div className="flex flex-wrap gap-2">
+          <Select value={fMarca || "__todas__"} onValueChange={(v) => { setFMarca(v === "__todas__" ? "" : v); setPage(0); }}>
+            <SelectTrigger className="h-9 w-40" aria-label="Filtrar por marca"><SelectValue placeholder="Marca" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__todas__">Todas as marcas</SelectItem>
+              <SelectItem value="__sem__">Sem marca</SelectItem>
+              {marcas.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={fGrupo || "__todos__"} onValueChange={(v) => { setFGrupo(v === "__todos__" ? "" : v); setPage(0); }}>
+            <SelectTrigger className="h-9 w-44" aria-label="Filtrar por grupo"><SelectValue placeholder="Grupo" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__todos__">Todos os grupos</SelectItem>
+              {grupos.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={fArea || "__todas__"} onValueChange={(v) => { setFArea(v === "__todas__" ? "" : v); setPage(0); }}>
+            <SelectTrigger className="h-9 w-44" aria-label="Filtrar por área"><SelectValue placeholder="Área" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__todas__">Todas as áreas</SelectItem>
+              {(areas.data ?? []).map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
+              <SelectItem value="__sem__">Sem área</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <Tabs value={filtro} onValueChange={(v) => { setFiltro(v as FilterTab); setPage(0); }}>
           <TabsList>
             <TabsTrigger value="todas">Todas</TabsTrigger>
@@ -181,6 +232,7 @@ function PecasPage() {
             <TableRow className="hover:bg-transparent">
               <TableHead>Código</TableHead>
               <TableHead className="min-w-[280px]">Produto / aplicação</TableHead>
+              <TableHead>Marca</TableHead>
               <TableHead className="text-right">Estoque</TableHead>
               <TableHead className="text-right">Venda</TableHead>
               <TableHead className="text-right">Custo</TableHead>
@@ -194,17 +246,17 @@ function PecasPage() {
           <TableBody>
             {query.isLoading && Array.from({ length: 6 }).map((_, i) => (
               <TableRow key={`sk-${i}`}>
-                <TableCell colSpan={10}><Skeleton className="h-6 w-full" /></TableCell>
+                <TableCell colSpan={11}><Skeleton className="h-6 w-full" /></TableCell>
               </TableRow>
             ))}
             {query.error && (
               <TableRow>
-                <TableCell colSpan={10} className="py-10 text-center text-destructive">{(query.error as Error).message}</TableCell>
+                <TableCell colSpan={11} className="py-10 text-center text-destructive">{(query.error as Error).message}</TableCell>
               </TableRow>
             )}
             {!query.isLoading && !query.error && (query.data?.rows.length ?? 0) === 0 && (
               <TableRow>
-                <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={11} className="py-10 text-center text-muted-foreground">
                   {term.trim() ? MSG_BUSCA_VAZIA : "Nenhuma peça encontrada."}
                 </TableCell>
               </TableRow>
@@ -223,17 +275,19 @@ function PecasPage() {
                     {aplicacaoDiferente && (
                       <p className="mt-0.5 text-xs text-muted-foreground"><Destaque texto={peca.aplicacoes} termo={term} /></p>
                     )}
-                    {peca.fornecedor && <p className="text-[11px] text-muted-foreground">{peca.fornecedor}</p>}
+                    {peca.categoria && <p className="text-[11px] text-muted-foreground">{peca.categoria}</p>}
                     {/* celular: estoque e preço visíveis sem rolar a tabela */}
                     <p className="mt-1 text-xs sm:hidden">
                       <button type="button" onClick={() => { setEstoqueAba("ajustar"); setEstoquePeca(peca); }}
                         className={`underline underline-offset-2 ${semEstoque ? "text-red-400" : "text-leve"}`}>
                         {peca.quantidade_estoque == null ? "Estoque não informado" : semEstoque ? "Sem estoque" : `${qtd} em estoque`}
                       </button>
+                      {peca.marca ? <span className="text-muted-foreground"> · {peca.marca}</span> : null}
                       {" · "}{formatCurrency(peca.valor_venda ?? 0)}
                       {peca.localizacao ? <span className="text-muted-foreground"> · {peca.localizacao}</span> : null}
                     </p>
                   </TableCell>
+                  <TableCell className="text-xs">{peca.marca ? <Destaque texto={peca.marca} termo={term} /> : "—"}</TableCell>
                   <TableCell className="text-right">
                     <button type="button" title="Estoque: ajustar / histórico"
                       onClick={() => { setEstoqueAba("historico"); setEstoquePeca(peca); }}
@@ -286,92 +340,11 @@ function PecasPage() {
 
       {/* Modal editar/criar */}
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editing?.id ? "Editar peça" : "Nova peça"}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Código *</Label>
-              <Input value={editing?.codigo ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, codigo: e.target.value }))}
-                placeholder="Ex: FLT-001" />
-            </div>
-            <div className="space-y-2 sm:col-span-1">
-              <Label>Nome *</Label>
-              <Input value={editing?.nome ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, nome: e.target.value }))}
-                placeholder="Nome da peça" />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label>Fornecedor</Label>
-              <Input value={editing?.fornecedor ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, fornecedor: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Valor de custo (R$)</Label>
-              <NumericInput min={0} step={0.01} value={editing?.valor_custo ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, valor_custo: e.target.value === "" ? null : Number(e.target.value) }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Valor de venda (R$)</Label>
-              <NumericInput min={0} step={0.01} value={editing?.valor_venda ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, valor_venda: Number(e.target.value) || 0 }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Qtd. em estoque</Label>
-              <NumericInput min={0} value={editing?.quantidade_estoque ?? ""} disabled={Boolean(editing?.id)}
-                onChange={(e) => setEditing((p) => ({ ...p, quantidade_estoque: e.target.value === "" ? null : Number(e.target.value) }))} />
-              {editing?.id && <p className="text-xs text-muted-foreground">Para mudar o saldo use "Ajustar estoque" (fica no histórico).</p>}
-            </div>
-            <div className="space-y-2">
-              <Label>Qtd. mínima (alerta)</Label>
-              <NumericInput min={0} value={editing?.quantidade_minima ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, quantidade_minima: e.target.value === "" ? null : Number(e.target.value) }))} />
-            </div>
-            {/* Campos extras — FEAT-PECA-001 */}
-            <div className="space-y-2">
-              <Label>Cód. de barras</Label>
-              <Input value={editing?.codigo_barras ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, codigo_barras: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Ref. fabricante</Label>
-              <Input value={editing?.referencia_fabricante ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, referencia_fabricante: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>NCM</Label>
-              <Input value={editing?.ncm ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, ncm: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Cód. importação (ref. 2)</Label>
-              <Input value={editing?.codigo_importacao ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, codigo_importacao: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2">
-              <Label>Localização</Label>
-              <Input value={editing?.localizacao ?? ""} placeholder="Ex: 00.10.00.04.04"
-                onChange={(e) => setEditing((p) => ({ ...p, localizacao: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label>Aplicação (veículos/motores)</Label>
-              <Textarea rows={2} value={editing?.aplicacoes ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, aplicacoes: e.target.value || null }))} />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label>Similaridade (códigos equivalentes)</Label>
-              <Textarea rows={2} value={editing?.codigo_similaridade ?? ""}
-                onChange={(e) => setEditing((p) => ({ ...p, codigo_similaridade: e.target.value || null }))} />
-              <p className="text-xs text-muted-foreground">Esses campos entram na busca inteligente de peças.</p>
-            </div>
-            <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-              <Switch checked={editing?.ativo ?? true}
-                onCheckedChange={(v) => setEditing((p) => ({ ...p, ativo: v }))} />
-              <Label>Peça ativa no estoque</Label>
-            </div>
-          </div>
+          <PecaFormCampos valores={editing ?? {}} set={(patch) => setEditing((p) => ({ ...p, ...patch }))} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
             <Button onClick={() => void salvar()} disabled={saving}>

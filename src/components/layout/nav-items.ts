@@ -39,6 +39,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Inventário", to: "/estoque/inventario" },
       { label: "Ruptura e parado", to: "/estoque/inteligencia" },
       { label: "Sugestão de compra", to: "/estoque/compras" },
+      { label: "Grupos sem área", to: "/estoque/grupos-sem-area" },
     ],
   },
   {
@@ -62,6 +63,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "OS", to: "/relatorios/os" },
       { label: "Financeiro", to: "/relatorios/financeiro" },
       { label: "Produtividade", to: "/relatorios/produtividade" },
+      { label: "Estoque (grupo/área/marca)", to: "/relatorios/estoque" },
     ],
   },
   {

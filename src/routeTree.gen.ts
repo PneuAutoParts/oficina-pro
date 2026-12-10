@@ -24,6 +24,7 @@ import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.config
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
 import { Route as AppEstoqueComprasRouteImport } from './routes/_app.estoque.compras'
+import { Route as AppEstoqueGruposSemAreaRouteImport } from './routes/_app.estoque.grupos-sem-area'
 import { Route as AppEstoqueInteligenciaRouteImport } from './routes/_app.estoque.inteligencia'
 import { Route as AppFinanceiroCaixaRouteImport } from './routes/_app.financeiro.caixa'
 import { Route as AppFinanceiroContasPagarRouteImport } from './routes/_app.financeiro.contas-pagar'
@@ -40,6 +41,7 @@ import { Route as AppOsKanbanRouteImport } from './routes/_app.os.kanban'
 import { Route as AppOsListaRouteImport } from './routes/_app.os.lista'
 import { Route as AppOsNovaRouteImport } from './routes/_app.os.nova'
 import { Route as AppRelatoriosClientesRouteImport } from './routes/_app.relatorios.clientes'
+import { Route as AppRelatoriosEstoqueRouteImport } from './routes/_app.relatorios.estoque'
 import { Route as AppRelatoriosFinanceiroRouteImport } from './routes/_app.relatorios.financeiro'
 import { Route as AppRelatoriosOsRouteImport } from './routes/_app.relatorios.os'
 import { Route as AppRelatoriosProdutividadeRouteImport } from './routes/_app.relatorios.produtividade'
@@ -128,6 +130,11 @@ const AppEstoqueComprasRoute = AppEstoqueComprasRouteImport.update({
   path: '/estoque/compras',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEstoqueGruposSemAreaRoute = AppEstoqueGruposSemAreaRouteImport.update({
+  id: '/estoque/grupos-sem-area',
+  path: '/estoque/grupos-sem-area',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEstoqueInteligenciaRoute = AppEstoqueInteligenciaRouteImport.update({
   id: '/estoque/inteligencia',
   path: '/estoque/inteligencia',
@@ -212,6 +219,11 @@ const AppRelatoriosClientesRoute = AppRelatoriosClientesRouteImport.update({
   path: '/relatorios/clientes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRelatoriosEstoqueRoute = AppRelatoriosEstoqueRouteImport.update({
+  id: '/relatorios/estoque',
+  path: '/relatorios/estoque',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRelatoriosFinanceiroRoute = AppRelatoriosFinanceiroRouteImport.update({
   id: '/relatorios/financeiro',
   path: '/relatorios/financeiro',
@@ -289,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
+  '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -303,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
   '/relatorios/clientes': typeof AppRelatoriosClientesRoute
+  '/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
@@ -333,6 +347,7 @@ export interface FileRoutesByTo {
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
+  '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -347,6 +362,7 @@ export interface FileRoutesByTo {
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
   '/relatorios/clientes': typeof AppRelatoriosClientesRoute
+  '/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
@@ -379,6 +395,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/_app/estoque/compras': typeof AppEstoqueComprasRoute
+  '/_app/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/_app/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/_app/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/_app/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -393,6 +410,7 @@ export interface FileRoutesById {
   '/_app/os/lista': typeof AppOsListaRoute
   '/_app/os/nova': typeof AppOsNovaRoute
   '/_app/relatorios/clientes': typeof AppRelatoriosClientesRoute
+  '/_app/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/_app/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
   '/_app/relatorios/os': typeof AppRelatoriosOsRoute
   '/_app/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
@@ -425,6 +443,7 @@ export interface FileRouteTypes {
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/estoque/compras'
+    | '/estoque/grupos-sem-area'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
     | '/financeiro/contas-pagar'
@@ -439,6 +458,7 @@ export interface FileRouteTypes {
     | '/os/lista'
     | '/os/nova'
     | '/relatorios/clientes'
+    | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/os'
     | '/relatorios/produtividade'
@@ -469,6 +489,7 @@ export interface FileRouteTypes {
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/estoque/compras'
+    | '/estoque/grupos-sem-area'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
     | '/financeiro/contas-pagar'
@@ -483,6 +504,7 @@ export interface FileRouteTypes {
     | '/os/lista'
     | '/os/nova'
     | '/relatorios/clientes'
+    | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/os'
     | '/relatorios/produtividade'
@@ -514,6 +536,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/precificacao'
     | '/_app/estoque/compras'
+    | '/_app/estoque/grupos-sem-area'
     | '/_app/estoque/inteligencia'
     | '/_app/financeiro/caixa'
     | '/_app/financeiro/contas-pagar'
@@ -528,6 +551,7 @@ export interface FileRouteTypes {
     | '/_app/os/lista'
     | '/_app/os/nova'
     | '/_app/relatorios/clientes'
+    | '/_app/relatorios/estoque'
     | '/_app/relatorios/financeiro'
     | '/_app/relatorios/os'
     | '/_app/relatorios/produtividade'
@@ -658,6 +682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueComprasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/estoque/grupos-sem-area': {
+      id: '/_app/estoque/grupos-sem-area'
+      path: '/estoque/grupos-sem-area'
+      fullPath: '/estoque/grupos-sem-area'
+      preLoaderRoute: typeof AppEstoqueGruposSemAreaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/estoque/inteligencia': {
       id: '/_app/estoque/inteligencia'
       path: '/estoque/inteligencia'
@@ -770,6 +801,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRelatoriosClientesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/relatorios/estoque': {
+      id: '/_app/relatorios/estoque'
+      path: '/relatorios/estoque'
+      fullPath: '/relatorios/estoque'
+      preLoaderRoute: typeof AppRelatoriosEstoqueRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/relatorios/financeiro': {
       id: '/_app/relatorios/financeiro'
       path: '/relatorios/financeiro'
@@ -869,6 +907,7 @@ interface AppRouteChildren {
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
   AppEstoqueComprasRoute: typeof AppEstoqueComprasRoute
+  AppEstoqueGruposSemAreaRoute: typeof AppEstoqueGruposSemAreaRoute
   AppEstoqueInteligenciaRoute: typeof AppEstoqueInteligenciaRoute
   AppFinanceiroCaixaRoute: typeof AppFinanceiroCaixaRoute
   AppFinanceiroContasPagarRoute: typeof AppFinanceiroContasPagarRoute
@@ -883,6 +922,7 @@ interface AppRouteChildren {
   AppOsListaRoute: typeof AppOsListaRoute
   AppOsNovaRoute: typeof AppOsNovaRoute
   AppRelatoriosClientesRoute: typeof AppRelatoriosClientesRoute
+  AppRelatoriosEstoqueRoute: typeof AppRelatoriosEstoqueRoute
   AppRelatoriosFinanceiroRoute: typeof AppRelatoriosFinanceiroRoute
   AppRelatoriosOsRoute: typeof AppRelatoriosOsRoute
   AppRelatoriosProdutividadeRoute: typeof AppRelatoriosProdutividadeRoute
@@ -912,6 +952,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
   AppEstoqueComprasRoute: AppEstoqueComprasRoute,
+  AppEstoqueGruposSemAreaRoute: AppEstoqueGruposSemAreaRoute,
   AppEstoqueInteligenciaRoute: AppEstoqueInteligenciaRoute,
   AppFinanceiroCaixaRoute: AppFinanceiroCaixaRoute,
   AppFinanceiroContasPagarRoute: AppFinanceiroContasPagarRoute,
@@ -926,6 +967,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOsListaRoute: AppOsListaRoute,
   AppOsNovaRoute: AppOsNovaRoute,
   AppRelatoriosClientesRoute: AppRelatoriosClientesRoute,
+  AppRelatoriosEstoqueRoute: AppRelatoriosEstoqueRoute,
   AppRelatoriosFinanceiroRoute: AppRelatoriosFinanceiroRoute,
   AppRelatoriosOsRoute: AppRelatoriosOsRoute,
   AppRelatoriosProdutividadeRoute: AppRelatoriosProdutividadeRoute,

@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      areas_peca: {
+        Row: {
+          ativo: boolean
+          id: string
+          nome: string
+          ordem: number
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          id?: string
+          nome: string
+          ordem: number
+        }
+        Update: {
+          ativo?: boolean
+          id?: string
+          nome?: string
+          ordem?: number
+        }
+        Relationships: []
+      }
       backup_20261210_catalogo_servicos: {
         Row: {
           ativo: boolean | null
@@ -614,6 +636,7 @@ export type Database = {
           municipio: string | null
           nome_oficina: string | null
           num_mecanicos: number | null
+          prazo_reposicao_dias_padrao: number | null
           salario_medio: number | null
           telefone: string | null
           tenant_id: string | null
@@ -649,6 +672,7 @@ export type Database = {
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
+          prazo_reposicao_dias_padrao?: number | null
           salario_medio?: number | null
           telefone?: string | null
           tenant_id?: string | null
@@ -683,6 +707,7 @@ export type Database = {
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
+          prazo_reposicao_dias_padrao?: number | null
           salario_medio?: number | null
           telefone?: string | null
           tenant_id?: string | null
@@ -1095,6 +1120,13 @@ export type Database = {
             referencedRelation: "pecas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "estoque_movimentacoes_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
+          },
         ]
       }
       fechamento_caixa: {
@@ -1229,6 +1261,43 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "empresas"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      grupo_area: {
+        Row: {
+          area_id: string
+          categoria: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id: string
+          categoria: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          area_id?: string
+          categoria?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grupo_area_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas_peca"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grupo_area_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["area_id"]
           },
         ]
       }
@@ -1596,6 +1665,13 @@ export type Database = {
             referencedRelation: "pecas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventario_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
+          },
         ]
       }
       inventarios: {
@@ -1657,6 +1733,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      marca_prazo_reposicao: {
+        Row: {
+          marca: string
+          prazo_dias: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          marca: string
+          prazo_dias: number
+          updated_at?: string
+        }
+        Update: {
+          marca?: string
+          prazo_dias?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       movimentacoes_caixa: {
         Row: {
@@ -1967,6 +2062,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "pecas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
           },
           {
             foreignKeyName: "orcamento_itens_servico_id_fkey"
@@ -2346,6 +2448,13 @@ export type Database = {
             referencedRelation: "pecas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "os_complemento_pecas_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
+          },
         ]
       }
       os_complemento_servicos: {
@@ -2657,6 +2766,13 @@ export type Database = {
             referencedRelation: "pecas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "os_pecas_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
+          },
         ]
       }
       os_servicos: {
@@ -2783,6 +2899,7 @@ export type Database = {
           id: string
           informacao_complementar: string | null
           localizacao: string | null
+          marca: string | null
           markup_percentual: number | null
           ncm: string | null
           nome: string
@@ -2814,6 +2931,7 @@ export type Database = {
           id?: string
           informacao_complementar?: string | null
           localizacao?: string | null
+          marca?: string | null
           markup_percentual?: number | null
           ncm?: string | null
           nome: string
@@ -2844,6 +2962,7 @@ export type Database = {
           id?: string
           informacao_complementar?: string | null
           localizacao?: string | null
+          marca?: string | null
           markup_percentual?: number | null
           ncm?: string | null
           nome?: string
@@ -3036,6 +3155,100 @@ export type Database = {
         }
         Relationships: []
       }
+      pecas_backup_20261210_marca: {
+        Row: {
+          aplicacoes: string | null
+          ativo: boolean | null
+          busca_texto: string | null
+          categoria: string | null
+          codigo: string | null
+          codigo_barras: string | null
+          codigo_importacao: string | null
+          codigo_similaridade: string | null
+          created_at: string | null
+          data_ultima_compra: string | null
+          data_ultima_venda: string | null
+          descricao: string | null
+          filial_id: string | null
+          fornecedor: string | null
+          id: string | null
+          informacao_complementar: string | null
+          localizacao: string | null
+          markup_percentual: number | null
+          ncm: string | null
+          nome: string | null
+          quantidade_estoque: number | null
+          quantidade_minima: number | null
+          referencia_fabricante: string | null
+          tem_estoque: boolean | null
+          unidade: string | null
+          updated_at: string | null
+          valor_custo: number | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          busca_texto?: string | null
+          categoria?: string | null
+          codigo?: string | null
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          data_ultima_compra?: string | null
+          data_ultima_venda?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string | null
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome?: string | null
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          tem_estoque?: boolean | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Update: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          busca_texto?: string | null
+          categoria?: string | null
+          codigo?: string | null
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          data_ultima_compra?: string | null
+          data_ultima_venda?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string | null
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome?: string | null
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          tem_estoque?: boolean | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Relationships: []
+      }
       sugestoes_compra: {
         Row: {
           created_at: string
@@ -3087,6 +3300,7 @@ export type Database = {
           filial_id: string | null
           fornecedor_sugerido: string | null
           id: string
+          marca: string | null
           minimo_na_geracao: number | null
           motivo: string
           peca_id: string
@@ -3107,6 +3321,7 @@ export type Database = {
           filial_id?: string | null
           fornecedor_sugerido?: string | null
           id?: string
+          marca?: string | null
           minimo_na_geracao?: number | null
           motivo: string
           peca_id: string
@@ -3126,6 +3341,7 @@ export type Database = {
           filial_id?: string | null
           fornecedor_sugerido?: string | null
           id?: string
+          marca?: string | null
           minimo_na_geracao?: number | null
           motivo?: string
           peca_id?: string
@@ -3158,6 +3374,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "pecas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sugestoes_compra_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
           },
           {
             foreignKeyName: "sugestoes_compra_itens_sugestao_id_fkey"
@@ -3375,6 +3598,17 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      vw_pecas_area: {
+        Row: {
+          area_id: string | null
+          area_nome: string | null
+          area_ordem: number | null
+          categoria: string | null
+          peca_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       ajustar_estoque: {
@@ -3429,6 +3663,7 @@ export type Database = {
           id: string
           informacao_complementar: string | null
           localizacao: string | null
+          marca: string | null
           markup_percentual: number | null
           ncm: string | null
           nome: string
@@ -3512,9 +3747,9 @@ export type Database = {
           data_ultima_compra: string
           data_ultima_venda: string
           dias_sem_venda: number
-          fornecedor: string
           id: string
           localizacao: string
+          marca: string
           nome: string
           quantidade_estoque: number
           quantidade_minima: number
@@ -3547,6 +3782,17 @@ export type Database = {
           grupo: string
           itens: number
           sem_registro: number
+        }[]
+      }
+      estoque_por_dimensao: {
+        Args: { p_dim?: string }
+        Returns: {
+          chave: string
+          itens: number
+          itens_estoque_nao_informado: number
+          ordem: number
+          saldo: number
+          valor_custo: number
         }[]
       }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
@@ -3625,6 +3871,13 @@ export type Database = {
       get_user_empresa: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_filial: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_role: { Args: Record<PropertyKey, never>; Returns: string }
+      grupos_sem_area: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          categoria: string
+          pecas: number
+        }[]
+      }
       inventario_contar: {
         Args: { p_item_id: string; p_quantidade: number }
         Returns: {
@@ -3749,6 +4002,7 @@ export type Database = {
         Returns: string
       }
       sugestao_compra_gerar: { Args: { p_titulo?: string }; Returns: string }
+      ultimo_fornecedor_peca: { Args: { p_peca_id: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
       verificar_reaprovacao: {
         Args: { p_os_id: string; p_valor_novo: number }

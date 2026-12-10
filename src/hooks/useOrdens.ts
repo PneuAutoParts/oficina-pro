@@ -76,7 +76,7 @@ export interface PecaEstoque {
   quantidade_minima: number;
   valor_custo: number;
   valor_venda: number;
-  fornecedor: string | null;
+  marca: string | null;
   referencia_fabricante?: string | null;
   aplicacoes?: string | null;
   localizacao?: string | null;
@@ -157,7 +157,7 @@ export function usePecasEstoque(busca: string) {
         quantidade_minima: p.quantidade_minima ?? 0,
         valor_custo: p.valor_custo ?? 0,
         valor_venda: p.valor_venda ?? 0,
-        fornecedor: p.fornecedor,
+        marca: p.marca ?? null,
         referencia_fabricante: p.referencia_fabricante,
         aplicacoes: p.aplicacoes,
         localizacao: p.localizacao,

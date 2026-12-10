@@ -46,6 +46,7 @@ export interface ConfigOficina {
   id: UUID;
   estoque_dias_parado?: number | null; // FEAT-EST-005
   estoque_dias_venda_recente?: number | null;
+  prazo_reposicao_dias_padrao?: number | null; // FEAT-PECA-002
   tenant_id: UUID | null;
   nome_oficina: string;
   cnpj: string | null;
@@ -170,6 +171,7 @@ export interface Peca {
   created_at: Timestamp;
   updated_at: Timestamp;
   data_ultima_venda?: string | null; // FEAT-EST-003
+  marca?: string | null; // FEAT-PECA-002 (fornecedor = legado)
   data_ultima_compra?: string | null;
 }
 

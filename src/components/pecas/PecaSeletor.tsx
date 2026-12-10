@@ -50,6 +50,7 @@ export function PecaSeletor({ onSelecionar, onAvulsa }: PecaSeletorProps) {
               </div>
               <p className="text-xs text-muted-foreground">
                 <Destaque texto={[p.codigo, p.referencia_fabricante].filter(Boolean).join(" · ")} termo={termo} />
+                {p.marca ? <> · <Destaque texto={p.marca} termo={termo} /></> : null}
                 {" · "}
                 <span className={qtd > 0 ? "text-leve" : "text-destructive"}>{qtd > 0 ? `${qtd} em estoque` : "sem estoque"}</span>
               </p>

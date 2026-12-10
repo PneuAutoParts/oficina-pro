@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_app/estoque/inteligencia")({
 type Aba = BucketEstoque | "por_categoria" | "por_marca";
 const ABAS: Aba[] = ["ruptura_demanda", "parado", "parado_sem_registro", "zerada_sem_demanda", "nao_informado", "por_categoria", "por_marca"];
 const ABA_LABEL: Record<Aba, string> = {
-  ...BUCKET_LABEL, por_categoria: "Parado por categoria", por_marca: "Parado por marca",
+  ...BUCKET_LABEL, por_categoria: "Parado por grupo", por_marca: "Parado por marca",
 } as Record<Aba, string>;
 const fmtData = (d: string | null) => (d ? d.split("-").reverse().join("/") : "—");
 
@@ -57,7 +57,7 @@ function InteligenciaPage() {
   const resumo = useResumoEstoque(janelas);
   const bucket = (aba === "por_categoria" || aba === "por_marca") ? null : aba;
   const linhas = useLinhasBucket(janelas, bucket ?? "parado", termo, limite);
-  const grupo = useParadoPorGrupo(janelas, aba === "por_marca" ? "fornecedor" : "categoria");
+  const grupo = useParadoPorGrupo(janelas, aba === "por_marca" ? "marca" : "categoria");
   const r = resumo.data;
   const n = (b: BucketEstoque) => r?.[b]?.itens ?? 0;
   const cap = (b: BucketEstoque) => r?.[b]?.capital ?? 0;
@@ -82,15 +82,15 @@ function InteligenciaPage() {
     try {
       if (!bucket) {
         baixarCSV(`estoque_parado_${aba === "por_marca" ? "marca" : "categoria"}.csv`, [
-          [aba === "por_marca" ? "Marca/fornecedor" : "Categoria", "Itens", "Capital a custo", "Sem registro de venda"],
+          [aba === "por_marca" ? "Marca" : "Grupo", "Itens", "Capital a custo", "Sem registro de venda"],
           ...(grupo.data ?? []).map((g) => [g.grupo, Number(g.itens), Number(g.capital), Number(g.sem_registro)]),
         ]);
         return;
       }
       const rows = await todasLinhasBucket(janelas, bucket, termo);
       baixarCSV(`estoque_${bucket}.csv`, [
-        ["Classificação", "Código", "Peça", "Categoria", "Marca", "Localização", "Saldo", "Mínimo", "Custo", "Venda", "Capital a custo", "Última venda", "Dias sem venda", "Última compra"],
-        ...rows.map((l) => [BUCKET_LABEL[l.bucket], l.codigo, l.nome, l.categoria, l.fornecedor, l.localizacao,
+        ["Classificação", "Código", "Peça", "Grupo", "Marca", "Localização", "Saldo", "Mínimo", "Custo", "Venda", "Capital a custo", "Última venda", "Dias sem venda", "Última compra"],
+        ...rows.map((l) => [BUCKET_LABEL[l.bucket], l.codigo, l.nome, l.categoria, l.marca, l.localizacao,
           l.quantidade_estoque ?? "não informado", l.quantidade_minima, l.valor_custo, l.valor_venda, Number(l.capital),
           fmtData(l.data_ultima_venda), l.dias_sem_venda, fmtData(l.data_ultima_compra)]),
       ]);
@@ -146,14 +146,14 @@ function InteligenciaPage() {
             {ABAS.map((a) => <TabsTrigger key={a} value={a} className="text-xs">{ABA_LABEL[a]}</TabsTrigger>)}
           </TabsList>
         </Tabs>
-        {bucket && <Input className="h-9 lg:w-72" placeholder="Filtrar código, nome, categoria, marca" value={termo} onChange={(e) => { setTermo(e.target.value); setLimite(50); }} />}
+        {bucket && <Input className="h-9 lg:w-72" placeholder="Filtrar código, nome, grupo, marca" value={termo} onChange={(e) => { setTermo(e.target.value); setLimite(50); }} />}
       </div>
 
       {!bucket ? (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <Table>
             <TableHeader><TableRow className="hover:bg-transparent">
-              <TableHead>{aba === "por_marca" ? "Marca / fornecedor" : "Categoria"}</TableHead>
+              <TableHead>{aba === "por_marca" ? "Marca" : "Grupo"}</TableHead>
               <TableHead className="text-right">Itens</TableHead><TableHead className="text-right">Sem registro</TableHead>
               <TableHead className="text-right">Capital a custo</TableHead>
             </TableRow></TableHeader>
@@ -191,7 +191,7 @@ function InteligenciaPage() {
                   <TableRow key={l.id}>
                     <TableCell className="font-mono text-xs">{l.codigo}</TableCell>
                     <TableCell><p className="font-medium">{l.nome}</p><p className="text-xs text-muted-foreground">{l.categoria}{l.localizacao ? ` · ${l.localizacao}` : ""}</p></TableCell>
-                    <TableCell className="text-xs">{l.fornecedor ?? "—"}</TableCell>
+                    <TableCell className="text-xs">{l.marca ?? "—"}</TableCell>
                     <TableCell className="text-right">{l.quantidade_estoque ?? "—"}{l.abaixo_minimo ? <span className="text-xs text-amber-400"> (mín {l.quantidade_minima})</span> : null}</TableCell>
                     <TableCell className="text-right text-muted-foreground">{l.valor_custo != null ? formatCurrency(l.valor_custo) : "—"}</TableCell>
                     <TableCell className="text-right">{l.valor_venda != null ? formatCurrency(l.valor_venda) : "—"}</TableCell>
@@ -236,7 +236,7 @@ function LinhaCard({ l, onAbrir, onIncluir }: { l: LinhaClassificacao; onAbrir: 
   return (
     <li className="rounded-xl border border-border bg-card p-3">
       <p className="text-sm font-medium leading-snug">{l.nome}</p>
-      <p className="text-xs text-muted-foreground">{l.codigo} · {l.fornecedor ?? "—"} · {l.localizacao ?? "—"}</p>
+      <p className="text-xs text-muted-foreground">{l.codigo} · {l.marca ?? "—"} · {l.localizacao ?? "—"}</p>
       <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
         <span>Saldo <strong>{l.quantidade_estoque ?? "—"}</strong></span>
         <span>Capital <strong>{formatCurrency(Number(l.capital))}</strong></span>

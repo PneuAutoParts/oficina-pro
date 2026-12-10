@@ -22,7 +22,7 @@ export interface LinhaClassificacao {
   codigo: string | null;
   nome: string;
   categoria: string | null;
-  fornecedor: string | null;
+  marca: string | null;
   localizacao: string | null;
   quantidade_estoque: number | null;
   quantidade_minima: number | null;
@@ -67,7 +67,7 @@ function consulta(j: Janelas, bucket: BucketEstoque, termo: string) {
   const o = ordenar(bucket);
   let q = supabase.rpc("estoque_classificacao", args(j)).eq("bucket", bucket)
     .order(o.col, { ascending: o.asc, nullsFirst: false }).order("id");
-  if (termo.trim()) q = q.or(searchMulti(["codigo", "nome", "categoria", "fornecedor", "localizacao"], termo));
+  if (termo.trim()) q = q.or(searchMulti(["codigo", "nome", "categoria", "marca", "localizacao"], termo));
   return q;
 }
 
@@ -88,7 +88,7 @@ export async function todasLinhasBucket(j: Janelas, bucket: BucketEstoque, termo
   return rows as unknown as LinhaClassificacao[];
 }
 
-export function useParadoPorGrupo(j: Janelas, grupo: "categoria" | "fornecedor") {
+export function useParadoPorGrupo(j: Janelas, grupo: "categoria" | "marca") {
   return useQuery({
     queryKey: ["estoque-inteligencia", "grupo", j, grupo],
     placeholderData: keepPreviousData,

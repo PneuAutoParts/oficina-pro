@@ -32,7 +32,9 @@ export interface ItemCompra {
   minimo_na_geracao: number | null;
   quantidade_sugerida: number | null;
   quantidade_aprovada: number | null;
+  /** FEAT-PECA-002: fornecedor = da última NF com a peça (NULL se nunca entrou por nota) */
   fornecedor_sugerido: string | null;
+  marca: string | null;
   custo_unitario: number | null;
   total_estimado: number;
   status: StatusItemCompra;
@@ -63,7 +65,7 @@ export function useItensSugestao(id: string | null) {
       const rows = await fetchAll((de, ate) =>
         supabase.from("sugestoes_compra_itens")
           .select("*, pecas(codigo,nome,quantidade_estoque,quantidade_minima,data_ultima_venda,valor_venda)")
-          .eq("sugestao_id", id!).order("fornecedor_sugerido", { nullsFirst: false }).order("id").range(de, ate),
+          .eq("sugestao_id", id!).order("marca", { nullsFirst: false }).order("id").range(de, ate),
       );
       return rows as unknown as ItemCompra[];
     },

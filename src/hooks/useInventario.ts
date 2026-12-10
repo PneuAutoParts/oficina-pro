@@ -49,7 +49,7 @@ export interface InventarioItem {
   modo_ajuste: "diferenca" | "contado" | null;
   recontagens: number;
   estoque_mov_id: string | null;
-  pecas: { codigo: string | null; nome: string; localizacao: string | null; categoria: string | null; fornecedor: string | null } | null;
+  pecas: { codigo: string | null; nome: string; localizacao: string | null; categoria: string | null; marca: string | null } | null;
 }
 
 export interface MovPosterior {
@@ -95,7 +95,7 @@ export function useInventarioItens(id: string) {
       const rows = await fetchAll((de, ate) =>
         supabase
           .from("inventario_itens")
-          .select("*, pecas(codigo,nome,localizacao,categoria,fornecedor)")
+          .select("*, pecas(codigo,nome,localizacao,categoria,marca)")
           .eq("inventario_id", id)
           .order("id")
           .range(de, ate),

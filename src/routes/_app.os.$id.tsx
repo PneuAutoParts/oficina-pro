@@ -234,6 +234,7 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
                       <p className="font-medium"><Destaque texto={p.nome} termo={buscaDebounced} /></p>
                       <p className="text-xs text-muted-foreground">
                         <Destaque texto={[p.codigo, p.referencia_fabricante].filter(Boolean).join(" · ")} termo={buscaDebounced} />
+                        {p.marca ? <> · <Destaque texto={p.marca} termo={buscaDebounced} /></> : null}
                         {p.localizacao ? ` · ${p.localizacao}` : ""}
                       </p>
                     </div>
