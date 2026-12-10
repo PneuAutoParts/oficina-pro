@@ -14,7 +14,20 @@ export type StatusOS =
 export type StatusOrcamento = "rascunho" | "enviado" | "aprovado" | "reprovado" | "expirado" | "convertido";
 export type StatusConta = "pendente" | "pago" | "atrasado" | "cancelado";
 export type TipoMovimentacao = "entrada" | "saida";
-export type UserRole = "admin" | "gestor" | "mecanico" | "atendente";
+// INF-001: papéis aceitos pela constraint usuario_perfis_role_check
+export type UserRole = "super_admin" | "gerencial" | "gestor" | "atendente" | "mecanico" | "financeiro";
+
+export interface UsuarioPerfil {
+  id: UUID;
+  user_id: UUID;
+  empresa_id: UUID;
+  filial_id: UUID | null;
+  role: UserRole;
+  filiais_permitidas: UUID[] | null;
+  ativo: boolean;
+  filiais?: { nome: string } | null;
+  empresas?: { nome: string } | null;
+}
 export type Complexidade = "basico" | "intermediario" | "avancado" | "especializado";
 
 export interface CustoItem {

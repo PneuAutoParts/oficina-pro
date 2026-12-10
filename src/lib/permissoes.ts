@@ -1,0 +1,44 @@
+// INF-001 — matriz de acesso por papel (espelha a SESSION 2026-09-07 do Notion).
+// O banco (RLS) é quem protege os dados; aqui só se decide o que aparece no menu e quais telas abrem.
+import type { UserRole } from "@/types/database";
+
+export const ROLES: UserRole[] = ["super_admin", "gerencial", "gestor", "atendente", "mecanico", "financeiro"];
+
+export const ROLE_LABEL: Record<UserRole, string> = {
+  super_admin: "Super admin",
+  gerencial: "Gerencial",
+  gestor: "Gestor",
+  atendente: "Atendente",
+  mecanico: "Mecânico",
+  financeiro: "Financeiro",
+};
+
+const GESTAO: UserRole[] = ["super_admin", "gerencial", "gestor"];
+
+// Prefixo de rota → papéis que podem abrir. O primeiro prefixo que casar vale.
+const ACESSO: Array<[string, UserRole[]]> = [
+  ["/dashboard", [...GESTAO, "financeiro"]],
+  ["/atendimento", [...GESTAO, "atendente", "mecanico"]],
+  ["/os", [...GESTAO, "atendente", "mecanico"]],
+  ["/orcamentos", [...GESTAO, "atendente"]],
+  ["/clientes", [...GESTAO, "atendente"]],
+  ["/veiculos", [...GESTAO, "atendente"]],
+  ["/catalogo", [...GESTAO, "atendente"]],
+  ["/financeiro", [...GESTAO, "financeiro"]],
+  ["/relatorios", [...GESTAO, "financeiro"]],
+  ["/configuracoes", ["super_admin", "gerencial"]],
+  ["/onboarding", ["super_admin", "gerencial"]],
+];
+
+export function podeAcessar(pathname: string, role: UserRole | null | undefined): boolean {
+  if (!role) return false;
+  const regra = ACESSO.find(([prefixo]) => pathname === prefixo || pathname.startsWith(`${prefixo}/`));
+  return regra ? regra[1].includes(role) : true;
+}
+
+// Tela inicial de cada papel
+export function rotaInicial(role: UserRole | null | undefined): string {
+  if (role === "mecanico") return "/os";
+  if (role === "atendente") return "/atendimento";
+  return "/dashboard";
+}

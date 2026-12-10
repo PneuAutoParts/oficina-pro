@@ -1,45 +1,86 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import type { UserRole } from "@/types/database";
+import type { UserRole, UsuarioPerfil } from "@/types/database";
 
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
+  /** Papel vindo de usuario_perfis (INF-001). null = sem perfil ativo. */
   role: UserRole | null;
+  perfil: UsuarioPerfil | null;
+  /** true enquanto a sessão OU o perfil ainda estão carregando */
   loading: boolean;
+  /** true quando o login exige troca da senha temporária */
+  trocarSenha: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  alterarSenha: (novaSenha: string) => Promise<void>;
+  recarregarPerfil: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+async function buscarPerfil(userId: string): Promise<UsuarioPerfil | null> {
+  const { data, error } = await supabase
+    .from("usuario_perfis" as never)
+    .select("*, filiais(nome), empresas(nome)")
+    .eq("user_id", userId)
+    .eq("ativo", true)
+    .maybeSingle();
+  if (error) {
+    console.error("Erro ao carregar perfil:", error.message);
+    return null;
+  }
+  return (data as unknown as UsuarioPerfil | null) ?? null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [perfil, setPerfil] = useState<UsuarioPerfil | null>(null);
+  const [perfilLoading, setPerfilLoading] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      setLoading(false);
+      setSessionLoading(false);
     });
 
     supabase.auth.getSession().then(({ data: result }) => {
       setSession(result.session);
-      setLoading(false);
+      setSessionLoading(false);
     });
 
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const value = useMemo<AuthContextValue>(() => {
-    const metadataRole = session?.user?.user_metadata?.["role"] as UserRole | undefined;
+  // INF-001: o papel vem de usuario_perfis (antes era user_metadata.role com fallback "admin")
+  const userId = session?.user?.id ?? null;
+  useEffect(() => {
+    let ativo = true;
+    if (!userId) {
+      setPerfil(null);
+      setPerfilLoading(false);
+      return;
+    }
+    setPerfilLoading(true);
+    buscarPerfil(userId).then((p) => {
+      if (!ativo) return;
+      setPerfil(p);
+      setPerfilLoading(false);
+    });
+    return () => { ativo = false; };
+  }, [userId]);
 
+  const value = useMemo<AuthContextValue>(() => {
     return {
       session,
       user: session?.user ?? null,
-      role: metadataRole ?? (session ? "admin" : null),
-      loading,
+      role: perfil?.role ?? null,
+      perfil,
+      loading: sessionLoading || perfilLoading,
+      trocarSenha: Boolean(session?.user?.user_metadata?.["trocar_senha"]),
       login: async (email: string, password: string) => {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -47,8 +88,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         await supabase.auth.signOut();
       },
+      alterarSenha: async (novaSenha: string) => {
+        const { error } = await supabase.auth.updateUser({ password: novaSenha, data: { trocar_senha: false } });
+        if (error) throw error;
+      },
+      recarregarPerfil: async () => {
+        if (userId) setPerfil(await buscarPerfil(userId));
+      },
     };
-  }, [session, loading]);
+  }, [session, sessionLoading, perfil, perfilLoading, userId]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

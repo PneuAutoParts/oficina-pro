@@ -3,9 +3,18 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
+import { useAuth } from "@/context/AuthContext";
+import { podeAcessar } from "@/lib/permissoes";
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { role } = useAuth();
+  // INF-001: só mostra o que o papel do usuário pode abrir
+  const itens = NAV_ITEMS.flatMap((item) => {
+    if (!item.children) return podeAcessar(item.to, role) ? [item] : [];
+    const children = item.children.filter((child) => podeAcessar(child.to, role));
+    return children.length ? [{ ...item, children }] : [];
+  });
   const [openGroups, setOpenGroups] = useState<string[]>(() =>
     NAV_ITEMS.filter((item) => item.children?.some((child) => pathname.startsWith(child.to))).map(
       (item) => item.label,
@@ -30,7 +39,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-6">
-        {NAV_ITEMS.map((item) => {
+        {itens.map((item) => {
           const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
           const groupActive = item.children?.some((child) => pathname.startsWith(child.to));
           const open = openGroups.includes(item.label);

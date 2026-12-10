@@ -1,4 +1,6 @@
-import { Bell, LogOut, Menu } from "lucide-react";
+import { useState } from "react";
+import { Bell, KeyRound, Loader2, LogOut, Menu } from "lucide-react";
+import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -11,6 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/AuthContext";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ROLE_LABEL } from "@/lib/permissoes";
 
 interface AppHeaderProps {
   title: string;
@@ -19,7 +25,30 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps) {
-  const { user, role, logout } = useAuth();
+  const { user, role, perfil, logout, trocarSenha, alterarSenha } = useAuth();
+  const [senhaAberta, setSenhaAberta] = useState(false);
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
+  const [salvandoSenha, setSalvandoSenha] = useState(false);
+  // INF-001: senha temporária obriga a troca no primeiro acesso
+  const dialogSenha = senhaAberta || trocarSenha;
+
+  const salvarSenha = async () => {
+    if (novaSenha.length < 8) { toast.error("A senha precisa ter pelo menos 8 caracteres."); return; }
+    if (novaSenha !== confirmacao) { toast.error("As senhas não conferem."); return; }
+    setSalvandoSenha(true);
+    try {
+      await alterarSenha(novaSenha);
+      toast.success("Senha alterada.");
+      setSenhaAberta(false);
+      setNovaSenha("");
+      setConfirmacao("");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao alterar senha.");
+    } finally {
+      setSalvandoSenha(false);
+    }
+  };
   const navigate = useNavigate();
   const initials = (user?.email ?? "OP").slice(0, 2).toUpperCase();
 
@@ -59,11 +88,16 @@ export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps)
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel className="space-y-0.5">
               <p className="truncate text-sm">{user?.email ?? "Usuário"}</p>
-              <p className="text-xs font-normal text-muted-foreground capitalize">
-                {role ?? "convidado"}
+              <p className="text-xs font-normal text-muted-foreground">
+                {role ? ROLE_LABEL[role] : "Sem perfil"}
+                {perfil?.filiais?.nome ? ` · ${perfil.filiais.nome}` : ""}
               </p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setSenhaAberta(true)}>
+              <KeyRound className="mr-2 size-4" />
+              Alterar minha senha
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 size-4" />
               Sair
@@ -71,6 +105,33 @@ export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps)
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <Dialog open={dialogSenha} onOpenChange={(open) => { if (!open && !trocarSenha) setSenhaAberta(false); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{trocarSenha ? "Defina sua senha" : "Alterar minha senha"}</DialogTitle>
+            {trocarSenha && (
+              <DialogDescription>Você entrou com uma senha temporária. Crie uma senha pessoal para continuar.</DialogDescription>
+            )}
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Nova senha (mín. 8 caracteres)</Label>
+              <Input type="password" autoComplete="new-password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Confirmar nova senha</Label>
+              <Input type="password" autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            {!trocarSenha && <Button variant="outline" onClick={() => setSenhaAberta(false)}>Cancelar</Button>}
+            <Button onClick={() => void salvarSenha()} disabled={salvandoSenha}>
+              {salvandoSenha && <Loader2 className="mr-2 size-4 animate-spin" />} Salvar senha
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

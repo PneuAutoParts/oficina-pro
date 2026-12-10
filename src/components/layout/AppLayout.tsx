@@ -6,6 +6,8 @@ import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
 import { MobileNav } from "./MobileNav"; // FE-014: substitui o BottomNav (5 atalhos + safe-area iPhone)
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { podeAcessar, rotaInicial } from "@/lib/permissoes";
+import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "./nav-items";
 
 const OS_ATRASADAS = 3;
@@ -23,7 +25,7 @@ function resolveTitle(pathname: string) {
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { session, loading } = useAuth();
+  const { session, loading, role, perfil, user, logout } = useAuth();
   const navigate = useNavigate();
   const { config, isLoading: configLoading, error: configError } = useConfigOficina();
 
@@ -32,10 +34,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [loading, session, navigate]);
 
   // INF-004: oficina sem config_oficina vai para o onboarding (só após carregar e sem erro)
+  // INF-001: só quem pode configurar (super_admin/gerencial) é levado ao onboarding
   useEffect(() => {
-    if (loading || !session || configLoading || configError) return;
-    if (!config && !pathname.startsWith("/onboarding")) navigate({ to: "/onboarding", replace: true });
-  }, [loading, session, configLoading, configError, config, pathname, navigate]);
+    if (loading || !session || !role || configLoading || configError) return;
+    if (!config && podeAcessar("/onboarding", role) && !pathname.startsWith("/onboarding")) {
+      navigate({ to: "/onboarding", replace: true });
+    }
+  }, [loading, session, role, configLoading, configError, config, pathname, navigate]);
+
+  // INF-001: a tela inicial padrão (/dashboard) leva cada papel para a sua tela inicial
+  useEffect(() => {
+    if (loading || !role) return;
+    if (pathname === "/dashboard" && !podeAcessar("/dashboard", role)) {
+      navigate({ to: rotaInicial(role) as never, replace: true });
+    }
+  }, [loading, role, pathname, navigate]);
 
   if (loading || !session) {
     return (
@@ -44,6 +57,26 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  // INF-001: usuário logado sem perfil ativo não acessa nada até um super_admin liberar
+  if (!perfil) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="max-w-sm space-y-3 rounded-xl border border-border bg-card p-6 text-center">
+          <p className="text-lg font-semibold">Acesso pendente</p>
+          <p className="text-sm text-muted-foreground">
+            O usuário <strong>{user?.email}</strong> ainda não tem perfil ativo nesta oficina.
+            Peça a um administrador para liberar seu acesso em Configurações &gt; Equipe.
+          </p>
+          <Button variant="outline" onClick={() => void logout().then(() => navigate({ to: "/login", replace: true }))}>
+            Sair
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const permitido = podeAcessar(pathname, role);
 
   return (
     <div className="flex min-h-screen bg-background print:block print:min-h-0 print:bg-white">
@@ -65,7 +98,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
             onOpenSidebar={() => setMobileOpen(true)}
           />
         </div>
-        <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">
+          {permitido ? children : (
+            <div className="mx-auto mt-16 max-w-md space-y-3 rounded-xl border border-border bg-card p-6 text-center">
+              <p className="text-lg font-semibold">Sem permissão</p>
+              <p className="text-sm text-muted-foreground">Seu perfil não tem acesso a esta tela.</p>
+              <Button onClick={() => navigate({ to: rotaInicial(role) as never })}>Ir para o início</Button>
+            </div>
+          )}
+        </main>
       </div>
 
       <MobileNav />

@@ -4,6 +4,8 @@
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import { ClipboardList, LayoutDashboard, Users, Wrench, DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
+import { podeAcessar } from "@/lib/permissoes";
 
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
@@ -16,12 +18,14 @@ const NAV_ITEMS = [
 export function MobileNav() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { role } = useAuth();
+  const itens = NAV_ITEMS.filter((item) => podeAcessar(item.to, role)); // INF-001
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-t border-border lg:hidden print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <div className="flex items-center justify-around px-2 py-1">
-        {NAV_ITEMS.map((item) => {
+        {itens.map((item) => {
           const active = location.pathname.startsWith(item.to);
           return (
             <button
