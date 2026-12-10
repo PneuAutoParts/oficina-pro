@@ -2,7 +2,7 @@
 // Regras e números vêm do banco (estoque_classificacao). Janelas editáveis e salvas em config_oficina.
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Boxes, Download, History, Loader2, Save } from "lucide-react";
+import { Boxes, Download, History, Loader2, Save, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { NumericInput } from "@/components/layout/NumericInput";
@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { useIncluirNaSugestao } from "@/hooks/useCompras";
 import { baixarCSV } from "@/hooks/useInventario";
 import {
   BUCKET_LABEL, todasLinhasBucket, useLinhasBucket, useParadoPorGrupo, useResumoEstoque,
@@ -52,6 +53,7 @@ function InteligenciaPage() {
     setForm({ diasParado: String(j.diasParado), diasVenda: String(j.diasVenda) });
   }, [config?.estoque_dias_parado, config?.estoque_dias_venda_recente]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const incluir = useIncluirNaSugestao();
   const resumo = useResumoEstoque(janelas);
   const bucket = (aba === "por_categoria" || aba === "por_marca") ? null : aba;
   const linhas = useLinhasBucket(janelas, bucket ?? "parado", termo, limite);
@@ -172,7 +174,7 @@ function InteligenciaPage() {
       ) : (
         <>
           <ul className="space-y-2 md:hidden">
-            {(linhas.data ?? []).map((l) => <LinhaCard key={l.id} l={l} onAbrir={abrir} />)}
+            {(linhas.data ?? []).map((l) => <LinhaCard key={l.id} l={l} onAbrir={abrir} onIncluir={(id) => incluir.mutate(id)} />)}
           </ul>
           <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
             <Table>
@@ -200,6 +202,7 @@ function InteligenciaPage() {
                     <TableCell className="whitespace-nowrap text-right">
                       <Button variant="ghost" size="icon" title="Ajustar estoque" aria-label="Ajustar estoque" onClick={() => abrir(l, "ajustar")}><Boxes className="size-4" /></Button>
                       <Button variant="ghost" size="icon" title="Ver histórico" aria-label="Ver histórico" onClick={() => abrir(l, "historico")}><History className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" title="Incluir na sugestão de compra" aria-label="Incluir na sugestão de compra" disabled={incluir.isPending} onClick={() => incluir.mutate(l.id)}><ShoppingCart className="size-4" /></Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -229,7 +232,7 @@ function Card({ titulo, valor, sub, cor, onClick }: { titulo: string; valor: str
   );
 }
 
-function LinhaCard({ l, onAbrir }: { l: LinhaClassificacao; onAbrir: (l: LinhaClassificacao, a: "ajustar" | "historico") => void }) {
+function LinhaCard({ l, onAbrir, onIncluir }: { l: LinhaClassificacao; onAbrir: (l: LinhaClassificacao, a: "ajustar" | "historico") => void; onIncluir: (id: string) => void }) {
   return (
     <li className="rounded-xl border border-border bg-card p-3">
       <p className="text-sm font-medium leading-snug">{l.nome}</p>
@@ -244,6 +247,7 @@ function LinhaCard({ l, onAbrir }: { l: LinhaClassificacao; onAbrir: (l: LinhaCl
       <div className="mt-2 flex gap-2">
         <Button variant="outline" size="sm" onClick={() => onAbrir(l, "ajustar")}><Boxes className="mr-1 size-3" /> Ajustar</Button>
         <Button variant="ghost" size="sm" onClick={() => onAbrir(l, "historico")}><History className="mr-1 size-3" /> Histórico</Button>
+        <Button variant="ghost" size="sm" onClick={() => onIncluir(l.id)}><ShoppingCart className="mr-1 size-3" /> Comprar</Button>
       </div>
     </li>
   );

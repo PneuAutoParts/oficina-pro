@@ -3036,6 +3036,138 @@ export type Database = {
         }
         Relationships: []
       }
+      sugestoes_compra: {
+        Row: {
+          created_at: string
+          criado_por: string | null
+          encerrada_em: string | null
+          filial_id: string | null
+          id: string
+          observacoes: string | null
+          status: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criado_por?: string | null
+          encerrada_em?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          status?: string
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string | null
+          encerrada_em?: string | null
+          filial_id?: string | null
+          id?: string
+          observacoes?: string | null
+          status?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sugestoes_compra_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sugestoes_compra_itens: {
+        Row: {
+          comprado_em: string | null
+          created_at: string
+          custo_unitario: number | null
+          entrada_nota_id: string | null
+          filial_id: string | null
+          fornecedor_sugerido: string | null
+          id: string
+          minimo_na_geracao: number | null
+          motivo: string
+          peca_id: string
+          quantidade_aprovada: number | null
+          quantidade_comprada: number | null
+          quantidade_sugerida: number | null
+          saldo_na_geracao: number | null
+          status: string
+          sugestao_id: string
+          total_estimado: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          comprado_em?: string | null
+          created_at?: string
+          custo_unitario?: number | null
+          entrada_nota_id?: string | null
+          filial_id?: string | null
+          fornecedor_sugerido?: string | null
+          id?: string
+          minimo_na_geracao?: number | null
+          motivo: string
+          peca_id: string
+          quantidade_aprovada?: number | null
+          quantidade_comprada?: number | null
+          quantidade_sugerida?: number | null
+          saldo_na_geracao?: number | null
+          status?: string
+          sugestao_id: string
+          total_estimado?: never
+        }
+        Update: {
+          comprado_em?: string | null
+          created_at?: string
+          custo_unitario?: number | null
+          entrada_nota_id?: string | null
+          filial_id?: string | null
+          fornecedor_sugerido?: string | null
+          id?: string
+          minimo_na_geracao?: number | null
+          motivo?: string
+          peca_id?: string
+          quantidade_aprovada?: number | null
+          quantidade_comprada?: number | null
+          quantidade_sugerida?: number | null
+          saldo_na_geracao?: number | null
+          status?: string
+          sugestao_id?: string
+          total_estimado?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sugestoes_compra_itens_entrada_nota_id_fkey"
+            columns: ["entrada_nota_id"]
+            isOneToOne: false
+            referencedRelation: "entrada_notas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sugestoes_compra_itens_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sugestoes_compra_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sugestoes_compra_itens_sugestao_id_fkey"
+            columns: ["sugestao_id"]
+            isOneToOne: false
+            referencedRelation: "sugestoes_compra"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuario_perfis: {
         Row: {
           ativo: boolean | null
@@ -3344,6 +3476,10 @@ export type Database = {
           total_pecas: number
         }[]
       }
+      consumo_mensal_peca: {
+        Args: { p_data_ref?: string; p_peca_id: string }
+        Returns: number
+      }
       converter_orcamento_em_os: {
         Args: {
           p_iniciar?: boolean
@@ -3352,6 +3488,10 @@ export type Database = {
           p_pecas?: Json
         }
         Returns: string
+      }
+      definir_minimo_pecas: {
+        Args: { p_minimo: number; p_pecas: string[] }
+        Returns: number
       }
       entrada_nota_estoque: {
         Args: { p_estornar?: boolean; p_nota_id: string }
@@ -3600,6 +3740,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      sugestao_compra_adicionar: {
+        Args: {
+          p_peca_id: string
+          p_quantidade?: number
+          p_sugestao_id?: string
+        }
+        Returns: string
+      }
+      sugestao_compra_gerar: { Args: { p_titulo?: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
       verificar_reaprovacao: {
         Args: { p_os_id: string; p_valor_novo: number }

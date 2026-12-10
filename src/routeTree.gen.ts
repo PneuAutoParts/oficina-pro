@@ -23,6 +23,7 @@ import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.config
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
+import { Route as AppEstoqueComprasRouteImport } from './routes/_app.estoque.compras'
 import { Route as AppEstoqueInteligenciaRouteImport } from './routes/_app.estoque.inteligencia'
 import { Route as AppFinanceiroCaixaRouteImport } from './routes/_app.financeiro.caixa'
 import { Route as AppFinanceiroContasPagarRouteImport } from './routes/_app.financeiro.contas-pagar'
@@ -122,6 +123,11 @@ const AppConfiguracoesPrecificacaoRoute =
     path: '/configuracoes/precificacao',
     getParentRoute: () => AppRoute,
   } as any)
+const AppEstoqueComprasRoute = AppEstoqueComprasRouteImport.update({
+  id: '/estoque/compras',
+  path: '/estoque/compras',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEstoqueInteligenciaRoute = AppEstoqueInteligenciaRouteImport.update({
   id: '/estoque/inteligencia',
   path: '/estoque/inteligencia',
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -325,6 +332,7 @@ export interface FileRoutesByTo {
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/_app/estoque/compras': typeof AppEstoqueComprasRoute
   '/_app/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/_app/financeiro/caixa': typeof AppFinanceiroCaixaRoute
   '/_app/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
+    | '/estoque/compras'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
     | '/financeiro/contas-pagar'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
+    | '/estoque/compras'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
     | '/financeiro/contas-pagar'
@@ -502,6 +513,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/equipe'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/precificacao'
+    | '/_app/estoque/compras'
     | '/_app/estoque/inteligencia'
     | '/_app/financeiro/caixa'
     | '/_app/financeiro/contas-pagar'
@@ -637,6 +649,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/precificacao'
       fullPath: '/configuracoes/precificacao'
       preLoaderRoute: typeof AppConfiguracoesPrecificacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/estoque/compras': {
+      id: '/_app/estoque/compras'
+      path: '/estoque/compras'
+      fullPath: '/estoque/compras'
+      preLoaderRoute: typeof AppEstoqueComprasRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/estoque/inteligencia': {
@@ -849,6 +868,7 @@ interface AppRouteChildren {
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
+  AppEstoqueComprasRoute: typeof AppEstoqueComprasRoute
   AppEstoqueInteligenciaRoute: typeof AppEstoqueInteligenciaRoute
   AppFinanceiroCaixaRoute: typeof AppFinanceiroCaixaRoute
   AppFinanceiroContasPagarRoute: typeof AppFinanceiroContasPagarRoute
@@ -891,6 +911,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
+  AppEstoqueComprasRoute: AppEstoqueComprasRoute,
   AppEstoqueInteligenciaRoute: AppEstoqueInteligenciaRoute,
   AppFinanceiroCaixaRoute: AppFinanceiroCaixaRoute,
   AppFinanceiroContasPagarRoute: AppFinanceiroContasPagarRoute,
