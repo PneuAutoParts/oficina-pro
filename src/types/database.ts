@@ -44,6 +44,8 @@ export interface CondicaoPagamento {
 
 export interface ConfigOficina {
   id: UUID;
+  estoque_dias_parado?: number | null; // FEAT-EST-005
+  estoque_dias_venda_recente?: number | null;
   tenant_id: UUID | null;
   nome_oficina: string;
   cnpj: string | null;

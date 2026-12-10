@@ -600,6 +600,8 @@ export type Database = {
           email: string | null
           encargos_percentual: number | null
           endereco: string | null
+          estoque_dias_parado: number | null
+          estoque_dias_venda_recente: number | null
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
@@ -633,6 +635,8 @@ export type Database = {
           email?: string | null
           encargos_percentual?: number | null
           endereco?: string | null
+          estoque_dias_parado?: number | null
+          estoque_dias_venda_recente?: number | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
@@ -665,6 +669,8 @@ export type Database = {
           email?: string | null
           encargos_percentual?: number | null
           endereco?: string | null
+          estoque_dias_parado?: number | null
+          estoque_dias_venda_recente?: number | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
@@ -3350,6 +3356,58 @@ export type Database = {
       entrada_nota_estoque: {
         Args: { p_estornar?: boolean; p_nota_id: string }
         Returns: number
+      }
+      estoque_classificacao: {
+        Args: {
+          p_data_ref?: string
+          p_dias_parado?: number
+          p_dias_venda?: number
+        }
+        Returns: {
+          abaixo_minimo: boolean
+          bucket: string
+          capital: number
+          categoria: string
+          codigo: string
+          data_ultima_compra: string
+          data_ultima_venda: string
+          dias_sem_venda: number
+          fornecedor: string
+          id: string
+          localizacao: string
+          nome: string
+          quantidade_estoque: number
+          quantidade_minima: number
+          valor_custo: number
+          valor_venda: number
+        }[]
+      }
+      estoque_inteligencia_resumo: {
+        Args: {
+          p_data_ref?: string
+          p_dias_parado?: number
+          p_dias_venda?: number
+        }
+        Returns: {
+          bucket: string
+          capital: number
+          itens: number
+          unidades: number
+        }[]
+      }
+      estoque_parado_por_grupo: {
+        Args: {
+          p_data_ref?: string
+          p_dias_parado?: number
+          p_dias_venda?: number
+          p_grupo?: string
+        }
+        Returns: {
+          capital: number
+          grupo: string
+          itens: number
+          sem_registro: number
+        }[]
       }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
       gerar_codigo_servico: {
