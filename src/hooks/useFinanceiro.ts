@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchAll } from "@/lib/fetchAll";
 import { supabase } from "@/lib/supabase";
 import { searchMulti } from "@/lib/search"; // BUG-BUSCA-001: faltava o import (erro ao buscar)
 import { toast } from "sonner";
@@ -443,14 +444,16 @@ export function useKPIsFinanceiros(mes: string) {
   return useQuery({
     queryKey: ["kpis-financeiros", mes],
     queryFn: async () => {
-      const { data: osData } = await supabase
-        .from("ordens_servico")
-        .select("total_geral, tempo_total_estimado, tempo_total_real, veiculo_id")
-        .eq("status", "faturada")
-        .gte("data_faturamento", inicio)
-        .lte("data_faturamento", fim + "T23:59:59");
-
-      const os = osData ?? [];
+      const os = await fetchAll((de, ate) =>
+        supabase
+          .from("ordens_servico")
+          .select("total_geral, tempo_total_estimado, tempo_total_real, veiculo_id")
+          .eq("status", "faturada")
+          .gte("data_faturamento", inicio)
+          .lte("data_faturamento", fim + "T23:59:59")
+          .order("id")
+          .range(de, ate),
+      );
       const faturamento = os.reduce((s, r) => s + Number(r.total_geral ?? 0), 0);
       const ticketMedio = os.length > 0 ? faturamento / os.length : 0;
       const qtdOS = os.length;
@@ -463,14 +466,18 @@ export function useKPIsFinanceiros(mes: string) {
       const { data: custoData } = await supabase.rpc("calcular_custo_hora_tecnica");
       const custoHora = (custoData as Array<{ custo_hora: number }>)?.[0]?.custo_hora ?? 0;
 
-      const { data: veicData } = await supabase
-        .from("ordens_servico")
-        .select("total_geral, veiculos(is_diesel_leve)")
-        .eq("status", "faturada")
-        .gte("data_faturamento", inicio)
-        .lte("data_faturamento", fim + "T23:59:59");
+      const veicData = await fetchAll((de, ate) =>
+        supabase
+          .from("ordens_servico")
+          .select("total_geral, veiculos(is_diesel_leve)")
+          .eq("status", "faturada")
+          .gte("data_faturamento", inicio)
+          .lte("data_faturamento", fim + "T23:59:59")
+          .order("id")
+          .range(de, ate),
+      );
 
-      const veics = (veicData ?? []) as unknown as Array<{ total_geral: number; veiculos: { is_diesel_leve: boolean } | null }>;
+      const veics = veicData as unknown as Array<{ total_geral: number; veiculos: { is_diesel_leve: boolean } | null }>;
       const faturDiesel = veics.filter((r) => r.veiculos?.is_diesel_leve).reduce((s, r) => s + r.total_geral, 0);
       const faturLeve = veics.filter((r) => !r.veiculos?.is_diesel_leve).reduce((s, r) => s + r.total_geral, 0);
 

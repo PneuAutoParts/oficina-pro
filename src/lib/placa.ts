@@ -19,8 +19,19 @@ export const detectDieselLeve = (combustivel: string | null, modelo: string | nu
 // Valores aceitos pelo banco — não inventar novos.
 export const COMBUSTIVEIS = ["diesel", "gasolina", "flex", "etanol", "hibrido", "eletrico"] as const;
 export const CATEGORIAS_VEICULO = [
-  "passeio","furgao","van","caminhonete","suv","caminhao","onibus","outros",
+  "passeio","furgao","van","caminhonete","picape","suv","utilitario","caminhao_leve","caminhao","micro_onibus","onibus","moto","outros",
 ] as const;
+
+export const CATEGORIA_VEICULO_LABEL: Record<string, string> = {
+  passeio: "Passeio", furgao: "Furgão", van: "Van", caminhonete: "Caminhonete",
+  picape: "Picape", suv: "SUV", utilitario: "Utilitário", caminhao_leve: "Caminhão leve",
+  caminhao: "Caminhão", micro_onibus: "Micro-ônibus", onibus: "Ônibus", moto: "Moto", outros: "Outros",
+};
+
+export function categoriaVeiculoLabel(c: string | null | undefined): string {
+  if (!c) return "—";
+  return CATEGORIA_VEICULO_LABEL[c] ?? titleCase(c.replace(/_/g, " "));
+}
 
 export const CATEGORIAS_SERVICO = [
   "motor","transmissao","freios","suspensao","eletrica","injecao","lubrificacao","arrefecimento","outros",

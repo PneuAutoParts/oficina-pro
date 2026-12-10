@@ -1,6 +1,3 @@
-// GERADO a partir do banco de produção (Supabase mdltfalemremexylbizc) via Supabase MCP.
-// Não editar à mão: regenerar após cada migration (generate_typescript_types).
-// Não confundir com src/integrations/supabase/types.ts (gerado pelo Lovable para outro banco).
 export type Json =
   | string
   | number
@@ -17,6 +14,435 @@ export type Database = {
   }
   public: {
     Tables: {
+      backup_20261210_catalogo_servicos: {
+        Row: {
+          ativo: boolean | null
+          categoria: string | null
+          codigo: string | null
+          complexidade: string | null
+          created_at: string | null
+          descricao: string | null
+          fator_diesel_leve: number | null
+          filial_id: string | null
+          id: string | null
+          nome: string | null
+          origem: string | null
+          tempo_padrao: number | null
+          updated_at: string | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo?: string | null
+          complexidade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          fator_diesel_leve?: number | null
+          filial_id?: string | null
+          id?: string | null
+          nome?: string | null
+          origem?: string | null
+          tempo_padrao?: number | null
+          updated_at?: string | null
+          valor_venda?: number | null
+        }
+        Update: {
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo?: string | null
+          complexidade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          fator_diesel_leve?: number | null
+          filial_id?: string | null
+          id?: string | null
+          nome?: string | null
+          origem?: string | null
+          tempo_padrao?: number | null
+          updated_at?: string | null
+          valor_venda?: number | null
+        }
+        Relationships: []
+      }
+      backup_20261210_clientes: {
+        Row: {
+          ativo: boolean | null
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
+          codigo_origem: string | null
+          complemento: string | null
+          cpf_cnpj: string | null
+          created_at: string | null
+          email: string | null
+          endereco: string | null
+          filial_id: string | null
+          id: string | null
+          nome: string | null
+          numero: string | null
+          observacoes: string | null
+          origem: string | null
+          telefone: string | null
+          telefone2: string | null
+          tipo_pessoa: string | null
+          uf: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_origem?: string | null
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          created_at?: string | null
+          email?: string | null
+          endereco?: string | null
+          filial_id?: string | null
+          id?: string | null
+          nome?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          telefone?: string | null
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_origem?: string | null
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          created_at?: string | null
+          email?: string | null
+          endereco?: string | null
+          filial_id?: string | null
+          id?: string | null
+          nome?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          telefone?: string | null
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      backup_20261210_ordens_servico: {
+        Row: {
+          cliente_id: string | null
+          conferir_importacao: boolean | null
+          created_at: string | null
+          created_by: string | null
+          data_abertura: string | null
+          data_conclusao: string | null
+          data_faturamento: string | null
+          data_prevista: string | null
+          desconto: number | null
+          filial_id: string | null
+          id: string | null
+          km_entrada: number | null
+          km_saida: number | null
+          mecanico_id: string | null
+          numero: string | null
+          numero_origem: string | null
+          obs_importacao: string | null
+          observacoes: string | null
+          observacoes_internas: string | null
+          orcamento_id: string | null
+          origem: string | null
+          prioridade: string | null
+          status: string | null
+          tempo_total_estimado: number | null
+          tempo_total_real: number | null
+          tipo_atendimento: string | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_origem: number | null
+          total_pecas: number | null
+          updated_at: string | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: string | null
+          conferir_importacao?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          data_prevista?: string | null
+          desconto?: number | null
+          filial_id?: string | null
+          id?: string | null
+          km_entrada?: number | null
+          km_saida?: number | null
+          mecanico_id?: string | null
+          numero?: string | null
+          numero_origem?: string | null
+          obs_importacao?: string | null
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          orcamento_id?: string | null
+          origem?: string | null
+          prioridade?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          tempo_total_real?: number | null
+          tipo_atendimento?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_origem?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          conferir_importacao?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          data_faturamento?: string | null
+          data_prevista?: string | null
+          desconto?: number | null
+          filial_id?: string | null
+          id?: string | null
+          km_entrada?: number | null
+          km_saida?: number | null
+          mecanico_id?: string | null
+          numero?: string | null
+          numero_origem?: string | null
+          obs_importacao?: string | null
+          observacoes?: string | null
+          observacoes_internas?: string | null
+          orcamento_id?: string | null
+          origem?: string | null
+          prioridade?: string | null
+          status?: string | null
+          tempo_total_estimado?: number | null
+          tempo_total_real?: number | null
+          tipo_atendimento?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_origem?: number | null
+          total_pecas?: number | null
+          updated_at?: string | null
+          veiculo_id?: string | null
+        }
+        Relationships: []
+      }
+      backup_20261210_os_pecas: {
+        Row: {
+          avulso: boolean | null
+          codigo_origem: string | null
+          created_at: string | null
+          filial_id: string | null
+          id: string | null
+          nome_peca: string | null
+          os_id: string | null
+          peca_id: string | null
+          quantidade: number | null
+          subtotal: number | null
+          valor_custo: number | null
+          valor_unitario: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          avulso?: boolean | null
+          codigo_origem?: string | null
+          created_at?: string | null
+          filial_id?: string | null
+          id?: string | null
+          nome_peca?: string | null
+          os_id?: string | null
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal?: number | null
+          valor_custo?: number | null
+          valor_unitario?: number | null
+        }
+        Update: {
+          avulso?: boolean | null
+          codigo_origem?: string | null
+          created_at?: string | null
+          filial_id?: string | null
+          id?: string | null
+          nome_peca?: string | null
+          os_id?: string | null
+          peca_id?: string | null
+          quantidade?: number | null
+          subtotal?: number | null
+          valor_custo?: number | null
+          valor_unitario?: number | null
+        }
+        Relationships: []
+      }
+      backup_20261210_os_servicos: {
+        Row: {
+          codigo_origem: string | null
+          created_at: string | null
+          fator_complexidade: number | null
+          filial_id: string | null
+          id: string | null
+          mecanico_timer_id: string | null
+          motivo_pausa: string | null
+          nome_servico: string | null
+          ordem: number | null
+          os_id: string | null
+          quantidade: number | null
+          servico_id: string | null
+          status: string | null
+          subtotal: number | null
+          tempo_acumulado_segundos: number | null
+          tempo_estimado: number | null
+          tempo_real: number | null
+          timer_iniciado_em: string | null
+          timer_pausado_em: string | null
+          updated_at: string | null
+          valor_custo: number | null
+          valor_unitario: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_origem?: string | null
+          created_at?: string | null
+          fator_complexidade?: number | null
+          filial_id?: string | null
+          id?: string | null
+          mecanico_timer_id?: string | null
+          motivo_pausa?: string | null
+          nome_servico?: string | null
+          ordem?: number | null
+          os_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal?: number | null
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado?: number | null
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_unitario?: number | null
+        }
+        Update: {
+          codigo_origem?: string | null
+          created_at?: string | null
+          fator_complexidade?: number | null
+          filial_id?: string | null
+          id?: string | null
+          mecanico_timer_id?: string | null
+          motivo_pausa?: string | null
+          nome_servico?: string | null
+          ordem?: number | null
+          os_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          status?: string | null
+          subtotal?: number | null
+          tempo_acumulado_segundos?: number | null
+          tempo_estimado?: number | null
+          tempo_real?: number | null
+          timer_iniciado_em?: string | null
+          timer_pausado_em?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_unitario?: number | null
+        }
+        Relationships: []
+      }
+      backup_20261210_veiculos: {
+        Row: {
+          ano: number | null
+          ano_modelo: number | null
+          ativo: boolean | null
+          categoria: string | null
+          chassi: string | null
+          cliente_id: string | null
+          combustivel: string | null
+          cor: string | null
+          created_at: string | null
+          dados_api: Json | null
+          filial_id: string | null
+          id: string | null
+          is_diesel_leve: boolean | null
+          marca: string | null
+          modelo: string | null
+          motorizacao: string | null
+          observacoes: string | null
+          origem: string | null
+          placa: string | null
+          quilometragem: number | null
+          renavam: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ano?: number | null
+          ano_modelo?: number | null
+          ativo?: boolean | null
+          categoria?: string | null
+          chassi?: string | null
+          cliente_id?: string | null
+          combustivel?: string | null
+          cor?: string | null
+          created_at?: string | null
+          dados_api?: Json | null
+          filial_id?: string | null
+          id?: string | null
+          is_diesel_leve?: boolean | null
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          placa?: string | null
+          quilometragem?: number | null
+          renavam?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ano?: number | null
+          ano_modelo?: number | null
+          ativo?: boolean | null
+          categoria?: string | null
+          chassi?: string | null
+          cliente_id?: string | null
+          combustivel?: string | null
+          cor?: string | null
+          created_at?: string | null
+          dados_api?: Json | null
+          filial_id?: string | null
+          id?: string | null
+          is_diesel_leve?: boolean | null
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
+          observacoes?: string | null
+          origem?: string | null
+          placa?: string | null
+          quilometragem?: number | null
+          renavam?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       catalogo_servicos: {
         Row: {
           ativo: boolean | null
@@ -29,6 +455,7 @@ export type Database = {
           filial_id: string | null
           id: string
           nome: string
+          origem: string | null
           tempo_padrao: number
           updated_at: string | null
           valor_venda: number | null
@@ -45,6 +472,7 @@ export type Database = {
           filial_id?: string | null
           id?: string
           nome: string
+          origem?: string | null
           tempo_padrao: number
           updated_at?: string | null
           valor_venda?: number | null
@@ -60,6 +488,7 @@ export type Database = {
           filial_id?: string | null
           id?: string
           nome?: string
+          origem?: string | null
           tempo_padrao?: number
           updated_at?: string | null
           valor_venda?: number | null
@@ -80,6 +509,7 @@ export type Database = {
           bairro: string | null
           cep: string | null
           cidade: string | null
+          codigo_origem: string | null
           complemento: string | null
           cpf_cnpj: string | null
           created_at: string | null
@@ -90,7 +520,8 @@ export type Database = {
           nome: string
           numero: string | null
           observacoes: string | null
-          telefone: string
+          origem: string | null
+          telefone: string | null
           telefone2: string | null
           tipo_pessoa: string | null
           uf: string | null
@@ -102,6 +533,7 @@ export type Database = {
           bairro?: string | null
           cep?: string | null
           cidade?: string | null
+          codigo_origem?: string | null
           complemento?: string | null
           cpf_cnpj?: string | null
           created_at?: string | null
@@ -112,7 +544,8 @@ export type Database = {
           nome: string
           numero?: string | null
           observacoes?: string | null
-          telefone: string
+          origem?: string | null
+          telefone?: string | null
           telefone2?: string | null
           tipo_pessoa?: string | null
           uf?: string | null
@@ -123,6 +556,7 @@ export type Database = {
           bairro?: string | null
           cep?: string | null
           cidade?: string | null
+          codigo_origem?: string | null
           complemento?: string | null
           cpf_cnpj?: string | null
           created_at?: string | null
@@ -133,7 +567,8 @@ export type Database = {
           nome?: string
           numero?: string | null
           observacoes?: string | null
-          telefone?: string
+          origem?: string | null
+          telefone?: string | null
           telefone2?: string | null
           tipo_pessoa?: string | null
           uf?: string | null
@@ -727,6 +1162,224 @@ export type Database = {
           },
         ]
       }
+      imp_hist_catalogo: {
+        Row: {
+          categoria: string
+          codigo: string
+          nome: string
+          ocorrencias: number | null
+          ultimo_uso: string | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria: string
+          codigo: string
+          nome: string
+          ocorrencias?: number | null
+          ultimo_uso?: string | null
+          valor_venda?: number | null
+        }
+        Update: {
+          categoria?: string
+          codigo?: string
+          nome?: string
+          ocorrencias?: number | null
+          ultimo_uso?: string | null
+          valor_venda?: number | null
+        }
+        Relationships: []
+      }
+      imp_hist_clientes: {
+        Row: {
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
+          codigo_origem: string
+          complemento: string | null
+          cpf_cnpj: string | null
+          criado_em: string | null
+          email: string | null
+          endereco: string | null
+          nome: string
+          numero: string | null
+          observacoes: string | null
+          telefone: string | null
+          telefone2: string | null
+          tipo_pessoa: string | null
+          uf: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_origem: string
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          criado_em?: string | null
+          email?: string | null
+          endereco?: string | null
+          nome: string
+          numero?: string | null
+          observacoes?: string | null
+          telefone?: string | null
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+        }
+        Update: {
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_origem?: string
+          complemento?: string | null
+          cpf_cnpj?: string | null
+          criado_em?: string | null
+          email?: string | null
+          endereco?: string | null
+          nome?: string
+          numero?: string | null
+          observacoes?: string | null
+          telefone?: string | null
+          telefone2?: string | null
+          tipo_pessoa?: string | null
+          uf?: string | null
+        }
+        Relationships: []
+      }
+      imp_hist_itens: {
+        Row: {
+          codigo: string | null
+          descricao: string
+          numero_origem: string
+          ordem: number
+          quantidade: number
+          subtotal: number
+          tipo: string
+          valor_custo: number | null
+          valor_unitario: number
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string | null
+          descricao: string
+          numero_origem: string
+          ordem: number
+          quantidade: number
+          subtotal: number
+          tipo: string
+          valor_custo?: number | null
+          valor_unitario: number
+        }
+        Update: {
+          codigo?: string | null
+          descricao?: string
+          numero_origem?: string
+          ordem?: number
+          quantidade?: number
+          subtotal?: number
+          tipo?: string
+          valor_custo?: number | null
+          valor_unitario?: number
+        }
+        Relationships: []
+      }
+      imp_hist_os: {
+        Row: {
+          cliente_codigo_origem: string | null
+          conferir: boolean
+          data_abertura: string | null
+          data_conclusao: string | null
+          desconto: number | null
+          km_entrada: number | null
+          numero: string
+          numero_origem: string
+          obs_importacao: string | null
+          observacoes: string | null
+          placa: string | null
+          tipo_atendimento: string | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_origem: number | null
+          total_pecas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_codigo_origem?: string | null
+          conferir?: boolean
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          desconto?: number | null
+          km_entrada?: number | null
+          numero: string
+          numero_origem: string
+          obs_importacao?: string | null
+          observacoes?: string | null
+          placa?: string | null
+          tipo_atendimento?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_origem?: number | null
+          total_pecas?: number | null
+        }
+        Update: {
+          cliente_codigo_origem?: string | null
+          conferir?: boolean
+          data_abertura?: string | null
+          data_conclusao?: string | null
+          desconto?: number | null
+          km_entrada?: number | null
+          numero?: string
+          numero_origem?: string
+          obs_importacao?: string | null
+          observacoes?: string | null
+          placa?: string | null
+          tipo_atendimento?: string | null
+          total_geral?: number | null
+          total_mao_obra?: number | null
+          total_origem?: number | null
+          total_pecas?: number | null
+        }
+        Relationships: []
+      }
+      imp_hist_veiculos: {
+        Row: {
+          categoria: string | null
+          cliente_codigo_origem: string | null
+          combustivel: string | null
+          is_diesel_leve: boolean
+          marca: string | null
+          modelo: string | null
+          motorizacao: string | null
+          placa: string
+          quilometragem: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria?: string | null
+          cliente_codigo_origem?: string | null
+          combustivel?: string | null
+          is_diesel_leve?: boolean
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
+          placa: string
+          quilometragem?: number | null
+        }
+        Update: {
+          categoria?: string | null
+          cliente_codigo_origem?: string | null
+          combustivel?: string | null
+          is_diesel_leve?: boolean
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
+          placa?: string
+          quilometragem?: number | null
+        }
+        Relationships: []
+      }
       importacao_estoque_20261210: {
         Row: {
           aplicacoes: string | null
@@ -1211,6 +1864,7 @@ export type Database = {
       ordens_servico: {
         Row: {
           cliente_id: string | null
+          conferir_importacao: boolean
           created_at: string | null
           created_by: string | null
           data_abertura: string | null
@@ -1224,15 +1878,20 @@ export type Database = {
           km_saida: number | null
           mecanico_id: string | null
           numero: string
+          numero_origem: string | null
+          obs_importacao: string | null
           observacoes: string | null
           observacoes_internas: string | null
           orcamento_id: string | null
+          origem: string | null
           prioridade: string | null
           status: string | null
           tempo_total_estimado: number | null
           tempo_total_real: number | null
+          tipo_atendimento: string | null
           total_geral: number | null
           total_mao_obra: number | null
+          total_origem: number | null
           total_pecas: number | null
           updated_at: string | null
           veiculo_id: string | null
@@ -1240,6 +1899,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cliente_id?: string | null
+          conferir_importacao?: boolean
           created_at?: string | null
           created_by?: string | null
           data_abertura?: string | null
@@ -1253,21 +1913,27 @@ export type Database = {
           km_saida?: number | null
           mecanico_id?: string | null
           numero: string
+          numero_origem?: string | null
+          obs_importacao?: string | null
           observacoes?: string | null
           observacoes_internas?: string | null
           orcamento_id?: string | null
+          origem?: string | null
           prioridade?: string | null
           status?: string | null
           tempo_total_estimado?: number | null
           tempo_total_real?: number | null
+          tipo_atendimento?: string | null
           total_geral?: number | null
           total_mao_obra?: number | null
+          total_origem?: number | null
           total_pecas?: number | null
           updated_at?: string | null
           veiculo_id?: string | null
         }
         Update: {
           cliente_id?: string | null
+          conferir_importacao?: boolean
           created_at?: string | null
           created_by?: string | null
           data_abertura?: string | null
@@ -1281,15 +1947,20 @@ export type Database = {
           km_saida?: number | null
           mecanico_id?: string | null
           numero?: string
+          numero_origem?: string | null
+          obs_importacao?: string | null
           observacoes?: string | null
           observacoes_internas?: string | null
           orcamento_id?: string | null
+          origem?: string | null
           prioridade?: string | null
           status?: string | null
           tempo_total_estimado?: number | null
           tempo_total_real?: number | null
+          tipo_atendimento?: string | null
           total_geral?: number | null
           total_mao_obra?: number | null
+          total_origem?: number | null
           total_pecas?: number | null
           updated_at?: string | null
           veiculo_id?: string | null
@@ -1702,6 +2373,7 @@ export type Database = {
       os_pecas: {
         Row: {
           avulso: boolean
+          codigo_origem: string | null
           created_at: string | null
           filial_id: string | null
           id: string
@@ -1716,6 +2388,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avulso?: boolean
+          codigo_origem?: string | null
           created_at?: string | null
           filial_id?: string | null
           id?: string
@@ -1729,6 +2402,7 @@ export type Database = {
         }
         Update: {
           avulso?: boolean
+          codigo_origem?: string | null
           created_at?: string | null
           filial_id?: string | null
           id?: string
@@ -1773,6 +2447,7 @@ export type Database = {
       }
       os_servicos: {
         Row: {
+          codigo_origem: string | null
           created_at: string | null
           fator_complexidade: number | null
           filial_id: string | null
@@ -1792,10 +2467,12 @@ export type Database = {
           timer_iniciado_em: string | null
           timer_pausado_em: string | null
           updated_at: string | null
+          valor_custo: number | null
           valor_unitario: number
         }
         ComputedFields: never
         Insert: {
+          codigo_origem?: string | null
           created_at?: string | null
           fator_complexidade?: number | null
           filial_id?: string | null
@@ -1815,9 +2492,11 @@ export type Database = {
           timer_iniciado_em?: string | null
           timer_pausado_em?: string | null
           updated_at?: string | null
+          valor_custo?: number | null
           valor_unitario: number
         }
         Update: {
+          codigo_origem?: string | null
           created_at?: string | null
           fator_complexidade?: number | null
           filial_id?: string | null
@@ -1837,6 +2516,7 @@ export type Database = {
           timer_iniciado_em?: string | null
           timer_pausado_em?: string | null
           updated_at?: string | null
+          valor_custo?: number | null
           valor_unitario?: number
         }
         Relationships: [
@@ -2102,19 +2782,21 @@ export type Database = {
           ano: number | null
           ano_modelo: number | null
           ativo: boolean | null
-          categoria: string
+          categoria: string | null
           chassi: string | null
           cliente_id: string | null
-          combustivel: string
+          combustivel: string | null
           cor: string | null
           created_at: string | null
           dados_api: Json | null
           filial_id: string | null
           id: string
           is_diesel_leve: boolean | null
-          marca: string
-          modelo: string
+          marca: string | null
+          modelo: string | null
+          motorizacao: string | null
           observacoes: string | null
+          origem: string | null
           placa: string
           quilometragem: number | null
           renavam: string | null
@@ -2125,19 +2807,21 @@ export type Database = {
           ano?: number | null
           ano_modelo?: number | null
           ativo?: boolean | null
-          categoria: string
+          categoria?: string | null
           chassi?: string | null
           cliente_id?: string | null
-          combustivel: string
+          combustivel?: string | null
           cor?: string | null
           created_at?: string | null
           dados_api?: Json | null
           filial_id?: string | null
           id?: string
           is_diesel_leve?: boolean | null
-          marca: string
-          modelo: string
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
           observacoes?: string | null
+          origem?: string | null
           placa: string
           quilometragem?: number | null
           renavam?: string | null
@@ -2147,19 +2831,21 @@ export type Database = {
           ano?: number | null
           ano_modelo?: number | null
           ativo?: boolean | null
-          categoria?: string
+          categoria?: string | null
           chassi?: string | null
           cliente_id?: string | null
-          combustivel?: string
+          combustivel?: string | null
           cor?: string | null
           created_at?: string | null
           dados_api?: Json | null
           filial_id?: string | null
           id?: string
           is_diesel_leve?: boolean | null
-          marca?: string
-          modelo?: string
+          marca?: string | null
+          modelo?: string | null
+          motorizacao?: string | null
           observacoes?: string | null
+          origem?: string | null
           placa?: string
           quilometragem?: number | null
           renavam?: string | null

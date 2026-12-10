@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
@@ -23,7 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { maskPlaca } from "@/lib/masks";
-import { CATEGORIAS_VEICULO, COMBUSTIVEIS, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
+import { CATEGORIAS_VEICULO, COMBUSTIVEIS, categoriaVeiculoLabel, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
 import type { Cliente, Veiculo } from "@/types/database";
 import type { PlacaCacheEntry } from "@/hooks/usePlacaCache";
 
@@ -50,13 +51,10 @@ export function VeiculoForm({
   const clientes = useQuery({
     queryKey: ["clientes", "select"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clientes")
-        .select("id,nome,cpf_cnpj")
-        .eq("ativo", true)
-        .order("nome");
-      if (error) throw new Error(error.message);
-      return (data ?? []) as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
+      const data = await fetchAll((de, ate) =>
+        supabase.from("clientes").select("id,nome,cpf_cnpj").eq("ativo", true).order("nome").order("id").range(de, ate),
+      );
+      return data as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
     },
   });
 
@@ -214,7 +212,7 @@ export function VeiculoForm({
               <SelectContent>
                 {COMBUSTIVEIS.map((item) => (
                   <SelectItem key={item} value={item}>
-                    {titleCase(item)}
+                    {categoriaVeiculoLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -232,7 +230,7 @@ export function VeiculoForm({
               <SelectContent>
                 {CATEGORIAS_VEICULO.map((item) => (
                   <SelectItem key={item} value={item}>
-                    {titleCase(item)}
+                    {categoriaVeiculoLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>

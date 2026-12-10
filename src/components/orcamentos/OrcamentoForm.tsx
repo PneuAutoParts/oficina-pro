@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Loader2, Plus, Trash2 } from "lucide-react";
@@ -20,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { maskDocumento, maskPlaca, maskTelefone, onlyDigits } from "@/lib/masks";
-import { CATEGORIAS_VEICULO, COMBUSTIVEIS, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
+import { CATEGORIAS_VEICULO, COMBUSTIVEIS, categoriaVeiculoLabel, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
 import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency } from "@/lib/format";
@@ -153,28 +154,27 @@ export function OrcamentoForm() {
   const clientes = useQuery({
     queryKey: ["clientes", "select"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clientes")
-        .select("id,nome,cpf_cnpj")
-        .eq("ativo", true)
-        .order("nome");
-      if (error) throw new Error(error.message);
-      return (data ?? []) as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
+      const data = await fetchAll((de, ate) =>
+        supabase.from("clientes").select("id,nome,cpf_cnpj").eq("ativo", true).order("nome").order("id").range(de, ate),
+      );
+      return data as Pick<Cliente, "id" | "nome" | "cpf_cnpj">[];
     },
   });
 
   const veiculos = useQuery({
     queryKey: ["veiculos", "select", clienteId],
     queryFn: async () => {
-      let query = supabase
-        .from("veiculos")
-        .select("id,placa,marca,modelo,is_diesel_leve,cliente_id")
-        .eq("ativo", true)
-        .order("placa");
-      if (clienteId) query = query.eq("cliente_id", clienteId);
-      const { data, error } = await query;
-      if (error) throw new Error(error.message);
-      return (data ?? []) as Pick<
+      const data = await fetchAll((de, ate) => {
+        let query = supabase
+          .from("veiculos")
+          .select("id,placa,marca,modelo,is_diesel_leve,cliente_id")
+          .eq("ativo", true)
+          .order("placa")
+          .order("id");
+        if (clienteId) query = query.eq("cliente_id", clienteId);
+        return query.range(de, ate);
+      });
+      return data as Pick<
         Veiculo,
         "id" | "placa" | "marca" | "modelo" | "is_diesel_leve" | "cliente_id"
       >[];
@@ -698,7 +698,7 @@ export function OrcamentoForm() {
               <Select value={novoVeiculo?.categoria ?? ""} onValueChange={(v) => setNovoVeiculo((p) => p && { ...p, categoria: v })}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {CATEGORIAS_VEICULO.map((item) => <SelectItem key={item} value={item}>{titleCase(item)}</SelectItem>)}
+                  {CATEGORIAS_VEICULO.map((item) => <SelectItem key={item} value={item}>{categoriaVeiculoLabel(item)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

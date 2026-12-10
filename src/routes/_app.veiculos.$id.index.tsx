@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/lib/supabase";
-import { titleCase } from "@/lib/placa";
+import { categoriaVeiculoLabel, titleCase } from "@/lib/placa";
 import type { Veiculo } from "@/types/database";
 
 export const Route = createFileRoute("/_app/veiculos/$id/")({
@@ -95,7 +95,7 @@ function VeiculoDetalhePage() {
             />
             <Campo
               label="Categoria"
-              value={veiculo.categoria ? titleCase(veiculo.categoria) : null}
+              value={veiculo.categoria ? categoriaVeiculoLabel(veiculo.categoria) : null}
             />
             <Campo label="Quilometragem" value={veiculo.quilometragem} />
             <Campo label="RENAVAM" value={veiculo.renavam} />

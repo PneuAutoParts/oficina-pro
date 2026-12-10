@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Download, Truck, Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,15 @@ function RelatorioVeiculosPage() {
       mesesAtras.setMonth(mesesAtras.getMonth() - parseInt(periodo));
       const dataCorte = mesesAtras.toISOString().slice(0, 10);
 
-      const { data: os } = await supabase
-        .from("ordens_servico")
-        .select("total_geral, data_abertura, veiculos(id,placa,marca,modelo,is_diesel_leve,categoria)")
-        .gte("data_abertura", dataCorte + "T00:00:00")
-        .not("status", "in", "(cancelada)");
+      const os = await fetchAll((de, ate) =>
+        supabase
+          .from("ordens_servico")
+          .select("total_geral, data_abertura, veiculos(id,placa,marca,modelo,is_diesel_leve,categoria)")
+          .gte("data_abertura", dataCorte + "T00:00:00")
+          .neq("status", "cancelada")
+          .order("id")
+          .range(de, ate),
+      );
 
       const rows = (os ?? []) as Array<{
         total_geral: number;

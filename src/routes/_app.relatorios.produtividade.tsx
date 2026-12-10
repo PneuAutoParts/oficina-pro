@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, Zap, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,12 +50,16 @@ function RelatorioProdutividadePage() {
     queryKey: ["relatorio-produtividade", dataInicio, dataFim],
     queryFn: async () => {
       // OS com serviços do período
-      const { data: servicos } = await supabase
-        .from("os_servicos")
-        .select("nome_servico, tempo_estimado, tempo_real, status, os_id, ordens_servico(data_abertura, status, mecanico_id)")
-        .gte("ordens_servico.data_abertura" as never, dataInicio)
-        .lte("ordens_servico.data_abertura" as never, dataFim + "T23:59:59")
-        .not("tempo_real", "is", null);
+      const servicos = await fetchAll((de, ate) =>
+        supabase
+          .from("os_servicos")
+          .select("nome_servico, tempo_estimado, tempo_real, status, os_id, ordens_servico(data_abertura, status, mecanico_id)")
+          .gte("ordens_servico.data_abertura" as never, dataInicio)
+          .lte("ordens_servico.data_abertura" as never, dataFim + "T23:59:59")
+          .not("tempo_real", "is", null)
+          .order("id")
+          .range(de, ate),
+      );
 
       const rows = (servicos ?? []) as Array<{
         nome_servico: string; tempo_estimado: number; tempo_real: number; status: string;

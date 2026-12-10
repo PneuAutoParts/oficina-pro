@@ -525,6 +525,25 @@ function OSDetalhePage() {
         }
       />
 
+      {/* OS importada do sistema antigo */}
+      {os.origem === "historico" && (
+        <div
+          className={`rounded-lg border px-4 py-3 text-sm ${
+            os.conferir_importacao ? "border-amber-500/30 bg-amber-500/10" : "border-border bg-muted/40"
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">Histórico importado</Badge>
+            {os.numero_origem && <span className="text-muted-foreground">OS nº {os.numero_origem} no sistema antigo</span>}
+            {os.tipo_atendimento && <span className="text-muted-foreground">· {os.tipo_atendimento}</span>}
+            {os.conferir_importacao && (
+              <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30">Conferir importação</Badge>
+            )}
+          </div>
+          {os.obs_importacao && <p className="mt-1 text-muted-foreground">{os.obs_importacao}</p>}
+        </div>
+      )}
+
       {/* Alerta de peças avulsas */}
       {pecasAvulsas.length > 0 && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">

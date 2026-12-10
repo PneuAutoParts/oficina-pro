@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Download, Users, TrendingUp, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,15 @@ function RelatorioClientesPage() {
       mesesAtras.setMonth(mesesAtras.getMonth() - parseInt(periodo));
       const dataCorte = mesesAtras.toISOString().slice(0, 10);
 
-      const { data: os } = await supabase
-        .from("ordens_servico")
-        .select("cliente_id, total_geral, data_abertura, status, clientes(id,nome,telefone)")
-        .gte("data_abertura", dataCorte + "T00:00:00")
-        .not("status", "in", "(cancelada)");
+      const os = await fetchAll((de, ate) =>
+        supabase
+          .from("ordens_servico")
+          .select("cliente_id, total_geral, data_abertura, status, clientes(id,nome,telefone)")
+          .gte("data_abertura", dataCorte + "T00:00:00")
+          .neq("status", "cancelada")
+          .order("id")
+          .range(de, ate),
+      );
 
       const rows = (os ?? []) as Array<{
         cliente_id: string; total_geral: number; data_abertura: string; status: string;
@@ -58,7 +63,9 @@ function RelatorioClientesPage() {
 
       // Clientes inativos (sem OS no período selecionado)
       const ativosIds = new Set(rows.map((r) => r.cliente_id));
-      const { data: todosClientes } = await supabase.from("clientes").select("id,nome,telefone").eq("ativo", true);
+      const todosClientes = await fetchAll((de, ate) =>
+        supabase.from("clientes").select("id,nome,telefone").eq("ativo", true).order("id").range(de, ate),
+      );
       const inativos = (todosClientes ?? []).filter((c) => !ativosIds.has(c.id));
 
       // Top 10 para gráfico

@@ -39,14 +39,32 @@ export interface OrcamentoItemRow {
 const SELECT =
   "*, clientes(id,nome,telefone,cpf_cnpj), veiculos(id,placa,marca,modelo,is_diesel_leve)";
 
-export async function proximoNumero(tabela: "orcamentos" | "ordens_servico", prefixo: string) {
+/**
+ * Próximo número sequencial `${prefixo}-${ano}-NNNN`.
+ * Usa o maior sufixo já existente com o mesmo prefixo/ano (não a contagem de
+ * linhas), para não colidir com o histórico importado (H-xxxx, criado com a
+ * data de abertura original) nem com registros excluídos.
+ */
+export async function proximoNumero(
+  tabela: "orcamentos" | "ordens_servico" | "contas_receber",
+  prefixo: string,
+) {
   const ano = new Date().getFullYear();
-  const { count, error } = await supabase
+  const base = `${prefixo}-${ano}-`;
+  const coluna = tabela === "contas_receber" ? "numero_documento" : "numero";
+  const { data, error } = await supabase
     .from(tabela)
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", `${ano}-01-01`);
+    .select(coluna)
+    .like(coluna, `${base}%`)
+    .order(coluna, { ascending: false })
+    .limit(50);
   if (error) throw new Error(error.message);
-  return `${prefixo}-${ano}-${String((count ?? 0) + 1).padStart(4, "0")}`;
+  let max = 0;
+  for (const r of (data ?? []) as unknown as Array<Record<string, string | null>>) {
+    const n = parseInt(String(r[coluna] ?? "").slice(base.length), 10);
+    if (Number.isFinite(n) && n > max) max = n;
+  }
+  return `${base}${String(max + 1).padStart(4, "0")}`;
 }
 
 export function useOrcamentos(params: { busca: string; status: string; page: number; pageSize?: number }) {

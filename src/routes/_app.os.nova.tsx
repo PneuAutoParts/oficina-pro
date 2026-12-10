@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchAll } from "@/lib/fetchAll";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,10 @@ function NovaOSPage() {
   const clientes = useQuery({
     queryKey: ["clientes-select"],
     queryFn: async () => {
-      const { data } = await supabase.from("clientes").select("id,nome,cpf_cnpj").eq("ativo", true).order("nome").limit(200);
-      return (data ?? []) as unknown as Array<{ id: string; nome: string; cpf_cnpj: string | null }>;
+      const data = await fetchAll((de, ate) =>
+        supabase.from("clientes").select("id,nome,cpf_cnpj").eq("ativo", true).order("nome").order("id").range(de, ate),
+      );
+      return data as unknown as Array<{ id: string; nome: string; cpf_cnpj: string | null }>;
     },
   });
 

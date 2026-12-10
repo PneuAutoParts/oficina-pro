@@ -27,6 +27,13 @@ export interface OSRow {
   tempo_total_estimado: number;
   tempo_total_real: number;
   observacoes: string | null;
+  /** 'historico' = OS importada do sistema antigo (FEAT-IMPORT-OS-001); null = criada no sistema */
+  origem?: string | null;
+  numero_origem?: string | null;
+  tipo_atendimento?: string | null;
+  total_origem?: number | null;
+  conferir_importacao?: boolean | null;
+  obs_importacao?: string | null;
   clientes?: { id: string; nome: string; telefone: string | null } | null;
   veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean } | null;
 }
@@ -105,6 +112,7 @@ export function useOrdensKanban() {
         .from("ordens_servico")
         .select(OS_SELECT)
         .neq("status", "cancelada")
+        .is("origem", null) // histórico importado (H-xxxx) fica fora do Kanban
         .order("data_abertura", { ascending: false })
         .limit(200);
       if (error) throw new Error(error.message);
@@ -180,7 +188,7 @@ export function useAtualizarStatusOS() {
 }
 
 export async function faturarOS(osId: string, os: OSRow) {
-  const numeroDoc = await proximoNumero("ordens_servico", "CR");
+  const numeroDoc = await proximoNumero("contas_receber", "CR");
   const { error } = await supabase.from("contas_receber").insert({
     os_id: osId,
     cliente_id: os.cliente_id,
