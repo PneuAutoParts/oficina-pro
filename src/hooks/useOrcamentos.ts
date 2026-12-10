@@ -24,6 +24,8 @@ export interface OrcamentoItemRow {
   id: string;
   orcamento_id: string;
   tipo: "servico" | "peca" | null;
+  peca_id: string | null;
+  codigo_peca: string | null;
   servico_id: string | null;
   nome_servico: string;
   tempo_estimado: number;
@@ -111,93 +113,27 @@ export function linkWhatsapp(orcamento: OrcamentoRow, itens: OrcamentoItemRow[])
   return fone ? `https://wa.me/55${fone}?text=${texto}` : `https://wa.me/?text=${texto}`;
 }
 
-// FEAT-OS-001: iniciarExecucao=true cria a OS em "em_execucao" e já inicia o timer do 1º serviço
-export async function converterEmOS(orcamentoId: string, opcoes: { iniciarExecucao?: boolean } = {}) {
-  const { data, error } = await supabase.from("orcamentos").select("*").eq("id", orcamentoId).single();
-  if (error) throw new Error(error.message);
-  const orc = data as unknown as OrcamentoRow;
-  if (orc.status === "aprovado" || orc.status === "convertido") {
-    throw new Error("Este orçamento já foi convertido em OS.");
-  }
-  const iniciar = Boolean(opcoes.iniciarExecucao);
-  const agora = new Date().toISOString();
+// Decisão de cada peça do orçamento na conversão (chave = id do orcamento_itens)
+export type DecisaoPeca =
+  | { acao: "estoque"; peca_id: string }
+  | { acao: "avulsa" }
+  | { acao: "cadastrar"; codigo: string; valor_custo?: number };
 
-  const { data: itens, error: errItens } = await supabase
-    .from("orcamento_itens")
-    .select("*")
-    .eq("orcamento_id", orcamentoId)
-    .order("ordem");
-  if (errItens) throw new Error(errItens.message);
-
+// FEAT-OS-001 + baixa de estoque: a conversão roda numa única transação no banco
+// (converter_orcamento_em_os, migration 021): cria a OS, os serviços (1º com timer se iniciar),
+// dá baixa nas peças do estoque, cadastra as escolhidas e lança as demais como avulsas.
+// Se faltar estoque, nada é gravado.
+export async function converterEmOS(
+  orcamentoId: string,
+  opcoes: { iniciarExecucao?: boolean; pecas?: Record<string, DecisaoPeca> } = {},
+) {
   const numero = await proximoNumero("ordens_servico", "OS");
-  const { data: os, error: errOS } = await supabase
-    .from("ordens_servico")
-    .insert({
-      numero,
-      orcamento_id: orc.id,
-      cliente_id: orc.cliente_id,
-      veiculo_id: orc.veiculo_id,
-      status: iniciar ? "em_execucao" : "aberta",
-      total_mao_obra: orc.total_mao_obra,
-      total_pecas: orc.total_pecas,
-      desconto: orc.desconto,
-      total_geral: orc.total_geral,
-      tempo_total_estimado: orc.tempo_total_estimado,
-      observacoes: orc.observacoes,
-    } as never)
-    .select("id")
-    .single();
-  if (errOS) throw new Error(errOS.message);
-  const osId = (os as { id: string }).id;
-
-  const todos = (itens ?? []) as unknown as OrcamentoItemRow[];
-  // Peças do orçamento vão para os_pecas (antes entravam como serviço); serviços para os_servicos
-  const itensServico = todos.filter((item) => item.tipo !== "peca");
-  const itensPeca = todos.filter((item) => item.tipo === "peca");
-
-  const linhas = itensServico.map((item, index) => {
-    const primeiro = iniciar && index === 0;
-    return {
-      os_id: osId,
-      servico_id: item.servico_id,
-      nome_servico: item.nome_servico,
-      tempo_estimado: item.tempo_estimado,
-      valor_unitario: item.valor_unitario,
-      quantidade: item.quantidade,
-      subtotal: item.subtotal,
-      // FEAT-OS-001: timer só roda com status em_execucao + timer_iniciado_em
-      status: primeiro ? "em_execucao" : "pendente",
-      timer_iniciado_em: primeiro ? agora : null,
-      fator_complexidade: item.fator_aplicado,
-      tempo_acumulado_segundos: 0,
-      ordem: index,
-    };
-  });
-  if (linhas.length) {
-    const { error: errServ } = await supabase.from("os_servicos").insert(linhas as never);
-    if (errServ) throw new Error(errServ.message);
-  }
-
-  if (itensPeca.length) {
-    // Orçamento não guarda peca_id: entram como avulsas (sem baixa de estoque), mesmo fluxo da OS
-    const pecas = itensPeca.map((item) => ({
-      os_id: osId,
-      peca_id: null,
-      nome_peca: item.nome_servico,
-      quantidade: item.quantidade,
-      valor_unitario: item.valor_unitario,
-      subtotal: item.subtotal,
-      avulso: true,
-    }));
-    const { error: errPecas } = await supabase.from("os_pecas").insert(pecas as never);
-    if (errPecas) throw new Error(errPecas.message);
-  }
-
-  const { error: errUpd } = await supabase
-    .from("orcamentos")
-    .update({ status: "aprovado", convertido_em: agora } as never)
-    .eq("id", orcamentoId);
-  if (errUpd) throw new Error(errUpd.message);
-
-  return osId;
+  const { data, error } = await supabase.rpc("converter_orcamento_em_os" as never, {
+    p_orcamento_id: orcamentoId,
+    p_numero: numero,
+    p_iniciar: Boolean(opcoes.iniciarExecucao),
+    p_pecas: opcoes.pecas ?? {},
+  } as never);
+  if (error) throw new Error(error.message);
+  return data as unknown as string;
 }

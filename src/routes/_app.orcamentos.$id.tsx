@@ -21,7 +21,9 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { converterEmOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
-import type { OrcamentoItemRow, OrcamentoRow } from "@/hooks/useOrcamentos";
+import type { DecisaoPeca, OrcamentoItemRow, OrcamentoRow } from "@/hooks/useOrcamentos";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { ConfigOficina } from "@/types/database";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { supabase } from "@/lib/supabase";
@@ -79,6 +81,46 @@ function OrcamentoDetalhe() {
   const [openServico, setOpenServico] = useState(false);
   const [openPeca, setOpenPeca] = useState(false);
   const [confirmarConversao, setConfirmarConversao] = useState(false);
+  // Decisão de cada peça na conversão (chave = id do item do orçamento)
+  const [decisoes, setDecisoes] = useState<Record<string, DecisaoPeca>>({});
+  const [pecaAvulsa, setPecaAvulsa] = useState<{ nome: string; codigo: string; quantidade: number; valor: number } | null>(null);
+
+  // Peças do estoque ligadas ao orçamento (por vínculo ou pelo mesmo código), lidas ao abrir a conversão
+  const itensPeca = (data?.itens ?? []).filter((i) => i.tipo === "peca");
+  const estoqueConversao = useQuery({
+    queryKey: ["orcamento-conversao-estoque", id, itensPeca.map((i) => `${i.id}:${i.peca_id ?? ""}:${i.codigo_peca ?? ""}`).join("|")],
+    enabled: confirmarConversao && itensPeca.length > 0,
+    queryFn: async () => {
+      const ids = itensPeca.map((i) => i.peca_id).filter((v): v is string => Boolean(v));
+      const codigos = itensPeca.map((i) => i.codigo_peca?.trim()).filter((v): v is string => Boolean(v));
+      // itens antigos (sem vínculo nem código) são procurados pelo nome exato
+      const nomes = itensPeca.filter((i) => !i.peca_id && !i.codigo_peca?.trim()).map((i) => i.nome_servico.trim()).filter(Boolean);
+      const q = (v: string) => `"${v.replace(/["\\%_*]/g, "")}"`; // valor entre aspas no filtro .or() do PostgREST
+      const filtros = [
+        ids.length ? `id.in.(${ids.join(",")})` : "",
+        ...codigos.map((c) => `codigo.ilike.${q(c)}`),
+        ...nomes.map((n) => `nome.ilike.${q(n)}`),
+      ].filter(Boolean);
+      if (!filtros.length) return [];
+      const { data: rows, error: err } = await supabase
+        .from("pecas")
+        .select("id,codigo,nome,quantidade_estoque,ativo")
+        .or(filtros.join(","));
+      if (err) throw new Error(err.message);
+      return (rows ?? []) as unknown as Array<{ id: string; codigo: string; nome: string; quantidade_estoque: number; ativo: boolean }>;
+    },
+  });
+
+  // Ao carregar o estoque, define a decisão padrão: estoque quando há vínculo/código igual, senão avulsa
+  const estoquePorItem = (item: OrcamentoItemRow) => {
+    const lista = estoqueConversao.data ?? [];
+    const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    if (item.peca_id) return lista.find((p) => p.id === item.peca_id);
+    if (item.codigo_peca?.trim()) return lista.find((p) => p.ativo && igual(p.codigo, item.codigo_peca!));
+    const pelosNomes = lista.filter((p) => p.ativo && igual(p.nome, item.nome_servico));
+    return pelosNomes.length === 1 ? pelosNomes[0] : undefined; // só se o nome for inequívoco
+  };
+  const achadaPeloNome = (item: OrcamentoItemRow) => !item.peca_id && !item.codigo_peca?.trim() && Boolean(estoquePorItem(item));
   const { config, valorHoraBase } = useConfigOficina();
   const editavel = Boolean(data) && !STATUS_BLOQUEADOS.includes(data?.orcamento.status ?? "");
 
@@ -140,7 +182,7 @@ function OrcamentoDetalhe() {
   };
 
   // FEAT-ORC-002: adiciona um item e recalcula os totais
-  const adicionarItem = async (item: { tipo: "servico" | "peca"; servico_id: string | null; nome: string; tempo: number; valor: number; fator: number }) => {
+  const adicionarItem = async (item: { tipo: "servico" | "peca"; servico_id: string | null; nome: string; tempo: number; valor: number; fator: number; quantidade?: number; peca_id?: string | null; codigo_peca?: string | null }) => {
     setAcao("item");
     try {
       const proximaOrdem = itens.reduce((max, i) => Math.max(max, i.ordem ?? 0), -1) + 1;
@@ -151,9 +193,11 @@ function OrcamentoDetalhe() {
         nome_servico: item.nome,
         tempo_estimado: item.tempo,
         valor_unitario: Number(item.valor.toFixed(2)),
-        quantidade: 1,
-        subtotal: Number(item.valor.toFixed(2)),
+        quantidade: item.quantidade ?? 1,
+        subtotal: Number((item.valor * (item.quantidade ?? 1)).toFixed(2)),
         fator_aplicado: item.fator,
+        peca_id: item.peca_id ?? null,
+        codigo_peca: item.codigo_peca ?? null,
         ordem: proximaOrdem,
       } as never);
       if (errIns) throw new Error(errIns.message);
@@ -177,9 +221,10 @@ function OrcamentoDetalhe() {
     void adicionarItem({ tipo: "servico", servico_id: s.id, nome: s.nome, tempo: s.tempo_padrao, valor, fator });
   };
 
-  const adicionarPeca = (p: { id: string; nome: string; valor_venda: number }) => {
+  const adicionarPeca = (p: { id: string; nome: string; codigo: string | null; valor_venda: number }) => {
     setOpenPeca(false);
-    void adicionarItem({ tipo: "peca", servico_id: null, nome: p.nome, tempo: 0, valor: Number(p.valor_venda ?? 0), fator: 1 });
+    // vínculo com o estoque: dá baixa quando o orçamento virar OS
+    void adicionarItem({ tipo: "peca", servico_id: null, nome: p.nome, tempo: 0, valor: Number(p.valor_venda ?? 0), fator: 1, peca_id: p.id, codigo_peca: p.codigo });
   };
 
   // FEAT-ORC-002: remove a linha do orçamento (linha de rascunho, sem coluna ativo) e recalcula
@@ -200,11 +245,37 @@ function OrcamentoDetalhe() {
   };
 
   // FEAT-OS-001: pergunta se a execução já começa ao converter
+  const abrirConversao = () => {
+    setDecisoes({});
+    setConfirmarConversao(true);
+  };
+
+  // decisão efetiva de cada peça: a escolhida pelo usuário ou o padrão (estoque se achou, senão avulsa)
+  const decisaoDe = (item: OrcamentoItemRow): DecisaoPeca => {
+    const escolhida = decisoes[item.id];
+    if (escolhida) return escolhida;
+    const p = estoquePorItem(item);
+    return p ? { acao: "estoque", peca_id: p.id } : { acao: "avulsa" };
+  };
+  const semSaldo = (item: OrcamentoItemRow) => {
+    const d = decisaoDe(item);
+    if (d.acao !== "estoque") return false;
+    const p = estoquePorItem(item);
+    return !p || !p.ativo || p.quantidade_estoque < Number(item.quantidade ?? 1);
+  };
+  const faltaCodigo = (item: OrcamentoItemRow) => {
+    const d = decisaoDe(item);
+    return d.acao === "cadastrar" && !d.codigo.trim();
+  };
+  const conversaoBloqueada = itensPeca.some((i) => semSaldo(i) || faltaCodigo(i)) || estoqueConversao.isLoading;
+
   const converter = async (iniciarExecucao: boolean) => {
+    const pecas: Record<string, DecisaoPeca> = {};
+    for (const item of itensPeca) pecas[item.id] = decisaoDe(item);
     setConfirmarConversao(false);
     setAcao("converter");
     try {
-      const osId = await converterEmOS(id, { iniciarExecucao });
+      const osId = await converterEmOS(id, { iniciarExecucao, pecas });
       await queryClient.invalidateQueries({ queryKey: ["orcamento", id] });
       await queryClient.invalidateQueries({ queryKey: ["orcamentos"] });
       toast.success(iniciarExecucao ? "OS criada e execução iniciada." : "Ordem de serviço criada.");
@@ -238,7 +309,7 @@ function OrcamentoDetalhe() {
           <Printer className="mr-1 size-4" /> Imprimir
         </Button>
         {!STATUS_BLOQUEADOS.includes(orcamento.status) && (
-          <Button size="sm" disabled={acao !== null} onClick={() => setConfirmarConversao(true)}>
+          <Button size="sm" disabled={acao !== null} onClick={abrirConversao}>
             {acao === "converter" ? (
               <Loader2 className="mr-1 size-4 animate-spin" />
             ) : (
@@ -265,16 +336,122 @@ function OrcamentoDetalhe() {
       </div>
 
       <Dialog open={confirmarConversao} onOpenChange={setConfirmarConversao}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Converter em OS</DialogTitle>
             <DialogDescription>
-              Iniciar a execução agora? A OS fica "Em execução" e o timer do primeiro serviço começa a contar.
+              Peças do estoque têm baixa automática. Peças não cadastradas entram como avulsas, ou você pode cadastrá-las agora.
             </DialogDescription>
           </DialogHeader>
+
+          {itensPeca.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Peças ({itensPeca.length})</p>
+              {estoqueConversao.isLoading && <Loader2 className="size-4 animate-spin" />}
+              {itensPeca.map((item) => {
+                const d = decisaoDe(item);
+                const p = estoquePorItem(item);
+                const qtd = Number(item.quantidade ?? 1);
+                return (
+                  <div key={item.id} className="space-y-2 rounded-lg border border-border p-3 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium">{item.nome_servico} <span className="text-muted-foreground">× {qtd}</span></span>
+                      {p ? (
+                        <span className={semSaldo(item) ? "text-destructive" : "text-leve"}>
+                          {semSaldo(item)
+                            ? `Estoque insuficiente (${p.codigo}: saldo ${p.quantidade_estoque})`
+                            : `Baixa no estoque: ${p.codigo} · saldo ${p.quantidade_estoque} → ${p.quantidade_estoque - qtd}`}
+                          {achadaPeloNome(item) ? " (encontrada pelo nome)" : ""}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Não cadastrada no estoque</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {p && (
+                        <Button type="button" size="sm" variant={d.acao === "estoque" ? "default" : "outline"}
+                          onClick={() => setDecisoes((prev) => ({ ...prev, [item.id]: { acao: "estoque", peca_id: p.id } }))}>
+                          Baixar do estoque
+                        </Button>
+                      )}
+                      <Button type="button" size="sm" variant={d.acao === "avulsa" ? "default" : "outline"}
+                        onClick={() => setDecisoes((prev) => ({ ...prev, [item.id]: { acao: "avulsa" } }))}>
+                        Avulsa (sem cadastro)
+                      </Button>
+                      {!p && (
+                        <Button type="button" size="sm" variant={d.acao === "cadastrar" ? "default" : "outline"}
+                          onClick={() => setDecisoes((prev) => ({ ...prev, [item.id]: { acao: "cadastrar", codigo: item.codigo_peca ?? "", valor_custo: 0 } }))}>
+                          Cadastrar no estoque
+                        </Button>
+                      )}
+                    </div>
+                    {d.acao === "cadastrar" && (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="space-y-1">
+                          <Label className="text-xs">Código *</Label>
+                          <Input value={d.codigo} onChange={(e) => setDecisoes((prev) => ({ ...prev, [item.id]: { ...d, codigo: e.target.value } }))} />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs">Custo unitário (opcional)</Label>
+                          <Input type="number" min={0} step="0.01" value={d.valor_custo ?? 0} onFocus={(e) => e.target.select()}
+                            onChange={(e) => setDecisoes((prev) => ({ ...prev, [item.id]: { ...d, valor_custo: Number(e.target.value) || 0 } }))} />
+                        </div>
+                        <p className="text-xs text-muted-foreground sm:col-span-2">
+                          Entra no estoque com {qtd} un. e sai nesta OS (saldo final 0). Preço de venda: {formatCurrency(item.valor_unitario ?? 0)}.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="text-sm text-muted-foreground">
+            Iniciar a execução agora? A OS fica "Em execução" e o timer do primeiro serviço começa a contar.
+          </p>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => void converter(false)}>Só converter</Button>
-            <Button onClick={() => void converter(true)}>Converter e iniciar</Button>
+            <Button variant="outline" disabled={conversaoBloqueada} onClick={() => void converter(false)}>Só converter</Button>
+            <Button disabled={conversaoBloqueada} onClick={() => void converter(true)}>Converter e iniciar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Peça não cadastrada adicionada na edição do orçamento */}
+      <Dialog open={Boolean(pecaAvulsa)} onOpenChange={(open) => !open && setPecaAvulsa(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle>Peça não cadastrada</DialogTitle></DialogHeader>
+          {pecaAvulsa && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1 sm:col-span-2">
+                <Label>Descrição *</Label>
+                <Input value={pecaAvulsa.nome} onChange={(e) => setPecaAvulsa((p) => p && { ...p, nome: e.target.value })} />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <Label>Código (opcional)</Label>
+                <Input placeholder="Se existir no estoque, dá baixa na OS" value={pecaAvulsa.codigo} onChange={(e) => setPecaAvulsa((p) => p && { ...p, codigo: e.target.value })} />
+              </div>
+              <div className="space-y-1">
+                <Label>Quantidade</Label>
+                <Input type="number" min={1} value={pecaAvulsa.quantidade} onFocus={(e) => e.target.select()}
+                  onChange={(e) => setPecaAvulsa((p) => p && { ...p, quantidade: Math.max(1, Number(e.target.value) || 1) })} />
+              </div>
+              <div className="space-y-1">
+                <Label>Valor unitário</Label>
+                <Input type="number" min={0} step="0.01" value={pecaAvulsa.valor} onFocus={(e) => e.target.select()}
+                  onChange={(e) => setPecaAvulsa((p) => p && { ...p, valor: Number(e.target.value) || 0 })} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPecaAvulsa(null)}>Cancelar</Button>
+            <Button onClick={() => {
+              if (!pecaAvulsa?.nome.trim()) { toast.error("Informe a descrição."); return; }
+              const p = pecaAvulsa;
+              setPecaAvulsa(null);
+              void adicionarItem({ tipo: "peca", servico_id: null, nome: p.nome.trim(), tempo: 0, valor: p.valor, fator: 1,
+                quantidade: p.quantidade, peca_id: null, codigo_peca: p.codigo.trim() || null });
+            }}>Adicionar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -359,6 +536,13 @@ function OrcamentoDetalhe() {
                     <CommandList>
                       <CommandEmpty>Nenhuma peça encontrada.</CommandEmpty>
                       <CommandGroup>
+                        <CommandItem value="__avulsa__ peça não cadastrada avulsa"
+                          onSelect={() => { setOpenPeca(false); setPecaAvulsa({ nome: "", codigo: "", quantidade: 1, valor: 0 }); }}>
+                          <div>
+                            <p className="text-sm font-medium">+ Peça não cadastrada (avulsa)</p>
+                            <p className="text-xs text-muted-foreground">Descrição, código (opcional) e valor</p>
+                          </div>
+                        </CommandItem>
                         {(catalogoPecas.data ?? []).map((p) => (
                           <CommandItem key={p.id} value={`${p.nome} ${p.codigo ?? ""}`} onSelect={() => adicionarPeca(p)}>
                             <div>
@@ -399,7 +583,14 @@ function OrcamentoDetalhe() {
               ) : (
                 itens.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell>{item.nome_servico}</TableCell>
+                    <TableCell>
+                      {item.nome_servico}
+                      {item.tipo === "peca" && (
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          {item.peca_id ? "· estoque" : item.codigo_peca ? `· cód. ${item.codigo_peca} (não vinculado)` : "· não cadastrada"}
+                        </span>
+                      )}
+                    </TableCell>
                     <TableCell>{item.tempo_estimado ? `${item.tempo_estimado}h` : "—"}</TableCell>
                     <TableCell>{item.quantidade}</TableCell>
                     <TableCell>{formatCurrency(item.valor_unitario ?? 0)}</TableCell>

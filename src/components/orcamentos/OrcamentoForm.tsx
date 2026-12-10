@@ -38,6 +38,9 @@ interface Linha {
   valor_unitario: number;
   quantidade: number;
   fator_aplicado: number;
+  // Peças: vínculo com o estoque (baixa ao virar OS) ou código de peça não cadastrada
+  peca_id?: string | null;
+  codigo_peca?: string | null;
 }
 
 const novaLinhaKey = () => Math.random().toString(36).slice(2);
@@ -235,7 +238,7 @@ export function OrcamentoForm() {
     ]);
   };
 
-  const adicionarPeca = (peca: { id: string; nome: string; valor_venda: number }) => {
+  const adicionarPeca = (peca: { id: string; nome: string; codigo: string | null; valor_venda: number }) => {
     setLinhas((prev) => [
       ...prev,
       {
@@ -247,6 +250,27 @@ export function OrcamentoForm() {
         valor_unitario: peca.valor_venda,
         quantidade: 1,
         fator_aplicado: 1,
+        peca_id: peca.id, // dá baixa no estoque quando o orçamento virar OS
+        codigo_peca: peca.codigo,
+      },
+    ]);
+  };
+
+  // Peça que não está no estoque: na conversão em OS vira avulsa ou pode ser cadastrada
+  const adicionarPecaAvulsa = () => {
+    setLinhas((prev) => [
+      ...prev,
+      {
+        key: novaLinhaKey(),
+        tipo: "peca",
+        servico_id: null,
+        nome_servico: "",
+        tempo_estimado: 0,
+        valor_unitario: 0,
+        quantidade: 1,
+        fator_aplicado: 1,
+        peca_id: null,
+        codigo_peca: "",
       },
     ]);
   };
@@ -270,6 +294,7 @@ export function OrcamentoForm() {
     if (!clienteId) { toast.error("Selecione o cliente."); return; }
     if (!veiculoId) { toast.error("Selecione o veículo."); return; }
     if (linhas.length === 0) { toast.error("Adicione ao menos um serviço ou peça."); return; }
+    if (linhas.some((l) => !l.nome_servico.trim())) { toast.error("Preencha a descrição de todos os itens."); return; }
 
     setSaving(true);
     try {
@@ -304,6 +329,8 @@ export function OrcamentoForm() {
         quantidade: linha.quantidade,
         subtotal: Number((linha.valor_unitario * linha.quantidade).toFixed(2)),
         fator_aplicado: linha.fator_aplicado,
+        peca_id: linha.tipo === "peca" ? (linha.peca_id ?? null) : null,
+        codigo_peca: linha.tipo === "peca" ? (linha.codigo_peca?.trim() || null) : null,
         ordem: index,
       }));
       const { error: errItens } = await supabase
@@ -465,6 +492,18 @@ export function OrcamentoForm() {
                   <CommandList>
                     <CommandEmpty>Nenhuma peça encontrada.</CommandEmpty>
                     <CommandGroup>
+                      <CommandItem
+                        value="__avulsa__ peça não cadastrada avulsa"
+                        onSelect={() => {
+                          adicionarPecaAvulsa();
+                          setOpenPeca(false);
+                        }}
+                      >
+                        <div>
+                          <p className="text-sm font-medium">+ Peça não cadastrada (avulsa)</p>
+                          <p className="text-xs text-muted-foreground">Informe descrição, código (opcional) e valor</p>
+                        </div>
+                      </CommandItem>
                       {(pecas.data ?? []).map((peca) => (
                         <CommandItem
                           key={peca.id}
@@ -500,12 +539,21 @@ export function OrcamentoForm() {
             >
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">
-                  {linha.tipo === "servico" ? "Serviço" : "Peça"}
+                  {linha.tipo === "servico" ? "Serviço" : linha.peca_id ? `Peça do estoque${linha.codigo_peca ? ` · ${linha.codigo_peca}` : ""}` : "Peça não cadastrada"}
                 </Label>
                 <Input
                   value={linha.nome_servico}
+                  placeholder={linha.tipo === "peca" && !linha.peca_id ? "Descrição da peça" : undefined}
                   onChange={(e) => atualizarLinha(linha.key, { nome_servico: e.target.value })}
                 />
+                {linha.tipo === "peca" && !linha.peca_id && (
+                  <Input
+                    className="h-8 text-xs"
+                    placeholder="Código (opcional — se existir no estoque, dá baixa na OS)"
+                    value={linha.codigo_peca ?? ""}
+                    onChange={(e) => atualizarLinha(linha.key, { codigo_peca: e.target.value })}
+                  />
+                )}
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Qtd</Label>
