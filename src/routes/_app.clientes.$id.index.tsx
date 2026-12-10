@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_app/clientes/$id/")({
     ],
   }),
   component: ClienteDetalhePage,
-  errorComponent: ({ error }) => <p role="alert">{error.message}</p>,
+  errorComponent: ({ error }) => <p role="alert">{error instanceof Error ? error.message : String(error)}</p>,
   notFoundComponent: () => <p>Cliente não encontrado.</p>,
 });
 
