@@ -46,6 +46,8 @@ import { Route as AppVeiculosIndexRouteImport } from './routes/_app.veiculos.ind
 import { Route as AppVeiculosNovoRouteImport } from './routes/_app.veiculos.novo'
 import { Route as AppClientesIdIndexRouteImport } from './routes/_app.clientes.$id.index'
 import { Route as AppClientesIdEditarRouteImport } from './routes/_app.clientes.$id.editar'
+import { Route as AppEstoqueInventarioIndexRouteImport } from './routes/_app.estoque.inventario.index'
+import { Route as AppEstoqueInventarioIdRouteImport } from './routes/_app.estoque.inventario.$id'
 import { Route as AppVeiculosIdIndexRouteImport } from './routes/_app.veiculos.$id.index'
 import { Route as AppVeiculosIdEditarRouteImport } from './routes/_app.veiculos.$id.editar'
 
@@ -239,6 +241,17 @@ const AppClientesIdEditarRoute = AppClientesIdEditarRouteImport.update({
   path: '/clientes/$id/editar',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEstoqueInventarioIndexRoute =
+  AppEstoqueInventarioIndexRouteImport.update({
+    id: '/estoque/inventario/',
+    path: '/estoque/inventario/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppEstoqueInventarioIdRoute = AppEstoqueInventarioIdRouteImport.update({
+  id: '/estoque/inventario/$id',
+  path: '/estoque/inventario/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppVeiculosIdIndexRoute = AppVeiculosIdIndexRouteImport.update({
   id: '/veiculos/$id/',
   path: '/veiculos/$id/',
@@ -286,8 +299,10 @@ export interface FileRoutesByFullPath {
   '/os/': typeof AppOsIndexRoute
   '/veiculos/': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
+  '/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/clientes/$id/': typeof AppClientesIdIndexRoute
+  '/estoque/inventario/': typeof AppEstoqueInventarioIndexRoute
   '/veiculos/$id/': typeof AppVeiculosIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -326,8 +341,10 @@ export interface FileRoutesByTo {
   '/os': typeof AppOsIndexRoute
   '/veiculos': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
+  '/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/clientes/$id': typeof AppClientesIdIndexRoute
+  '/estoque/inventario': typeof AppEstoqueInventarioIndexRoute
   '/veiculos/$id': typeof AppVeiculosIdIndexRoute
 }
 export interface FileRoutesById {
@@ -368,8 +385,10 @@ export interface FileRoutesById {
   '/_app/os/': typeof AppOsIndexRoute
   '/_app/veiculos/': typeof AppVeiculosIndexRoute
   '/_app/clientes/$id/editar': typeof AppClientesIdEditarRoute
+  '/_app/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
   '/_app/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/_app/clientes/$id/': typeof AppClientesIdIndexRoute
+  '/_app/estoque/inventario/': typeof AppEstoqueInventarioIndexRoute
   '/_app/veiculos/$id/': typeof AppVeiculosIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -410,8 +429,10 @@ export interface FileRouteTypes {
     | '/os/'
     | '/veiculos/'
     | '/clientes/$id/editar'
+    | '/estoque/inventario/$id'
     | '/veiculos/$id/editar'
     | '/clientes/$id/'
+    | '/estoque/inventario/'
     | '/veiculos/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -450,8 +471,10 @@ export interface FileRouteTypes {
     | '/os'
     | '/veiculos'
     | '/clientes/$id/editar'
+    | '/estoque/inventario/$id'
     | '/veiculos/$id/editar'
     | '/clientes/$id'
+    | '/estoque/inventario'
     | '/veiculos/$id'
   id:
     | '__root__'
@@ -491,8 +514,10 @@ export interface FileRouteTypes {
     | '/_app/os/'
     | '/_app/veiculos/'
     | '/_app/clientes/$id/editar'
+    | '/_app/estoque/inventario/$id'
     | '/_app/veiculos/$id/editar'
     | '/_app/clientes/$id/'
+    | '/_app/estoque/inventario/'
     | '/_app/veiculos/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -763,6 +788,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientesIdEditarRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/estoque/inventario/': {
+      id: '/_app/estoque/inventario/'
+      path: '/estoque/inventario'
+      fullPath: '/estoque/inventario/'
+      preLoaderRoute: typeof AppEstoqueInventarioIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/estoque/inventario/$id': {
+      id: '/_app/estoque/inventario/$id'
+      path: '/estoque/inventario/$id'
+      fullPath: '/estoque/inventario/$id'
+      preLoaderRoute: typeof AppEstoqueInventarioIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/veiculos/$id/': {
       id: '/_app/veiculos/$id/'
       path: '/veiculos/$id'
@@ -814,8 +853,10 @@ interface AppRouteChildren {
   AppOsIndexRoute: typeof AppOsIndexRoute
   AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
   AppClientesIdEditarRoute: typeof AppClientesIdEditarRoute
+  AppEstoqueInventarioIdRoute: typeof AppEstoqueInventarioIdRoute
   AppVeiculosIdEditarRoute: typeof AppVeiculosIdEditarRoute
   AppClientesIdIndexRoute: typeof AppClientesIdIndexRoute
+  AppEstoqueInventarioIndexRoute: typeof AppEstoqueInventarioIndexRoute
   AppVeiculosIdIndexRoute: typeof AppVeiculosIdIndexRoute
 }
 
@@ -853,8 +894,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppOsIndexRoute: AppOsIndexRoute,
   AppVeiculosIndexRoute: AppVeiculosIndexRoute,
   AppClientesIdEditarRoute: AppClientesIdEditarRoute,
+  AppEstoqueInventarioIdRoute: AppEstoqueInventarioIdRoute,
   AppVeiculosIdEditarRoute: AppVeiculosIdEditarRoute,
   AppClientesIdIndexRoute: AppClientesIdIndexRoute,
+  AppEstoqueInventarioIndexRoute: AppEstoqueInventarioIndexRoute,
   AppVeiculosIdIndexRoute: AppVeiculosIdIndexRoute,
 }
 

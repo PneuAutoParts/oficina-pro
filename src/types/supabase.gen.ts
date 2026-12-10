@@ -1508,6 +1508,150 @@ export type Database = {
         }
         Relationships: []
       }
+      inventario_itens: {
+        Row: {
+          aprovado: boolean
+          contado_em: string | null
+          contado_por: string | null
+          divergencia: number | null
+          estoque_mov_id: string | null
+          filial_id: string | null
+          id: string
+          inventario_id: string
+          modo_ajuste: string | null
+          motivo_divergencia: string | null
+          peca_id: string
+          quantidade_contada: number | null
+          recontagens: number
+          saldo_sistema_snapshot: number | null
+          valor_custo_snapshot: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado?: boolean
+          contado_em?: string | null
+          contado_por?: string | null
+          divergencia?: never
+          estoque_mov_id?: string | null
+          filial_id?: string | null
+          id?: string
+          inventario_id: string
+          modo_ajuste?: string | null
+          motivo_divergencia?: string | null
+          peca_id: string
+          quantidade_contada?: number | null
+          recontagens?: number
+          saldo_sistema_snapshot?: number | null
+          valor_custo_snapshot?: number | null
+        }
+        Update: {
+          aprovado?: boolean
+          contado_em?: string | null
+          contado_por?: string | null
+          divergencia?: never
+          estoque_mov_id?: string | null
+          filial_id?: string | null
+          id?: string
+          inventario_id?: string
+          modo_ajuste?: string | null
+          motivo_divergencia?: string | null
+          peca_id?: string
+          quantidade_contada?: number | null
+          recontagens?: number
+          saldo_sistema_snapshot?: number | null
+          valor_custo_snapshot?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventario_itens_estoque_mov_id_fkey"
+            columns: ["estoque_mov_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_movimentacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_itens_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_itens_inventario_id_fkey"
+            columns: ["inventario_id"]
+            isOneToOne: false
+            referencedRelation: "inventarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_itens_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventarios: {
+        Row: {
+          cancelado_em: string | null
+          contagem_cega: boolean
+          created_at: string
+          criado_por: string | null
+          escopo: string
+          escopo_valor: string | null
+          filial_id: string | null
+          finalizado_em: string | null
+          finalizado_por: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          revisao_em: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelado_em?: string | null
+          contagem_cega?: boolean
+          created_at?: string
+          criado_por?: string | null
+          escopo: string
+          escopo_valor?: string | null
+          filial_id?: string | null
+          finalizado_em?: string | null
+          finalizado_por?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          revisao_em?: string | null
+          status?: string
+        }
+        Update: {
+          cancelado_em?: string | null
+          contagem_cega?: boolean
+          created_at?: string
+          criado_por?: string | null
+          escopo?: string
+          escopo_valor?: string | null
+          filial_id?: string | null
+          finalizado_em?: string | null
+          finalizado_por?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          revisao_em?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventarios_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       movimentacoes_caixa: {
         Row: {
           categoria: string
@@ -3283,6 +3427,66 @@ export type Database = {
       get_user_empresa: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_filial: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_role: { Args: Record<PropertyKey, never>; Returns: string }
+      inventario_contar: {
+        Args: { p_item_id: string; p_quantidade: number }
+        Returns: {
+          aprovado: boolean
+          contado_em: string | null
+          contado_por: string | null
+          divergencia: number | null
+          estoque_mov_id: string | null
+          filial_id: string | null
+          id: string
+          inventario_id: string
+          modo_ajuste: string | null
+          motivo_divergencia: string | null
+          peca_id: string
+          quantidade_contada: number | null
+          recontagens: number
+          saldo_sistema_snapshot: number | null
+          valor_custo_snapshot: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "inventario_itens"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      inventario_criar: {
+        Args: {
+          p_contagem_cega?: boolean
+          p_escopo: string
+          p_escopo_valor?: string
+          p_nome: string
+          p_pecas?: string[]
+        }
+        Returns: string
+      }
+      inventario_finalizar: {
+        Args: { p_id: string; p_itens?: Json }
+        Returns: {
+          ajustados: number
+          nao_aprovados: number
+          nao_contados: number
+          sem_divergencia: number
+        }[]
+      }
+      inventario_movimentos_posteriores: {
+        Args: { p_id: string }
+        Returns: {
+          item_id: string
+          peca_id: string
+          qtd_movimentos: number
+          saldo_atual: number
+          soma_delta: number
+        }[]
+      }
+      inventario_recontar: { Args: { p_item_id: string }; Returns: undefined }
+      inventario_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
       listar_usuarios_empresa: {
         Args: Record<PropertyKey, never>
         Returns: {

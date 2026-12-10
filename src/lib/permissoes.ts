@@ -24,6 +24,10 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/clientes", [...GESTAO, "atendente"]],
   ["/veiculos", [...GESTAO, "atendente"]],
   ["/catalogo", [...GESTAO, "atendente"]],
+  // FEAT-EST-004/005/006: inventário (atendente conta), inteligência e compras só gestão
+  ["/estoque/inteligencia", GESTAO],
+  ["/estoque/compras", GESTAO],
+  ["/estoque", [...GESTAO, "atendente"]],
   ["/financeiro", [...GESTAO, "financeiro"]],
   ["/relatorios", [...GESTAO, "financeiro"]],
   ["/configuracoes", ["super_admin", "gerencial"]],

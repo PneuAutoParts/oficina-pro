@@ -31,6 +31,17 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    label: "Estoque",
+    to: "/estoque/inventario",
+    icon: "🏷️",
+    children: [
+      { label: "Peças", to: "/catalogo/pecas" },
+      { label: "Inventário", to: "/estoque/inventario" },
+      { label: "Ruptura e parado", to: "/estoque/inteligencia" },
+      { label: "Sugestão de compra", to: "/estoque/compras" },
+    ],
+  },
+  {
     label: "Financeiro",
     to: "/financeiro/contas-receber",
     icon: "💰",
