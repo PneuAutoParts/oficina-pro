@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Download, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -11,11 +11,16 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase";
-import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
+import { Skeleton } from "@/components/ui/skeleton";
+import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
+import { useBuscaPecas } from "@/hooks/useBuscaPecas";
+import { MSG_BUSCA_VAZIA } from "@/lib/buscaPecas";
 import { formatCurrency } from "@/lib/format";
+import { NumericInput } from "@/components/layout/NumericInput";
 import type { Peca } from "@/types/database";
 
 export const Route = createFileRoute("/_app/catalogo/pecas")({
@@ -36,42 +41,19 @@ type FilterTab = "todas" | "ativas" | "zeradas";
 
 function PecasPage() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
+  // FEAT-BUSCA-001: busca da planilha (até 5 palavras, todos os campos) via RPC buscar_pecas
   const [term, setTerm] = useState("");
-  const [filtro, setFiltro] = useState<FilterTab>("todas");
+  const [filtro, setFiltro] = useState<FilterTab>("ativas");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Values | null>(null);
   const [target, setTarget] = useState<Peca | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
-    return () => clearTimeout(id);
-  }, [search]);
-
-  const query = useQuery({
-    queryKey: ["pecas", term, filtro, page],
-    queryFn: async () => {
-      let request = supabase
-        .from("pecas")
-        .select("*", { count: "exact" })
-        .order("nome");
-
-      if (filtro === "ativas") request = request.eq("ativo", true);
-      if (filtro === "zeradas") request = request.eq("ativo", true).lte("quantidade_estoque", 0);
-
-      if (term.trim()) {
-        // FIX BUG-BUSCA-001: busca com e sem acento
-        request = request.or(searchMulti(["nome", "codigo"], term));
-      }
-
-      const { data, error, count } = await request.range(
-        page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1,
-      );
-      if (error) throw new Error(error.message);
-      return { rows: (data ?? []) as Peca[], count: count ?? 0 };
-    },
-  });
+  const query = useBuscaPecas({ termo: term, filtro, pagina: page, tamanho: PAGE_SIZE });
+  const invalidarPecas = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["pecas"] }),
+    queryClient.invalidateQueries({ queryKey: ["busca-pecas"] }),
+  ]);
 
   const salvar = async () => {
     if (!editing) return;
@@ -82,14 +64,20 @@ function PecasPage() {
       const payload = {
         codigo: editing.codigo.trim(),
         nome: editing.nome.trim(),
-        valor_custo: Number(editing.valor_custo ?? 0),
+        // campo vazio continua vazio (não vira 0) — peças importadas podem não ter estoque/custo informado
+        valor_custo: editing.valor_custo == null ? null : Number(editing.valor_custo),
         valor_venda: Number(editing.valor_venda ?? 0),
-        quantidade_estoque: Number(editing.quantidade_estoque ?? 0),
-        quantidade_minima: Number(editing.quantidade_minima ?? 0),
+        quantidade_estoque: editing.quantidade_estoque == null ? null : Number(editing.quantidade_estoque),
+        quantidade_minima: editing.quantidade_minima == null ? null : Number(editing.quantidade_minima),
         fornecedor: editing.fornecedor ?? null,
         codigo_barras: editing.codigo_barras ?? null,
         referencia_fabricante: editing.referencia_fabricante ?? null,
         ncm: editing.ncm ?? null,
+        // FEAT-BUSCA-001: campos que entram na busca
+        aplicacoes: editing.aplicacoes ?? null,
+        codigo_similaridade: editing.codigo_similaridade ?? null,
+        codigo_importacao: editing.codigo_importacao ?? null,
+        localizacao: editing.localizacao ?? null,
         ativo: editing.ativo ?? true,
       } as never;
 
@@ -108,7 +96,7 @@ function PecasPage() {
         toast.success("Peça cadastrada.");
       }
       setEditing(null);
-      await queryClient.invalidateQueries({ queryKey: ["pecas"] });
+      await invalidarPecas();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao salvar peça.");
     } finally {
@@ -124,7 +112,7 @@ function PecasPage() {
     onSuccess: async () => {
       toast.success("Peça inativada.");
       setTarget(null);
-      await queryClient.invalidateQueries({ queryKey: ["pecas"] });
+      await invalidarPecas();
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -168,15 +156,11 @@ function PecasPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome ou código"
-            className="pl-9"
-          />
-        </div>
+        <PecaBuscaInput
+          className="max-w-xl flex-1"
+          carregando={query.isFetching}
+          onBuscar={(t) => { setTerm(t); setPage(0); }}
+        />
         <Tabs value={filtro} onValueChange={(v) => { setFiltro(v as FilterTab); setPage(0); }}>
           <TabsList>
             <TabsTrigger value="todas">Todas</TabsTrigger>
@@ -187,67 +171,87 @@ function PecasPage() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <Table>
+        <Table className="min-w-[1100px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>Código</TableHead>
-              <TableHead>Nome</TableHead>
-              <TableHead>Fornecedor</TableHead>
-              <TableHead>Estoque</TableHead>
-              <TableHead>Mínimo</TableHead>
-              <TableHead>Custo</TableHead>
-              <TableHead>Venda</TableHead>
+              <TableHead className="min-w-[280px]">Produto / aplicação</TableHead>
+              <TableHead className="text-right">Estoque</TableHead>
+              <TableHead className="text-right">Venda</TableHead>
+              <TableHead className="text-right">Custo</TableHead>
+              <TableHead>Referências</TableHead>
+              <TableHead>Localização</TableHead>
+              <TableHead className="min-w-[160px]">Similaridade</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {query.isLoading && (
+            {query.isLoading && Array.from({ length: 6 }).map((_, i) => (
+              <TableRow key={`sk-${i}`}>
+                <TableCell colSpan={10}><Skeleton className="h-6 w-full" /></TableCell>
+              </TableRow>
+            ))}
+            {query.error && (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
-                  <Loader2 className="mx-auto size-5 animate-spin" />
-                </TableCell>
+                <TableCell colSpan={10} className="py-10 text-center text-destructive">{(query.error as Error).message}</TableCell>
               </TableRow>
             )}
-            {!query.isLoading && (query.data?.rows.length ?? 0) === 0 && (
+            {!query.isLoading && !query.error && (query.data?.rows.length ?? 0) === 0 && (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
-                  Nenhuma peça encontrada.
+                <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
+                  {term.trim() ? MSG_BUSCA_VAZIA : "Nenhuma peça encontrada."}
                 </TableCell>
               </TableRow>
             )}
             {query.data?.rows.map((peca) => {
-              const estoqueBaixo = peca.quantidade_estoque <= (peca.quantidade_minima ?? 0) && peca.quantidade_estoque > 0;
-              const semEstoque = peca.quantidade_estoque <= 0;
+              const qtd = peca.quantidade_estoque ?? 0;
+              const estoqueBaixo = qtd > 0 && qtd <= (peca.quantidade_minima ?? 0);
+              const semEstoque = qtd <= 0;
+              const refs = [peca.referencia_fabricante, peca.codigo_importacao].filter(Boolean).join(" · ");
+              const aplicacaoDiferente = peca.aplicacoes && peca.aplicacoes.trim() !== peca.nome.trim();
               return (
-                <TableRow key={peca.id}>
-                  <TableCell className="font-mono text-xs">{peca.codigo}</TableCell>
-                  <TableCell className="font-medium">{peca.nome}</TableCell>
-                  <TableCell className="text-muted-foreground">{peca.fornecedor ?? "—"}</TableCell>
+                <TableRow key={peca.id} className={peca.ativo === false ? "opacity-60" : ""}>
+                  <TableCell className="font-mono text-xs"><Destaque texto={peca.codigo} termo={term} /></TableCell>
                   <TableCell>
-                    <span className={semEstoque ? "text-red-400 font-semibold" : estoqueBaixo ? "text-amber-400 font-semibold" : ""}>
-                      {peca.quantidade_estoque}
+                    <p className="font-medium"><Destaque texto={peca.nome} termo={term} /></p>
+                    {aplicacaoDiferente && (
+                      <p className="mt-0.5 text-xs text-muted-foreground"><Destaque texto={peca.aplicacoes} termo={term} /></p>
+                    )}
+                    {peca.fornecedor && <p className="text-[11px] text-muted-foreground">{peca.fornecedor}</p>}
+                    {/* celular: estoque e preço visíveis sem rolar a tabela */}
+                    <p className="mt-1 text-xs sm:hidden">
+                      <span className={semEstoque ? "text-red-400" : "text-leve"}>{semEstoque ? "Sem estoque" : `${qtd} em estoque`}</span>
+                      {" · "}{formatCurrency(peca.valor_venda ?? 0)}
+                      {peca.localizacao ? <span className="text-muted-foreground"> · {peca.localizacao}</span> : null}
+                    </p>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className={semEstoque ? "font-semibold text-red-400" : estoqueBaixo ? "font-semibold text-amber-400" : ""}>
+                      {peca.quantidade_estoque ?? "—"}
                     </span>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{peca.quantidade_minima ?? 0}</TableCell>
-                  <TableCell>{formatCurrency(peca.valor_custo ?? 0)}</TableCell>
-                  <TableCell className="font-medium">{formatCurrency(peca.valor_venda ?? 0)}</TableCell>
+                  <TableCell className="text-right font-medium">{formatCurrency(peca.valor_venda ?? 0)}</TableCell>
+                  <TableCell className="text-right text-muted-foreground">{peca.valor_custo != null ? formatCurrency(peca.valor_custo) : "—"}</TableCell>
+                  <TableCell className="font-mono text-xs">{refs ? <Destaque texto={refs} termo={term} /> : "—"}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{peca.localizacao ?? "—"}</TableCell>
+                  <TableCell className="text-xs">{peca.codigo_similaridade ? <Destaque texto={peca.codigo_similaridade} termo={term} /> : "—"}</TableCell>
                   <TableCell>
-                    {semEstoque ? (
+                    {peca.ativo === false ? (
+                      <Badge variant="secondary" className="text-xs">Inativo</Badge>
+                    ) : semEstoque ? (
                       <Badge variant="destructive" className="text-xs">Sem estoque</Badge>
                     ) : estoqueBaixo ? (
                       <Badge className="bg-amber-500 text-white text-xs">Estoque baixo</Badge>
-                    ) : peca.ativo ? (
-                      <Badge className="bg-emerald-500 text-white text-xs">OK</Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-xs">Inativo</Badge>
+                      <Badge className="bg-emerald-500 text-white text-xs">OK</Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => setEditing(peca)}>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <Button variant="ghost" size="icon" onClick={() => setEditing(peca as unknown as Peca)} aria-label="Editar">
                       <Pencil className="size-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setTarget(peca)}>
+                    <Button variant="ghost" size="icon" onClick={() => setTarget(peca as unknown as Peca)} aria-label="Inativar">
                       <Trash2 className="size-4 text-destructive" />
                     </Button>
                   </TableCell>
@@ -259,7 +263,7 @@ function PecasPage() {
       </div>
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{query.data?.count ?? 0} peças</span>
+        <span>{query.data?.count ?? 0} {(query.data?.count ?? 0) === 1 ? "peça" : "peças"}</span>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
           <span>{page + 1} / {totalPages}</span>
@@ -293,27 +297,23 @@ function PecasPage() {
             </div>
             <div className="space-y-2">
               <Label>Valor de custo (R$)</Label>
-              <Input type="number" min={0} step={0.01} value={editing?.valor_custo ?? 0}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, valor_custo: Number(e.target.value) }))} />
+              <NumericInput min={0} step={0.01} value={editing?.valor_custo ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, valor_custo: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             <div className="space-y-2">
               <Label>Valor de venda (R$)</Label>
-              <Input type="number" min={0} step={0.01} value={editing?.valor_venda ?? 0}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, valor_venda: Number(e.target.value) }))} />
+              <NumericInput min={0} step={0.01} value={editing?.valor_venda ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, valor_venda: Number(e.target.value) || 0 }))} />
             </div>
             <div className="space-y-2">
               <Label>Qtd. em estoque</Label>
-              <Input type="number" min={0} value={editing?.quantidade_estoque ?? 0}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, quantidade_estoque: Number(e.target.value) }))} />
+              <NumericInput min={0} value={editing?.quantidade_estoque ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, quantidade_estoque: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             <div className="space-y-2">
               <Label>Qtd. mínima (alerta)</Label>
-              <Input type="number" min={0} value={editing?.quantidade_minima ?? 0}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, quantidade_minima: Number(e.target.value) }))} />
+              <NumericInput min={0} value={editing?.quantidade_minima ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, quantidade_minima: e.target.value === "" ? null : Number(e.target.value) }))} />
             </div>
             {/* Campos extras — FEAT-PECA-001 */}
             <div className="space-y-2">
@@ -330,6 +330,27 @@ function PecasPage() {
               <Label>NCM</Label>
               <Input value={editing?.ncm ?? ""}
                 onChange={(e) => setEditing((p) => ({ ...p, ncm: e.target.value || null }))} />
+            </div>
+            <div className="space-y-2">
+              <Label>Cód. importação (ref. 2)</Label>
+              <Input value={editing?.codigo_importacao ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, codigo_importacao: e.target.value || null }))} />
+            </div>
+            <div className="space-y-2">
+              <Label>Localização</Label>
+              <Input value={editing?.localizacao ?? ""} placeholder="Ex: 00.10.00.04.04"
+                onChange={(e) => setEditing((p) => ({ ...p, localizacao: e.target.value || null }))} />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Aplicação (veículos/motores)</Label>
+              <Textarea rows={2} value={editing?.aplicacoes ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, aplicacoes: e.target.value || null }))} />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Similaridade (códigos equivalentes)</Label>
+              <Textarea rows={2} value={editing?.codigo_similaridade ?? ""}
+                onChange={(e) => setEditing((p) => ({ ...p, codigo_similaridade: e.target.value || null }))} />
+              <p className="text-xs text-muted-foreground">Esses campos entram na busca inteligente de peças.</p>
             </div>
             <div className="flex items-center gap-3 rounded-lg border border-border p-3">
               <Switch checked={editing?.ativo ?? true}

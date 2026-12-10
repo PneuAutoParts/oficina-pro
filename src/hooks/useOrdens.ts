@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { searchMulti } from "@/lib/search"; // BUG-BUSCA-001: faltava o import (erro ao buscar)
 import { toast } from "sonner";
 import { proximoNumero } from "./useOrcamentos";
+import { buscarPecas } from "./useBuscaPecas";
 
 export type OSStatus = "aberta" | "em_execucao" | "aguardando_peca" | "concluida" | "faturada" | "cancelada";
 export type ServicoStatus = "pendente" | "em_execucao" | "pausado" | "concluido";
@@ -69,6 +70,9 @@ export interface PecaEstoque {
   valor_custo: number;
   valor_venda: number;
   fornecedor: string | null;
+  referencia_fabricante?: string | null;
+  aplicacoes?: string | null;
+  localizacao?: string | null;
 }
 
 const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
@@ -129,22 +133,27 @@ export function useOrdem(id: string) {
   });
 }
 
+// FEAT-BUSCA-001: mesma busca do catálogo (RPC buscar_pecas — até 5 palavras, todos os campos,
+// com estoque primeiro). Antes buscava só nome/código.
 export function usePecasEstoque(busca: string) {
   return useQuery({
     queryKey: ["pecas-estoque", busca],
+    placeholderData: (anterior) => anterior,
     queryFn: async () => {
-      let q = supabase
-        .from("pecas")
-        .select("id,codigo,nome,quantidade_estoque,quantidade_minima,valor_custo,valor_venda,fornecedor")
-        .eq("ativo", true)
-        .order("nome")
-        .limit(50);
-      if (busca.trim()) {
-        q = q.or(searchMulti(["nome", "codigo"], busca.trim()));
-      }
-      const { data, error } = await q;
-      if (error) throw new Error(error.message);
-      return (data ?? []) as PecaEstoque[];
+      const { rows } = await buscarPecas({ termo: busca, filtro: "ativas", pagina: 0, tamanho: 50 });
+      return rows.map((p) => ({
+        id: p.id,
+        codigo: p.codigo,
+        nome: p.nome,
+        quantidade_estoque: p.quantidade_estoque ?? 0,
+        quantidade_minima: p.quantidade_minima ?? 0,
+        valor_custo: p.valor_custo ?? 0,
+        valor_venda: p.valor_venda ?? 0,
+        fornecedor: p.fornecedor,
+        referencia_fabricante: p.referencia_fabricante,
+        aplicacoes: p.aplicacoes,
+        localizacao: p.localizacao,
+      })) as PecaEstoque[];
     },
   });
 }

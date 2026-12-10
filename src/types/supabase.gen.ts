@@ -727,6 +727,70 @@ export type Database = {
           },
         ]
       }
+      importacao_estoque_20261210: {
+        Row: {
+          aplicacoes: string | null
+          carregado_em: string
+          categoria: string | null
+          codigo: string
+          codigo_barras: string | null
+          codigo_importacao: string | null
+          codigo_similaridade: string | null
+          fornecedor: string | null
+          linha_planilha: number
+          localizacao: string | null
+          ncm: string | null
+          nome: string
+          quantidade_estoque: number | null
+          quantidade_minima: number | null
+          referencia_fabricante: string | null
+          unidade: string | null
+          valor_custo: number | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aplicacoes?: string | null
+          carregado_em?: string
+          categoria?: string | null
+          codigo: string
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          fornecedor?: string | null
+          linha_planilha: number
+          localizacao?: string | null
+          ncm?: string | null
+          nome: string
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Update: {
+          aplicacoes?: string | null
+          carregado_em?: string
+          categoria?: string | null
+          codigo?: string
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          fornecedor?: string | null
+          linha_planilha?: number
+          localizacao?: string | null
+          ncm?: string | null
+          nome?: string
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Relationships: []
+      }
       movimentacoes_caixa: {
         Row: {
           categoria: string
@@ -1810,6 +1874,7 @@ export type Database = {
         Row: {
           aplicacoes: string | null
           ativo: boolean | null
+          busca_texto: string | null
           categoria: string | null
           codigo: string
           codigo_barras: string | null
@@ -1828,6 +1893,7 @@ export type Database = {
           quantidade_estoque: number | null
           quantidade_minima: number | null
           referencia_fabricante: string | null
+          tem_estoque: boolean | null
           unidade: string | null
           updated_at: string | null
           valor_custo: number | null
@@ -1837,6 +1903,7 @@ export type Database = {
         Insert: {
           aplicacoes?: string | null
           ativo?: boolean | null
+          busca_texto?: string | null
           categoria?: string | null
           codigo: string
           codigo_barras?: string | null
@@ -1855,6 +1922,7 @@ export type Database = {
           quantidade_estoque?: number | null
           quantidade_minima?: number | null
           referencia_fabricante?: string | null
+          tem_estoque?: never
           unidade?: string | null
           updated_at?: string | null
           valor_custo?: number | null
@@ -1863,6 +1931,7 @@ export type Database = {
         Update: {
           aplicacoes?: string | null
           ativo?: boolean | null
+          busca_texto?: string | null
           categoria?: string | null
           codigo?: string
           codigo_barras?: string | null
@@ -1881,6 +1950,7 @@ export type Database = {
           quantidade_estoque?: number | null
           quantidade_minima?: number | null
           referencia_fabricante?: string | null
+          tem_estoque?: never
           unidade?: string | null
           updated_at?: string | null
           valor_custo?: number | null
@@ -1895,6 +1965,88 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pecas_backup_20261210: {
+        Row: {
+          aplicacoes: string | null
+          ativo: boolean | null
+          categoria: string | null
+          codigo: string | null
+          codigo_barras: string | null
+          codigo_importacao: string | null
+          codigo_similaridade: string | null
+          created_at: string | null
+          descricao: string | null
+          filial_id: string | null
+          fornecedor: string | null
+          id: string | null
+          informacao_complementar: string | null
+          localizacao: string | null
+          markup_percentual: number | null
+          ncm: string | null
+          nome: string | null
+          quantidade_estoque: number | null
+          quantidade_minima: number | null
+          referencia_fabricante: string | null
+          unidade: string | null
+          updated_at: string | null
+          valor_custo: number | null
+          valor_venda: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo?: string | null
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string | null
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome?: string | null
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Update: {
+          aplicacoes?: string | null
+          ativo?: boolean | null
+          categoria?: string | null
+          codigo?: string | null
+          codigo_barras?: string | null
+          codigo_importacao?: string | null
+          codigo_similaridade?: string | null
+          created_at?: string | null
+          descricao?: string | null
+          filial_id?: string | null
+          fornecedor?: string | null
+          id?: string | null
+          informacao_complementar?: string | null
+          localizacao?: string | null
+          markup_percentual?: number | null
+          ncm?: string | null
+          nome?: string | null
+          quantidade_estoque?: number | null
+          quantidade_minima?: number | null
+          referencia_fabricante?: string | null
+          unidade?: string | null
+          updated_at?: string | null
+          valor_custo?: number | null
+          valor_venda?: number | null
+        }
+        Relationships: []
       }
       usuario_perfis: {
         Row: {
@@ -2099,6 +2251,43 @@ export type Database = {
       }
     }
     Functions: {
+      buscar_pecas: {
+        Args: { apenas_ativas?: boolean; q?: string }
+        Returns: {
+          aplicacoes: string | null
+          ativo: boolean | null
+          busca_texto: string | null
+          categoria: string | null
+          codigo: string
+          codigo_barras: string | null
+          codigo_importacao: string | null
+          codigo_similaridade: string | null
+          created_at: string | null
+          descricao: string | null
+          filial_id: string | null
+          fornecedor: string | null
+          id: string
+          informacao_complementar: string | null
+          localizacao: string | null
+          markup_percentual: number | null
+          ncm: string | null
+          nome: string
+          quantidade_estoque: number | null
+          quantidade_minima: number | null
+          referencia_fabricante: string | null
+          tem_estoque: boolean | null
+          unidade: string | null
+          updated_at: string | null
+          valor_custo: number | null
+          valor_venda: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "pecas"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       calcular_custo_hora_tecnica: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2227,6 +2416,18 @@ export type Database = {
         }[]
       }
       normalize_search: { Args: { txt: string }; Returns: string }
+      pecas_montar_busca_texto: {
+        Args: {
+          p_aplicacoes: string
+          p_codigo: string
+          p_codigo_barras: string
+          p_nome: string
+          p_ref1: string
+          p_ref2: string
+          p_similaridade: string
+        }
+        Returns: string
+      }
       registrar_alteracao_os: {
         Args: {
           p_dados_anterior?: Json

@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ConfigOficina } from "@/types/database";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
 
@@ -136,19 +137,6 @@ function OrcamentoDetalhe() {
         .order("nome");
       if (err) throw new Error(err.message);
       return (rows ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null; categoria: string | null }>;
-    },
-  });
-  const catalogoPecas = useQuery({
-    queryKey: ["pecas", "select-orc-edit"],
-    enabled: editavel,
-    queryFn: async () => {
-      const { data: rows, error: err } = await supabase
-        .from("pecas")
-        .select("id,nome,codigo,valor_venda")
-        .eq("ativo", true)
-        .order("nome");
-      if (err) throw new Error(err.message);
-      return (rows ?? []) as unknown as Array<{ id: string; nome: string; codigo: string | null; valor_venda: number }>;
     },
   });
 
@@ -530,30 +518,12 @@ function OrcamentoDetalhe() {
                     <Package className="mr-1 size-4" /> <Plus className="size-3" /> Peça
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-80 p-0" align="end">
-                  <Command>
-                    <CommandInput placeholder="Buscar peça..." />
-                    <CommandList>
-                      <CommandEmpty>Nenhuma peça encontrada.</CommandEmpty>
-                      <CommandGroup>
-                        <CommandItem value="__avulsa__ peça não cadastrada avulsa"
-                          onSelect={() => { setOpenPeca(false); setPecaAvulsa({ nome: "", codigo: "", quantidade: 1, valor: 0 }); }}>
-                          <div>
-                            <p className="text-sm font-medium">+ Peça não cadastrada (avulsa)</p>
-                            <p className="text-xs text-muted-foreground">Descrição, código (opcional) e valor</p>
-                          </div>
-                        </CommandItem>
-                        {(catalogoPecas.data ?? []).map((p) => (
-                          <CommandItem key={p.id} value={`${p.nome} ${p.codigo ?? ""}`} onSelect={() => adicionarPeca(p)}>
-                            <div>
-                              <p className="text-sm">{p.nome}</p>
-                              <p className="text-xs text-muted-foreground">{p.codigo ?? ""} · {formatCurrency(p.valor_venda ?? 0)}</p>
-                            </div>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
+                <PopoverContent className="w-[min(92vw,26rem)] p-0" align="end">
+                  {/* FEAT-BUSCA-001: busca no banco com a regra da planilha */}
+                  <PecaSeletor
+                    onAvulsa={() => { setOpenPeca(false); setPecaAvulsa({ nome: "", codigo: "", quantidade: 1, valor: 0 }); }}
+                    onSelecionar={(p) => adicionarPeca({ id: p.id, nome: p.nome, codigo: p.codigo, valor_venda: p.valor_venda ?? 0 })}
+                  />
                 </PopoverContent>
               </Popover>
             </div>

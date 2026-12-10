@@ -27,6 +27,8 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
+import { MSG_BUSCA_VAZIA } from "@/lib/buscaPecas";
 
 export const Route = createFileRoute("/_app/os/$id")({
   head: () => ({
@@ -90,12 +92,6 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
   const [avulsoNome, setAvulsoNome] = useState("");
   const [avulsoQtd, setAvulsoQtd] = useState(1);
   const [avulsoValor, setAvulsoValor] = useState(0);
-
-  // Debounce busca
-  useEffect(() => {
-    const t = setTimeout(() => setBuscaDebounced(busca), 300);
-    return () => clearTimeout(t);
-  }, [busca]);
 
   const { data: pecas = [], isLoading: buscando } = usePecasEstoque(buscaDebounced);
 
@@ -204,12 +200,9 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
           <TabsContent value="estoque" className="space-y-4 pt-2">
             <div className="space-y-1.5">
               <Label>Buscar no estoque</Label>
-              <Input
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Nome ou código da peça..."
-                autoFocus
-              />
+              {/* FEAT-BUSCA-001: debounce dentro do componente */}
+              <PecaBuscaInput autoFocus carregando={buscando}
+                onBuscar={(t) => { setBusca(t); setBuscaDebounced(t); }} />
             </div>
 
             <div className="max-h-48 overflow-y-auto rounded-lg border border-border divide-y divide-border">
@@ -218,7 +211,7 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
               )}
               {!buscando && pecas.length === 0 && (
                 <div className="text-center py-6 space-y-2">
-                  <p className="text-sm text-muted-foreground">Nenhuma peça encontrada.</p>
+                  <p className="text-sm text-muted-foreground">{buscaDebounced.trim() ? MSG_BUSCA_VAZIA : "Nenhuma peça encontrada."}</p>
                   <Button size="sm" variant="outline" onClick={() => setTab("novo")}>
                     <PackagePlus className="mr-1 size-3" /> Cadastrar nova peça
                   </Button>
@@ -237,9 +230,12 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
                       semEstoque && "opacity-40 cursor-not-allowed"
                     )}
                   >
-                    <div>
-                      <p className="font-medium">{p.nome}</p>
-                      <p className="text-xs text-muted-foreground">{p.codigo}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium"><Destaque texto={p.nome} termo={buscaDebounced} /></p>
+                      <p className="text-xs text-muted-foreground">
+                        <Destaque texto={[p.codigo, p.referencia_fabricante].filter(Boolean).join(" · ")} termo={buscaDebounced} />
+                        {p.localizacao ? ` · ${p.localizacao}` : ""}
+                      </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-semibold">{p.valor_venda.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>

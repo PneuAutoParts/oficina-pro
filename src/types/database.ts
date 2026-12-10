@@ -150,9 +150,9 @@ export interface Peca {
   descricao: string | null;
   categoria: string | null;
   unidade: string;
-  quantidade_estoque: number;
-  quantidade_minima: number;
-  valor_custo: number;
+  quantidade_estoque: number | null; // pode vir vazio da importação (FEAT-BUSCA-001)
+  quantidade_minima: number | null;
+  valor_custo: number | null;
   valor_venda: number;
   markup_percentual: number;
   fornecedor: string | null;
