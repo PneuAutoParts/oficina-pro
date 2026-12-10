@@ -10,8 +10,6 @@ import { podeAcessar, rotaInicial } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "./nav-items";
 
-const OS_ATRASADAS = 3;
-
 function resolveTitle(pathname: string) {
   for (const item of NAV_ITEMS) {
     for (const child of item.children ?? []) {
@@ -94,7 +92,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="contents print:hidden">
           <AppHeader
             title={resolveTitle(pathname)}
-            osAtrasadas={OS_ATRASADAS}
             onOpenSidebar={() => setMobileOpen(true)}
           />
         </div>

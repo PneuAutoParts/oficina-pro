@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Bell, KeyRound, Loader2, LogOut, Menu } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useOSAtrasadas } from "@/hooks/useOrdens";
+import { podeAcessar } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -20,11 +22,10 @@ import { ROLE_LABEL } from "@/lib/permissoes";
 
 interface AppHeaderProps {
   title: string;
-  osAtrasadas: number;
   onOpenSidebar: () => void;
 }
 
-export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps) {
+export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
   const { user, role, perfil, logout, trocarSenha, alterarSenha } = useAuth();
   const [senhaAberta, setSenhaAberta] = useState(false);
   const [novaSenha, setNovaSenha] = useState("");
@@ -32,6 +33,10 @@ export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps)
   const [salvandoSenha, setSalvandoSenha] = useState(false);
   // INF-001: senha temporária obriga a troca no primeiro acesso
   const dialogSenha = senhaAberta || trocarSenha;
+  // Aviso real de OS atrasadas (antes era o número fixo 3)
+  const veOS = podeAcessar("/os", role);
+  const atrasadas = useOSAtrasadas(veOS);
+  const qtdAtrasadas = atrasadas.data?.total ?? 0;
 
   const salvarSenha = async () => {
     if (novaSenha.length < 8) { toast.error("A senha precisa ter pelo menos 8 caracteres."); return; }
@@ -67,15 +72,42 @@ export function AppHeader({ title, osAtrasadas, onOpenSidebar }: AppHeaderProps)
       <h2 className="truncate text-base font-semibold sm:text-lg">{title}</h2>
 
       <div className="ml-auto flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="size-5" />
-          {osAtrasadas > 0 && (
-            <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold text-destructive-foreground">
-              {osAtrasadas}
-            </span>
-          )}
-          <span className="sr-only">Notificações</span>
-        </Button>
+        {veOS && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative" aria-label={`OS atrasadas: ${qtdAtrasadas}`}>
+                <Bell className="size-5" />
+                {qtdAtrasadas > 0 && (
+                  <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                    {qtdAtrasadas > 99 ? "99+" : qtdAtrasadas}
+                  </span>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>
+                {qtdAtrasadas > 0 ? `${qtdAtrasadas} OS com previsão vencida` : "Nenhuma OS atrasada"}
+              </DropdownMenuLabel>
+              {(atrasadas.data?.itens ?? []).map((os) => (
+                <DropdownMenuItem key={os.id} asChild>
+                  <Link to="/os/$id" params={{ id: os.id }} className="flex flex-col items-start gap-0.5">
+                    <span className="text-sm font-medium">
+                      {os.numero} · {os.veiculos?.placa ?? "sem placa"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {os.clientes?.nome ?? "—"} · previsão {new Date(os.data_prevista).toLocaleDateString("pt-BR")}
+                    </span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              {qtdAtrasadas > (atrasadas.data?.itens.length ?? 0) && (
+                <DropdownMenuItem asChild>
+                  <Link to="/atendimento" className="text-xs text-primary">Ver todas no Painel de Atendimento</Link>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

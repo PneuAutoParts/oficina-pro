@@ -353,3 +353,32 @@ export async function criarOS(payload: {
   }
   return osId;
 }
+
+// Aviso de OS atrasadas (cabeçalho): previsão vencida e OS ainda em andamento.
+// Mesma regra do Painel de Atendimento; o RLS limita às OS que o usuário enxerga.
+export function useOSAtrasadas(enabled: boolean) {
+  return useQuery({
+    queryKey: ["os-atrasadas"],
+    enabled,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error, count } = await supabase
+        .from("ordens_servico")
+        .select("id, numero, data_prevista, clientes(nome), veiculos(placa)", { count: "exact" })
+        .lt("data_prevista", new Date().toISOString())
+        .neq("status", "concluida")
+        .neq("status", "faturada")
+        .neq("status", "cancelada")
+        .order("data_prevista", { ascending: true })
+        .limit(8);
+      if (error) throw new Error(error.message);
+      return {
+        total: count ?? 0,
+        itens: (data ?? []) as unknown as Array<{
+          id: string; numero: string; data_prevista: string;
+          clientes: { nome: string } | null; veiculos: { placa: string } | null;
+        }>,
+      };
+    },
+  });
+}
