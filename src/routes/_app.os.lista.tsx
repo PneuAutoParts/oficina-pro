@@ -1,18 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Truck, Car, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Truck, Car, ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { Link } from "@tanstack/react-router";
-import { useOrdens } from "@/hooks/useOrdens";
+import { useOrdensBusca, PAGE_SIZE } from "@/hooks/useOrdensBusca";
+import type { FiltrosOS, TipoItem, CampoData } from "@/hooks/useOrdensBusca";
 import type { OSStatus } from "@/hooks/useOrdens";
 
+const STATUS_VALIDOS: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca", "concluida", "faturada", "cancelada"];
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
+const data = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+
 export const Route = createFileRoute("/_app/os/lista")({
-  head: () => ({ meta: [{ title: "Lista de OS | OficinaCalc Pro" }] }),
+  validateSearch: (s: Record<string, unknown>): FiltrosOS => {
+    const out: FiltrosOS = {};
+    const q = str(s["q"]); if (q) out.q = q;
+    const de = data(s["de"]); if (de) out.de = de;
+    const ate = data(s["ate"]); if (ate) out.ate = ate;
+    if (s["campo"] === "conclusao") out.campo = "conclusao";
+    const produto = str(s["produto"]); if (produto) out.produto = produto;
+    if (s["tipo"] === "servicos" || s["tipo"] === "produtos") out.tipo = s["tipo"];
+    if (STATUS_VALIDOS.includes(s["status"] as OSStatus)) out.status = s["status"] as OSStatus;
+    const cliente = str(s["cliente"]); if (cliente) out.cliente = cliente;
+    const page = Number(s["page"]); if (Number.isInteger(page) && page > 0) out.page = page;
+    return out;
+  },
+  head: () => ({
+    meta: [
+      { title: "Consulta de OS | OficinaCalc Pro" },
+      { name: "description", content: "Busque ordens de serviço por número, placa, veículo, produto, cliente e período." },
+      { property: "og:title", content: "Consulta de OS | OficinaCalc Pro" },
+      { property: "og:description", content: "Busca e filtros combinados de ordens de serviço." },
+    ],
+  }),
   component: OSListaPage,
 });
 
@@ -28,16 +55,69 @@ const STATUS_COLOR: Record<OSStatus, string> = {
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtData = (d: string) => new Date(d).toLocaleDateString("pt-BR");
 
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function atalho(tipo: "hoje" | "7d" | "mes" | "mesPassado"): { de: string; ate: string } {
+  const h = new Date();
+  if (tipo === "hoje") return { de: iso(h), ate: iso(h) };
+  if (tipo === "7d") { const d = new Date(h); d.setDate(h.getDate() - 6); return { de: iso(d), ate: iso(h) }; }
+  if (tipo === "mes") return { de: iso(new Date(h.getFullYear(), h.getMonth(), 1)), ate: iso(h) };
+  return { de: iso(new Date(h.getFullYear(), h.getMonth() - 1, 1)), ate: iso(new Date(h.getFullYear(), h.getMonth(), 0)) };
+}
+const TIPO_LABEL: Record<TipoItem, string> = { todos: "Todos", servicos: "Só serviços", produtos: "Só produtos" };
+
+/** Campo de texto com debounce de 300 ms que grava na URL. */
+function useDebouncedField(valor: string | undefined, gravar: (v: string | undefined) => void) {
+  const [local, setLocal] = useState(valor ?? "");
+  useEffect(() => { setLocal(valor ?? ""); }, [valor]);
+  useEffect(() => {
+    if ((valor ?? "") === local) return;
+    const t = setTimeout(() => gravar(local.trim() ? local : undefined), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [local]);
+  return [local, setLocal] as const;
+}
+
 function OSListaPage() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<OSStatus | "todos">("todos");
-  const [busca, setBusca] = useState("");
-  const [page, setPage] = useState(0);
+  const filtros = Route.useSearch();
+  const page = filtros.page ?? 0;
 
-  const { data, isLoading } = useOrdens({ status, busca, page });
+  const setFiltros = (patch: Partial<FiltrosOS>, manterPagina = false) => {
+    navigate({
+      to: "/os/lista",
+      replace: true,
+      search: (prev) => {
+        const next: Record<string, unknown> = { ...prev, ...patch };
+        if (!manterPagina) delete next["page"];
+        for (const k of Object.keys(next)) if (next[k] === undefined || next[k] === "") delete next[k];
+        return next as FiltrosOS;
+      },
+    });
+  };
+
+  const [q, setQ] = useDebouncedField(filtros.q, (v) => setFiltros({ q: v }));
+  const [produto, setProduto] = useDebouncedField(filtros.produto, (v) => setFiltros({ produto: v }));
+  const [cliente, setCliente] = useDebouncedField(filtros.cliente, (v) => setFiltros({ cliente: v }));
+  const [maisAberto, setMaisAberto] = useState(!!(filtros.produto || filtros.tipo || filtros.status || filtros.cliente));
+
+  const { data, isLoading, isFetching, error } = useOrdensBusca(filtros);
   const rows = data?.rows ?? [];
   const total = data?.total ?? 0;
-  const totalPages = Math.ceil(total / 20);
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+
+  const chips: { label: string; limpar: Partial<FiltrosOS> }[] = [];
+  if (filtros.q) chips.push({ label: `Busca: ${filtros.q}`, limpar: { q: undefined } });
+  if (filtros.de || filtros.ate) chips.push({
+    label: `${filtros.campo === "conclusao" ? "Fechamento" : "Abertura"}: ${filtros.de ? fmtData(filtros.de + "T12:00") : "…"} – ${filtros.ate ? fmtData(filtros.ate + "T12:00") : "…"}`,
+    limpar: { de: undefined, ate: undefined, campo: undefined },
+  });
+  if (filtros.produto) chips.push({ label: `Item: ${filtros.produto}`, limpar: { produto: undefined } });
+  if (filtros.tipo) chips.push({ label: TIPO_LABEL[filtros.tipo], limpar: { tipo: undefined } });
+  if (filtros.status) chips.push({ label: `Status: ${STATUS_LABEL[filtros.status]}`, limpar: { status: undefined } });
+  if (filtros.cliente) chips.push({ label: `Cliente: ${filtros.cliente}`, limpar: { cliente: undefined } });
+
+  const limparTudo = () => navigate({ to: "/os/lista", replace: true, search: {} });
 
   return (
     <div className="space-y-6">
@@ -52,23 +132,102 @@ function OSListaPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Input
-          placeholder="Buscar por número da OS..."
-          value={busca}
-          onChange={(e) => { setBusca(e.target.value); setPage(0); }}
-          className="sm:max-w-xs"
-        />
-        <Select value={status} onValueChange={(v) => { setStatus(v as OSStatus | "todos"); setPage(0); }}>
-          <SelectTrigger className="sm:w-52"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="todos">Todos os status</SelectItem>
-            {(Object.keys(STATUS_LABEL) as OSStatus[]).map((s) => (
-              <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>
+      <div className="space-y-3 rounded-lg border border-border bg-card p-3 sm:p-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Nº da OS, placa ou modelo do veículo..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="pl-9"
+            aria-label="Buscar OS"
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:items-end">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Data</Label>
+              <Select value={filtros.campo ?? "abertura"} onValueChange={(v) => setFiltros({ campo: v === "conclusao" ? "conclusao" as CampoData : undefined })}>
+                <SelectTrigger className="lg:w-36"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="abertura">Abertura</SelectItem>
+                  <SelectItem value="conclusao">Fechamento</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">De</Label>
+              <Input type="date" value={filtros.de ?? ""} onChange={(e) => setFiltros({ de: e.target.value || undefined })} aria-label="Data inicial" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Até</Label>
+              <Input type="date" value={filtros.ate ?? ""} onChange={(e) => setFiltros({ ate: e.target.value || undefined })} aria-label="Data final" />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {([["hoje", "Hoje"], ["7d", "Últimos 7 dias"], ["mes", "Este mês"], ["mesPassado", "Mês passado"]] as const).map(([k, l]) => (
+              <Button key={k} size="sm" variant="outline" onClick={() => setFiltros(atalho(k))}>{l}</Button>
             ))}
-          </SelectContent>
-        </Select>
+          </div>
+        </div>
+
+        <Collapsible open={maisAberto} onOpenChange={setMaisAberto}>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="px-2">
+              <SlidersHorizontal className="mr-2 size-4" /> Mais filtros
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Produto / serviço executado</Label>
+              <Input placeholder="Ex.: correia dentada, 47044" value={produto} onChange={(e) => setProduto(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Tipo de item</Label>
+              <Select value={filtros.tipo ?? "todos"} onValueChange={(v) => setFiltros({ tipo: v === "todos" ? undefined : v as TipoItem })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(TIPO_LABEL) as TipoItem[]).map((t) => <SelectItem key={t} value={t}>{TIPO_LABEL[t]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Status</Label>
+              <Select value={filtros.status ?? "todos"} onValueChange={(v) => setFiltros({ status: v === "todos" ? undefined : v as OSStatus })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os status</SelectItem>
+                  {(Object.keys(STATUS_LABEL) as OSStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Cliente</Label>
+              <Input placeholder="Nome ou CPF/CNPJ" value={cliente} onChange={(e) => setCliente(e.target.value)} />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <span className="text-sm font-medium">
+            {isFetching ? "Buscando..." : `${total} ${total === 1 ? "resultado" : "resultados"}`}
+          </span>
+          {chips.map((c) => (
+            <Badge key={c.label} variant="secondary" className="gap-1 pr-1">
+              {c.label}
+              <button type="button" aria-label={`Remover ${c.label}`} onClick={() => setFiltros(c.limpar)} className="rounded-full p-0.5 hover:bg-background/60">
+                <X className="size-3" />
+              </button>
+            </Badge>
+          ))}
+          {chips.length > 0 && (
+            <Button size="sm" variant="ghost" onClick={limparTudo} className="ml-auto">Limpar filtros</Button>
+          )}
+        </div>
       </div>
+
+      {error && <p className="text-sm text-destructive">Erro na busca: {(error as Error).message}</p>}
 
       {isLoading ? <LoadingSkeleton /> : (
         <div className="rounded-lg border border-border overflow-hidden">
@@ -121,10 +280,10 @@ function OSListaPage() {
             <div className="flex items-center justify-between px-4 py-3 border-t border-border">
               <p className="text-xs text-muted-foreground">{total} OS · pág {page + 1} de {totalPages}</p>
               <div className="flex gap-1">
-                <Button size="icon" variant="outline" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+                <Button size="icon" variant="outline" onClick={() => setFiltros({ page: Math.max(0, page - 1) || undefined }, true)} disabled={page === 0}>
                   <ChevronLeft className="size-4" />
                 </Button>
-                <Button size="icon" variant="outline" onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}>
+                <Button size="icon" variant="outline" onClick={() => setFiltros({ page: Math.min(totalPages - 1, page + 1) }, true)} disabled={page >= totalPages - 1}>
                   <ChevronRight className="size-4" />
                 </Button>
               </div>
