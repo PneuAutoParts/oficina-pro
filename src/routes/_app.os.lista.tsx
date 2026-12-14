@@ -13,6 +13,8 @@ import { Link } from "@tanstack/react-router";
 import { useOrdensBusca, PAGE_SIZE } from "@/hooks/useOrdensBusca";
 import type { FiltrosOS, TipoItem, CampoData } from "@/hooks/useOrdensBusca";
 import type { OSStatus } from "@/hooks/useOrdens";
+import { useAreas, useGruposEMarcas } from "@/hooks/useTaxonomiaPecas";
+import { CATEGORIAS_SERVICO, titleCase } from "@/lib/placa";
 
 const STATUS_VALIDOS: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca", "concluida", "faturada", "cancelada"];
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
@@ -29,6 +31,9 @@ export const Route = createFileRoute("/_app/os/lista")({
     if (s["tipo"] === "servicos" || s["tipo"] === "produtos") out.tipo = s["tipo"];
     if (STATUS_VALIDOS.includes(s["status"] as OSStatus)) out.status = s["status"] as OSStatus;
     const cliente = str(s["cliente"]); if (cliente) out.cliente = cliente;
+    const catServico = str(s["catServico"]); if (catServico) out.catServico = catServico;
+    const grupo = str(s["grupo"]); if (grupo) out.grupo = grupo;
+    const area = str(s["area"]); if (area) out.area = area;
     const page = Number(s["page"]); if (Number.isInteger(page) && page > 0) out.page = page;
     return out;
   },
@@ -99,7 +104,9 @@ function OSListaPage() {
   const [q, setQ] = useDebouncedField(filtros.q, (v) => setFiltros({ q: v }));
   const [produto, setProduto] = useDebouncedField(filtros.produto, (v) => setFiltros({ produto: v }));
   const [cliente, setCliente] = useDebouncedField(filtros.cliente, (v) => setFiltros({ cliente: v }));
-  const [maisAberto, setMaisAberto] = useState(!!(filtros.produto || filtros.tipo || filtros.status || filtros.cliente));
+  const [maisAberto, setMaisAberto] = useState(!!(filtros.produto || filtros.tipo || filtros.status || filtros.cliente || filtros.catServico || filtros.grupo || filtros.area));
+  const areas = useAreas();
+  const { grupos } = useGruposEMarcas();
 
   const { data, isLoading, isFetching, error } = useOrdensBusca(filtros);
   const rows = data?.rows ?? [];
@@ -116,6 +123,9 @@ function OSListaPage() {
   if (filtros.tipo) chips.push({ label: TIPO_LABEL[filtros.tipo], limpar: { tipo: undefined } });
   if (filtros.status) chips.push({ label: `Status: ${STATUS_LABEL[filtros.status]}`, limpar: { status: undefined } });
   if (filtros.cliente) chips.push({ label: `Cliente: ${filtros.cliente}`, limpar: { cliente: undefined } });
+  if (filtros.catServico) chips.push({ label: `Serviço: ${titleCase(filtros.catServico)}`, limpar: { catServico: undefined } });
+  if (filtros.grupo) chips.push({ label: `Grupo: ${filtros.grupo}`, limpar: { grupo: undefined } });
+  if (filtros.area) chips.push({ label: `Área: ${areas.data?.find((a) => a.id === filtros.area)?.nome ?? "…"}`, limpar: { area: undefined } });
 
   const limparTudo = () => navigate({ to: "/os/lista", replace: true, search: {} });
 
@@ -136,7 +146,7 @@ function OSListaPage() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Nº da OS, placa ou modelo do veículo..."
+            placeholder="Nº da OS, placa ou veículo (ex.: H-5997, FHA9J91, ducato 2.3)"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="pl-9"
@@ -181,7 +191,7 @@ function OSListaPage() {
           <CollapsibleContent className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Produto / serviço executado</Label>
-              <Input placeholder="Ex.: correia dentada, 47044" value={produto} onChange={(e) => setProduto(e.target.value)} />
+              <Input placeholder="Ex.: pastilha freio, correia dentada, 48706" value={produto} onChange={(e) => setProduto(e.target.value)} />
             </div>
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Tipo de item</Label>
@@ -199,6 +209,36 @@ function OSListaPage() {
                 <SelectContent>
                   <SelectItem value="todos">Todos os status</SelectItem>
                   {(Object.keys(STATUS_LABEL) as OSStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Tipo de serviço executado</Label>
+              <Select value={filtros.catServico ?? "todos"} onValueChange={(v) => setFiltros({ catServico: v === "todos" ? undefined : v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os serviços</SelectItem>
+                  {CATEGORIAS_SERVICO.map((c) => <SelectItem key={c} value={c}>{titleCase(c)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Grupo da peça usada</Label>
+              <Select value={filtros.grupo ?? "todos"} onValueChange={(v) => setFiltros({ grupo: v === "todos" ? undefined : v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os grupos</SelectItem>
+                  {grupos.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Área da peça usada</Label>
+              <Select value={filtros.area ?? "todas"} onValueChange={(v) => setFiltros({ area: v === "todas" ? undefined : v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas as áreas</SelectItem>
+                  {(areas.data ?? []).map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

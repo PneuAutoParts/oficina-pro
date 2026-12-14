@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Plus, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
@@ -116,6 +117,8 @@ async function concluirServicosAtivos(osId: string) {
 
 function OSKanbanPage() {
   const { data, isLoading, error } = useOrdensKanban();
+  const navigate = useNavigate();
+  const [buscaKanban, setBuscaKanban] = useState("");
   const atualizarStatus = useAtualizarStatusOS();
   const qc = useQueryClient();
 
@@ -204,6 +207,20 @@ function OSKanbanPage() {
           </Link>
         }
       />
+
+      {/* FEAT-OS-BUSCA-001: o Kanban mostra só as OS ativas; a busca leva à Consulta de OS (todas, inclusive histórico) */}
+      <form
+        className="relative max-w-xl"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = buscaKanban.trim();
+          navigate({ to: "/os/lista", search: q ? { q } : {} });
+        }}
+      >
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={buscaKanban} onChange={(e) => setBuscaKanban(e.target.value)} className="pl-9"
+          placeholder="Buscar OS por nº, placa ou veículo (Enter) — abre a Consulta de OS" aria-label="Buscar OS" />
+      </form>
 
       <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
         {COLUNAS.map((status) => {

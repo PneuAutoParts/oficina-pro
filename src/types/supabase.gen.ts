@@ -3643,6 +3643,61 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      buscar_os: {
+        Args: {
+          p_area_peca?: string
+          p_ate?: string
+          p_campo?: string
+          p_categoria_servico?: string
+          p_cliente?: string
+          p_de?: string
+          p_grupo_peca?: string
+          p_item?: string
+          p_status?: string
+          p_texto?: string
+          p_tipo?: string
+        }
+        Returns: {
+          cliente_id: string | null
+          conferir_importacao: boolean
+          created_at: string | null
+          created_by: string | null
+          data_abertura: string | null
+          data_conclusao: string | null
+          data_faturamento: string | null
+          data_prevista: string | null
+          desconto: number | null
+          filial_id: string | null
+          id: string
+          km_entrada: number | null
+          km_saida: number | null
+          mecanico_id: string | null
+          numero: string
+          numero_origem: string | null
+          obs_importacao: string | null
+          observacoes: string | null
+          observacoes_internas: string | null
+          orcamento_id: string | null
+          origem: string | null
+          prioridade: string | null
+          status: string | null
+          tempo_total_estimado: number | null
+          tempo_total_real: number | null
+          tipo_atendimento: string | null
+          total_geral: number | null
+          total_mao_obra: number | null
+          total_origem: number | null
+          total_pecas: number | null
+          updated_at: string | null
+          veiculo_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ordens_servico"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       buscar_pecas: {
         Args: { apenas_ativas?: boolean; q?: string }
         Returns: {
