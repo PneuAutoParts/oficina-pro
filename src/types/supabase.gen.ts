@@ -3738,6 +3738,14 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      buscar_pecas_por_codigos: {
+        Args: { p_codigos: string[] }
+        Returns: {
+          campo: string
+          entrada: string
+          peca_id: string
+        }[]
+      }
       calcular_custo_hora_tecnica: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4007,6 +4015,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      normalizar_codigo_peca: { Args: { p: string }; Returns: string }
       normalize_search: { Args: { txt: string }; Returns: string }
       os_adicionar_peca: {
         Args: {

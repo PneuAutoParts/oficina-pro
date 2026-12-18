@@ -37,6 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Peças", to: "/catalogo/pecas" },
       { label: "Inventário", to: "/estoque/inventario" },
+      { label: "Etiquetas", to: "/estoque/etiquetas" },
       { label: "Ruptura e parado", to: "/estoque/inteligencia" },
       { label: "Sugestão de compra", to: "/estoque/compras" },
       { label: "Grupos sem área", to: "/estoque/grupos-sem-area" },
