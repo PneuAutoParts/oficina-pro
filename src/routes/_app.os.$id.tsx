@@ -27,6 +27,9 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
+import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
+import { useAuth } from "@/context/AuthContext";
+import { podeAcessar } from "@/lib/permissoes";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
@@ -44,7 +47,7 @@ export const Route = createFileRoute("/_app/os/$id")({
   component: OSDetalhePage,
 });
 
-const PODE_ADICIONAR: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca"];
+const PODE_ADICIONAR: OSStatus[] = ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca"];
 
 const PROXIMOS_STATUS: Partial<Record<OSStatus, { status: OSStatus; label: string }[]>> = {
   aberta: [
@@ -393,6 +396,7 @@ function OSDetalhePage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data, isLoading } = useOrdem(id);
+  const { role } = useAuth();
   const atualizarStatus = useAtualizarStatusOS();
 
   const [faturando, setFaturando] = useState(false);
@@ -417,6 +421,7 @@ function OSDetalhePage() {
 
   const { os, servicos, pecas } = data;
   const podeEditar = PODE_ADICIONAR.includes(os.status);
+  const podeOrcar = podeAcessar("/orcamentos", role);
   const proximosBotoes = PROXIMOS_STATUS[os.status] ?? [];
 
   const handleFaturar = async () => {
@@ -584,6 +589,10 @@ function OSDetalhePage() {
 
       {/* FEAT-OS-ENTRADA-001: KM, previsão, urgência e relato do cliente */}
       {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
+      {/* FEAT-ORC-OS-001: orçamento do diagnóstico, aprovação por item e recusados */}
+      {os.origem !== "historico" && (
+        <OrcamentosDaOS osId={os.id} podeCriar={podeOrcar && ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca"].includes(os.status)} />
+      )}
 
       {/* Serviços */}
       <Card>

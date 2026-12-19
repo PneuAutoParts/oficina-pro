@@ -51,13 +51,22 @@ const novaLinhaKey = () => Math.random().toString(36).slice(2);
 const CLIENTE_VAZIO = { nome: "", telefone: "", cpf_cnpj: "", tipo: "fisica" as "fisica" | "juridica" };
 const VEICULO_VAZIO = { placa: "", marca: "", modelo: "", combustivel: "", categoria: "" };
 
-export function OrcamentoForm() {
+/** FEAT-ORC-OS-001: orçamento feito a partir de uma OS aberta (diagnóstico) — cliente e veículo vêm da OS */
+export interface OrigemOSOrcamento {
+  id: string;
+  numero: string;
+  cliente_id: string;
+  veiculo_id: string;
+  observacoes: string | null;
+}
+
+export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcamento | null } = {}) {
   const navigate = useNavigate();
   const { config, valorHoraBase } = useConfigOficina();
 
-  const [clienteId, setClienteId] = useState<string | null>(null);
-  const [veiculoId, setVeiculoId] = useState<string | null>(null);
-  const [observacoes, setObservacoes] = useState("");
+  const [clienteId, setClienteId] = useState<string | null>(origemOS?.cliente_id ?? null);
+  const [veiculoId, setVeiculoId] = useState<string | null>(origemOS?.veiculo_id ?? null);
+  const [observacoes, setObservacoes] = useState(origemOS?.observacoes ? `Relato do cliente: ${origemOS.observacoes}` : "");
   const [validade, setValidade] = useState("");
   const [desconto, setDesconto] = useState(0);
   const [linhas, setLinhas] = useState<Linha[]>([]);
@@ -301,6 +310,7 @@ export function OrcamentoForm() {
           tempo_total_estimado: totais.tempo,
           observacoes: observacoes || null,
           data_validade: validade || null,
+          os_id: origemOS?.id ?? null,
         } as never)
         .select("id")
         .single();
@@ -339,19 +349,19 @@ export function OrcamentoForm() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Cliente e veículo</CardTitle>
+          <CardTitle className="text-base">Cliente e veículo{origemOS && <span className="ml-2 text-sm font-normal text-muted-foreground">da {origemOS.numero} (não muda)</span>}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>Cliente</Label>
-              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={() => setNovoCliente({ ...CLIENTE_VAZIO })}>
+              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" disabled={!!origemOS} onClick={() => setNovoCliente({ ...CLIENTE_VAZIO })}>
                 <Plus className="mr-1 size-4" /> Novo cliente
               </Button>
             </div>
             <Popover open={openCliente} onOpenChange={setOpenCliente}>
               <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
+                <Button variant="outline" role="combobox" className="w-full justify-between font-normal" disabled={!!origemOS}>
                   {(clientes.data ?? []).find((c) => c.id === clienteId)?.nome ?? "Selecione o cliente"}
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
                 </Button>
@@ -386,7 +396,7 @@ export function OrcamentoForm() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>Veículo</Label>
-              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" disabled={!clienteId}
+              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" disabled={!clienteId || !!origemOS}
                 title={clienteId ? undefined : "Selecione o cliente primeiro"}
                 onClick={() => setNovoVeiculo({ ...VEICULO_VAZIO })}>
                 <Plus className="mr-1 size-4" /> Novo veículo
@@ -394,8 +404,8 @@ export function OrcamentoForm() {
             </div>
             <Popover open={openVeiculo} onOpenChange={setOpenVeiculo}>
               <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
-                  {veiculo ? `${veiculo.placa} · ${veiculo.modelo ?? ""}` : "Selecione o veículo"}
+                <Button variant="outline" role="combobox" className="w-full justify-between font-normal" disabled={!!origemOS}>
+                  {veiculo ? [veiculo.placa, veiculo.modelo].filter(Boolean).join(" · ") : "Selecione o veículo"}
                   <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>

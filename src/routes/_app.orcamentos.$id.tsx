@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, Loader2, MessageCircle, Package, Plus, Printer, Trash2, Wrench } from "lucide-react";
+import { ArrowRightLeft, Check, Loader2, MessageCircle, Package, Plus, Printer, Trash2, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -20,7 +20,7 @@ import {
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { converterEmOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
+import { converterEmOS, itemEntraNaOS, lancarAprovadosNaOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
 import type { DecisaoPeca, OrcamentoItemRow, OrcamentoRow } from "@/hooks/useOrcamentos";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -87,7 +87,17 @@ function OrcamentoDetalhe() {
   const [pecaAvulsa, setPecaAvulsa] = useState<{ nome: string; codigo: string; quantidade: number; valor: number } | null>(null);
 
   // Peças do estoque ligadas ao orçamento (por vínculo ou pelo mesmo código), lidas ao abrir a conversão
-  const itensPeca = (data?.itens ?? []).filter((i) => i.tipo === "peca");
+  // FEAT-ORC-OS-001: só entram as peças aprovadas (orçamento da OS) ou não recusadas (orçamento avulso)
+  const daOS = Boolean(data?.orcamento.os_id);
+  const itensPeca = (data?.itens ?? []).filter((i) => i.tipo === "peca" && itemEntraNaOS(i, daOS));
+  const osOrigem = useQuery({
+    queryKey: ["orcamento-os-origem", data?.orcamento.os_id],
+    enabled: daOS,
+    queryFn: async () => {
+      const { data: r } = await supabase.from("ordens_servico").select("id,numero,status").eq("id", data!.orcamento.os_id!).maybeSingle();
+      return r as unknown as { id: string; numero: string; status: string } | null;
+    },
+  });
   const estoqueConversao = useQuery({
     queryKey: ["orcamento-conversao-estoque", id, itensPeca.map((i) => `${i.id}:${i.peca_id ?? ""}:${i.codigo_peca ?? ""}`).join("|")],
     enabled: confirmarConversao && itensPeca.length > 0,
@@ -232,6 +242,51 @@ function OrcamentoDetalhe() {
     }
   };
 
+  // FEAT-ORC-OS-001: decisão do cliente por item
+  const podeDecidir = !STATUS_BLOQUEADOS.includes(orcamento.status);
+  const decidir = async (ids: string[], decisao: "aprovado" | "recusado" | "pendente") => {
+    if (!ids.length) return;
+    setAcao(`decidir-${ids.length === 1 ? ids[0] : "todos"}`);
+    try {
+      const { error: errD } = await supabase.from("orcamento_itens")
+        .update({ decisao, decidido_em: decisao === "pendente" ? null : new Date().toISOString() } as never)
+        .in("id", ids).eq("orcamento_id", id);
+      if (errD) throw new Error(errD.message);
+      await queryClient.invalidateQueries({ queryKey: ["orcamento", id] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao registrar a decisão.");
+    } finally {
+      setAcao(null);
+    }
+  };
+  const pendentes = itens.filter((i) => !i.decisao || i.decisao === "pendente");
+  const aprovados = itens.filter((i) => i.decisao === "aprovado");
+  const recusados = itens.filter((i) => i.decisao === "recusado");
+  const soma = (l: OrcamentoItemRow[]) => l.reduce((t, i) => t + Number(i.subtotal ?? 0), 0);
+  const houveDecisao = aprovados.length + recusados.length > 0;
+
+  const lancarNaOS = async () => {
+    const pecas: Record<string, DecisaoPeca> = {};
+    for (const item of itensPeca) pecas[item.id] = decisaoDe(item);
+    setConfirmarConversao(false);
+    setAcao("converter");
+    try {
+      const osId = await lancarAprovadosNaOS(id, pecas);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["orcamento", id] }),
+        queryClient.invalidateQueries({ queryKey: ["orcamentos"] }),
+        queryClient.invalidateQueries({ queryKey: ["ordem", osId] }),
+        queryClient.invalidateQueries({ queryKey: ["patio"] }),
+      ]);
+      toast.success(`${aprovados.length} item(ns) aprovado(s) lançado(s) na ${osOrigem.data?.numero ?? "OS"}.`);
+      await navigate({ to: "/os/$id", params: { id: osId } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao lançar na OS.");
+    } finally {
+      setAcao(null);
+    }
+  };
+
   // FEAT-OS-001: pergunta se a execução já começa ao converter
   const abrirConversao = () => {
     setDecisoes({});
@@ -282,7 +337,7 @@ function OrcamentoDetalhe() {
     <div className="space-y-6 print:hidden">
       <PageHeader
         title={`Orçamento ${orcamento.numero}`}
-        description={`Criado em ${formatDate(orcamento.created_at)}`}
+        description={`Criado em ${formatDate(orcamento.created_at)}${osOrigem.data ? ` · feito a partir da ${osOrigem.data.numero}` : ""}`}
         breadcrumbs={[{ label: "Orçamentos", to: "/orcamentos" }, { label: orcamento.numero }]}
         action={<StatusBadge status={orcamento.status} />}
       />
@@ -296,14 +351,19 @@ function OrcamentoDetalhe() {
         <Button variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-1 size-4" /> Imprimir
         </Button>
+        {osOrigem.data && (
+          <Button asChild variant="outline" size="sm"><Link to="/os/$id" params={{ id: osOrigem.data.id }}>Ver {osOrigem.data.numero}</Link></Button>
+        )}
         {!STATUS_BLOQUEADOS.includes(orcamento.status) && (
-          <Button size="sm" disabled={acao !== null} onClick={abrirConversao}>
+          <Button size="sm" disabled={acao !== null || (daOS && aprovados.length === 0) || (!daOS && itens.length > 0 && recusados.length === itens.length)}
+            onClick={abrirConversao} data-testid="btn-converter"
+            title={daOS && aprovados.length === 0 ? "Marque os itens que o cliente aprovou" : undefined}>
             {acao === "converter" ? (
               <Loader2 className="mr-1 size-4 animate-spin" />
             ) : (
               <ArrowRightLeft className="mr-1 size-4" />
             )}
-            Converter em OS
+            {daOS ? `Lançar aprovados na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}
           </Button>
         )}
         {orcamento.status === "rascunho" && (
@@ -326,7 +386,7 @@ function OrcamentoDetalhe() {
       <Dialog open={confirmarConversao} onOpenChange={setConfirmarConversao}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Converter em OS</DialogTitle>
+            <DialogTitle>{daOS ? `Lançar ${aprovados.length} item(ns) aprovado(s) na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}</DialogTitle>
             <DialogDescription>
               Peças do estoque têm baixa automática. Peças não cadastradas entram como avulsas, ou você pode cadastrá-las agora.
             </DialogDescription>
@@ -395,13 +455,28 @@ function OrcamentoDetalhe() {
             </div>
           )}
 
-          <p className="text-sm text-muted-foreground">
-            Iniciar a execução agora? A OS fica "Em execução" e o timer do primeiro serviço começa a contar.
-          </p>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" disabled={conversaoBloqueada} onClick={() => void converter(false)}>Só converter</Button>
-            <Button disabled={conversaoBloqueada} onClick={() => void converter(true)}>Converter e iniciar</Button>
-          </DialogFooter>
+          {daOS ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Entram só os itens aprovados ({formatCurrency(soma(aprovados))}). {recusados.length > 0 && `Os ${recusados.length} recusado(s) ficam registrados como oportunidade de retorno. `}
+                Se a OS estiver “Aguardando aprovação”, ela volta para “Aberta”.
+              </p>
+              <DialogFooter className="gap-2">
+                <Button disabled={conversaoBloqueada} onClick={() => void lancarNaOS()} data-testid="btn-lancar-os">Lançar na OS</Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              {recusados.length > 0 && <p className="text-sm text-muted-foreground">Os {recusados.length} item(ns) recusado(s) ficam fora da OS.</p>}
+              <p className="text-sm text-muted-foreground">
+                Iniciar a execução agora? A OS fica "Em execução" e o timer do primeiro serviço começa a contar.
+              </p>
+              <DialogFooter className="gap-2">
+                <Button variant="outline" disabled={conversaoBloqueada} onClick={() => void converter(false)}>Só converter</Button>
+                <Button disabled={conversaoBloqueada} onClick={() => void converter(true)}>Converter e iniciar</Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -540,19 +615,21 @@ function OrcamentoDetalhe() {
                 <TableHead>Qtd</TableHead>
                 <TableHead>Unitário</TableHead>
                 <TableHead>Subtotal</TableHead>
+                <TableHead className="print:hidden">Cliente</TableHead>
                 {editavel && <TableHead className="w-10 print:hidden" />}
               </TableRow>
             </TableHeader>
             <TableBody>
               {itens.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={editavel ? 6 : 5} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={editavel ? 7 : 6} className="py-8 text-center text-sm text-muted-foreground">
                     Nenhum item neste orçamento.
                   </TableCell>
                 </TableRow>
               ) : (
                 itens.map((item) => (
-                  <TableRow key={item.id}>
+                  <TableRow key={item.id} data-item={item.nome_servico} data-decisao={item.decisao ?? "pendente"}
+                    className={item.decisao === "recusado" ? "text-muted-foreground [&_td:first-child]:line-through" : ""}>
                     <TableCell>
                       {item.nome_servico}
                       {item.tipo === "peca" && (
@@ -565,6 +642,22 @@ function OrcamentoDetalhe() {
                     <TableCell>{item.quantidade}</TableCell>
                     <TableCell>{formatCurrency(item.valor_unitario ?? 0)}</TableCell>
                     <TableCell>{formatCurrency(item.subtotal ?? 0)}</TableCell>
+                    <TableCell className="print:hidden">
+                      {podeDecidir ? (
+                        <div className="flex gap-1">
+                          <Button size="sm" variant={item.decisao === "aprovado" ? "default" : "outline"} className={`h-7 px-2 ${item.decisao === "aprovado" ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                            disabled={acao !== null} onClick={() => void decidir([item.id], item.decisao === "aprovado" ? "pendente" : "aprovado")} aria-label={`Aprovar ${item.nome_servico}`}>
+                            <Check className="size-3.5" />
+                          </Button>
+                          <Button size="sm" variant={item.decisao === "recusado" ? "destructive" : "outline"} className="h-7 px-2"
+                            disabled={acao !== null} onClick={() => void decidir([item.id], item.decisao === "recusado" ? "pendente" : "recusado")} aria-label={`Recusar ${item.nome_servico}`}>
+                            <X className="size-3.5" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-xs">{item.decisao === "aprovado" ? "aprovado" : item.decisao === "recusado" ? "recusado" : "—"}</span>
+                      )}
+                    </TableCell>
                     {editavel && (
                       <TableCell className="print:hidden">
                         <Button variant="ghost" size="icon" disabled={acao !== null} onClick={() => void removerItem(item.id)} aria-label="Remover item">
@@ -600,6 +693,20 @@ function OrcamentoDetalhe() {
           <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
             <span>Total</span>
             <span>{formatCurrency(orcamento.total_geral ?? 0)}</span>
+          </div>
+          {/* FEAT-ORC-OS-001: resposta do cliente */}
+          <div className="mt-2 space-y-1 rounded-lg border border-border p-2 print:hidden" data-testid="resposta-cliente">
+            <p className="text-xs font-medium">Resposta do cliente</p>
+            <div className="flex justify-between text-emerald-600"><span>Aprovado ({aprovados.length})</span><span>{formatCurrency(soma(aprovados))}</span></div>
+            <div className="flex justify-between text-destructive"><span>Recusado ({recusados.length})</span><span>{formatCurrency(soma(recusados))}</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Pendente ({pendentes.length})</span><span>{formatCurrency(soma(pendentes))}</span></div>
+            {podeDecidir && pendentes.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button size="sm" variant="outline" disabled={acao !== null} onClick={() => void decidir(pendentes.map((i) => i.id), "aprovado")}>Aprovar pendentes</Button>
+                <Button size="sm" variant="outline" disabled={acao !== null} onClick={() => void decidir(pendentes.map((i) => i.id), "recusado")}>Recusar pendentes</Button>
+              </div>
+            )}
+            {!houveDecisao && <p className="text-[11px] text-muted-foreground">Marque ✓ ou ✕ em cada item conforme o cliente responder. {daOS ? "Só os aprovados entram na OS." : "Recusados ficam fora da conversão."}</p>}
           </div>
           {orcamento.data_validade && (
             <p className="pt-2 text-xs text-muted-foreground">

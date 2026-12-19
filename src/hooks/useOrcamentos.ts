@@ -18,6 +18,8 @@ export interface OrcamentoRow {
   created_at: string;
   clientes?: { id: string; nome: string; telefone: string | null; cpf_cnpj: string | null } | null;
   veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean } | null;
+  /** FEAT-ORC-OS-001: OS de origem (orçamento feito a partir do diagnóstico) */
+  os_id?: string | null;
 }
 
 export interface OrcamentoItemRow {
@@ -34,6 +36,9 @@ export interface OrcamentoItemRow {
   subtotal: number;
   fator_aplicado: number;
   ordem: number;
+  /** FEAT-ORC-OS-001: decisão do cliente no item (nulo = pendente) */
+  decisao?: "pendente" | "aprovado" | "recusado" | null;
+  decidido_em?: string | null;
 }
 
 const SELECT =
@@ -154,4 +159,17 @@ export async function converterEmOS(
   } as never);
   if (error) throw new Error(error.message);
   return data as unknown as string;
+}
+
+// FEAT-ORC-OS-001: lança os itens APROVADOS do orçamento na OS de origem (uma transação no banco:
+// orcamento_aplicar_na_os, migration 041 — serviços, peças com baixa de estoque, totais e status).
+export async function lancarAprovadosNaOS(orcamentoId: string, pecas: Record<string, DecisaoPeca> = {}) {
+  const { data, error } = await supabase.rpc("orcamento_aplicar_na_os", { p_orcamento_id: orcamentoId, p_pecas: pecas as never });
+  if (error) throw new Error(error.message);
+  return data as unknown as string;
+}
+
+/** item entra na OS? orçamento da OS: só aprovados; orçamento avulso: tudo que não foi recusado */
+export function itemEntraNaOS(item: Pick<OrcamentoItemRow, "decisao">, daOS: boolean) {
+  return daOS ? item.decisao === "aprovado" : item.decisao !== "recusado";
 }

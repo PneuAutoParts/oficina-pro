@@ -2017,9 +2017,12 @@ export type Database = {
         Row: {
           codigo_peca: string | null
           created_at: string | null
+          decidido_em: string | null
+          decisao: string | null
           desconto_item: number | null
           fator_aplicado: number | null
           id: string
+          motivo_recusa: string | null
           nome_servico: string
           orcamento_id: string
           ordem: number | null
@@ -2035,9 +2038,12 @@ export type Database = {
         Insert: {
           codigo_peca?: string | null
           created_at?: string | null
+          decidido_em?: string | null
+          decisao?: string | null
           desconto_item?: number | null
           fator_aplicado?: number | null
           id?: string
+          motivo_recusa?: string | null
           nome_servico: string
           orcamento_id: string
           ordem?: number | null
@@ -2052,9 +2058,12 @@ export type Database = {
         Update: {
           codigo_peca?: string | null
           created_at?: string | null
+          decidido_em?: string | null
+          decisao?: string | null
           desconto_item?: number | null
           fator_aplicado?: number | null
           id?: string
+          motivo_recusa?: string | null
           nome_servico?: string
           orcamento_id?: string
           ordem?: number | null
@@ -2113,6 +2122,7 @@ export type Database = {
           numero: string
           observacoes: string | null
           observacoes_internas: string | null
+          os_id: string | null
           status: string | null
           tempo_total_estimado: number | null
           total_geral: number | null
@@ -2138,6 +2148,7 @@ export type Database = {
           numero: string
           observacoes?: string | null
           observacoes_internas?: string | null
+          os_id?: string | null
           status?: string | null
           tempo_total_estimado?: number | null
           total_geral?: number | null
@@ -2162,6 +2173,7 @@ export type Database = {
           numero?: string
           observacoes?: string | null
           observacoes_internas?: string | null
+          os_id?: string | null
           status?: string | null
           tempo_total_estimado?: number | null
           total_geral?: number | null
@@ -2184,6 +2196,20 @@ export type Database = {
             columns: ["filial_id"]
             isOneToOne: false
             referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
             referencedColumns: ["id"]
           },
           {
@@ -4167,6 +4193,10 @@ export type Database = {
       }
       normalizar_codigo_peca: { Args: { p: string }; Returns: string }
       normalize_search: { Args: { txt: string }; Returns: string }
+      orcamento_aplicar_na_os: {
+        Args: { p_orcamento_id: string; p_pecas?: Json }
+        Returns: string
+      }
       os_adicionar_peca: {
         Args: {
           p_avulso?: boolean
