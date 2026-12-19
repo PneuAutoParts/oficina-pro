@@ -98,28 +98,38 @@ function RelatorioOSPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["relatorio-os", status, tipoVeiculo, dataInicio, dataFim, page],
     queryFn: async () => {
+      // FEAT-REL-OS-002: filtro de tipo de veículo no banco (antes filtrava depois de paginar)
+      const comTipo = tipoVeiculo !== "todos";
       let q = supabase
         .from("ordens_servico")
-        .select("*, clientes(id,nome), veiculos(id,placa,marca,modelo,is_diesel_leve)", { count: "exact" })
+        .select(`*, clientes(id,nome), veiculos${comTipo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve)`, { count: "exact" })
         .gte("data_abertura", dataInicio)
         .lte("data_abertura", dataFim + "T23:59:59")
         .order("data_abertura", { ascending: false })
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (status !== "todos") q = q.eq("status", status);
+      if (tipoVeiculo === "diesel") q = q.eq("veiculos.is_diesel_leve", true);
+      if (tipoVeiculo === "leve") q = q.not("veiculos.is_diesel_leve", "is", true);
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
-      let rows = (data ?? []) as unknown as LinhaOS[];
-      if (tipoVeiculo === "diesel") rows = rows.filter((r) => r.veiculos?.is_diesel_leve);
-      if (tipoVeiculo === "leve") rows = rows.filter((r) => !r.veiculos?.is_diesel_leve);
+      const rows = (data ?? []) as unknown as LinhaOS[];
       return { rows, total: count ?? 0 };
     },
   });
 
-  // Totalizadores
+  // FEAT-REL-OS-002: totais do PERÍODO inteiro, calculados no banco (antes somava só as 20 linhas da página)
+  const totais = useQuery({
+    queryKey: ["relatorio-os-totais", status, tipoVeiculo, dataInicio, dataFim],
+    queryFn: async () => {
+      const { data: t, error } = await supabase.rpc("relatorio_os_totais", { p_inicio: dataInicio, p_fim: dataFim, p_status: status, p_tipo_veiculo: tipoVeiculo });
+      if (error) throw new Error(error.message);
+      return t as unknown as { os: number; faturamento: number; horas_estimadas: number; horas_reais: number };
+    },
+  });
   const rows = data?.rows ?? [];
-  const totalGeral = rows.reduce((s, r) => s + (r.total_geral ?? 0), 0);
-  const totalHorasEst = rows.reduce((s, r) => s + (r.tempo_total_estimado ?? 0), 0);
-  const totalHorasReal = rows.reduce((s, r) => s + (r.tempo_total_real ?? 0), 0);
+  const totalGeral = Number(totais.data?.faturamento ?? 0);
+  const totalHorasEst = Number(totais.data?.horas_estimadas ?? 0);
+  const totalHorasReal = Number(totais.data?.horas_reais ?? 0);
   const totalPages = Math.ceil((data?.total ?? 0) / pageSize);
 
   return (
@@ -174,7 +184,7 @@ function RelatorioOSPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "OS no período", value: `${data?.total ?? 0}`, sub: "" },
-          { label: "Faturamento", value: moeda(totalGeral), sub: "" },
+          { label: "Faturamento", value: moeda(totalGeral), sub: "sem canceladas" },
           { label: "Horas Estimadas", value: fmtHoras(totalHorasEst), sub: "" },
           { label: "Horas Reais", value: fmtHoras(totalHorasReal), sub: totalHorasEst > 0 ? `${((totalHorasReal / totalHorasEst) * 100).toFixed(0)}% do estimado` : "" },
         ].map((c) => (

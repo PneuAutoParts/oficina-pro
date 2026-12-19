@@ -63,6 +63,8 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "📊",
     children: [
       { label: "OS", to: "/relatorios/os" },
+      { label: "Análise de OS", to: "/relatorios/analise" },
+      { label: "Oportunidades de retorno", to: "/relatorios/oportunidades" },
       { label: "Financeiro", to: "/relatorios/financeiro" },
       { label: "Produtividade", to: "/relatorios/produtividade" },
       { label: "Estoque (grupo/área/marca)", to: "/relatorios/estoque" },

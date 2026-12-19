@@ -43,9 +43,11 @@ import { Route as AppOsEntradaRouteImport } from './routes/_app.os.entrada'
 import { Route as AppOsKanbanRouteImport } from './routes/_app.os.kanban'
 import { Route as AppOsListaRouteImport } from './routes/_app.os.lista'
 import { Route as AppOsNovaRouteImport } from './routes/_app.os.nova'
+import { Route as AppRelatoriosAnaliseRouteImport } from './routes/_app.relatorios.analise'
 import { Route as AppRelatoriosClientesRouteImport } from './routes/_app.relatorios.clientes'
 import { Route as AppRelatoriosEstoqueRouteImport } from './routes/_app.relatorios.estoque'
 import { Route as AppRelatoriosFinanceiroRouteImport } from './routes/_app.relatorios.financeiro'
+import { Route as AppRelatoriosOportunidadesRouteImport } from './routes/_app.relatorios.oportunidades'
 import { Route as AppRelatoriosOsRouteImport } from './routes/_app.relatorios.os'
 import { Route as AppRelatoriosProdutividadeRouteImport } from './routes/_app.relatorios.produtividade'
 import { Route as AppRelatoriosVeiculosRouteImport } from './routes/_app.relatorios.veiculos'
@@ -232,6 +234,11 @@ const AppOsNovaRoute = AppOsNovaRouteImport.update({
   path: '/os/nova',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRelatoriosAnaliseRoute = AppRelatoriosAnaliseRouteImport.update({
+  id: '/relatorios/analise',
+  path: '/relatorios/analise',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRelatoriosClientesRoute = AppRelatoriosClientesRouteImport.update({
   id: '/relatorios/clientes',
   path: '/relatorios/clientes',
@@ -247,6 +254,12 @@ const AppRelatoriosFinanceiroRoute = AppRelatoriosFinanceiroRouteImport.update({
   path: '/relatorios/financeiro',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRelatoriosOportunidadesRoute =
+  AppRelatoriosOportunidadesRouteImport.update({
+    id: '/relatorios/oportunidades',
+    path: '/relatorios/oportunidades',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppRelatoriosOsRoute = AppRelatoriosOsRouteImport.update({
   id: '/relatorios/os',
   path: '/relatorios/os',
@@ -336,9 +349,11 @@ export interface FileRoutesByFullPath {
   '/os/kanban': typeof AppOsKanbanRoute
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
+  '/relatorios/analise': typeof AppRelatoriosAnaliseRoute
   '/relatorios/clientes': typeof AppRelatoriosClientesRoute
   '/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/relatorios/oportunidades': typeof AppRelatoriosOportunidadesRoute
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
@@ -385,9 +400,11 @@ export interface FileRoutesByTo {
   '/os/kanban': typeof AppOsKanbanRoute
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
+  '/relatorios/analise': typeof AppRelatoriosAnaliseRoute
   '/relatorios/clientes': typeof AppRelatoriosClientesRoute
   '/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/relatorios/oportunidades': typeof AppRelatoriosOportunidadesRoute
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
@@ -436,9 +453,11 @@ export interface FileRoutesById {
   '/_app/os/kanban': typeof AppOsKanbanRoute
   '/_app/os/lista': typeof AppOsListaRoute
   '/_app/os/nova': typeof AppOsNovaRoute
+  '/_app/relatorios/analise': typeof AppRelatoriosAnaliseRoute
   '/_app/relatorios/clientes': typeof AppRelatoriosClientesRoute
   '/_app/relatorios/estoque': typeof AppRelatoriosEstoqueRoute
   '/_app/relatorios/financeiro': typeof AppRelatoriosFinanceiroRoute
+  '/_app/relatorios/oportunidades': typeof AppRelatoriosOportunidadesRoute
   '/_app/relatorios/os': typeof AppRelatoriosOsRoute
   '/_app/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/_app/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
@@ -487,9 +506,11 @@ export interface FileRouteTypes {
     | '/os/kanban'
     | '/os/lista'
     | '/os/nova'
+    | '/relatorios/analise'
     | '/relatorios/clientes'
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
+    | '/relatorios/oportunidades'
     | '/relatorios/os'
     | '/relatorios/produtividade'
     | '/relatorios/veiculos'
@@ -536,9 +557,11 @@ export interface FileRouteTypes {
     | '/os/kanban'
     | '/os/lista'
     | '/os/nova'
+    | '/relatorios/analise'
     | '/relatorios/clientes'
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
+    | '/relatorios/oportunidades'
     | '/relatorios/os'
     | '/relatorios/produtividade'
     | '/relatorios/veiculos'
@@ -586,9 +609,11 @@ export interface FileRouteTypes {
     | '/_app/os/kanban'
     | '/_app/os/lista'
     | '/_app/os/nova'
+    | '/_app/relatorios/analise'
     | '/_app/relatorios/clientes'
     | '/_app/relatorios/estoque'
     | '/_app/relatorios/financeiro'
+    | '/_app/relatorios/oportunidades'
     | '/_app/relatorios/os'
     | '/_app/relatorios/produtividade'
     | '/_app/relatorios/veiculos'
@@ -851,6 +876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOsNovaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/relatorios/analise': {
+      id: '/_app/relatorios/analise'
+      path: '/relatorios/analise'
+      fullPath: '/relatorios/analise'
+      preLoaderRoute: typeof AppRelatoriosAnaliseRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/relatorios/clientes': {
       id: '/_app/relatorios/clientes'
       path: '/relatorios/clientes'
@@ -870,6 +902,13 @@ declare module '@tanstack/react-router' {
       path: '/relatorios/financeiro'
       fullPath: '/relatorios/financeiro'
       preLoaderRoute: typeof AppRelatoriosFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/relatorios/oportunidades': {
+      id: '/_app/relatorios/oportunidades'
+      path: '/relatorios/oportunidades'
+      fullPath: '/relatorios/oportunidades'
+      preLoaderRoute: typeof AppRelatoriosOportunidadesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/relatorios/os': {
@@ -981,9 +1020,11 @@ interface AppRouteChildren {
   AppOsKanbanRoute: typeof AppOsKanbanRoute
   AppOsListaRoute: typeof AppOsListaRoute
   AppOsNovaRoute: typeof AppOsNovaRoute
+  AppRelatoriosAnaliseRoute: typeof AppRelatoriosAnaliseRoute
   AppRelatoriosClientesRoute: typeof AppRelatoriosClientesRoute
   AppRelatoriosEstoqueRoute: typeof AppRelatoriosEstoqueRoute
   AppRelatoriosFinanceiroRoute: typeof AppRelatoriosFinanceiroRoute
+  AppRelatoriosOportunidadesRoute: typeof AppRelatoriosOportunidadesRoute
   AppRelatoriosOsRoute: typeof AppRelatoriosOsRoute
   AppRelatoriosProdutividadeRoute: typeof AppRelatoriosProdutividadeRoute
   AppRelatoriosVeiculosRoute: typeof AppRelatoriosVeiculosRoute
@@ -1029,9 +1070,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppOsKanbanRoute: AppOsKanbanRoute,
   AppOsListaRoute: AppOsListaRoute,
   AppOsNovaRoute: AppOsNovaRoute,
+  AppRelatoriosAnaliseRoute: AppRelatoriosAnaliseRoute,
   AppRelatoriosClientesRoute: AppRelatoriosClientesRoute,
   AppRelatoriosEstoqueRoute: AppRelatoriosEstoqueRoute,
   AppRelatoriosFinanceiroRoute: AppRelatoriosFinanceiroRoute,
+  AppRelatoriosOportunidadesRoute: AppRelatoriosOportunidadesRoute,
   AppRelatoriosOsRoute: AppRelatoriosOsRoute,
   AppRelatoriosProdutividadeRoute: AppRelatoriosProdutividadeRoute,
   AppRelatoriosVeiculosRoute: AppRelatoriosVeiculosRoute,

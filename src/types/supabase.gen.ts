@@ -642,6 +642,7 @@ export type Database = {
           municipio: string | null
           nome_oficina: string | null
           num_mecanicos: number | null
+          orcamento_somente_aprovados: boolean | null
           prazo_reposicao_dias_padrao: number | null
           salario_medio: number | null
           telefone: string | null
@@ -684,6 +685,7 @@ export type Database = {
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
+          orcamento_somente_aprovados?: boolean | null
           prazo_reposicao_dias_padrao?: number | null
           salario_medio?: number | null
           telefone?: string | null
@@ -725,6 +727,7 @@ export type Database = {
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
+          orcamento_somente_aprovados?: boolean | null
           prazo_reposicao_dias_padrao?: number | null
           salario_medio?: number | null
           telefone?: string | null
@@ -4237,6 +4240,35 @@ export type Database = {
           p_valor_novo?: number
         }
         Returns: undefined
+      }
+      relatorio_oportunidades_servico: {
+        Args: { p_limite?: number; p_meses?: number; p_servico_id: string }
+        Returns: {
+          cliente: string
+          cliente_id: string
+          dias: number
+          km_ultima: number
+          placa: string
+          telefone: string
+          ultima_vez: string
+          ultima_visita: string
+          veiculo: string
+          veiculo_id: string
+          vezes: number
+        }[]
+      }
+      relatorio_os_analise: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: Json
+      }
+      relatorio_os_totais: {
+        Args: {
+          p_fim: string
+          p_inicio: string
+          p_status?: string
+          p_tipo_veiculo?: string
+        }
+        Returns: Json
       }
       sugerir_pecas_servico: {
         Args: {
