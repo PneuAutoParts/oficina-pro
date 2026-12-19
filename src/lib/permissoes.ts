@@ -19,6 +19,9 @@ const GESTAO: UserRole[] = ["super_admin", "gerencial", "gestor"];
 const ACESSO: Array<[string, UserRole[]]> = [
   ["/dashboard", [...GESTAO, "financeiro"]],
   ["/atendimento", [...GESTAO, "atendente", "mecanico"]],
+  // abrir OS (entrada rápida / nova): o banco só deixa gestão e atendente inserir
+  ["/os/entrada", [...GESTAO, "atendente"]],
+  ["/os/nova", [...GESTAO, "atendente"]],
   ["/os", [...GESTAO, "atendente", "mecanico"]],
   ["/orcamentos", [...GESTAO, "atendente"]],
   ["/clientes", [...GESTAO, "atendente"]],

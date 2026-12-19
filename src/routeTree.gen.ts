@@ -38,6 +38,7 @@ import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$i
 import { Route as AppOrcamentosNovoRouteImport } from './routes/_app.orcamentos.novo'
 import { Route as AppOsIndexRouteImport } from './routes/_app.os.index'
 import { Route as AppOsIdRouteImport } from './routes/_app.os.$id'
+import { Route as AppOsEntradaRouteImport } from './routes/_app.os.entrada'
 import { Route as AppOsKanbanRouteImport } from './routes/_app.os.kanban'
 import { Route as AppOsListaRouteImport } from './routes/_app.os.lista'
 import { Route as AppOsNovaRouteImport } from './routes/_app.os.nova'
@@ -205,6 +206,11 @@ const AppOsIdRoute = AppOsIdRouteImport.update({
   path: '/os/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOsEntradaRoute = AppOsEntradaRouteImport.update({
+  id: '/os/entrada',
+  path: '/os/entrada',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOsKanbanRoute = AppOsKanbanRouteImport.update({
   id: '/os/kanban',
   path: '/os/kanban',
@@ -319,6 +325,7 @@ export interface FileRoutesByFullPath {
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
+  '/os/entrada': typeof AppOsEntradaRoute
   '/os/kanban': typeof AppOsKanbanRoute
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
@@ -366,6 +373,7 @@ export interface FileRoutesByTo {
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
+  '/os/entrada': typeof AppOsEntradaRoute
   '/os/kanban': typeof AppOsKanbanRoute
   '/os/lista': typeof AppOsListaRoute
   '/os/nova': typeof AppOsNovaRoute
@@ -415,6 +423,7 @@ export interface FileRoutesById {
   '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/_app/os/$id': typeof AppOsIdRoute
+  '/_app/os/entrada': typeof AppOsEntradaRoute
   '/_app/os/kanban': typeof AppOsKanbanRoute
   '/_app/os/lista': typeof AppOsListaRoute
   '/_app/os/nova': typeof AppOsNovaRoute
@@ -464,6 +473,7 @@ export interface FileRouteTypes {
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
+    | '/os/entrada'
     | '/os/kanban'
     | '/os/lista'
     | '/os/nova'
@@ -511,6 +521,7 @@ export interface FileRouteTypes {
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
+    | '/os/entrada'
     | '/os/kanban'
     | '/os/lista'
     | '/os/nova'
@@ -559,6 +570,7 @@ export interface FileRouteTypes {
     | '/_app/orcamentos/$id'
     | '/_app/orcamentos/novo'
     | '/_app/os/$id'
+    | '/_app/os/entrada'
     | '/_app/os/kanban'
     | '/_app/os/lista'
     | '/_app/os/nova'
@@ -792,6 +804,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/os/entrada': {
+      id: '/_app/os/entrada'
+      path: '/os/entrada'
+      fullPath: '/os/entrada'
+      preLoaderRoute: typeof AppOsEntradaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/os/kanban': {
       id: '/_app/os/kanban'
       path: '/os/kanban'
@@ -938,6 +957,7 @@ interface AppRouteChildren {
   AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
   AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
   AppOsIdRoute: typeof AppOsIdRoute
+  AppOsEntradaRoute: typeof AppOsEntradaRoute
   AppOsKanbanRoute: typeof AppOsKanbanRoute
   AppOsListaRoute: typeof AppOsListaRoute
   AppOsNovaRoute: typeof AppOsNovaRoute
@@ -984,6 +1004,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrcamentosIdRoute: AppOrcamentosIdRoute,
   AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,
   AppOsIdRoute: AppOsIdRoute,
+  AppOsEntradaRoute: AppOsEntradaRoute,
   AppOsKanbanRoute: AppOsKanbanRoute,
   AppOsListaRoute: AppOsListaRoute,
   AppOsNovaRoute: AppOsNovaRoute,

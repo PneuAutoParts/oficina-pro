@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { podeAcessar } from "@/lib/permissoes";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Zap } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -117,6 +119,8 @@ async function concluirServicosAtivos(osId: string) {
 
 function OSKanbanPage() {
   const { data, isLoading, error } = useOrdensKanban();
+  const { role } = useAuth();
+  const podeAbrirOS = podeAcessar("/os/entrada", role);
   const navigate = useNavigate();
   const [buscaKanban, setBuscaKanban] = useState("");
   const atualizarStatus = useAtualizarStatusOS();
@@ -201,11 +205,16 @@ function OSKanbanPage() {
         title="Ordens de Serviço"
         description={`${rows.length} OS ativas`}
         breadcrumbs={[{ label: "OS" }]}
-        action={
-          <Link to="/os/nova">
-            <Button><Plus className="mr-2 size-4" /> Nova OS</Button>
-          </Link>
-        }
+        action={podeAbrirOS ? (
+          <div className="flex gap-2">
+            <Link to="/os/entrada">
+              <Button><Zap className="mr-2 size-4" /> Entrada rápida</Button>
+            </Link>
+            <Link to="/os/nova">
+              <Button variant="outline"><Plus className="mr-2 size-4" /> Nova OS</Button>
+            </Link>
+          </div>
+        ) : undefined}
       />
 
       {/* FEAT-OS-BUSCA-001: o Kanban mostra só as OS ativas; a busca leva à Consulta de OS (todas, inclusive histórico) */}

@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/os/kanban",
     icon: "🔧",
     children: [
+      { label: "Entrada rápida", to: "/os/entrada" },
       { label: "Kanban", to: "/os/kanban" },
       { label: "Lista", to: "/os/lista" },
       { label: "Nova OS", to: "/os/nova" },

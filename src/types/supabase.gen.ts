@@ -3629,6 +3629,23 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_os_rapida: {
+        Args: {
+          p_ano?: number
+          p_cliente_id?: string
+          p_cliente_nome?: string
+          p_cliente_telefone?: string
+          p_data_prevista?: string
+          p_km?: number
+          p_marca?: string
+          p_modelo?: string
+          p_permitir_duplicada?: boolean
+          p_placa: string
+          p_prioridade?: string
+          p_reclamacao?: string
+        }
+        Returns: Json
+      }
       ajustar_estoque: {
         Args: {
           p_delta?: number
@@ -3809,6 +3826,7 @@ export type Database = {
         Args: { p_minimo: number; p_pecas: string[] }
         Returns: number
       }
+      entrada_buscar_placa: { Args: { p_placa: string }; Returns: Json }
       entrada_nota_estoque: {
         Args: { p_estornar?: boolean; p_nota_id: string }
         Returns: number
@@ -4059,6 +4077,7 @@ export type Database = {
         }
         Returns: string
       }
+      proximo_numero_os: { Args: Record<PropertyKey, never>; Returns: string }
       registrar_alteracao_os: {
         Args: {
           p_dados_anterior?: Json

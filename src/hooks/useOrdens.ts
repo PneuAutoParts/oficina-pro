@@ -27,6 +27,8 @@ export interface OSRow {
   tempo_total_estimado: number;
   tempo_total_real: number;
   observacoes: string | null;
+  km_entrada?: number | null;
+  prioridade?: string | null;
   /** 'historico' = OS importada do sistema antigo (FEAT-IMPORT-OS-001); null = criada no sistema */
   origem?: string | null;
   numero_origem?: string | null;

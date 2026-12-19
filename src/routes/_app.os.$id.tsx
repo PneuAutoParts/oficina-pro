@@ -25,6 +25,7 @@ import type { OSStatus, PecaEstoque } from "@/hooks/useOrdens";
 import { supabase } from "@/lib/supabase";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
@@ -561,7 +562,7 @@ function OSDetalhePage() {
         {[
           { label: "Status", value: <Badge className={`${STATUS_COLOR[os.status]} text-white`}>{STATUS_LABEL[os.status]}</Badge> },
           { label: "Cliente", value: os.clientes?.nome ?? "—" },
-          { label: "Veículo", value: os.veiculos ? `${os.veiculos.placa} · ${os.veiculos.marca} ${os.veiculos.modelo}` : "—" },
+          { label: "Veículo", value: os.veiculos ? [os.veiculos.placa, [os.veiculos.marca, os.veiculos.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : "—" },
           { label: "Abertura", value: new Date(os.data_abertura).toLocaleDateString("pt-BR") },
         ].map((item) => (
           <Card key={item.label}>
@@ -572,6 +573,9 @@ function OSDetalhePage() {
           </Card>
         ))}
       </div>
+
+      {/* FEAT-OS-ENTRADA-001: KM, previsão, urgência e relato do cliente */}
+      {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
 
       {/* Serviços */}
       <Card>
