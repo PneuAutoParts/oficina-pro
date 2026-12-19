@@ -34,6 +34,8 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/estoque", [...GESTAO, "atendente"]],
   ["/financeiro", [...GESTAO, "financeiro"]],
   ["/relatorios", [...GESTAO, "financeiro"]],
+  // FEAT-OS-STATUS-001: status e pátio — gestão (o banco aceita super_admin, gerencial, gestor)
+  ["/configuracoes/status", GESTAO],
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],
 ];

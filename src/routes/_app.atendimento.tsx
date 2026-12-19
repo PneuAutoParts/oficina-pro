@@ -15,11 +15,11 @@ export const Route = createFileRoute("/_app/atendimento")({
 
 const STATUS_COR: Record<string, string> = {
   aberta: "bg-slate-500", em_execucao: "bg-blue-500",
-  aguardando_peca: "bg-amber-500", concluida: "bg-emerald-500",
+  aguardando_peca: "bg-amber-500", aguardando_aprovacao: "bg-orange-500", concluida: "bg-emerald-500",
 };
 const STATUS_LABEL: Record<string, string> = {
   aberta: "Aberta", em_execucao: "Em Execução",
-  aguardando_peca: "Aguard. Peça", concluida: "Concluída",
+  aguardando_peca: "Aguard. Peça", aguardando_aprovacao: "Aguard. Aprovação", concluida: "Concluída",
 };
 
 const moeda = (v: number | null) => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -39,7 +39,7 @@ function AtendimentoPage() {
         supabase
           .from("ordens_servico")
           .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)")
-          .in("status", ["aberta", "em_execucao", "aguardando_peca"])
+          .in("status", ["aberta", "em_execucao", "aguardando_peca", "aguardando_aprovacao"])
           .order("data_abertura", { ascending: true }),
 
         supabase

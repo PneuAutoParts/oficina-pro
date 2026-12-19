@@ -1,63 +1,45 @@
-import { useState, useRef } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { podeAcessar } from "@/lib/permissoes";
+// FEAT-OS-STATUS-001 — Pátio: uma coluna por status configurado da OS (Configurações > Status e pátio),
+// nas fases em que o carro está na oficina (aberta → concluída). Mostra há quanto tempo cada OS está no status,
+// previsão (atrasada em vermelho), urgência e andamento dos serviços.
+// Arrastar dentro da mesma fase só troca a etapa; entre fases segue as transições válidas e os efeitos do cronômetro.
+// Faturar continua só pela OS (gera o contas a receber); o pátio não fatura.
+import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Plus, Search, Zap } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
-import { OSCard } from "@/components/os/OSCard";
-import { useOrdensKanban, useAtualizarStatusOS } from "@/hooks/useOrdens";
-import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, Car, Clock, Flame, Plus, Search, Settings2, Truck, User, Wrench, Zap } from "lucide-react";
 import { toast } from "sonner";
-import type { OSStatus, OSRow } from "@/hooks/useOrdens";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/context/AuthContext";
+import { tempoDesde, usePatio, type OSPatio } from "@/hooks/usePatio";
+import { FASES, FASES_PATIO, statusEfetivo, useStatusConfig, type StatusConfig } from "@/hooks/useStatusConfig";
+import { podeAcessar } from "@/lib/permissoes";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/_app/os/")({
   head: () => ({
     meta: [
-      { title: "Ordens de Serviço | OficinaCalc Pro" },
-      { name: "description", content: "Kanban de ordens de serviço por status de execução." },
-      { property: "og:title", content: "Kanban de OS | OficinaCalc Pro" },
-      { property: "og:description", content: "Ordens de serviço organizadas por status de execução." },
+      { title: "Pátio | OficinaCalc Pro" },
+      { name: "description", content: "Pátio da oficina: OS por status configurado, tempo em cada status e previsão." },
     ],
   }),
-  component: OSKanbanPage,
+  component: PatioPage,
 });
 
-const COLUNAS: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca", "concluida", "faturada"];
-
-const COLUNA_LABEL: Record<OSStatus, string> = {
-  aberta: "Abertas",
-  em_execucao: "Em Execução",
-  aguardando_peca: "Aguardando Peça",
-  concluida: "Concluídas",
-  faturada: "Faturadas",
-  cancelada: "Canceladas",
+// transições válidas entre FASES (as etapas dentro de uma fase são livres)
+const TRANSICOES: Record<string, string[]> = {
+  aberta: ["aguardando_aprovacao", "em_execucao", "aguardando_peca"],
+  aguardando_aprovacao: ["aberta", "em_execucao"],
+  em_execucao: ["aberta", "aguardando_aprovacao", "aguardando_peca", "concluida"],
+  aguardando_peca: ["aberta", "em_execucao"],
+  concluida: [],
 };
-
-const COLUNA_COR: Record<OSStatus, string> = {
-  aberta: "border-slate-500",
-  em_execucao: "border-blue-500",
-  aguardando_peca: "border-amber-500",
-  concluida: "border-emerald-500",
-  faturada: "border-purple-500",
-  cancelada: "border-red-500",
-};
-
-// Regras de transição válidas entre status
-const TRANSICOES_VALIDAS: Partial<Record<OSStatus, OSStatus[]>> = {
-  aberta: ["em_execucao", "aguardando_peca", "cancelada"],
-  em_execucao: ["aguardando_peca", "concluida", "aberta"],
-  aguardando_peca: ["em_execucao", "aberta"],
-  concluida: ["faturada"],
-  faturada: [],
-};
-
-function podeTransicionar(de: OSStatus, para: OSStatus): boolean {
-  return TRANSICOES_VALIDAS[de]?.includes(para) ?? false;
-}
+const nomeFase = (f: string) => FASES.os.find((x) => x.fase === f)?.nome ?? f;
+const podeIr = (de: string, para: string) => de === para || (TRANSICOES[de] ?? []).includes(para);
 
 async function pausarTimerAtivo(osId: string) {
   // Pausa qualquer serviço em execução ao mover para aguardando_peca
@@ -117,178 +99,194 @@ async function concluirServicosAtivos(osId: string) {
   }
 }
 
-function OSKanbanPage() {
-  const { data, isLoading, error } = useOrdensKanban();
+function PatioPage() {
+  const { data, isLoading, error } = usePatio();
+  const configs = useStatusConfig();
   const { role } = useAuth();
   const podeAbrirOS = podeAcessar("/os/entrada", role);
+  const podeConfigurar = podeAcessar("/configuracoes/status", role);
   const navigate = useNavigate();
-  const [buscaKanban, setBuscaKanban] = useState("");
-  const atualizarStatus = useAtualizarStatusOS();
   const qc = useQueryClient();
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState("");
+  const [arrastando, setArrastando] = useState<OSPatio | null>(null);
+  const [sobre, setSobre] = useState<string | null>(null);
+  const [movendo, setMovendo] = useState(false);
+  const arrastado = useRef<OSPatio | null>(null);
 
-  // Drag & drop state
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [draggingStatus, setDraggingStatus] = useState<OSStatus | null>(null);
-  const [overColuna, setOverColuna] = useState<OSStatus | null>(null);
-  const dragItem = useRef<OSRow | null>(null);
+  const colunas = useMemo(() => (configs.data ?? [])
+    .filter((c) => c.tipo === "os" && c.ativo && FASES_PATIO.includes(c.fase))
+    .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome)), [configs.data]);
 
-  if (isLoading) return <LoadingSkeleton />;
-  if (error) return (
-    <div className="text-center py-20 text-destructive text-sm">
-      Erro ao carregar OS: {(error as Error).message}
-    </div>
-  );
+  const agora = Date.now();
+  const todas = data ?? [];
+  const f = filtro.trim().toLowerCase();
+  const visiveis = f ? todas.filter((o) => [o.numero, o.veiculos?.placa, o.veiculos?.modelo, o.clientes?.nome].some((t) => t?.toLowerCase().includes(f))) : todas;
 
-  const rows = data ?? [];
-  const porStatus = (status: OSStatus): OSRow[] => rows.filter((r) => r.status === status);
-
-  const handleDragStart = (e: React.DragEvent, os: OSRow) => {
-    dragItem.current = os;
-    setDraggingId(os.id);
-    setDraggingStatus(os.status);
-    e.dataTransfer.effectAllowed = "move";
+  // coluna de cada OS: a etapa configurada (se ativa) ou o padrão da fase
+  const colunaDe = (o: OSPatio): string | null => {
+    const st = statusEfetivo(configs.data, "os", o.status, o.status_config_id);
+    if (st && st.ativo && FASES_PATIO.includes(st.fase)) return st.id;
+    return colunas.find((c) => c.fase === o.status && c.padrao)?.id ?? null;
   };
 
-  const handleDragOver = (e: React.DragEvent, status: OSStatus) => {
-    e.preventDefault();
-    if (!dragItem.current) return;
-    if (!podeTransicionar(dragItem.current.status, status)) {
-      e.dataTransfer.dropEffect = "none";
-      return;
-    }
-    e.dataTransfer.dropEffect = "move";
-    setOverColuna(status);
+  const atrasada = (o: OSPatio) => !!o.data_prevista && new Date(o.data_prevista).getTime() < agora && o.status !== "concluida";
+  const resumo = {
+    total: todas.length,
+    urgentes: todas.filter((o) => o.prioridade === "urgente").length,
+    atrasadas: todas.filter(atrasada).length,
+    prontas: todas.filter((o) => o.status === "concluida").length,
   };
 
-  const handleDragLeave = () => setOverColuna(null);
-
-  const handleDrop = async (e: React.DragEvent, novoStatus: OSStatus) => {
-    e.preventDefault();
-    setOverColuna(null);
-    setDraggingId(null);
-    setDraggingStatus(null);
-
-    const os = dragItem.current;
-    dragItem.current = null;
-
-    if (!os || os.status === novoStatus) return;
-    if (!podeTransicionar(os.status, novoStatus)) {
-      toast.error(`Não é possível mover de "${COLUNA_LABEL[os.status]}" para "${COLUNA_LABEL[novoStatus]}"`);
+  const mover = async (o: OSPatio, destino: StatusConfig) => {
+    if (colunaDe(o) === destino.id) return;
+    if (!podeIr(o.status, destino.fase)) {
+      toast.error(`Não dá para ir de “${nomeFase(o.status)}” para “${nomeFase(destino.fase)}”.`);
       return;
     }
-
-    // Efeitos colaterais por transição
+    setMovendo(true);
     try {
-      if (novoStatus === "aguardando_peca") {
-        await pausarTimerAtivo(os.id);
+      const patch: Record<string, unknown> = { status_config_id: destino.padrao ? null : destino.id };
+      if (destino.fase !== o.status) {
+        if (destino.fase === "aguardando_peca") await pausarTimerAtivo(o.id);
+        if (destino.fase === "concluida") await concluirServicosAtivos(o.id);
+        patch["status"] = destino.fase;
+        if (destino.fase === "concluida") patch["data_conclusao"] = new Date().toISOString();
       }
-      if (novoStatus === "concluida") {
-        await concluirServicosAtivos(os.id);
-      }
-      await atualizarStatus.mutateAsync({ id: os.id, status: novoStatus });
-      qc.invalidateQueries({ queryKey: ["ordens-kanban"] });
+      const { error: e } = await supabase.from("ordens_servico").update(patch as never).eq("id", o.id);
+      if (e) throw new Error(e.message);
+      toast.success(`${o.numero} → ${destino.nome}`);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["patio"] }),
+        qc.invalidateQueries({ queryKey: ["ordem", o.id] }),
+        qc.invalidateQueries({ queryKey: ["ordens-kanban"] }),
+      ]);
     } catch (err) {
-      toast.error("Erro ao mover OS");
+      toast.error(err instanceof Error ? err.message : "Erro ao mover a OS.");
+    } finally {
+      setMovendo(false);
     }
   };
 
-  const handleDragEnd = () => {
-    setDraggingId(null);
-    setDraggingStatus(null);
-    setOverColuna(null);
-    dragItem.current = null;
-  };
+  if (isLoading || configs.isLoading) return <LoadingSkeleton />;
+  if (error || configs.error) return <div className="py-20 text-center text-sm text-destructive">Erro ao carregar o pátio: {((error ?? configs.error) as Error).message}</div>;
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Ordens de Serviço"
-        description={`${rows.length} OS ativas`}
-        breadcrumbs={[{ label: "OS" }]}
-        action={podeAbrirOS ? (
-          <div className="flex gap-2">
-            <Link to="/os/entrada">
-              <Button><Zap className="mr-2 size-4" /> Entrada rápida</Button>
-            </Link>
-            <Link to="/os/nova">
-              <Button variant="outline"><Plus className="mr-2 size-4" /> Nova OS</Button>
-            </Link>
+        title="Pátio"
+        description="Carros na oficina por status. Arraste o cartão para mudar o status; clique para abrir a OS."
+        breadcrumbs={[{ label: "OS" }, { label: "Pátio" }]}
+        action={(
+          <div className="flex flex-wrap gap-2">
+            {podeAbrirOS && <Link to="/os/entrada"><Button><Zap className="mr-2 size-4" /> Entrada rápida</Button></Link>}
+            {podeAbrirOS && <Link to="/os/nova"><Button variant="outline"><Plus className="mr-2 size-4" /> Nova OS</Button></Link>}
+            {podeConfigurar && <Link to="/configuracoes/status"><Button variant="ghost"><Settings2 className="mr-2 size-4" /> Status</Button></Link>}
           </div>
-        ) : undefined}
+        )}
       />
 
-      {/* FEAT-OS-BUSCA-001: o Kanban mostra só as OS ativas; a busca leva à Consulta de OS (todas, inclusive histórico) */}
-      <form
-        className="relative max-w-xl"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const q = buscaKanban.trim();
-          navigate({ to: "/os/lista", search: q ? { q } : {} });
-        }}
-      >
-        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={buscaKanban} onChange={(e) => setBuscaKanban(e.target.value)} className="pl-9"
-          placeholder="Buscar OS por nº, placa ou veículo (Enter) — abre a Consulta de OS" aria-label="Buscar OS" />
-      </form>
+      <div className="flex flex-wrap gap-2 text-sm" data-testid="patio-resumo">
+        <span className="rounded-lg border border-border bg-card px-3 py-1.5"><strong>{resumo.total}</strong> no pátio</span>
+        <span className={`rounded-lg border px-3 py-1.5 ${resumo.urgentes ? "border-red-500/40 bg-red-500/10" : "border-border bg-card"}`}><strong>{resumo.urgentes}</strong> urgente(s)</span>
+        <span className={`rounded-lg border px-3 py-1.5 ${resumo.atrasadas ? "border-red-500/40 bg-red-500/10" : "border-border bg-card"}`}><strong>{resumo.atrasadas}</strong> atrasada(s)</span>
+        <span className="rounded-lg border border-border bg-card px-3 py-1.5"><strong>{resumo.prontas}</strong> pronta(s) p/ retirada</span>
+      </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
-        {COLUNAS.map((status) => {
-          const cards = porStatus(status);
-          const isOver = overColuna === status;
-          const podeReceberDrag = draggingStatus ? podeTransicionar(draggingStatus, status) : false;
+      <div className="flex flex-wrap gap-2">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={filtro} onChange={(e) => setFiltro(e.target.value)} className="pl-9" placeholder="Filtrar o pátio (placa, cliente, nº)" aria-label="Filtrar o pátio" />
+        </div>
+        {/* FEAT-OS-BUSCA-001: a busca completa (todas as OS, inclusive histórico) fica na Consulta de OS */}
+        <form className="relative min-w-0 flex-1 sm:max-w-md" onSubmit={(e) => { e.preventDefault(); const q = busca.trim(); navigate({ to: "/os/lista", search: q ? { q } : {} }); }}>
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Consultar todas as OS (Enter)" aria-label="Buscar OS" />
+        </form>
+      </div>
 
+      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0" data-testid="patio">
+        {colunas.map((col) => {
+          const cards = visiveis.filter((o) => colunaDe(o) === col.id);
+          const aceita = arrastando ? podeIr(arrastando.status, col.fase) && colunaDe(arrastando) !== col.id : false;
+          const realce = sobre === col.id && aceita;
           return (
-            <div
-              key={status}
-              className="flex-shrink-0 w-64 flex flex-col gap-2"
-              onDragOver={(e) => handleDragOver(e, status)}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, status)}
-            >
-              {/* Cabeçalho */}
-              <div className={`flex items-center justify-between px-2 py-1.5 rounded-t-lg border-t-2 bg-muted/40 ${COLUNA_COR[status]}`}>
-                <h3 className="text-sm font-medium">{COLUNA_LABEL[status]}</h3>
+            <div key={col.id} className="flex w-64 flex-shrink-0 flex-col gap-2" data-coluna={col.nome}
+              onDragOver={(e) => { if (!arrastado.current) return; e.preventDefault(); e.dataTransfer.dropEffect = aceita ? "move" : "none"; setSobre(col.id); }}
+              onDragLeave={() => setSobre(null)}
+              onDrop={(e) => { e.preventDefault(); setSobre(null); const o = arrastado.current; arrastado.current = null; setArrastando(null); if (o && aceita) void mover(o, col); else if (o && colunaDe(o) !== col.id) toast.error(`Não dá para ir de “${nomeFase(o.status)}” para “${nomeFase(col.fase)}”.`); }}>
+              <div className="flex items-center justify-between rounded-t-lg border-t-4 bg-muted/40 px-2 py-1.5" style={{ borderTopColor: col.cor }}>
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-medium">{col.nome}</h3>
+                  {!col.padrao && <p className="truncate text-[10px] text-muted-foreground">{nomeFase(col.fase)}</p>}
+                </div>
                 <span className="rounded-full bg-background/60 px-2 py-0.5 text-xs font-semibold">{cards.length}</span>
               </div>
-
-              {/* Área de drop */}
-              <div className={`
-                flex flex-col gap-2 min-h-[120px] rounded-b-lg p-2 transition-colors duration-150
-                ${isOver && podeReceberDrag ? "bg-primary/10 ring-1 ring-primary" : "bg-muted/20"}
-                ${draggingId && !podeReceberDrag && status !== draggingStatus ? "opacity-50" : ""}
-              `}>
-                {cards.length === 0 ? (
-                  <p className="text-xs text-muted-foreground text-center py-6">
-                    {isOver && podeReceberDrag ? "Solte aqui" : "Nenhuma OS"}
-                  </p>
-                ) : (
-                  cards.map((os) => (
-                    <div
-                      key={os.id}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, os)}
-                      onDragEnd={handleDragEnd}
-                      className={`cursor-grab active:cursor-grabbing transition-opacity ${draggingId === os.id ? "opacity-40" : ""}`}
-                    >
-                      <OSCard os={os} />
-                    </div>
-                  ))
-                )}
-                {cards.length > 0 && isOver && podeReceberDrag && (
-                  <div className="h-16 rounded-lg border-2 border-dashed border-primary/50 flex items-center justify-center">
-                    <p className="text-xs text-primary">Solte aqui</p>
+              <div className={`flex min-h-[120px] flex-col gap-2 rounded-b-lg p-2 transition-colors ${realce ? "bg-primary/10 ring-1 ring-primary" : "bg-muted/20"} ${arrastando && !aceita && colunaDe(arrastando) !== col.id ? "opacity-50" : ""}`}>
+                {cards.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">{realce ? "Solte aqui" : "Nenhum carro"}</p>}
+                {cards.map((o) => (
+                  <div key={o.id} draggable={!movendo}
+                    onDragStart={(e) => { arrastado.current = o; setArrastando(o); e.dataTransfer.effectAllowed = "move"; }}
+                    onDragEnd={() => { arrastado.current = null; setArrastando(null); setSobre(null); }}
+                    className={`cursor-grab active:cursor-grabbing ${arrastando?.id === o.id ? "opacity-40" : ""}`}>
+                    <CartaoPatio o={o} atrasada={atrasada(o)} agora={agora} etapas={colunas} mover={(c) => void mover(o, c)} />
                   </div>
-                )}
+                ))}
               </div>
             </div>
           );
         })}
       </div>
-
-      {/* Legenda de regras */}
-      <p className="text-xs text-muted-foreground text-center">
-        Arraste os cards entre colunas para atualizar o status. Transições inválidas são bloqueadas automaticamente.
+      <p className="text-center text-xs text-muted-foreground">
+        Arraste entre colunas (no celular, use “Mover para” no cartão). Faturar é feito na OS, que gera o contas a receber.
+        {podeConfigurar && <> Colunas e cores em <Link to="/configuracoes/status" className="underline">Configurações › Status e pátio</Link>.</>}
       </p>
     </div>
+  );
+}
+
+function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasada: boolean; agora: number; etapas: StatusConfig[]; mover: (c: StatusConfig) => void }) {
+  const navigate = useNavigate();
+  const t = tempoDesde(o.desde, agora);
+  const serv = o.os_servicos ?? [];
+  const feitos = serv.filter((s) => s.status === "concluido").length;
+  const validos = serv.filter((s) => s.status !== "cancelado").length;
+  const destinos = etapas.filter((c) => c.id !== o.status_config_id && podeIr(o.status, c.fase) && !(c.padrao && c.fase === o.status && !o.status_config_id));
+  return (
+    <Card className="transition-all hover:ring-1 hover:ring-primary" data-os={o.numero}>
+      <CardContent className="space-y-1.5 p-3">
+        <button type="button" className="block w-full space-y-1.5 text-left" onClick={() => navigate({ to: "/os/$id", params: { id: o.id } })}>
+          <div className="flex items-start justify-between gap-2">
+            <span className="font-mono text-base font-bold tracking-widest">{o.veiculos?.placa ?? "sem placa"}</span>
+            <span className="text-[11px] text-muted-foreground">{o.numero}</span>
+          </div>
+          {o.veiculos && (
+            <div className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+              {o.veiculos.is_diesel_leve ? <Truck className="size-3 shrink-0 text-amber-400" /> : <Car className="size-3 shrink-0" />}
+              <span className="truncate">{[o.veiculos.marca, o.veiculos.modelo].filter(Boolean).join(" ") || "modelo não informado"}</span>
+            </div>
+          )}
+          {o.clientes && <div className="flex items-center gap-1 truncate text-xs text-muted-foreground"><User className="size-3 shrink-0" /><span className="truncate">{o.clientes.nome}</span></div>}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className={`flex items-center gap-1 rounded px-1.5 py-0.5 ${t.horas >= 72 ? "bg-red-500/15 text-red-500" : t.horas >= 24 ? "bg-amber-500/15 text-amber-600" : "bg-muted text-muted-foreground"}`} data-tempo title="Tempo neste status">
+              <Clock className="size-3" />{t.texto}
+            </span>
+            {o.prioridade === "urgente" && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]"><Flame className="mr-0.5 size-3" />Urgente</Badge>}
+            {validos > 0 && <span className="flex items-center gap-1 text-muted-foreground"><Wrench className="size-3" />{feitos}/{validos}</span>}
+          </div>
+          {o.data_prevista && (
+            <p className={`flex items-center gap-1 text-[11px] ${atrasada ? "font-medium text-red-500" : "text-muted-foreground"}`}>
+              {atrasada && <AlertTriangle className="size-3" />}Entrega {new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+            </p>
+          )}
+        </button>
+        {destinos.length > 0 && (
+          <select aria-label={`Mover ${o.numero} para`} className="h-7 w-full rounded-md border border-border bg-background px-1 text-[11px] text-muted-foreground"
+            value="" onChange={(e) => { const c = etapas.find((x) => x.id === e.target.value); if (c) mover(c); }}>
+            <option value="">Mover para…</option>
+            {destinos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+          </select>
+        )}
+      </CardContent>
+    </Card>
   );
 }

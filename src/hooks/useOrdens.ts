@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { proximoNumero } from "./useOrcamentos";
 import { buscarPecas } from "./useBuscaPecas";
 
-export type OSStatus = "aberta" | "em_execucao" | "aguardando_peca" | "concluida" | "faturada" | "cancelada";
+export type OSStatus = "aberta" | "em_execucao" | "aguardando_peca" | "aguardando_aprovacao" | "concluida" | "faturada" | "cancelada";
 export type ServicoStatus = "pendente" | "em_execucao" | "pausado" | "concluido";
 
 export interface OSRow {
@@ -28,6 +28,7 @@ export interface OSRow {
   tempo_total_real: number;
   observacoes: string | null;
   km_entrada?: number | null;
+  status_config_id?: string | null;
   prioridade?: string | null;
   /** 'historico' = OS importada do sistema antigo (FEAT-IMPORT-OS-001); null = criada no sistema */
   origem?: string | null;
@@ -57,6 +58,7 @@ export interface OSServico {
   tempo_acumulado_segundos: number;
   motivo_pausa: string | null;
   ordem: number;
+  status_config_id?: string | null;
 }
 
 export interface OSPeca {

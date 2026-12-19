@@ -14,7 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "🔧",
     children: [
       { label: "Entrada rápida", to: "/os/entrada" },
-      { label: "Kanban", to: "/os/kanban" },
+      { label: "Pátio", to: "/os/kanban" },
       { label: "Lista", to: "/os/lista" },
       { label: "Nova OS", to: "/os/nova" },
     ],
@@ -77,6 +77,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Custos", to: "/configuracoes/custos" },
       { label: "Equipe", to: "/configuracoes/equipe" },
       { label: "Precificação", to: "/configuracoes/precificacao" },
+      { label: "Status e pátio", to: "/configuracoes/status" },
     ],
   },
 ];

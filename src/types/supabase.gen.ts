@@ -2220,6 +2220,7 @@ export type Database = {
           origem: string | null
           prioridade: string | null
           status: string | null
+          status_config_id: string | null
           tempo_total_estimado: number | null
           tempo_total_real: number | null
           tipo_atendimento: string | null
@@ -2255,6 +2256,7 @@ export type Database = {
           origem?: string | null
           prioridade?: string | null
           status?: string | null
+          status_config_id?: string | null
           tempo_total_estimado?: number | null
           tempo_total_real?: number | null
           tipo_atendimento?: string | null
@@ -2289,6 +2291,7 @@ export type Database = {
           origem?: string | null
           prioridade?: string | null
           status?: string | null
+          status_config_id?: string | null
           tempo_total_estimado?: number | null
           tempo_total_real?: number | null
           tipo_atendimento?: string | null
@@ -2319,6 +2322,13 @@ export type Database = {
             columns: ["orcamento_id"]
             isOneToOne: false
             referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_status_config_id_fkey"
+            columns: ["status_config_id"]
+            isOneToOne: false
+            referencedRelation: "os_status_config"
             referencedColumns: ["id"]
           },
           {
@@ -2808,6 +2818,7 @@ export type Database = {
           quantidade: number | null
           servico_id: string | null
           status: string | null
+          status_config_id: string | null
           subtotal: number
           tempo_acumulado_segundos: number | null
           tempo_estimado: number
@@ -2833,6 +2844,7 @@ export type Database = {
           quantidade?: number | null
           servico_id?: string | null
           status?: string | null
+          status_config_id?: string | null
           subtotal: number
           tempo_acumulado_segundos?: number | null
           tempo_estimado: number
@@ -2857,6 +2869,7 @@ export type Database = {
           quantidade?: number | null
           servico_id?: string | null
           status?: string | null
+          status_config_id?: string | null
           subtotal?: number
           tempo_acumulado_segundos?: number | null
           tempo_estimado?: number
@@ -2894,6 +2907,106 @@ export type Database = {
             columns: ["servico_id"]
             isOneToOne: false
             referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_servicos_status_config_id_fkey"
+            columns: ["status_config_id"]
+            isOneToOne: false
+            referencedRelation: "os_status_config"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_status_config: {
+        Row: {
+          ativo: boolean
+          cor: string
+          created_at: string
+          fase: string
+          id: string
+          nome: string
+          ordem: number
+          padrao: boolean
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          cor?: string
+          created_at?: string
+          fase: string
+          id?: string
+          nome: string
+          ordem?: number
+          padrao?: boolean
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cor?: string
+          created_at?: string
+          fase?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          padrao?: boolean
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      os_status_historico: {
+        Row: {
+          entrou_em: string
+          id: number
+          origem: string
+          os_id: string
+          status: string
+          status_config_id: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          entrou_em?: string
+          id?: never
+          origem?: string
+          os_id: string
+          status: string
+          status_config_id?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          entrou_em?: string
+          id?: never
+          origem?: string
+          os_id?: string
+          status?: string
+          status_config_id?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_status_historico_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_status_historico_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_status_historico_status_config_id_fkey"
+            columns: ["status_config_id"]
+            isOneToOne: false
+            referencedRelation: "os_status_config"
             referencedColumns: ["id"]
           },
         ]
@@ -3716,6 +3829,7 @@ export type Database = {
           origem: string | null
           prioridade: string | null
           status: string | null
+          status_config_id: string | null
           tempo_total_estimado: number | null
           tempo_total_real: number | null
           tipo_atendimento: string | null

@@ -16,7 +16,7 @@ import type { OSStatus } from "@/hooks/useOrdens";
 import { useAreas, useGruposEMarcas } from "@/hooks/useTaxonomiaPecas";
 import { CATEGORIAS_SERVICO, titleCase } from "@/lib/placa";
 
-const STATUS_VALIDOS: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca", "concluida", "faturada", "cancelada"];
+const STATUS_VALIDOS: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca", "aguardando_aprovacao", "concluida", "faturada", "cancelada"];
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
 const data = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 
@@ -49,11 +49,11 @@ export const Route = createFileRoute("/_app/os/lista")({
 });
 
 const STATUS_LABEL: Record<OSStatus, string> = {
-  aberta: "Aberta", em_execucao: "Em Execução", aguardando_peca: "Aguardando Peça",
+  aberta: "Aberta", em_execucao: "Em Execução", aguardando_peca: "Aguardando Peça", aguardando_aprovacao: "Aguardando Aprovação",
   concluida: "Concluída", faturada: "Faturada", cancelada: "Cancelada",
 };
 const STATUS_COLOR: Record<OSStatus, string> = {
-  aberta: "bg-slate-500", em_execucao: "bg-blue-500", aguardando_peca: "bg-amber-500",
+  aberta: "bg-slate-500", em_execucao: "bg-blue-500", aguardando_peca: "bg-amber-500", aguardando_aprovacao: "bg-orange-500",
   concluida: "bg-emerald-500", faturada: "bg-purple-500", cancelada: "bg-red-500",
 };
 

@@ -26,6 +26,7 @@ import { supabase } from "@/lib/supabase";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
+import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PecaBuscaInput, Destaque } from "@/components/pecas/PecaBuscaInput";
@@ -48,10 +49,17 @@ const PODE_ADICIONAR: OSStatus[] = ["aberta", "em_execucao", "aguardando_peca"];
 const PROXIMOS_STATUS: Partial<Record<OSStatus, { status: OSStatus; label: string }[]>> = {
   aberta: [
     { status: "em_execucao", label: "Iniciar OS" },
+    { status: "aguardando_aprovacao", label: "Aguardando Aprovação" },
     { status: "aguardando_peca", label: "Aguardando Peça" },
     { status: "cancelada", label: "Cancelar OS" },
   ],
+  // FEAT-OS-STATUS-001: fase que já existia no banco e agora aparece no fluxo
+  aguardando_aprovacao: [
+    { status: "em_execucao", label: "Aprovado: iniciar" },
+    { status: "cancelada", label: "Cancelar OS" },
+  ],
   em_execucao: [
+    { status: "aguardando_aprovacao", label: "Aguardando Aprovação" },
     { status: "aguardando_peca", label: "Aguardando Peça" },
     { status: "concluida", label: "Concluir OS" },
   ],
@@ -560,7 +568,7 @@ function OSDetalhePage() {
       {/* Cards de info */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Status", value: <Badge className={`${STATUS_COLOR[os.status]} text-white`}>{STATUS_LABEL[os.status]}</Badge> },
+          { label: "Status", value: <EtapaStatus tipo="os" id={os.id} fase={os.status} statusConfigId={os.status_config_id} podeEditar={!["faturada", "cancelada"].includes(os.status)} invalidar={[["ordem", id], ["ordens-kanban"]]} /> },
           { label: "Cliente", value: os.clientes?.nome ?? "—" },
           { label: "Veículo", value: os.veiculos ? [os.veiculos.placa, [os.veiculos.marca, os.veiculos.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : "—" },
           { label: "Abertura", value: new Date(os.data_abertura).toLocaleDateString("pt-BR") },
@@ -601,7 +609,10 @@ function OSDetalhePage() {
             return (
               <div key={s.id} className="py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex-1">
-                  <p className="font-medium text-sm">{s.nome_servico}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-medium text-sm">{s.nome_servico}
+                    <EtapaStatus tipo="servico" id={s.id} fase={s.status} statusConfigId={s.status_config_id} tamanho="sm"
+                      podeEditar={!["faturada", "cancelada"].includes(os.status)} invalidar={[["ordem", id], ["os-servicos", id]]} />
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     Est: {s.tempo_estimado}h · {s.valor_unitario.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} × {s.quantidade}
                   </p>

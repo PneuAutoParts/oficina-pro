@@ -17,11 +17,11 @@ export const Route = createFileRoute("/_app/relatorios/os")({
 });
 
 const STATUS_LABEL: Record<string, string> = {
-  aberta: "Aberta", em_execucao: "Em Execução", aguardando_peca: "Aguardando Peça",
+  aberta: "Aberta", em_execucao: "Em Execução", aguardando_peca: "Aguardando Peça", aguardando_aprovacao: "Aguardando Aprovação",
   concluida: "Concluída", faturada: "Faturada", cancelada: "Cancelada",
 };
 const STATUS_COLOR: Record<string, string> = {
-  aberta: "bg-slate-500", em_execucao: "bg-blue-500", aguardando_peca: "bg-amber-500",
+  aberta: "bg-slate-500", em_execucao: "bg-blue-500", aguardando_peca: "bg-amber-500", aguardando_aprovacao: "bg-orange-500",
   concluida: "bg-emerald-500", faturada: "bg-purple-500", cancelada: "bg-red-500",
 };
 

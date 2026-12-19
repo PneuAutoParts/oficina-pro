@@ -7,6 +7,7 @@ export type StatusOS =
   | "aberta"
   | "em_execucao"
   | "aguardando_peca"
+  | "aguardando_aprovacao"
   | "concluida"
   | "faturada"
   | "cancelada";

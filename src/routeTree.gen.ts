@@ -23,6 +23,7 @@ import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.config
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
+import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
 import { Route as AppEstoqueComprasRouteImport } from './routes/_app.estoque.compras'
 import { Route as AppEstoqueEtiquetasRouteImport } from './routes/_app.estoque.etiquetas'
 import { Route as AppEstoqueGruposSemAreaRouteImport } from './routes/_app.estoque.grupos-sem-area'
@@ -127,6 +128,11 @@ const AppConfiguracoesPrecificacaoRoute =
     path: '/configuracoes/precificacao',
     getParentRoute: () => AppRoute,
   } as any)
+const AppConfiguracoesStatusRoute = AppConfiguracoesStatusRouteImport.update({
+  id: '/configuracoes/status',
+  path: '/configuracoes/status',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEstoqueComprasRoute = AppEstoqueComprasRouteImport.update({
   id: '/estoque/compras',
   path: '/estoque/compras',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
   '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
   '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
+  '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/_app/estoque/compras': typeof AppEstoqueComprasRoute
   '/_app/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
   '/_app/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
+    | '/configuracoes/status'
     | '/estoque/compras'
     | '/estoque/etiquetas'
     | '/estoque/grupos-sem-area'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
+    | '/configuracoes/status'
     | '/estoque/compras'
     | '/estoque/etiquetas'
     | '/estoque/grupos-sem-area'
@@ -557,6 +568,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/equipe'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/precificacao'
+    | '/_app/configuracoes/status'
     | '/_app/estoque/compras'
     | '/_app/estoque/etiquetas'
     | '/_app/estoque/grupos-sem-area'
@@ -697,6 +709,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/precificacao'
       fullPath: '/configuracoes/precificacao'
       preLoaderRoute: typeof AppConfiguracoesPrecificacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/status': {
+      id: '/_app/configuracoes/status'
+      path: '/configuracoes/status'
+      fullPath: '/configuracoes/status'
+      preLoaderRoute: typeof AppConfiguracoesStatusRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/estoque/compras': {
@@ -944,6 +963,7 @@ interface AppRouteChildren {
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
+  AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
   AppEstoqueComprasRoute: typeof AppEstoqueComprasRoute
   AppEstoqueEtiquetasRoute: typeof AppEstoqueEtiquetasRoute
   AppEstoqueGruposSemAreaRoute: typeof AppEstoqueGruposSemAreaRoute
@@ -991,6 +1011,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
+  AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,
   AppEstoqueComprasRoute: AppEstoqueComprasRoute,
   AppEstoqueEtiquetasRoute: AppEstoqueEtiquetasRoute,
   AppEstoqueGruposSemAreaRoute: AppEstoqueGruposSemAreaRoute,

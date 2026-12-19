@@ -10,6 +10,7 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
     label: "Aguardando peça",
     className: "bg-diesel/15 text-diesel border-diesel/30",
   },
+  aguardando_aprovacao: { label: "Aguardando aprovação", className: "bg-orange-500/15 text-orange-500 border-orange-500/30" },
   concluida: { label: "Concluída", className: "bg-leve/15 text-leve border-leve/30" },
   faturada: { label: "Faturada", className: "bg-chart-4/15 text-chart-4 border-chart-4/30" },
   cancelada: {

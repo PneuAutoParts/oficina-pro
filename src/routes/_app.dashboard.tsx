@@ -40,11 +40,11 @@ function getMesesDisponiveis() {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  aberta: "Abertas", em_execucao: "Em Execução", aguardando_peca: "Aguard. Peça",
+  aberta: "Abertas", em_execucao: "Em Execução", aguardando_peca: "Aguard. Peça", aguardando_aprovacao: "Aguard. Aprovação",
   concluida: "Concluídas", faturada: "Faturadas", cancelada: "Canceladas",
 };
 const STATUS_COLOR: Record<string, string> = {
-  aberta: "#64748b", em_execucao: "#3b82f6", aguardando_peca: "#f59e0b",
+  aberta: "#64748b", em_execucao: "#3b82f6", aguardando_peca: "#f59e0b", aguardando_aprovacao: "#f97316",
   concluida: "#10b981", faturada: "#8b5cf6", cancelada: "#ef4444",
 };
 
