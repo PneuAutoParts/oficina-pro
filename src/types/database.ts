@@ -50,6 +50,7 @@ export interface ConfigOficina {
   etiqueta_nome_empresa?: string | null; // FEAT-IMP-002
   etiqueta_logo_quadrado?: string | null; // PNG data URL 1:1
   etiqueta_logo_retangular?: string | null; // PNG data URL 3:1
+  etiqueta_modelos_salvos?: unknown; // jsonb: ModeloEtiqueta[] (validado no front)
   tenant_id: UUID | null;
   nome_oficina: string;
   cnpj: string | null;

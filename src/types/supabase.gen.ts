@@ -628,6 +628,7 @@ export type Database = {
           etiqueta_logo_retangular: string | null
           etiqueta_modelo_quadrado: string | null
           etiqueta_modelo_retangular: string | null
+          etiqueta_modelos_salvos: Json | null
           etiqueta_nome_empresa: string | null
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
@@ -669,6 +670,7 @@ export type Database = {
           etiqueta_logo_retangular?: string | null
           etiqueta_modelo_quadrado?: string | null
           etiqueta_modelo_retangular?: string | null
+          etiqueta_modelos_salvos?: Json | null
           etiqueta_nome_empresa?: string | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
@@ -709,6 +711,7 @@ export type Database = {
           etiqueta_logo_retangular?: string | null
           etiqueta_modelo_quadrado?: string | null
           etiqueta_modelo_retangular?: string | null
+          etiqueta_modelos_salvos?: Json | null
           etiqueta_nome_empresa?: string | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
