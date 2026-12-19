@@ -4238,6 +4238,27 @@ export type Database = {
         }
         Returns: undefined
       }
+      sugerir_pecas_servico: {
+        Args: {
+          p_limite?: number
+          p_nome_servico?: string
+          p_servico_id: string
+          p_veiculo_id?: string
+        }
+        Returns: {
+          base: number
+          codigo: string
+          estoque: number
+          nome: string
+          origem: string
+          pct: number
+          peca_id: string
+          qtd_sugerida: number
+          ultima_vez: string
+          valor_venda: number
+          vezes: number
+        }[]
+      }
       sugestao_compra_adicionar: {
         Args: {
           p_peca_id: string

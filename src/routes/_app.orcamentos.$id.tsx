@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import type { ConfigOficina } from "@/types/database";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { PecaSeletor } from "@/components/pecas/PecaSeletor";
+import { KitSugerido } from "@/components/os/KitSugerido";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
 
@@ -672,6 +673,22 @@ function OrcamentoDetalhe() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* FEAT-OS-KIT-001: peças que costumam acompanhar os serviços */}
+      {editavel && (
+        <div className="print:hidden">
+          <KitSugerido
+            servicos={itens.filter((i) => i.tipo !== "peca").map((i) => ({ servico_id: i.servico_id, nome: i.nome_servico }))}
+            veiculoId={orcamento.veiculo_id ?? null}
+            pecasJaIncluidas={itens.filter((i) => i.peca_id).map((i) => i.peca_id!)}
+            onAdicionar={async (lista) => {
+              for (const p of lista) {
+                await adicionarItem({ tipo: "peca", servico_id: null, nome: p.nome, tempo: 0, valor: p.valor_venda, fator: 1, quantidade: p.quantidade, peca_id: p.peca_id, codigo_peca: p.codigo });
+              }
+            }}
+          />
+        </div>
+      )}
 
       <Card>
         <CardHeader>

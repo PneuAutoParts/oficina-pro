@@ -27,6 +27,7 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
+import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
 import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
@@ -639,6 +640,29 @@ function OSDetalhePage() {
           })}
         </CardContent>
       </Card>
+
+      {/* FEAT-OS-KIT-001: peças que costumam acompanhar os serviços desta OS (com baixa de estoque ao adicionar) */}
+      {podeEditar && os.origem !== "historico" && servicos.length > 0 && (
+        <KitSugerido
+          servicos={servicos.filter((s) => (s.status as string) !== "cancelado").map((s) => ({ servico_id: s.servico_id, nome: s.nome_servico }))}
+          veiculoId={os.veiculo_id}
+          pecasJaIncluidas={pecas.filter((p) => p.peca_id).map((p) => p.peca_id!)}
+          onAdicionar={async (lista) => {
+            const falhas: string[] = [];
+            for (const p of lista) {
+              try {
+                await adicionarPecaOS({ osId: id, os, pecaId: p.peca_id, nomePeca: p.nome, quantidade: p.quantidade, valorUnitario: p.valor_venda, avulso: false });
+              } catch (err) {
+                falhas.push(`${p.nome}: ${err instanceof Error ? err.message : "erro"}`);
+              }
+            }
+            await qc.invalidateQueries({ queryKey: ["ordem", id] });
+            const ok = lista.length - falhas.length;
+            if (ok) toast.success(`${ok} peça(s) adicionada(s) com baixa no estoque.`);
+            if (falhas.length) toast.error(`Não adicionadas: ${falhas.join("; ")}`);
+          }}
+        />
+      )}
 
       {/* Peças */}
       <Card>

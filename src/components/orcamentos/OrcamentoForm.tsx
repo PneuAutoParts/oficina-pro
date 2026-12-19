@@ -26,6 +26,7 @@ import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { KitSugerido } from "@/components/os/KitSugerido";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { proximoNumero } from "@/hooks/useOrcamentos";
@@ -560,6 +561,20 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
           ))}
         </CardContent>
       </Card>
+
+      {/* FEAT-OS-KIT-001: peças que costumam acompanhar os serviços (histórico do veículo / modelo) */}
+      <KitSugerido
+        servicos={linhas.filter((l) => l.tipo === "servico").map((l) => ({ servico_id: l.servico_id, nome: l.nome_servico }))}
+        veiculoId={veiculoId}
+        pecasJaIncluidas={linhas.filter((l) => l.peca_id).map((l) => l.peca_id!)}
+        onAdicionar={(itens) => {
+          setLinhas((prev) => [...prev, ...itens.map((p) => ({
+            key: novaLinhaKey(), tipo: "peca" as const, servico_id: null, nome_servico: p.nome, tempo_estimado: 0,
+            valor_unitario: p.valor_venda, quantidade: p.quantidade, fator_aplicado: 1, peca_id: p.peca_id, codigo_peca: p.codigo,
+          }))]);
+          toast.success(`${itens.length} peça(s) incluída(s) no orçamento.`);
+        }}
+      />
 
       <Card>
         <CardHeader>
