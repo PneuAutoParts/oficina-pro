@@ -169,7 +169,11 @@ export async function lancarAprovadosNaOS(orcamentoId: string, pecas: Record<str
   return data as unknown as string;
 }
 
-/** item entra na OS? orçamento da OS: só aprovados; orçamento avulso: tudo que não foi recusado */
-export function itemEntraNaOS(item: Pick<OrcamentoItemRow, "decisao">, daOS: boolean) {
-  return daOS ? item.decisao === "aprovado" : item.decisao !== "recusado";
+/**
+ * item entra na OS? Recusado nunca entra. Orçamento da OS com a regra "somente aprovados" (Configurações >
+ * Oficina) leva só os aprovados; senão leva aprovados e pendentes (os pendentes são aprovados no lançamento).
+ */
+export function itemEntraNaOS(item: Pick<OrcamentoItemRow, "decisao">, daOS: boolean, somenteAprovados = false) {
+  if (item.decisao === "recusado") return false;
+  return daOS && somenteAprovados ? item.decisao === "aprovado" : true;
 }

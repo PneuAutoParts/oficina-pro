@@ -52,6 +52,7 @@ function ConfiguracoesOficinaPage() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [cpfObrigatorio, setCpfObrigatorio] = useState<boolean>(false);
+  const [somenteAprovados, setSomenteAprovados] = useState<boolean>(false);
 
   useEffect(() => {
     if (!config) return;
@@ -66,6 +67,7 @@ function ConfiguracoesOficinaPage() {
       aliquota_iss: String(config.aliquota_iss ?? 0),
     });
     setCpfObrigatorio(cfg.cpf_cnpj_obrigatorio ?? false);
+    setSomenteAprovados(Boolean(config.orcamento_somente_aprovados));
   }, [config]);
 
   const set = (key: keyof FormState, value: string) =>
@@ -88,6 +90,7 @@ function ConfiguracoesOficinaPage() {
         municipio: form.municipio || null,
         aliquota_iss: Number(form.aliquota_iss) || 0,
         cpf_cnpj_obrigatorio: cpfObrigatorio,
+        orcamento_somente_aprovados: somenteAprovados,
       } as Partial<ConfigOficina>);
       toast.success("Configurações salvas com sucesso");
     } catch (error) {
@@ -188,6 +191,17 @@ function ConfiguracoesOficinaPage() {
                   checked={cpfObrigatorio}
                   onCheckedChange={setCpfObrigatorio}
                 />
+              </div>
+              {/* FEAT-ORC-OS-001: regra do "Lançar na OS" dos orçamentos feitos a partir da OS */}
+              <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4 sm:col-span-2">
+                <div className="space-y-0.5">
+                  <Label className="text-base" htmlFor="cfg-somente-aprovados">Orçamento da OS: lançar somente itens aprovados</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Desligado (padrão): “Lançar na OS” leva todos os itens que não foram recusados e aprova os pendentes na hora.
+                    Ligado: só entram os itens marcados como aprovados pelo cliente. Recusados nunca entram.
+                  </p>
+                </div>
+                <Switch id="cfg-somente-aprovados" checked={somenteAprovados} onCheckedChange={setSomenteAprovados} />
               </div>
               <div className="sm:col-span-2">
                 <Button type="submit" disabled={saving}>

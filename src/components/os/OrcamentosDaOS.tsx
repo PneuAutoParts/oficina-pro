@@ -41,7 +41,7 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
         </div>
         {lista.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Depois do diagnóstico, monte o orçamento: o cliente aprova item por item e os aprovados entram nesta OS. A OS fica “Aguardando aprovação” no pátio enquanto isso.
+            Depois do diagnóstico, monte o orçamento e marque o que o cliente aprovar ou recusar. Ao lançar, os itens entram nesta OS (os recusados ficam fora). A OS fica “Aguardando aprovação” no pátio enquanto isso.
           </p>
         ) : (
           <ul className="divide-y divide-border text-sm">

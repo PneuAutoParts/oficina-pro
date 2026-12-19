@@ -90,7 +90,10 @@ function OrcamentoDetalhe() {
   // Peças do estoque ligadas ao orçamento (por vínculo ou pelo mesmo código), lidas ao abrir a conversão
   // FEAT-ORC-OS-001: só entram as peças aprovadas (orçamento da OS) ou não recusadas (orçamento avulso)
   const daOS = Boolean(data?.orcamento.os_id);
-  const itensPeca = (data?.itens ?? []).filter((i) => i.tipo === "peca" && itemEntraNaOS(i, daOS));
+  // regra da oficina: lançar na OS só aprovados, ou todos os não recusados (padrão)
+  const { config: configOrc } = useConfigOficina();
+  const somenteAprovados = Boolean(configOrc?.orcamento_somente_aprovados);
+  const itensPeca = (data?.itens ?? []).filter((i) => i.tipo === "peca" && itemEntraNaOS(i, daOS, somenteAprovados));
   const osOrigem = useQuery({
     queryKey: ["orcamento-os-origem", data?.orcamento.os_id],
     enabled: daOS,
@@ -265,6 +268,7 @@ function OrcamentoDetalhe() {
   const recusados = itens.filter((i) => i.decisao === "recusado");
   const soma = (l: OrcamentoItemRow[]) => l.reduce((t, i) => t + Number(i.subtotal ?? 0), 0);
   const houveDecisao = aprovados.length + recusados.length > 0;
+  const vaoParaOS = itens.filter((i) => itemEntraNaOS(i, daOS, somenteAprovados));
 
   const lancarNaOS = async () => {
     const pecas: Record<string, DecisaoPeca> = {};
@@ -279,7 +283,7 @@ function OrcamentoDetalhe() {
         queryClient.invalidateQueries({ queryKey: ["ordem", osId] }),
         queryClient.invalidateQueries({ queryKey: ["patio"] }),
       ]);
-      toast.success(`${aprovados.length} item(ns) aprovado(s) lançado(s) na ${osOrigem.data?.numero ?? "OS"}.`);
+      toast.success(`${vaoParaOS.length} item(ns) lançado(s) na ${osOrigem.data?.numero ?? "OS"}.`);
       await navigate({ to: "/os/$id", params: { id: osId } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao lançar na OS.");
@@ -356,15 +360,15 @@ function OrcamentoDetalhe() {
           <Button asChild variant="outline" size="sm"><Link to="/os/$id" params={{ id: osOrigem.data.id }}>Ver {osOrigem.data.numero}</Link></Button>
         )}
         {!STATUS_BLOQUEADOS.includes(orcamento.status) && (
-          <Button size="sm" disabled={acao !== null || (daOS && aprovados.length === 0) || (!daOS && itens.length > 0 && recusados.length === itens.length)}
+          <Button size="sm" disabled={acao !== null || (itens.length > 0 && vaoParaOS.length === 0)}
             onClick={abrirConversao} data-testid="btn-converter"
-            title={daOS && aprovados.length === 0 ? "Marque os itens que o cliente aprovou" : undefined}>
+            title={daOS && somenteAprovados && aprovados.length === 0 ? "A oficina lança somente itens aprovados: marque o que o cliente aprovou" : undefined}>
             {acao === "converter" ? (
               <Loader2 className="mr-1 size-4 animate-spin" />
             ) : (
               <ArrowRightLeft className="mr-1 size-4" />
             )}
-            {daOS ? `Lançar aprovados na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}
+            {daOS ? `Lançar ${somenteAprovados ? "aprovados " : ""}na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}
           </Button>
         )}
         {orcamento.status === "rascunho" && (
@@ -387,7 +391,7 @@ function OrcamentoDetalhe() {
       <Dialog open={confirmarConversao} onOpenChange={setConfirmarConversao}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{daOS ? `Lançar ${aprovados.length} item(ns) aprovado(s) na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}</DialogTitle>
+            <DialogTitle>{daOS ? `Lançar ${vaoParaOS.length} item(ns) na ${osOrigem.data?.numero ?? "OS"}` : "Converter em OS"}</DialogTitle>
             <DialogDescription>
               Peças do estoque têm baixa automática. Peças não cadastradas entram como avulsas, ou você pode cadastrá-las agora.
             </DialogDescription>
@@ -459,7 +463,10 @@ function OrcamentoDetalhe() {
           {daOS ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Entram só os itens aprovados ({formatCurrency(soma(aprovados))}). {recusados.length > 0 && `Os ${recusados.length} recusado(s) ficam registrados como oportunidade de retorno. `}
+                {somenteAprovados
+                  ? `Entram só os itens aprovados (${formatCurrency(soma(aprovados))}). `
+                  : `Entram ${vaoParaOS.length} item(ns) (${formatCurrency(soma(vaoParaOS))})${pendentes.length ? `; os ${pendentes.length} pendente(s) ficam aprovados agora` : ""}. `}
+                {recusados.length > 0 && `Os ${recusados.length} recusado(s) ficam fora, registrados como oportunidade de retorno. `}
                 Se a OS estiver “Aguardando aprovação”, ela volta para “Aberta”.
               </p>
               <DialogFooter className="gap-2">
@@ -723,7 +730,12 @@ function OrcamentoDetalhe() {
                 <Button size="sm" variant="outline" disabled={acao !== null} onClick={() => void decidir(pendentes.map((i) => i.id), "recusado")}>Recusar pendentes</Button>
               </div>
             )}
-            {!houveDecisao && <p className="text-[11px] text-muted-foreground">Marque ✓ ou ✕ em cada item conforme o cliente responder. {daOS ? "Só os aprovados entram na OS." : "Recusados ficam fora da conversão."}</p>}
+            {!houveDecisao && (
+              <p className="text-[11px] text-muted-foreground">
+                Marque ✓ ou ✕ em cada item conforme o cliente responder (opcional).{" "}
+                {daOS && somenteAprovados ? "Regra da oficina: só os aprovados entram na OS." : "Os recusados ficam fora; os demais entram na OS."}
+              </p>
+            )}
           </div>
           {orcamento.data_validade && (
             <p className="pt-2 text-xs text-muted-foreground">
