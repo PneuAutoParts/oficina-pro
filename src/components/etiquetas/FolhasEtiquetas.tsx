@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { code128Barras, code128Modulos, code128Suportado } from "@/lib/code128";
 import {
   FONTE_ETIQUETA, layoutEtiqueta, medidorCanvas,
-  type CamposEtiqueta, type PecaEtiqueta,
+  type CamposEtiqueta, type EmpresaEtiqueta, type PecaEtiqueta,
 } from "@/lib/etiquetas";
 import { etiquetasPorFolha, posicaoEtiqueta, type ModeloEtiqueta } from "@/lib/pimacoModelos";
 
@@ -19,6 +19,8 @@ export interface PropsFolhas {
   calibracao?: boolean;
   /** limita o nº de folhas desenhadas (prévia) */
   maxFolhas?: number;
+  /** logo/nome da empresa (opcional) */
+  empresa?: EmpresaEtiqueta | null;
 }
 
 function CodigoBarras({ texto, alturaMm }: { texto: string; alturaMm: number }) {
@@ -33,13 +35,31 @@ function CodigoBarras({ texto, alturaMm }: { texto: string; alturaMm: number }) 
   );
 }
 
-function Etiqueta({ p, m, campos, minPt }: { p: PecaEtiqueta; m: ModeloEtiqueta; campos: CamposEtiqueta; minPt: number }) {
-  const l = useMemo(() => layoutEtiqueta(p, m, campos, minPt, medidorCanvas), [p, m, campos, minPt]);
+function Etiqueta({ p, m, campos, minPt, empresa }: { p: PecaEtiqueta; m: ModeloEtiqueta; campos: CamposEtiqueta; minPt: number; empresa?: EmpresaEtiqueta | null }) {
+  const l = useMemo(() => layoutEtiqueta(p, m, campos, minPt, medidorCanvas, empresa), [p, m, campos, minPt, empresa]);
   const linha = (fontePt: number, negrito = false): React.CSSProperties => ({
     fontSize: `${fontePt}pt`, lineHeight: 1.15, fontWeight: negrito ? 700 : 400, whiteSpace: "nowrap", overflow: "hidden",
   });
+  const e = l.empresa;
+  const logo = e?.logoLarguraMm && empresa?.logo
+    ? <img data-campo="logo" src={empresa.logo} alt="" draggable={false}
+        style={{ width: `${e.logoLarguraMm}mm`, height: `${e.logoAlturaMm}mm`, objectFit: "contain", flexShrink: 0, display: "block" }} />
+    : null;
+  const nomeEmp = e?.nome
+    ? <div data-campo="empresa" style={{ flexShrink: 0 }}>{e.nome.linhas.map((t, i) => <div key={i} style={linha(e.nome!.fontePt, true)}>{t}</div>)}</div>
+    : null;
+  const local = l.local
+    ? <div data-campo="localizacao" style={{ flex: 1, minWidth: 0, textAlign: l.localCentro ? "center" : "left" }}>
+        {l.local.linhas.map((t, i) => <div key={i} style={linha(l.local!.fontePt, true)}>{t}</div>)}
+      </div>
+    : null;
   return (
     <div style={{ padding: `${l.padding}mm`, height: "100%", display: "flex", flexDirection: "column", fontFamily: FONTE_ETIQUETA, color: "#000" }}>
+      {e?.posicao === "topo" && (
+        <div data-bloco="empresa-topo" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "1mm", height: `${e.alturaMm}mm`, marginBottom: "0.5mm", flexShrink: 0 }}>
+          {logo}{nomeEmp}
+        </div>
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "1mm" }}>
         <div data-campo="codigo">{l.codigo.linhas.map((t, i) => <div key={i} style={linha(l.codigo.fontePt, true)}>{t}</div>)}</div>
         {l.preco && <div data-campo="preco" style={linha(l.preco.fontePt, true)}>{l.preco.texto}</div>}
@@ -48,14 +68,18 @@ function Etiqueta({ p, m, campos, minPt }: { p: PecaEtiqueta; m: ModeloEtiqueta;
       <div data-campo="descricao" style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
         {l.descricao.linhas.map((t, i) => <div key={i} style={linha(l.descricao.fontePt)}>{t}</div>)}
       </div>
-      {l.local && <div data-campo="localizacao">{l.local.linhas.map((t, i) => <div key={i} style={linha(l.local!.fontePt, true)}>{t}</div>)}</div>}
+      {e?.posicao === "rodape" ? (
+        <div data-bloco="empresa-rodape" style={{ display: "flex", alignItems: "center", gap: "1mm", minHeight: `${e.alturaMm}mm`, flexShrink: 0 }}>
+          {logo}{nomeEmp}{local}
+        </div>
+      ) : local && <div style={{ display: "flex", flexShrink: 0 }}>{local}</div>}
       {l.barras && p.codigo && <div style={{ marginTop: "0.6mm" }}><CodigoBarras texto={p.codigo} alturaMm={l.barras.alturaMm} /></div>}
     </div>
   );
 }
 
 /** desenha as folhas; cada folha tem exatamente o tamanho do papel em mm */
-export function FolhasEtiquetas({ modelo: m, etiquetas, campos, posicaoInicial, bordas, fonteMinimaPt, calibracao, maxFolhas }: PropsFolhas) {
+export function FolhasEtiquetas({ modelo: m, etiquetas, campos, posicaoInicial, bordas, fonteMinimaPt, calibracao, maxFolhas, empresa }: PropsFolhas) {
   const porFolha = etiquetasPorFolha(m);
   const pular = Math.max(0, Math.min(porFolha - 1, posicaoInicial - 1));
   const slots = calibracao ? porFolha : etiquetas.length + pular;
@@ -83,7 +107,7 @@ export function FolhasEtiquetas({ modelo: m, etiquetas, campos, posicaoInicial, 
                   <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", fontFamily: FONTE_ETIQUETA, fontSize: "7pt", color: "#444" }}>
                     {k + 1}
                   </div>
-                ) : <Etiqueta p={p!} m={m} campos={campos} minPt={fonteMinimaPt} />}
+                ) : <Etiqueta p={p!} m={m} campos={campos} minPt={fonteMinimaPt} empresa={empresa ?? null} />}
               </div>
             );
           })}

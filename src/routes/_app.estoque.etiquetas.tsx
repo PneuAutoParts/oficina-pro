@@ -1,12 +1,14 @@
 // FEAT-IMP-002 — etiquetas Pimaco das peças do estoque (código, descrição, localização; opcionais: marca,
 // preço, código de barras Code128 gerado do código interno). Não é NF-e/NFS-e: nada fiscal aqui.
-// Nenhuma escrita no banco. Configuração lembrada no localStorage (se disponível).
+// Configuração lembrada no localStorage (se disponível). Única escrita no banco: logo/nome da empresa
+// para etiquetas (config_oficina, só gestão), feita pelo EmpresaEtiquetaConfig.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer, Ruler, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { NumericInput } from "@/components/layout/NumericInput";
+import { EmpresaEtiquetaConfig } from "@/components/etiquetas/EmpresaEtiquetaConfig";
 import { ColarCodigosEtiquetas } from "@/components/etiquetas/ColarCodigosEtiquetas";
 import { FolhasEtiquetas } from "@/components/etiquetas/FolhasEtiquetas";
 import { ImpressaoEtiquetas } from "@/components/etiquetas/ImpressaoEtiquetas";
@@ -16,7 +18,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CONFIG_PADRAO, lerConfig, salvarConfig, type ConfigEtiquetas, type PecaEtiqueta } from "@/lib/etiquetas";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { CONFIG_PADRAO, empresaDaConfig, lerConfig, salvarConfig, type ConfigEtiquetas, type PecaEtiqueta } from "@/lib/etiquetas";
 import {
   etiquetasPorFolha, folhasNecessarias, FOLHAS, MODELO_PERSONALIZADO_ID, MODELOS_PIMACO, validarModelo,
   type ModeloEtiqueta, type TamanhoFolha,
@@ -45,6 +48,8 @@ function EtiquetasPage() {
   const [usarSaldo, setUsarSaldo] = useState(false);
   const [calibrar, setCalibrar] = useState(false);
   const [imprimindo, setImprimindo] = useState(false);
+  const { config } = useConfigOficina();
+  const empresa = useMemo(() => empresaDaConfig(config, cfg.campos.logoFormato), [config, cfg.campos.logoFormato]);
 
   const modelo: ModeloEtiqueta = cfg.modeloId === MODELO_PERSONALIZADO_ID
     ? (cfg.personalizado ?? personalizadoBase())
@@ -91,8 +96,15 @@ function EtiquetasPage() {
 
   useEffect(() => {
     if (!imprimindo) return;
-    const t = setTimeout(() => { window.print(); setImprimindo(false); setCalibrar(false); }, 300);
-    return () => clearTimeout(t);
+    let cancelado = false;
+    const t = setTimeout(async () => {
+      // espera o logo decodificar em todas as etiquetas antes de abrir a impressão
+      const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("#etiquetas-print img"));
+      await Promise.all(imgs.map((i) => i.decode().catch(() => undefined)));
+      if (cancelado) return;
+      window.print(); setImprimindo(false); setCalibrar(false);
+    }, 300);
+    return () => { cancelado = true; clearTimeout(t); };
   }, [imprimindo]);
 
   const imprimir = (calib: boolean) => {
@@ -246,6 +258,7 @@ function EtiquetasPage() {
           <label className="flex items-center gap-2"><Checkbox checked={cfg.campos.barras} onCheckedChange={(v) => set({ campos: { ...cfg.campos, barras: v === true } })} /> Código de barras (Code128 do código)</label>
           <label className="flex items-center gap-2"><Checkbox checked={cfg.bordas} onCheckedChange={(v) => set({ bordas: v === true })} /> Mostrar bordas (teste)</label>
         </div>
+        <EmpresaEtiquetaConfig campos={cfg.campos} onCampos={(patch) => set({ campos: { ...cfg.campos, ...patch } })} />
       </section>
 
       {/* ---------------------------------------------------------------- prévia e impressão */}
@@ -269,7 +282,7 @@ function EtiquetasPage() {
             <div style={{ width: modelo.folhaLargura * PX_POR_MM * escala, height: Math.min(folhas, 3) * (modelo.folhaAltura * PX_POR_MM + 12) * escala }}>
               <div style={{ transform: `scale(${escala})`, transformOrigin: "top left", display: "flex", flexDirection: "column", gap: 12 }}>
                 <FolhasEtiquetas modelo={modelo} etiquetas={etiquetas} campos={cfg.campos} posicaoInicial={posicao}
-                  bordas={cfg.bordas} fonteMinimaPt={cfg.fonteMinimaPt} maxFolhas={3} />
+                  bordas={cfg.bordas} fonteMinimaPt={cfg.fonteMinimaPt} maxFolhas={3} empresa={empresa} />
               </div>
             </div>
           )}
@@ -279,7 +292,7 @@ function EtiquetasPage() {
 
       {imprimindo && (
         <ImpressaoEtiquetas modelo={modelo} etiquetas={etiquetas} campos={cfg.campos} posicaoInicial={posicao}
-          bordas={cfg.bordas} fonteMinimaPt={cfg.fonteMinimaPt} calibracao={calibrar} />
+          bordas={cfg.bordas} fonteMinimaPt={cfg.fonteMinimaPt} calibracao={calibrar} empresa={empresa} />
       )}
     </div>
   );

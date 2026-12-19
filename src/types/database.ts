@@ -47,6 +47,9 @@ export interface ConfigOficina {
   estoque_dias_parado?: number | null; // FEAT-EST-005
   estoque_dias_venda_recente?: number | null;
   prazo_reposicao_dias_padrao?: number | null; // FEAT-PECA-002
+  etiqueta_nome_empresa?: string | null; // FEAT-IMP-002
+  etiqueta_logo_quadrado?: string | null; // PNG data URL 1:1
+  etiqueta_logo_retangular?: string | null; // PNG data URL 3:1
   tenant_id: UUID | null;
   nome_oficina: string;
   cnpj: string | null;

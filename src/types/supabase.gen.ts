@@ -624,6 +624,11 @@ export type Database = {
           endereco: string | null
           estoque_dias_parado: number | null
           estoque_dias_venda_recente: number | null
+          etiqueta_logo_quadrado: string | null
+          etiqueta_logo_retangular: string | null
+          etiqueta_modelo_quadrado: string | null
+          etiqueta_modelo_retangular: string | null
+          etiqueta_nome_empresa: string | null
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
@@ -660,6 +665,11 @@ export type Database = {
           endereco?: string | null
           estoque_dias_parado?: number | null
           estoque_dias_venda_recente?: number | null
+          etiqueta_logo_quadrado?: string | null
+          etiqueta_logo_retangular?: string | null
+          etiqueta_modelo_quadrado?: string | null
+          etiqueta_modelo_retangular?: string | null
+          etiqueta_nome_empresa?: string | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
@@ -695,6 +705,11 @@ export type Database = {
           endereco?: string | null
           estoque_dias_parado?: number | null
           estoque_dias_venda_recente?: number | null
+          etiqueta_logo_quadrado?: string | null
+          etiqueta_logo_retangular?: string | null
+          etiqueta_modelo_quadrado?: string | null
+          etiqueta_modelo_retangular?: string | null
+          etiqueta_nome_empresa?: string | null
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null

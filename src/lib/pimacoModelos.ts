@@ -11,6 +11,7 @@
 // Densidade/Distância Horizontal (passo de uma coluna à seguinte) → passoHorizontal;
 // Altura/Largura da Etiqueta; Etiqueta por Linha → colunas; Linha por Página → linhas.
 // Nenhum valor foi estimado: modelo sem medida na fonte oficial não entra na lista.
+// 8096: "8096/8196/8296 | 1,27 | 0,32 | 7,62 | 6,98 | 6,98 | 6,98 | 3 | 3"; 6092: "6092 | 1,69 | 1,30 | 2,89 | 2,91 | 1,70 | 1,70 | 7 | 9".
 
 export type TamanhoFolha = "A4" | "Carta";
 
@@ -73,6 +74,11 @@ export const MODELOS_PIMACO: ModeloEtiqueta[] = [
     largura: 101.6, altura: 25.4, colunas: 2, linhas: 10, margemSuperior: 12.7, margemEsquerda: 4, passoHorizontal: 106.8, passoVertical: 25.4 }),
   def({ id: "6182", nome: "6182 — 101,6 × 33,9 mm (14/folha, Carta)", equivalentes: "6082 / 6182 / 6282 / 62582", folha: "Carta",
     largura: 101.6, altura: 33.9, colunas: 2, linhas: 7, margemSuperior: 21.2, margemEsquerda: 4, passoHorizontal: 106.8, passoVertical: 33.9 }),
+  // ---- quadradas (as únicas quadradas do documento oficial) ----
+  def({ id: "8096", nome: "8096 — 69,8 × 69,8 mm (9/folha, Carta)", equivalentes: "8096 / 8196 / 8296", folha: "Carta",
+    largura: 69.8, altura: 69.8, colunas: 3, linhas: 3, margemSuperior: 12.7, margemEsquerda: 3.2, passoHorizontal: 69.8, passoVertical: 76.2 }),
+  def({ id: "6092", nome: "6092 — 17 × 17 mm (63/folha, Carta)", equivalentes: "6092", folha: "Carta",
+    largura: 17, altura: 17, colunas: 7, linhas: 9, margemSuperior: 16.9, margemEsquerda: 13, passoHorizontal: 29.1, passoVertical: 28.9 }),
 ];
 
 export const MODELO_PERSONALIZADO_ID = "personalizado";

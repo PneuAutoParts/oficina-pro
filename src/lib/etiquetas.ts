@@ -11,10 +11,33 @@ export interface PecaEtiqueta {
   quantidade_estoque?: number | null;
 }
 
+export type IdentificacaoEmpresa = "nenhuma" | "logo" | "nome" | "logo_nome";
+/** regra do dono (2026-12-18): o logo só existe em dois formatos padronizados */
+export type FormatoLogo = "quadrado" | "retangular";
+export const PROPORCAO_LOGO: Record<FormatoLogo, number> = { quadrado: 1, retangular: 3 }; // largura ÷ altura
+/** tamanho máximo (px) em que o logo é guardado, já encaixado na proporção */
+export const PIXELS_LOGO: Record<FormatoLogo, { w: number; h: number }> = { quadrado: { w: 400, h: 400 }, retangular: { w: 900, h: 300 } };
+export type PosicaoEmpresa = "rodape" | "topo";
+
 export interface CamposEtiqueta {
   marca: boolean;
   preco: boolean;
   barras: boolean;
+  /** logo e/ou nome da empresa (FEAT-IMP-002, pedido do dono 2026-12-18) */
+  empresa: IdentificacaoEmpresa;
+  /** qual dos dois logos padronizados usar */
+  logoFormato: FormatoLogo;
+  /** rodapé = ao lado da localização; topo = cabeçalho centralizado */
+  empresaPosicao: PosicaoEmpresa;
+  /** localização centralizada quando houver espaço */
+  localCentro: boolean;
+}
+
+/** dados da empresa para a etiqueta: o logo já vem no formato escolhido (proporção fixa) */
+export interface EmpresaEtiqueta {
+  nome: string | null;
+  logo: string | null; // data:image/png;base64 (encaixado em 1:1 ou 3:1)
+  logoAspecto: number | null; // PROPORCAO_LOGO do formato
 }
 
 export interface ConfigEtiquetas {
@@ -31,7 +54,7 @@ export interface ConfigEtiquetas {
 export const CONFIG_PADRAO: ConfigEtiquetas = {
   modeloId: "A4251",
   personalizado: null,
-  campos: { marca: false, preco: false, barras: false },
+  campos: { marca: false, preco: false, barras: false, empresa: "nenhuma", logoFormato: "quadrado", empresaPosicao: "rodape", localCentro: true },
   posicaoInicial: 1,
   bordas: false,
   fonteMinimaPt: 5,
@@ -39,7 +62,7 @@ export const CONFIG_PADRAO: ConfigEtiquetas = {
   limiteSelecao: 2000,
 };
 
-const CHAVE = "oficinacalc.etiquetas.config.v1";
+const CHAVE = "oficinacalc.etiquetas.config.v2";
 
 /** lê a última configuração; sem localStorage (ou com erro) volta ao padrão */
 export function lerConfig(): ConfigEtiquetas {
@@ -145,24 +168,89 @@ export interface LayoutEtiqueta {
   preco: { fontePt: number; texto: string } | null;
   descricao: { fontePt: number; linhas: string[]; truncado: boolean };
   barras: { alturaMm: number } | null;
+  /** bloco da empresa: no topo (centralizado) ou no rodapé ao lado da localização */
+  empresa: {
+    posicao: PosicaoEmpresa;
+    alturaMm: number;
+    logoLarguraMm: number | null;
+    logoAlturaMm: number | null;
+    nome: { fontePt: number; linhas: string[] } | null;
+  } | null;
+  localCentro: boolean;
 }
+
+/** o nome da empresa nunca é quebrado: se não cabe numa linha nem na fonte mínima, sai da etiqueta */
+const nomeUmaLinha = (n: { fontePt: number; linhas: string[] }) => (n.linhas.length === 1 ? n : null);
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /** calcula o layout de uma etiqueta (fontes e linhas) para o tamanho do modelo */
-export function layoutEtiqueta(p: PecaEtiqueta, m: Pick<ModeloEtiqueta, "largura" | "altura">, campos: CamposEtiqueta, minPt: number, medir: Medidor): LayoutEtiqueta {
+export function layoutEtiqueta(
+  p: PecaEtiqueta, m: Pick<ModeloEtiqueta, "largura" | "altura">, campos: CamposEtiqueta, minPt: number, medir: Medidor,
+  empresa?: EmpresaEtiqueta | null,
+): LayoutEtiqueta {
   const padding = Math.min(1.5, Math.max(0.8, m.altura * 0.06));
-  const largPt = (m.largura - padding * 2) * PT_POR_MM;
+  const largMm = m.largura - padding * 2;
+  const largPt = largMm * PT_POR_MM;
   let restantePt = (m.altura - padding * 2) * PT_POR_MM;
-  const piso = Math.min(minPt, 4); // código e localização nunca são cortados: podem descer até 4 pt
+  const piso = Math.min(minPt, 4); // código, localização e nome da empresa nunca são cortados: podem descer até 4 pt
   const maxCod = Math.max(minPt, Math.min(14, m.altura * 0.42));
+  const gapMm = 1;
+
+  // ---- bloco da empresa (logo e/ou nome)
+  const querLogo = (campos.empresa === "logo" || campos.empresa === "logo_nome") && !!empresa?.logo && !!empresa.logoAspecto;
+  const nomeEmp = (empresa?.nome ?? "").trim();
+  const querNome = (campos.empresa === "nome" || campos.empresa === "logo_nome") && !!nomeEmp;
+  let blocoEmp: LayoutEtiqueta["empresa"] = null;
 
   const codigo = ajustarUmaLinha(p.codigo ?? "", largPt * (campos.preco ? 0.6 : 1), maxCod, piso, true, medir);
   restantePt -= codigo.linhas.length * codigo.fontePt * 1.15;
 
   const locTexto = (p.localizacao ?? "").trim();
-  const local = locTexto ? ajustarUmaLinha(locTexto, largPt, Math.max(minPt, Math.min(11, m.altura * 0.32)), piso, true, medir) : null;
-  if (local) restantePt -= local.linhas.length * local.fontePt * 1.15;
+  const maxLoc = Math.max(minPt, Math.min(11, m.altura * 0.32));
+  let local: LayoutEtiqueta["local"] = null;
+
+  // topo: calcula antes; se o nome não cabe e não há logo, não há cabeçalho
+  const alturaTopoMm = Math.max(3, Math.min(9, m.altura * 0.16));
+  const logoTopoMm = querLogo ? Math.min(alturaTopoMm * empresa!.logoAspecto!, largMm * 0.5) : null;
+  const nomeTopo = querNome && campos.empresaPosicao === "topo"
+    ? nomeUmaLinha(ajustarUmaLinha(nomeEmp, (largMm - (logoTopoMm ? logoTopoMm + gapMm : 0)) * PT_POR_MM, Math.max(piso, alturaTopoMm * PT_POR_MM * 0.7), piso, true, medir))
+    : null;
+
+  const alturaRodapeMm = Math.max(3, Math.min(10, m.altura * 0.18));
+  const nomeRodape = querNome && campos.empresaPosicao === "rodape"
+    ? nomeUmaLinha(ajustarUmaLinha(nomeEmp, largMm * (querLogo ? 0.25 : 0.38) * PT_POR_MM, Math.max(piso, Math.min(8, alturaRodapeMm * PT_POR_MM * 0.55)), piso, true, medir))
+    : null;
+
+  if ((logoTopoMm || nomeTopo) && campos.empresaPosicao === "topo") {
+    const alturaMm = alturaTopoMm;
+    const logoLarguraMm = logoTopoMm;
+    const nome = nomeTopo;
+    const altPt = Math.max(alturaMm * PT_POR_MM, nome ? nome.linhas.length * nome.fontePt * 1.15 : 0);
+    blocoEmp = { posicao: "topo", alturaMm: altPt / PT_POR_MM, logoLarguraMm, logoAlturaMm: logoLarguraMm ? logoLarguraMm / empresa!.logoAspecto! : null, nome };
+    restantePt -= altPt + 0.5 * PT_POR_MM;
+    local = locTexto ? ajustarUmaLinha(locTexto, largPt, maxLoc, piso, true, medir) : null;
+    if (local) restantePt -= local.linhas.length * local.fontePt * 1.15;
+  } else if (campos.empresaPosicao === "rodape" && (querLogo || nomeRodape)) {
+    // rodapé: [logo / nome] + localização no espaço que sobra
+    const alturaMm = alturaRodapeMm;
+    const logoLarguraMm = querLogo ? Math.min(alturaMm * empresa!.logoAspecto!, largMm * 0.35) : null;
+    const nome = nomeRodape;
+    const nomeLargMm = nome ? Math.max(...nome.linhas.map((t) => medir(t, nome.fontePt, true))) / PT_POR_MM : 0;
+    const identLargMm = (logoLarguraMm ?? 0) + (logoLarguraMm && nome ? gapMm : 0) + nomeLargMm;
+    const locLargPt = Math.max(10, (largMm - identLargMm - gapMm) * PT_POR_MM);
+    local = locTexto ? ajustarUmaLinha(locTexto, locLargPt, Math.min(maxLoc, alturaMm * PT_POR_MM * 0.8), piso, true, medir) : null;
+    const altPt = Math.max(
+      alturaMm * PT_POR_MM,
+      local ? local.linhas.length * local.fontePt * 1.15 : 0,
+      nome ? nome.linhas.length * nome.fontePt * 1.15 : 0,
+    );
+    blocoEmp = { posicao: "rodape", alturaMm: altPt / PT_POR_MM, logoLarguraMm, logoAlturaMm: logoLarguraMm ? logoLarguraMm / empresa!.logoAspecto! : null, nome };
+    restantePt -= altPt;
+  } else {
+    local = locTexto ? ajustarUmaLinha(locTexto, largPt, maxLoc, piso, true, medir) : null;
+    if (local) restantePt -= local.linhas.length * local.fontePt * 1.15;
+  }
 
   const marca = campos.marca && p.marca ? { fontePt: Math.max(minPt, Math.min(8, m.altura * 0.22)), texto: p.marca } : null;
   if (marca) restantePt -= marca.fontePt * 1.15;
@@ -172,5 +260,15 @@ export function layoutEtiqueta(p: PecaEtiqueta, m: Pick<ModeloEtiqueta, "largura
   if (barras) restantePt -= (barras.alturaMm + 0.6) * PT_POR_MM;
 
   const descricao = ajustarDescricao(p.nome, largPt, Math.max(restantePt, minPt * 1.15), Math.max(minPt, Math.min(10, m.altura * 0.45)), minPt, medir);
-  return { padding, codigo, local, marca, preco, descricao, barras };
+  return { padding, codigo, local, marca, preco, descricao, barras, empresa: blocoEmp, localCentro: campos.localCentro };
+}
+
+/** monta os dados da empresa para a etiqueta a partir da config da oficina */
+export function empresaDaConfig(
+  config: { nome_oficina?: string | null; etiqueta_nome_empresa?: string | null; etiqueta_logo_quadrado?: string | null; etiqueta_logo_retangular?: string | null } | null,
+  formato: FormatoLogo,
+): EmpresaEtiqueta {
+  const nome = (config?.etiqueta_nome_empresa ?? "").trim() || (config?.nome_oficina ?? "").trim() || null;
+  const logo = (formato === "quadrado" ? config?.etiqueta_logo_quadrado : config?.etiqueta_logo_retangular) ?? null;
+  return { nome, logo, logoAspecto: logo ? PROPORCAO_LOGO[formato] : null };
 }
