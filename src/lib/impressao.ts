@@ -1,4 +1,4 @@
-// FEAT-IMP-003 — configuração da impressão personalizada da OS (e, opcionalmente, do orçamento).
+// FEAT-IMP-003 — configuração da impressão personalizada da OS e do orçamento (cada empresa configura a sua).
 // Guardada em config_oficina.impressao_config (jsonb, migration 045). Nulo/incompleto = padrões abaixo.
 // Números das seções (1..7) aparecem no formulário e na prévia (marcadores), como na referência do dono.
 
@@ -29,7 +29,7 @@ export interface ImpressaoConfig {
 
 export const IMPRESSAO_PADRAO: ImpressaoConfig = {
   versao: 1,
-  aplicar_orcamento: false,
+  aplicar_orcamento: true, // decisão do dono 2026-12-20: vale para orçamento e OS (desligável por empresa)
   cabecalho: { logo: "esquerda", titulo: "", fonte_titulo: "arial", tamanho_titulo: 18, subtitulo: "", fonte_subtitulo: "arial", tamanho_subtitulo: 10, dados_oficina: true },
   corpo: { fonte: "arial", tamanho: 11 },
   cliente: { documento: true, telefone: true, email: false, endereco: false },

@@ -116,7 +116,7 @@ function ConfigImpressaoPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Impressão da OS" description="Personalize o que sai impresso na OS (e no orçamento, se quiser). A prévia ao lado mostra cada número no lugar que ele controla."
+      <PageHeader title="Impressão da OS e do orçamento" description="Cada empresa configura como quiser o que sai impresso na OS e no orçamento. A prévia ao lado mostra cada número no lugar que ele controla."
         breadcrumbs={[{ label: "Configurações" }, { label: "Impressão" }]}
         action={(
           <div className="flex gap-2">
@@ -129,7 +129,7 @@ function ConfigImpressaoPage() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-3">
-          {chave("Usar este modelo também no orçamento", cfg.aplicar_orcamento, (v) => setCfg((c) => ({ ...c, aplicar_orcamento: v })))}
+          {chave("Usar este modelo também no orçamento (desligado: orçamento sai no modelo simples)", cfg.aplicar_orcamento, (v) => setCfg((c) => ({ ...c, aplicar_orcamento: v })))}
           <Bloco n={1} titulo="Cabeçalho">
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="space-y-1">
@@ -234,7 +234,7 @@ function ConfigImpressaoPage() {
             </Select>
           </div>
           {previaTipo === "orcamento" && !cfg.aplicar_orcamento && (
-            <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">O orçamento só usa este modelo se “Usar este modelo também no orçamento” estiver ligado. Hoje ele sai no modelo padrão.</p>
+            <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">“Usar este modelo também no orçamento” está desligado: o orçamento sai no modelo simples.</p>
           )}
           <div ref={caixa} className="overflow-hidden rounded-lg border border-border bg-neutral-200 p-0" data-testid="previa-impressao">
             <div style={{ width: 794 * escala, height: 1123 * escala }}>
