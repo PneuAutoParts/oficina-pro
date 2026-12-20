@@ -61,13 +61,16 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
   );
 
   const mostrarCodigo = cfg.itens.codigo_peca && d.pecas.some((p) => p.codigo);
-  const tabela = (titulo: string, linhas: Array<{ descricao: string; codigo?: string | null; quantidade: number; unitario: number; subtotal: number; tempo?: number | null }>, ehPeca: boolean) =>
+  type Linha = { descricao: string; codigo?: string | null; quantidade: number; unitario: number; subtotal: number; tempo?: number | null; tipo?: "Serviço" | "Peça" };
+  const modo = cfg.itens.modo;
+  const tabela = (titulo: string, linhas: Linha[], ehPeca: boolean, total?: { rotulo: string; valor: number }) =>
     linhas.length === 0 ? null : (
       <div className="mb-3 break-inside-avoid">
         <p className={rot}>{titulo}</p>
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-neutral-400 text-left">
+              {modo === "junto_tipo" && <th className="w-16 py-1 pr-2 font-semibold">Tipo</th>}
               {ehPeca && mostrarCodigo && <th className="w-20 py-1 pr-2 font-semibold">Código</th>}
               <th className="py-1 pr-2 font-semibold">Descrição</th>
               {!ehPeca && cfg.itens.tempo && <th className="w-14 py-1 pr-2 text-right font-semibold">Tempo</th>}
@@ -79,6 +82,7 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
           <tbody>
             {linhas.map((l, i) => (
               <tr key={i} className="border-b border-neutral-200">
+                {modo === "junto_tipo" && <td className="py-1 pr-2">{l.tipo ?? ""}</td>}
                 {ehPeca && mostrarCodigo && <td className="py-1 pr-2 font-mono text-[0.9em]">{l.codigo ?? ""}</td>}
                 <td className="py-1 pr-2">{l.descricao}</td>
                 {!ehPeca && cfg.itens.tempo && <td className="py-1 pr-2 text-right">{l.tempo ? `${l.tempo}h` : "—"}</td>}
@@ -89,9 +93,17 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
             ))}
           </tbody>
         </table>
+        {total && (
+          <p className="mt-1 flex justify-end gap-6 font-semibold" data-testid="impressao-subtotal">
+            <span>{total.rotulo}</span><span className="w-24 text-right">{moeda(total.valor)}</span>
+          </p>
+        )}
       </div>
     );
-  const todos = [...d.servicos.map((s) => ({ ...s, codigo: null as string | null })), ...d.pecas];
+  const todos: Linha[] = [
+    ...d.servicos.map((s) => ({ ...s, codigo: null, tipo: "Serviço" as const })),
+    ...d.pecas.map((p) => ({ ...p, tipo: "Peça" as const })),
+  ];
 
   const linhasCliente = d.cliente ? [
     cfg.cliente.documento && d.cliente.documento ? `CPF/CNPJ: ${d.cliente.documento}` : null,
@@ -166,16 +178,20 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
 
       {/* 5 · serviços e peças */}
       <Marca n={5} ativo={marcadores} className="mb-3">
-        {cfg.itens.separar ? (
+        {modo === "separado" ? (
           <>
-            {tabela("Serviços (mão de obra)", d.servicos, false)}
-            {tabela("Peças", d.pecas, true)}
+            {tabela("Serviços (mão de obra)", d.servicos, false, { rotulo: "Total de mão de obra", valor: d.totais.mao_obra })}
+            {tabela("Peças", d.pecas, true, { rotulo: "Total de peças", valor: d.totais.pecas })}
           </>
         ) : tabela("Serviços e peças", todos, true)}
         {d.servicos.length + d.pecas.length === 0 && <p className="py-2 text-neutral-500">Nenhum item lançado.</p>}
         <div className="ml-auto w-64 break-inside-avoid">
-          <div className="flex justify-between py-0.5"><span>Mão de obra</span><span>{moeda(d.totais.mao_obra)}</span></div>
-          <div className="flex justify-between py-0.5"><span>Peças</span><span>{moeda(d.totais.pecas)}</span></div>
+          {modo !== "junto" && (
+            <>
+              <div className="flex justify-between py-0.5"><span>Mão de obra</span><span>{moeda(d.totais.mao_obra)}</span></div>
+              <div className="flex justify-between py-0.5"><span>Peças</span><span>{moeda(d.totais.pecas)}</span></div>
+            </>
+          )}
           {d.totais.desconto > 0 && <div className="flex justify-between py-0.5"><span>Desconto</span><span>-{moeda(d.totais.desconto)}</span></div>}
           <div className="mt-1 flex justify-between border-t-2 border-neutral-800 pt-1 text-[1.15em] font-bold"><span>TOTAL</span><span>{moeda(d.totais.total)}</span></div>
         </div>

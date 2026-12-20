@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { FONTES, IMPRESSAO_PADRAO, LIMITES, lerImpressaoConfig, type DadosDocumento, type ImpressaoConfig } from "@/lib/impressao";
+import { FONTES, IMPRESSAO_PADRAO, LIMITES, MODOS_ITENS, lerImpressaoConfig, type DadosDocumento, type ImpressaoConfig } from "@/lib/impressao";
 
 export const Route = createFileRoute("/_app/configuracoes/impressao")({
   head: () => ({ meta: [{ title: "Impressão da OS | OficinaCalc Pro" }] }),
@@ -189,8 +189,20 @@ function ConfigImpressaoPage() {
             </div>
           </Bloco>
           <Bloco n={5} titulo="Serviços e peças">
+            <div role="radiogroup" aria-label="Como mostrar serviços e peças" className="mb-3 grid gap-2 sm:grid-cols-3">
+              {MODOS_ITENS.map((m) => {
+                const ativo = cfg.itens.modo === m.id;
+                return (
+                  <button key={m.id} type="button" role="radio" aria-checked={ativo} data-testid={`imp-modo-${m.id}`}
+                    onClick={() => set("itens", { modo: m.id, separar: m.id === "separado" })}
+                    className={`rounded-md border p-2 text-left text-sm transition-colors ${ativo ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border hover:bg-muted"}`}>
+                    <span className="block font-medium">{m.nome}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{m.descricao}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {chave("Serviços e peças em tabelas separadas", cfg.itens.separar, (v) => set("itens", { separar: v }))}
               {chave("Código da peça", cfg.itens.codigo_peca, (v) => set("itens", { codigo_peca: v }))}
               {chave("Tempo do serviço", cfg.itens.tempo, (v) => set("itens", { tempo: v }))}
               {chave("Valor unitário", cfg.itens.unitario, (v) => set("itens", { unitario: v }))}

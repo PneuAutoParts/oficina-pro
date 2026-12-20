@@ -14,6 +14,14 @@ export const FONTES: { id: string; nome: string; css: string }[] = [
 ];
 export const fonteCss = (id: string) => (FONTES.find((f) => f.id === id) ?? FONTES[0]!).css;
 
+/** como os itens aparecem: separado (2 tabelas com total cada), junto com coluna Tipo, ou junto sem distinção */
+export type ModoItens = "separado" | "junto_tipo" | "junto";
+export const MODOS_ITENS: { id: ModoItens; nome: string; descricao: string }[] = [
+  { id: "separado", nome: "Separar serviços e peças", descricao: "Uma tabela de serviços (mão de obra) e outra de peças, cada uma com o seu total." },
+  { id: "junto_tipo", nome: "Tudo junto, indicando o tipo", descricao: "Uma tabela só, com a coluna Tipo (Serviço / Peça). Os totais de mão de obra e peças aparecem no fim." },
+  { id: "junto", nome: "Tudo junto, sem separar", descricao: "Uma tabela só e apenas o total geral, sem mostrar mão de obra e peças à parte." },
+];
+
 export interface ImpressaoConfig {
   versao: 1;
   aplicar_orcamento: boolean;
@@ -22,7 +30,7 @@ export interface ImpressaoConfig {
   cliente: { documento: boolean; telefone: boolean; email: boolean; endereco: boolean };
   veiculo: { marca_modelo: boolean; ano: boolean; cor: boolean; km: boolean; chassi: boolean; linha: boolean };
   os: { abertura: boolean; previsao: boolean; conclusao: boolean; relato: boolean; prioridade: boolean; status: boolean };
-  itens: { separar: boolean; codigo_peca: boolean; tempo: boolean; unitario: boolean };
+  itens: { modo: ModoItens; /** legado (= modo "separado"), mantido em sincronia */ separar: boolean; codigo_peca: boolean; tempo: boolean; unitario: boolean };
   observacoes: { mostrar: boolean; texto_padrao: string; linhas: number };
   rodape: { texto: string; fonte: string; tamanho: number; data_impressao: boolean; assinaturas: boolean };
 }
@@ -35,7 +43,7 @@ export const IMPRESSAO_PADRAO: ImpressaoConfig = {
   cliente: { documento: true, telefone: true, email: false, endereco: false },
   veiculo: { marca_modelo: true, ano: true, cor: false, km: true, chassi: false, linha: true },
   os: { abertura: true, previsao: true, conclusao: true, relato: true, prioridade: false, status: false },
-  itens: { separar: true, codigo_peca: true, tempo: false, unitario: true },
+  itens: { modo: "separado", separar: true, codigo_peca: true, tempo: false, unitario: true },
   observacoes: { mostrar: true, texto_padrao: "", linhas: 0 },
   rodape: { texto: "", fonte: "arial", tamanho: 9, data_impressao: true, assinaturas: true },
 };
@@ -58,6 +66,9 @@ export function lerImpressaoConfig(raw: unknown): ImpressaoConfig {
   const P = IMPRESSAO_PADRAO;
   const c = sec(r, "cabecalho"), co = sec(r, "corpo"), cl = sec(r, "cliente"), ve = sec(r, "veiculo"), os = sec(r, "os"),
     it = sec(r, "itens"), ob = sec(r, "observacoes"), ro = sec(r, "rodape");
+  // configs salvas antes do "modo" só tinham "separar": true → separado, false → junto com tipo
+  const modo: ModoItens = MODOS_ITENS.some((m) => m.id === it["modo"]) ? (it["modo"] as ModoItens)
+    : typeof it["separar"] === "boolean" ? (it["separar"] ? "separado" : "junto_tipo") : P.itens.modo;
   const logo = ["esquerda", "centro", "direita", "nenhum"].includes(c["logo"] as string) ? (c["logo"] as PosicaoLogo) : P.cabecalho.logo;
   return {
     versao: 1,
@@ -76,7 +87,7 @@ export function lerImpressaoConfig(raw: unknown): ImpressaoConfig {
     cliente: { documento: bool(cl["documento"], P.cliente.documento), telefone: bool(cl["telefone"], P.cliente.telefone), email: bool(cl["email"], P.cliente.email), endereco: bool(cl["endereco"], P.cliente.endereco) },
     veiculo: { marca_modelo: bool(ve["marca_modelo"], P.veiculo.marca_modelo), ano: bool(ve["ano"], P.veiculo.ano), cor: bool(ve["cor"], P.veiculo.cor), km: bool(ve["km"], P.veiculo.km), chassi: bool(ve["chassi"], P.veiculo.chassi), linha: bool(ve["linha"], P.veiculo.linha) },
     os: { abertura: bool(os["abertura"], P.os.abertura), previsao: bool(os["previsao"], P.os.previsao), conclusao: bool(os["conclusao"], P.os.conclusao), relato: bool(os["relato"], P.os.relato), prioridade: bool(os["prioridade"], P.os.prioridade), status: bool(os["status"], P.os.status) },
-    itens: { separar: bool(it["separar"], P.itens.separar), codigo_peca: bool(it["codigo_peca"], P.itens.codigo_peca), tempo: bool(it["tempo"], P.itens.tempo), unitario: bool(it["unitario"], P.itens.unitario) },
+    itens: { modo, separar: modo === "separado", codigo_peca: bool(it["codigo_peca"], P.itens.codigo_peca), tempo: bool(it["tempo"], P.itens.tempo), unitario: bool(it["unitario"], P.itens.unitario) },
     observacoes: { mostrar: bool(ob["mostrar"], P.observacoes.mostrar), texto_padrao: txt(ob["texto_padrao"], P.observacoes.texto_padrao, LIMITES.texto_padrao), linhas: num(ob["linhas"], P.observacoes.linhas, LIMITES.linhas) },
     rodape: { texto: txt(ro["texto"], P.rodape.texto, LIMITES.rodape), fonte: fonte(ro["fonte"], P.rodape.fonte), tamanho: num(ro["tamanho"], P.rodape.tamanho, LIMITES.rodape_tam), data_impressao: bool(ro["data_impressao"], P.rodape.data_impressao), assinaturas: bool(ro["assinaturas"], P.rodape.assinaturas) },
   };
