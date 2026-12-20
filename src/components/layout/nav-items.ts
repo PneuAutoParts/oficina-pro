@@ -80,6 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Equipe", to: "/configuracoes/equipe" },
       { label: "Precificação", to: "/configuracoes/precificacao" },
       { label: "Status e pátio", to: "/configuracoes/status" },
+      { label: "Impressão da OS", to: "/configuracoes/impressao" },
     ],
   },
 ];

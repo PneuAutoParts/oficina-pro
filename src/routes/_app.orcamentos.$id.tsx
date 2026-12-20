@@ -28,6 +28,8 @@ import type { ConfigOficina } from "@/types/database";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { KitSugerido } from "@/components/os/KitSugerido";
+import { DocumentoImpresso } from "@/components/impressao/DocumentoImpresso";
+import { lerImpressaoConfig } from "@/lib/impressao";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
 
@@ -338,7 +340,23 @@ function OrcamentoDetalhe() {
   return (
     <>
     {/* FEAT-ORC-003: layout exclusivo de impressão/PDF */}
-    <ImpressaoOrcamento orcamento={orcamento} itens={itens} oficina={config} />
+    {/* FEAT-IMP-003: modelo personalizado (Configurações > Impressão) se "aplicar ao orçamento" estiver ligado */}
+    {lerImpressaoConfig(config?.impressao_config).aplicar_orcamento ? (
+      <div className="hidden bg-white print:block" data-testid="impressao-orcamento-personalizada">
+        <DocumentoImpresso cfg={lerImpressaoConfig(config?.impressao_config)} d={{
+          tipo: "orcamento", numero: orcamento.numero, emissao: orcamento.created_at, validade: orcamento.data_validade ?? null,
+          observacoes: orcamento.observacoes,
+          oficina: { nome: config?.nome_oficina ?? "Oficina", cnpj: config?.cnpj ?? null, endereco: config?.endereco ?? null, telefone: config?.telefone ?? null, email: config?.email ?? null, logo: config?.logo_url ?? null },
+          cliente: orcamento.clientes ? { nome: orcamento.clientes.nome, documento: orcamento.clientes.cpf_cnpj, telefone: orcamento.clientes.telefone } : null,
+          veiculo: orcamento.veiculos ? { placa: orcamento.veiculos.placa, marca: orcamento.veiculos.marca, modelo: orcamento.veiculos.modelo, diesel: orcamento.veiculos.is_diesel_leve } : null,
+          servicos: itens.filter((i) => i.tipo !== "peca").map((i) => ({ descricao: i.nome_servico, quantidade: Number(i.quantidade ?? 1), unitario: Number(i.valor_unitario ?? 0), subtotal: Number(i.subtotal ?? 0), tempo: i.tempo_estimado })),
+          pecas: itens.filter((i) => i.tipo === "peca").map((i) => ({ descricao: i.nome_servico, codigo: i.codigo_peca, quantidade: Number(i.quantidade ?? 1), unitario: Number(i.valor_unitario ?? 0), subtotal: Number(i.subtotal ?? 0) })),
+          totais: { mao_obra: Number(orcamento.total_mao_obra ?? 0), pecas: Number(orcamento.total_pecas ?? 0), desconto: Number(orcamento.desconto ?? 0), total: Number(orcamento.total_geral ?? 0) },
+        }} />
+      </div>
+    ) : (
+      <ImpressaoOrcamento orcamento={orcamento} itens={itens} oficina={config} />
+    )}
     <div className="space-y-6 print:hidden">
       <PageHeader
         title={`Orçamento ${orcamento.numero}`}

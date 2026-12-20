@@ -36,6 +36,8 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/relatorios", [...GESTAO, "financeiro"]],
   // FEAT-OS-STATUS-001: status e pátio — gestão (o banco aceita super_admin, gerencial, gestor)
   ["/configuracoes/status", GESTAO],
+  // FEAT-IMP-003: impressão da OS — gestão (RLS config_update)
+  ["/configuracoes/impressao", GESTAO],
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],
 ];

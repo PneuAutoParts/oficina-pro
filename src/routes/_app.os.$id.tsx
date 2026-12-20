@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, Wrench, Package, DollarSign, Plus, Trash2,
-  ChevronDown, AlertTriangle, Search, PackagePlus,
+  ChevronDown, AlertTriangle, Search, PackagePlus, Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
+import { ImpressaoOS } from "@/components/os/ImpressaoOS";
 import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
 import { toast } from "sonner";
@@ -398,6 +399,7 @@ function OSDetalhePage() {
   const qc = useQueryClient();
   const { data, isLoading } = useOrdem(id);
   const { role } = useAuth();
+  const { config: oficinaCfg } = useConfigOficina();
   const atualizarStatus = useAtualizarStatusOS();
 
   const [faturando, setFaturando] = useState(false);
@@ -516,7 +518,10 @@ function OSDetalhePage() {
   const pecasAvulsas = pecas.filter((p) => p.avulso);
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <>
+    {/* FEAT-IMP-003: folha de impressão (só no imprimir/PDF), modelo de Configurações > Impressão */}
+    <ImpressaoOS os={os} servicos={servicos} pecas={pecas} oficina={oficinaCfg} />
+    <div className="space-y-6 max-w-4xl print:hidden">
       <PageHeader
         title={os.numero}
         breadcrumbs={[{ label: "OS", to: "/os" }, { label: os.numero }]}
@@ -524,6 +529,9 @@ function OSDetalhePage() {
           <div className="flex gap-2 flex-wrap">
             <Button variant="outline" onClick={() => navigate({ to: "/os" })}>
               <ArrowLeft className="mr-2 size-4" /> Voltar
+            </Button>
+            <Button variant="outline" onClick={() => window.print()} data-testid="btn-imprimir-os">
+              <Printer className="mr-2 size-4" /> Imprimir
             </Button>
             {proximosBotoes.map((btn) => (
               <Button
@@ -806,5 +814,6 @@ function OSDetalhePage() {
         onSucesso={() => qc.invalidateQueries({ queryKey: ["ordem", id] })}
       />
     </div>
+    </>
   );
 }

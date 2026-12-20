@@ -21,6 +21,7 @@ import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.ind
 import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
+import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
 import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
@@ -119,6 +120,12 @@ const AppConfiguracoesEquipeRoute = AppConfiguracoesEquipeRouteImport.update({
   path: '/configuracoes/equipe',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesImpressaoRoute =
+  AppConfiguracoesImpressaoRouteImport.update({
+    id: '/configuracoes/impressao',
+    path: '/configuracoes/impressao',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppConfiguracoesOficinaRoute = AppConfiguracoesOficinaRouteImport.update({
   id: '/configuracoes/oficina',
   path: '/configuracoes/oficina',
@@ -329,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/clientes/novo': typeof AppClientesNovoRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -380,6 +388,7 @@ export interface FileRoutesByTo {
   '/clientes/novo': typeof AppClientesNovoRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -433,6 +442,7 @@ export interface FileRoutesById {
   '/_app/clientes/novo': typeof AppClientesNovoRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -486,6 +496,7 @@ export interface FileRouteTypes {
     | '/clientes/novo'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
+    | '/configuracoes/impressao'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/clientes/novo'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
+    | '/configuracoes/impressao'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
@@ -589,6 +601,7 @@ export interface FileRouteTypes {
     | '/_app/clientes/novo'
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
+    | '/_app/configuracoes/impressao'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/precificacao'
     | '/_app/configuracoes/status'
@@ -720,6 +733,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/equipe'
       fullPath: '/configuracoes/equipe'
       preLoaderRoute: typeof AppConfiguracoesEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/impressao': {
+      id: '/_app/configuracoes/impressao'
+      path: '/configuracoes/impressao'
+      fullPath: '/configuracoes/impressao'
+      preLoaderRoute: typeof AppConfiguracoesImpressaoRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/oficina': {
@@ -1000,6 +1020,7 @@ interface AppRouteChildren {
   AppClientesNovoRoute: typeof AppClientesNovoRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
+  AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
   AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
@@ -1050,6 +1071,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientesNovoRoute: AppClientesNovoRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
+  AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
   AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,

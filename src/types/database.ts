@@ -52,6 +52,7 @@ export interface ConfigOficina {
   etiqueta_logo_quadrado?: string | null; // PNG data URL 1:1
   etiqueta_logo_retangular?: string | null; // PNG data URL 3:1
   etiqueta_modelos_salvos?: unknown; // jsonb: ModeloEtiqueta[] (validado no front)
+  impressao_config?: unknown; // FEAT-IMP-003: jsonb (lerImpressaoConfig)
   orcamento_somente_aprovados?: boolean | null; // FEAT-ORC-OS-001: Lançar na OS só aprovados (false = todos não recusados)
   tenant_id: UUID | null;
   nome_oficina: string;
