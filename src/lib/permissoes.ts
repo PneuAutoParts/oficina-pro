@@ -38,6 +38,7 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/configuracoes/status", GESTAO],
   // FEAT-IMP-003: impressão da OS — gestão (RLS config_update)
   ["/configuracoes/impressao", GESTAO],
+  ["/configuracoes/checklist", GESTAO], // FEAT-OS-CHECKLIST-001: modelo do checklist de entrada
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],
 ];

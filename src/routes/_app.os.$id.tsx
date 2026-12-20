@@ -30,6 +30,7 @@ import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
 import { ImpressaoOS } from "@/components/os/ImpressaoOS";
+import { ChecklistDaOS } from "@/components/os/ChecklistDaOS";
 import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
 import { toast } from "sonner";
@@ -598,6 +599,8 @@ function OSDetalhePage() {
 
       {/* FEAT-OS-ENTRADA-001: KM, previsão, urgência e relato do cliente */}
       {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
+      {/* FEAT-OS-CHECKLIST-001: vistoria na chegada (combustível, avarias, fotos, ciência do cliente) */}
+      {os.origem !== "historico" && <ChecklistDaOS osId={os.id} podePreencher={!["faturada", "cancelada"].includes(os.status)} />}
       {/* FEAT-ORC-OS-001: orçamento do diagnóstico, aprovação por item e recusados */}
       {os.origem !== "historico" && (
         <OrcamentosDaOS osId={os.id} podeCriar={podeOrcar && ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca"].includes(os.status)} />

@@ -611,6 +611,7 @@ export type Database = {
           absenteismo_percentual: number | null
           aliquota_iss: number | null
           beneficios_por_func: number | null
+          checklist_modelo: Json | null
           cnpj: string | null
           condicoes_pagamento: Json | null
           cpf_cnpj_obrigatorio: boolean | null
@@ -636,6 +637,7 @@ export type Database = {
           filial_id: string | null
           horas_dia: number | null
           id: string
+          impressao_config: Json | null
           limite_reaprovacao_percentual: number | null
           logo_url: string | null
           margem_lucro: number | null
@@ -654,6 +656,7 @@ export type Database = {
           absenteismo_percentual?: number | null
           aliquota_iss?: number | null
           beneficios_por_func?: number | null
+          checklist_modelo?: Json | null
           cnpj?: string | null
           condicoes_pagamento?: Json | null
           cpf_cnpj_obrigatorio?: boolean | null
@@ -679,6 +682,7 @@ export type Database = {
           filial_id?: string | null
           horas_dia?: number | null
           id?: string
+          impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
           logo_url?: string | null
           margem_lucro?: number | null
@@ -696,6 +700,7 @@ export type Database = {
           absenteismo_percentual?: number | null
           aliquota_iss?: number | null
           beneficios_por_func?: number | null
+          checklist_modelo?: Json | null
           cnpj?: string | null
           condicoes_pagamento?: Json | null
           cpf_cnpj_obrigatorio?: boolean | null
@@ -721,6 +726,7 @@ export type Database = {
           filial_id?: string | null
           horas_dia?: number | null
           id?: string
+          impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
           logo_url?: string | null
           margem_lucro?: number | null
@@ -2448,6 +2454,89 @@ export type Database = {
           },
           {
             foreignKeyName: "os_aprovacoes_acrescimo_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_checklists: {
+        Row: {
+          atualizado_por: string | null
+          ciencia_assinatura: string | null
+          ciencia_em: string | null
+          ciencia_nome: string | null
+          concluido: boolean
+          concluido_em: string | null
+          created_at: string
+          deleted_at: string | null
+          filial_id: string | null
+          fotos: NonNullable<Json>
+          id: string
+          modelo: NonNullable<Json>
+          os_id: string
+          preenchido_por: string | null
+          respostas: NonNullable<Json>
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          ciencia_assinatura?: string | null
+          ciencia_em?: string | null
+          ciencia_nome?: string | null
+          concluido?: boolean
+          concluido_em?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          filial_id?: string | null
+          fotos?: NonNullable<Json>
+          id?: string
+          modelo: NonNullable<Json>
+          os_id: string
+          preenchido_por?: string | null
+          respostas?: NonNullable<Json>
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          ciencia_assinatura?: string | null
+          ciencia_em?: string | null
+          ciencia_nome?: string | null
+          concluido?: boolean
+          concluido_em?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          filial_id?: string | null
+          fotos?: NonNullable<Json>
+          id?: string
+          modelo?: NonNullable<Json>
+          os_id?: string
+          preenchido_por?: string | null
+          respostas?: NonNullable<Json>
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_checklists_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_checklists_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_checklists_os_id_fkey"
             columns: ["os_id"]
             isOneToOne: false
             referencedRelation: "os_completa"

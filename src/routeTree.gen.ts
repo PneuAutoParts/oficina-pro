@@ -19,6 +19,7 @@ import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pec
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
 import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
+import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.configuracoes.checklist'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
@@ -58,6 +59,7 @@ import { Route as AppClientesIdIndexRouteImport } from './routes/_app.clientes.$
 import { Route as AppClientesIdEditarRouteImport } from './routes/_app.clientes.$id.editar'
 import { Route as AppEstoqueInventarioIndexRouteImport } from './routes/_app.estoque.inventario.index'
 import { Route as AppEstoqueInventarioIdRouteImport } from './routes/_app.estoque.inventario.$id'
+import { Route as AppOsIdChecklistRouteImport } from './routes/_app.os.$id_.checklist'
 import { Route as AppVeiculosIdIndexRouteImport } from './routes/_app.veiculos.$id.index'
 import { Route as AppVeiculosIdEditarRouteImport } from './routes/_app.veiculos.$id.editar'
 
@@ -110,6 +112,12 @@ const AppClientesNovoRoute = AppClientesNovoRouteImport.update({
   path: '/clientes/novo',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesChecklistRoute =
+  AppConfiguracoesChecklistRouteImport.update({
+    id: '/configuracoes/checklist',
+    path: '/configuracoes/checklist',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppConfiguracoesCustosRoute = AppConfiguracoesCustosRouteImport.update({
   id: '/configuracoes/custos',
   path: '/configuracoes/custos',
@@ -314,6 +322,11 @@ const AppEstoqueInventarioIdRoute = AppEstoqueInventarioIdRouteImport.update({
   path: '/estoque/inventario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOsIdChecklistRoute = AppOsIdChecklistRouteImport.update({
+  id: '/os/$id_/checklist',
+  path: '/os/$id/checklist',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppVeiculosIdIndexRoute = AppVeiculosIdIndexRouteImport.update({
   id: '/veiculos/$id/',
   path: '/veiculos/$id/',
@@ -334,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
+  '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
@@ -372,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/veiculos/': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
+  '/os/$id/checklist': typeof AppOsIdChecklistRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/clientes/$id/': typeof AppClientesIdIndexRoute
   '/estoque/inventario/': typeof AppEstoqueInventarioIndexRoute
@@ -386,6 +401,7 @@ export interface FileRoutesByTo {
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
+  '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
@@ -424,6 +440,7 @@ export interface FileRoutesByTo {
   '/veiculos': typeof AppVeiculosIndexRoute
   '/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
+  '/os/$id/checklist': typeof AppOsIdChecklistRoute
   '/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/clientes/$id': typeof AppClientesIdIndexRoute
   '/estoque/inventario': typeof AppEstoqueInventarioIndexRoute
@@ -440,6 +457,7 @@ export interface FileRoutesById {
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
+  '/_app/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
@@ -478,6 +496,7 @@ export interface FileRoutesById {
   '/_app/veiculos/': typeof AppVeiculosIndexRoute
   '/_app/clientes/$id/editar': typeof AppClientesIdEditarRoute
   '/_app/estoque/inventario/$id': typeof AppEstoqueInventarioIdRoute
+  '/_app/os/$id_/checklist': typeof AppOsIdChecklistRoute
   '/_app/veiculos/$id/editar': typeof AppVeiculosIdEditarRoute
   '/_app/clientes/$id/': typeof AppClientesIdIndexRoute
   '/_app/estoque/inventario/': typeof AppEstoqueInventarioIndexRoute
@@ -494,6 +513,7 @@ export interface FileRouteTypes {
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
+    | '/configuracoes/checklist'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/impressao'
@@ -532,6 +552,7 @@ export interface FileRouteTypes {
     | '/veiculos/'
     | '/clientes/$id/editar'
     | '/estoque/inventario/$id'
+    | '/os/$id/checklist'
     | '/veiculos/$id/editar'
     | '/clientes/$id/'
     | '/estoque/inventario/'
@@ -546,6 +567,7 @@ export interface FileRouteTypes {
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
+    | '/configuracoes/checklist'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/impressao'
@@ -584,6 +606,7 @@ export interface FileRouteTypes {
     | '/veiculos'
     | '/clientes/$id/editar'
     | '/estoque/inventario/$id'
+    | '/os/$id/checklist'
     | '/veiculos/$id/editar'
     | '/clientes/$id'
     | '/estoque/inventario'
@@ -599,6 +622,7 @@ export interface FileRouteTypes {
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
     | '/_app/clientes/novo'
+    | '/_app/configuracoes/checklist'
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
     | '/_app/configuracoes/impressao'
@@ -637,6 +661,7 @@ export interface FileRouteTypes {
     | '/_app/veiculos/'
     | '/_app/clientes/$id/editar'
     | '/_app/estoque/inventario/$id'
+    | '/_app/os/$id_/checklist'
     | '/_app/veiculos/$id/editar'
     | '/_app/clientes/$id/'
     | '/_app/estoque/inventario/'
@@ -719,6 +744,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes/novo'
       fullPath: '/clientes/novo'
       preLoaderRoute: typeof AppClientesNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/checklist': {
+      id: '/_app/configuracoes/checklist'
+      path: '/configuracoes/checklist'
+      fullPath: '/configuracoes/checklist'
+      preLoaderRoute: typeof AppConfiguracoesChecklistRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/custos': {
@@ -994,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueInventarioIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/os/$id_/checklist': {
+      id: '/_app/os/$id_/checklist'
+      path: '/os/$id/checklist'
+      fullPath: '/os/$id/checklist'
+      preLoaderRoute: typeof AppOsIdChecklistRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/veiculos/$id/': {
       id: '/_app/veiculos/$id/'
       path: '/veiculos/$id'
@@ -1018,6 +1057,7 @@ interface AppRouteChildren {
   AppCatalogoPecasRoute: typeof AppCatalogoPecasRoute
   AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
   AppClientesNovoRoute: typeof AppClientesNovoRoute
+  AppConfiguracoesChecklistRoute: typeof AppConfiguracoesChecklistRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
@@ -1056,6 +1096,7 @@ interface AppRouteChildren {
   AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
   AppClientesIdEditarRoute: typeof AppClientesIdEditarRoute
   AppEstoqueInventarioIdRoute: typeof AppEstoqueInventarioIdRoute
+  AppOsIdChecklistRoute: typeof AppOsIdChecklistRoute
   AppVeiculosIdEditarRoute: typeof AppVeiculosIdEditarRoute
   AppClientesIdIndexRoute: typeof AppClientesIdIndexRoute
   AppEstoqueInventarioIndexRoute: typeof AppEstoqueInventarioIndexRoute
@@ -1069,6 +1110,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCatalogoPecasRoute: AppCatalogoPecasRoute,
   AppCatalogoServicosRoute: AppCatalogoServicosRoute,
   AppClientesNovoRoute: AppClientesNovoRoute,
+  AppConfiguracoesChecklistRoute: AppConfiguracoesChecklistRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
@@ -1107,6 +1149,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppVeiculosIndexRoute: AppVeiculosIndexRoute,
   AppClientesIdEditarRoute: AppClientesIdEditarRoute,
   AppEstoqueInventarioIdRoute: AppEstoqueInventarioIdRoute,
+  AppOsIdChecklistRoute: AppOsIdChecklistRoute,
   AppVeiculosIdEditarRoute: AppVeiculosIdEditarRoute,
   AppClientesIdIndexRoute: AppClientesIdIndexRoute,
   AppEstoqueInventarioIndexRoute: AppEstoqueInventarioIndexRoute,

@@ -171,7 +171,11 @@ function EntradaRapidaPage() {
         throw new Error(error.message);
       }
       const out = r as unknown as { os_id: string; numero: string; cliente_novo: boolean; veiculo_novo: boolean };
-      toast.success(`${out.numero} aberta${out.veiculo_novo ? " · veículo cadastrado" : ""}${out.cliente_novo ? " · cliente cadastrado" : ""}. Agora é só incluir serviços e peças.`);
+      toast.success(`${out.numero} aberta${out.veiculo_novo ? " · veículo cadastrado" : ""}${out.cliente_novo ? " · cliente cadastrado" : ""}. Agora é só incluir serviços e peças.`, {
+        // FEAT-OS-CHECKLIST-001: atalho para a vistoria logo na chegada
+        action: { label: "Fazer checklist", onClick: () => navigate({ to: "/os/$id/checklist", params: { id: out.os_id } }) },
+        duration: 10000,
+      });
       navigate({ to: "/os/$id", params: { id: out.os_id } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível abrir a OS.");

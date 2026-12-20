@@ -81,6 +81,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Precificação", to: "/configuracoes/precificacao" },
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
+      { label: "Checklist de entrada", to: "/configuracoes/checklist" },
     ],
   },
 ];
