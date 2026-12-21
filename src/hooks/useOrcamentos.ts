@@ -112,30 +112,6 @@ export function useOrcamento(id: string) {
   });
 }
 
-export function mensagemWhatsapp(orcamento: OrcamentoRow, itens: OrcamentoItemRow[]) {
-  const linhas = itens.map((i) => `• ${i.nome_servico} — ${i.quantidade}x R$ ${i.subtotal.toFixed(2)}`);
-  return [
-    `*Orçamento ${orcamento.numero}*`,
-    orcamento.clientes?.nome ? `Cliente: ${orcamento.clientes.nome}` : "",
-    orcamento.veiculos?.placa ? `Veículo: ${orcamento.veiculos.placa}` : "",
-    "",
-    ...linhas,
-    "",
-    `Mão de obra: R$ ${orcamento.total_mao_obra.toFixed(2)}`,
-    `Peças: R$ ${orcamento.total_pecas.toFixed(2)}`,
-    `Desconto: R$ ${orcamento.desconto.toFixed(2)}`,
-    `*Total: R$ ${orcamento.total_geral.toFixed(2)}*`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
-export function linkWhatsapp(orcamento: OrcamentoRow, itens: OrcamentoItemRow[]) {
-  const fone = (orcamento.clientes?.telefone ?? "").replace(/\D/g, "");
-  const texto = encodeURIComponent(mensagemWhatsapp(orcamento, itens));
-  return fone ? `https://wa.me/55${fone}?text=${texto}` : `https://wa.me/?text=${texto}`;
-}
-
 // Decisão de cada peça do orçamento na conversão (chave = id do orcamento_itens)
 export type DecisaoPeca =
   | { acao: "estoque"; peca_id: string }

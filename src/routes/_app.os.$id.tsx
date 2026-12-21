@@ -31,6 +31,7 @@ import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
 import { ImpressaoOS } from "@/components/os/ImpressaoOS";
 import { ChecklistDaOS } from "@/components/os/ChecklistDaOS";
+import { EnviarDocumento } from "@/components/impressao/EnviarDocumento";
 import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
 import { toast } from "sonner";
@@ -534,6 +535,16 @@ function OSDetalhePage() {
             <Button variant="outline" onClick={() => window.print()} data-testid="btn-imprimir-os">
               <Printer className="mr-2 size-4" /> Imprimir
             </Button>
+            {/* FEAT-ENVIO-DOC-001: OS formatada em PDF/imagem para o cliente */}
+            <EnviarDocumento
+              alvo={() => document.querySelector<HTMLElement>('[data-testid="impressao-os"]')}
+              titulo={`Ordem de serviço ${os.numero}`}
+              telefone={os.clientes?.telefone}
+              clienteNome={os.clientes?.nome}
+              oficinaNome={oficinaCfg?.nome_oficina}
+              margemMm={0}
+              size="default"
+            />
             {proximosBotoes.map((btn) => (
               <Button
                 key={btn.status}

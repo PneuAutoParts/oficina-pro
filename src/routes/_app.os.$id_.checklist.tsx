@@ -2,7 +2,7 @@
 // Modelo: config_oficina.checklist_modelo (congelado no checklist na primeira gravação). Banco: os_checklists + bucket os-checklist (migration 047).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Camera, CheckCircle2, Loader2, MessageCircle, Printer, RotateCcw, Save, X } from "lucide-react";
+import { ArrowLeft, Camera, CheckCircle2, Loader2, Printer, RotateCcw, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,12 +15,13 @@ import { NumericInput } from "@/components/layout/NumericInput";
 import { AssinaturaPad } from "@/components/os/checklist/AssinaturaPad";
 import { ChecklistImpresso } from "@/components/os/checklist/ChecklistImpresso";
 import { DesenhoAvarias } from "@/components/os/checklist/DesenhoAvarias";
+import { EnviarDocumento } from "@/components/impressao/EnviarDocumento";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { enviarFoto, salvarChecklist, useChecklistOS, useFotosUrls, useInvalidarChecklist } from "@/hooks/useChecklistOS";
 import { useOrdem } from "@/hooks/useOrdens";
 import {
-  COMBUSTIVEL_NOMES, RESPOSTAS_VAZIAS, SITUACOES, lerChecklistModelo, pendencias, telefoneWhatsapp, textoWhatsapp,
+  COMBUSTIVEL_NOMES, RESPOSTAS_VAZIAS, SITUACOES, lerChecklistModelo, pendencias,
   type ChecklistRespostas, type Foto, type SituacaoItem,
 } from "@/lib/checklist";
 import { supabase } from "@/lib/supabase";
@@ -130,16 +131,6 @@ function ChecklistEntradaPage() {
     setEnviandoFoto(null);
     // grava a lista na hora para não perder a referência das fotos enviadas
     if (lista !== fotos) await gravar({ concluir: false, fotosAgora: lista, silencioso: true });
-  };
-
-  const whatsapp = () => {
-    const tel = telefoneWhatsapp(os.clientes?.telefone);
-    const texto = textoWhatsapp({
-      oficina: config?.nome_oficina ?? "Oficina", numero: os.numero, placa, veiculo, m: modelo, r, fotos: fotos.length,
-      concluidoEm: checklist?.concluido_em ?? null, ciencia: checklist?.ciencia_nome ?? null,
-    });
-    window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
-    if (!tel) toast.info("Cliente sem celular válido no cadastro: escolha o contato no WhatsApp.");
   };
 
   const imprimir = async () => {
@@ -357,7 +348,16 @@ function ChecklistEntradaPage() {
             {concluido ? "concluído" : falta.length === 0 ? "pronto para concluir" : <span title={falta.join("\n")}>falta: {falta[0]}{falta.length > 1 ? ` (+${falta.length - 1})` : ""}</span>}
             {alterado && !concluido && " · não salvo"}
           </p>
-          <Button size="sm" variant="ghost" onClick={whatsapp} title="Enviar resumo pelo WhatsApp"><MessageCircle className="mr-1 h-4 w-4" /> WhatsApp</Button>
+          <EnviarDocumento
+            alvo={() => document.querySelector<HTMLElement>('[data-testid="checklist-impresso"]')}
+            titulo={`Checklist de entrada ${os.numero}`}
+            telefone={os.clientes?.telefone}
+            clienteNome={os.clientes?.nome}
+            oficinaNome={config?.nome_oficina}
+            antes={async () => (alterado && !somenteLeitura ? !!(await gravar({ concluir: false, silencioso: true })) : true)}
+            rotulo="Enviar"
+            variant="ghost"
+          />
           <Button size="sm" variant="ghost" onClick={imprimir}><Printer className="mr-1 h-4 w-4" /> Imprimir</Button>
           {!concluido && (
             <>

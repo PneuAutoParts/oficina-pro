@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, Check, Loader2, MessageCircle, Package, Plus, Printer, Trash2, Wrench, X } from "lucide-react";
+import { ArrowRightLeft, Check, Loader2, Package, Plus, Printer, Trash2, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -20,7 +20,7 @@ import {
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { converterEmOS, itemEntraNaOS, lancarAprovadosNaOS, linkWhatsapp, useOrcamento } from "@/hooks/useOrcamentos";
+import { converterEmOS, itemEntraNaOS, lancarAprovadosNaOS, useOrcamento } from "@/hooks/useOrcamentos";
 import type { DecisaoPeca, OrcamentoItemRow, OrcamentoRow } from "@/hooks/useOrcamentos";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +29,7 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { KitSugerido } from "@/components/os/KitSugerido";
 import { DocumentoImpresso } from "@/components/impressao/DocumentoImpresso";
+import { EnviarDocumento } from "@/components/impressao/EnviarDocumento";
 import { lerImpressaoConfig } from "@/lib/impressao";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -366,11 +367,15 @@ function OrcamentoDetalhe() {
       />
 
       <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm">
-          <a href={linkWhatsapp(orcamento, itens)} target="_blank" rel="noreferrer">
-            <MessageCircle className="mr-1 size-4" /> Enviar no WhatsApp
-          </a>
-        </Button>
+        {/* FEAT-ENVIO-DOC-001: envia o orçamento formatado (PDF/imagem), não mais em texto */}
+        <EnviarDocumento
+          alvo={() => document.querySelector<HTMLElement>('[data-testid="impressao-orcamento-personalizada"], [data-testid="impressao-orcamento-simples"]')}
+          titulo={`Orçamento ${orcamento.numero}`}
+          telefone={orcamento.clientes?.telefone}
+          clienteNome={orcamento.clientes?.nome}
+          oficinaNome={config?.nome_oficina}
+          margemMm={lerImpressaoConfig(config?.impressao_config).aplicar_orcamento ? 0 : 12}
+        />
         <Button variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-1 size-4" /> Imprimir
         </Button>
@@ -813,7 +818,7 @@ function ImpressaoOrcamento({
     );
 
   return (
-    <div className="hidden bg-white font-sans text-black print:block">
+    <div className="hidden bg-white font-sans text-black print:block" data-testid="impressao-orcamento-simples">
       <header className="mb-4 flex items-start justify-between gap-4 border-b-2 border-neutral-800 pb-3">
         <div className="flex items-start gap-3">
           {oficina?.logo_url && (

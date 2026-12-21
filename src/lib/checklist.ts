@@ -205,39 +205,3 @@ export function pendencias(m: ChecklistModelo, r: ChecklistRespostas, fotos: Fot
   if (m.assinatura && !ciencia.assinatura) p.push("Assinatura do cliente");
   return p;
 }
-
-/** texto para o WhatsApp (as fotos não vão no link; vão na impressão/PDF) */
-export function textoWhatsapp(d: {
-  oficina: string; numero: string; placa: string; veiculo: string; m: ChecklistModelo; r: ChecklistRespostas; fotos: number; concluidoEm: string | null; ciencia: string | null;
-}): string {
-  const { m, r } = d;
-  const L: string[] = [`*Checklist de entrada · ${d.oficina}*`, `OS ${d.numero} · ${d.placa}${d.veiculo ? ` · ${d.veiculo}` : ""}`];
-  if (m.km && r.km != null) L.push(`KM: ${r.km.toLocaleString("pt-BR")}`);
-  if (m.combustivel && r.combustivel != null) L.push(`Combustível: ${COMBUSTIVEL_NOMES[r.combustivel]}`);
-  if (m.luzes.ativo) L.push(`Luzes acesas no painel: ${r.luzes.length ? r.luzes.join(", ") : r.sem_luzes ? "nenhuma" : "não informado"}`);
-  const todos = m.secoes.flatMap((s) => s.itens);
-  const prob = todos.filter((i) => r.itens[i.id]?.s === "problema");
-  const falta = todos.filter((i) => r.itens[i.id]?.s === "nao_tem");
-  if (prob.length) L.push(`Com problema: ${prob.map((i) => (r.itens[i.id]?.obs ? `${i.nome} (${r.itens[i.id]!.obs})` : i.nome)).join("; ")}`);
-  if (falta.length) L.push(`Não tem: ${falta.map((i) => i.nome).join(", ")}`);
-  if (todos.length && !prob.length && !falta.length) L.push("Itens conferidos: todos OK");
-  if (m.avarias) {
-    if (r.avarias.length) {
-      const porTipo = TIPOS_AVARIA.map((t) => [t.nome, r.avarias.filter((a) => a.tipo === t.id).length] as const).filter(([, n]) => n > 0);
-      L.push(`Avarias marcadas: ${r.avarias.length} (${porTipo.map(([n, q]) => `${q} ${n.toLowerCase()}`).join(", ")})`);
-    } else if (r.sem_avarias) L.push("Avarias: nenhuma");
-  }
-  if (m.objetos && r.objetos) L.push(`Objetos no veículo: ${r.objetos}`);
-  if (m.observacoes && r.observacoes) L.push(`Obs.: ${r.observacoes}`);
-  if (d.fotos) L.push(`${d.fotos} foto(s) registradas na OS.`);
-  if (d.concluidoEm && d.ciencia) L.push(`Ciência de ${d.ciencia} em ${new Date(d.concluidoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.`);
-  return L.join("\n");
-}
-
-/** telefone BR para wa.me (só dígitos, com 55); null se não parece telefone */
-export function telefoneWhatsapp(tel: string | null | undefined): string | null {
-  const d = (tel ?? "").replace(/\D/g, "");
-  if (d.length === 10 || d.length === 11) return `55${d}`;
-  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
-  return null;
-}
