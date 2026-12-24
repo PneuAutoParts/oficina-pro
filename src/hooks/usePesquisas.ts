@@ -2,7 +2,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { telefoneWhatsapp } from "@/lib/compartilhar";
-import { linkPesquisa, montarMensagem } from "@/lib/marketing";
+import { linkPesquisa, montarMensagem, type MarketingConfig } from "@/lib/marketing";
 
 export type StatusPesquisa = "pendente" | "enviada" | "respondida" | "descartada";
 export interface Pesquisa {
@@ -128,10 +128,10 @@ export function useMetricasPesquisa(inicio: string, fim: string) {
 }
 
 /** abre o WhatsApp com a mensagem da pesquisa pronta (envio um por vez); devolve false se o cliente não tem celular válido */
-export function abrirEnvioPesquisa(p: Pesquisa, modelo: string, oficina: string | null | undefined) {
+export function abrirEnvioPesquisa(p: Pesquisa, pesquisa: MarketingConfig["pesquisa"], oficina: string | null | undefined) {
   const v = p.ordens_servico?.veiculos;
-  const texto = montarMensagem(modelo, {
-    nome: p.clientes?.nome, tipo: p.clientes?.tipo_pessoa, veiculo: [v?.marca, v?.modelo].filter(Boolean).join(" "), placa: v?.placa ?? null,
+  const texto = montarMensagem(pesquisa.mensagem, {
+    nome: p.clientes?.nome, tipo: p.clientes?.tipo_pessoa, saudacao: pesquisa.saudacao, veiculo: [v?.marca, v?.modelo].filter(Boolean).join(" "), placa: v?.placa ?? null,
     os: p.ordens_servico?.numero ?? null, oficina, link: linkPesquisa(p.token),
   });
   const tel = telefoneWhatsapp(p.clientes?.telefone);

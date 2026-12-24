@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { MARKETING_PADRAO, MENSAGEM_PADRAO, VARIAVEIS, lerMarketingConfig, montarMensagem, type MarketingConfig } from "@/lib/marketing";
+import { MARKETING_PADRAO, MENSAGEM_PADRAO, MODOS_SAUDACAO, VARIAVEIS, lerMarketingConfig, montarMensagem, type MarketingConfig, type ModoSaudacao } from "@/lib/marketing";
 
 export const Route = createFileRoute("/_app/configuracoes/marketing")({ component: ConfigMarketingPage });
 
@@ -47,7 +47,7 @@ function ConfigMarketingPage() {
     } catch (e) { toast.error((e as Error).message); } finally { setSalvando(false); }
   };
 
-  const exemplo = montarMensagem(m.pesquisa.mensagem, { nome: "Maria Silva", veiculo: "Fiat Ducato", placa: "ABC1D23", os: "OS-2026-0012", oficina: config?.nome_oficina ?? "Oficina", link: `${typeof window !== "undefined" ? window.location.origin : ""}/avaliacao/…` });
+  const exemplo = montarMensagem(m.pesquisa.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao: m.pesquisa.saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23", os: "OS-2026-0012", oficina: config?.nome_oficina ?? "Oficina", link: `${typeof window !== "undefined" ? window.location.origin : ""}/avaliacao/…` });
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-10">
@@ -94,6 +94,20 @@ function ConfigMarketingPage() {
             <Input id="mkt-intervalo" type="number" min={0} max={365} className="h-8 w-20" value={m.pesquisa.intervalo_dias}
               onChange={(e) => pesq({ intervalo_dias: Math.min(365, Math.max(0, Number(e.target.value) || 0)) })} />
             <span>dias</span>
+          </div>
+          <div className="space-y-2 rounded-md border p-3" data-testid="mkt-saudacao">
+            <p className="text-sm font-medium">Como chamar o cliente</p>
+            <select aria-label="Como chamar o cliente" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={m.pesquisa.saudacao.modo}
+              onChange={(e) => pesq({ saudacao: { ...m.pesquisa.saudacao, modo: e.target.value as ModoSaudacao } })}>
+              {MODOS_SAUDACAO.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
+            </select>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="flex items-center justify-between gap-3 text-sm"><span>Iniciais maiúsculas (MARIA → Maria)</span>
+                <Switch checked={m.pesquisa.saudacao.iniciais} onCheckedChange={(v) => pesq({ saudacao: { ...m.pesquisa.saudacao, iniciais: v } })} /></label>
+              <label className="flex items-center justify-between gap-3 text-sm"><span>Empresa: usar o nome sem LTDA/ME (também quando o cadastro está como pessoa física)</span>
+                <Switch checked={m.pesquisa.saudacao.detectar_empresa} onCheckedChange={(v) => pesq({ saudacao: { ...m.pesquisa.saudacao, detectar_empresa: v } })} /></label>
+            </div>
+            <p className="text-[11px] text-muted-foreground">Vale para a mensagem e para a página da pesquisa. Cliente cadastrado como pessoa jurídica é sempre chamado pelo nome da empresa.</p>
           </div>
           <div className="space-y-1">
             <Label htmlFor="mkt-msg">Mensagem do WhatsApp</Label>

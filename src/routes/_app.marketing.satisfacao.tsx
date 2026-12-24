@@ -10,15 +10,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMetricasPesquisa } from "@/hooks/usePesquisas";
-import { ASPECTOS, faixaNps, indiceNps } from "@/lib/marketing";
+import { ASPECTOS, dataNoFuso, faixaNps, fusoEmpresa, indiceNps } from "@/lib/marketing";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 
 export const Route = createFileRoute("/_app/marketing/satisfacao")({ component: SatisfacaoPage });
 
-const iso = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 function SatisfacaoPage() {
+  const { config } = useConfigOficina();
+  const fuso = fusoEmpresa(config); // fuso da empresa (Configurações > Oficina)
+  const iso = (d: Date) => dataNoFuso(d, fuso);
   const [inicio, setInicio] = useState(iso(new Date(Date.now() - 89 * 86400000)));
   const [fim, setFim] = useState(iso(new Date()));
   const { data: m, isLoading } = useMetricasPesquisa(inicio, fim);

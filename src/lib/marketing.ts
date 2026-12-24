@@ -1,9 +1,19 @@
 // FEAT-MKT-001 — configuração de marketing (config_oficina.marketing_config, migration 051) e pesquisa de satisfação.
 // Padrões iguais aos do banco (marketing_pesquisa_cfg): pesquisa ligada, intervalo 60 dias, CES e aspectos ligados.
 
+/** como chamar o cliente na mensagem e na página da pesquisa (cada empresa escolhe) */
+export type ModoSaudacao = "primeiro_nome" | "nome_completo" | "sem_nome";
+export interface Saudacao { modo: ModoSaudacao; iniciais: boolean; detectar_empresa: boolean }
+export const SAUDACAO_PADRAO: Saudacao = { modo: "primeiro_nome", iniciais: true, detectar_empresa: true };
+export const MODOS_SAUDACAO: Array<{ id: ModoSaudacao; nome: string }> = [
+  { id: "primeiro_nome", nome: "Primeiro nome (Olá, Maria!)" },
+  { id: "nome_completo", nome: "Nome completo (Olá, Maria Aparecida Silva!)" },
+  { id: "sem_nome", nome: "Sem nome (Olá!)" },
+];
+
 export interface MarketingConfig {
   links: { google: string; site: string; instagram: string; facebook: string };
-  pesquisa: { ativa: boolean; intervalo_dias: number; perguntar_ces: boolean; perguntar_aspectos: boolean; mensagem: string };
+  pesquisa: { ativa: boolean; intervalo_dias: number; perguntar_ces: boolean; perguntar_aspectos: boolean; mensagem: string; saudacao: Saudacao };
 }
 
 export const MENSAGEM_PADRAO =
@@ -11,7 +21,7 @@ export const MENSAGEM_PADRAO =
 
 export const MARKETING_PADRAO: MarketingConfig = {
   links: { google: "", site: "", instagram: "", facebook: "" },
-  pesquisa: { ativa: true, intervalo_dias: 60, perguntar_ces: true, perguntar_aspectos: true, mensagem: MENSAGEM_PADRAO },
+  pesquisa: { ativa: true, intervalo_dias: 60, perguntar_ces: true, perguntar_aspectos: true, mensagem: MENSAGEM_PADRAO, saudacao: SAUDACAO_PADRAO },
 };
 
 export const VARIAVEIS = [
@@ -41,6 +51,11 @@ export function lerMarketingConfig(raw: unknown): MarketingConfig {
       perguntar_ces: bool(p["perguntar_ces"], P.pesquisa.perguntar_ces),
       perguntar_aspectos: bool(p["perguntar_aspectos"], P.pesquisa.perguntar_aspectos),
       mensagem: msg,
+      saudacao: {
+        modo: MODOS_SAUDACAO.some((m) => m.id === o(p["saudacao"])["modo"]) ? (o(p["saudacao"])["modo"] as ModoSaudacao) : SAUDACAO_PADRAO.modo,
+        iniciais: bool(o(p["saudacao"])["iniciais"], SAUDACAO_PADRAO.iniciais),
+        detectar_empresa: bool(o(p["saudacao"])["detectar_empresa"], SAUDACAO_PADRAO.detectar_empresa),
+      },
     },
   };
 }
@@ -48,20 +63,24 @@ export function lerMarketingConfig(raw: unknown): MarketingConfig {
 export const linkPesquisa = (token: string) => `${typeof window !== "undefined" ? window.location.origin : ""}/avaliacao/${token}`;
 
 const iniciais = (t: string) => t.toLocaleLowerCase("pt-BR").replace(/(^|[\s/-])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("pt-BR"));
-/** pessoa física: primeiro nome; empresa: nome sem LTDA/ME/EIRELI — sempre com iniciais maiúsculas (igual a nome_saudacao no banco) */
-export function nomeSaudacao(nome: string | null | undefined, tipo?: string | null | undefined): string {
+/** mesma regra de nome_saudacao no banco: empresa (jurídica ou nome com LTDA/ME/EIRELI…) usa o nome sem o sufixo */
+export function nomeSaudacao(nome: string | null | undefined, tipo?: string | null | undefined, cfg: Saudacao = SAUDACAO_PADRAO): string {
   const n = (nome ?? "").trim();
-  if (!n) return "";
-  const sufixo = /\s+(LTDA|ME|EIRELI|EPP|S\/?A|MEI)\.?$/i; // empresa cadastrada como física ainda tem o sufixo no nome
-  if (tipo === "juridica" || sufixo.test(n)) return iniciais(n.replace(sufixo, "").trim());
-  return iniciais(n.split(/\s+/)[0] ?? "");
+  if (!n || cfg.modo === "sem_nome") return "";
+  const sufixo = /\s+(LTDA|ME|EIRELI|EPP|S\/?A|MEI)\.?$/i;
+  const empresa = tipo === "juridica" || (cfg.detectar_empresa && sufixo.test(n));
+  const v = empresa ? n.replace(sufixo, "").trim() : cfg.modo === "nome_completo" ? n : (n.split(/\s+/)[0] ?? "");
+  return cfg.iniciais ? iniciais(v) : v;
 }
 
-export function montarMensagem(modelo: string, d: { nome?: string | null | undefined; tipo?: string | null | undefined; veiculo?: string | null | undefined; placa?: string | null | undefined; os?: string | null | undefined; oficina?: string | null | undefined; link: string }) {
-  const saud = nomeSaudacao(d.nome, d.tipo);
+export function montarMensagem(modelo: string, d: { nome?: string | null | undefined; tipo?: string | null | undefined; saudacao?: Saudacao | undefined; veiculo?: string | null | undefined; placa?: string | null | undefined; os?: string | null | undefined; oficina?: string | null | undefined; link: string }) {
+  const cfg = d.saudacao ?? SAUDACAO_PADRAO;
+  const saud = nomeSaudacao(d.nome, d.tipo, cfg);
   return modelo
-    .replaceAll("{nome}", saud || "tudo bem")
-    .replaceAll("{veiculo}", d.veiculo?.trim() ? iniciais(d.veiculo.trim()) : d.placa || "veículo")
+    // sem nome: "Olá, {nome}!" vira "Olá!"
+    .replace(/,\s*\{nome\}/g, saud ? ", {nome}" : "")
+    .replaceAll("{nome}", saud)
+    .replaceAll("{veiculo}", d.veiculo?.trim() ? (cfg.iniciais ? iniciais(d.veiculo.trim()) : d.veiculo.trim()) : d.placa || "veículo")
     .replaceAll("{placa}", d.placa ?? "")
     .replaceAll("{os}", d.os ?? "")
     .replaceAll("{oficina}", d.oficina ?? "oficina")
@@ -84,3 +103,29 @@ export const ASPECTOS = [
   { k: "preco", nome: "Preço" },
   { k: "qualidade", nome: "Qualidade do serviço" },
 ] as const;
+
+/** fuso horário da empresa (Configurações > Oficina); padrão America/Sao_Paulo — igual a fuso_da_filial no banco */
+export const FUSO_PADRAO = "America/Sao_Paulo";
+export const FUSOS_BR: Array<{ id: string; nome: string }> = [
+  { id: "America/Sao_Paulo", nome: "Brasília (SP, RJ, MG, Sul, GO, DF…)" },
+  { id: "America/Bahia", nome: "Bahia" },
+  { id: "America/Fortaleza", nome: "CE, RN, PB, PI, MA" },
+  { id: "America/Recife", nome: "Pernambuco" },
+  { id: "America/Maceio", nome: "Alagoas e Sergipe" },
+  { id: "America/Belem", nome: "Pará e Amapá" },
+  { id: "America/Araguaina", nome: "Tocantins" },
+  { id: "America/Cuiaba", nome: "Mato Grosso" },
+  { id: "America/Campo_Grande", nome: "Mato Grosso do Sul" },
+  { id: "America/Manaus", nome: "Amazonas" },
+  { id: "America/Porto_Velho", nome: "Rondônia" },
+  { id: "America/Boa_Vista", nome: "Roraima" },
+  { id: "America/Rio_Branco", nome: "Acre" },
+  { id: "America/Noronha", nome: "Fernando de Noronha" },
+];
+export function fusoEmpresa(cfg: { fuso_horario?: unknown } | null | undefined): string {
+  const f = typeof cfg?.fuso_horario === "string" ? cfg.fuso_horario : "";
+  try { if (f) { new Intl.DateTimeFormat("pt-BR", { timeZone: f }); return f; } } catch { /* inválido → padrão */ }
+  return FUSO_PADRAO;
+}
+/** data (AAAA-MM-DD) no fuso da empresa */
+export const dataNoFuso = (d: Date, fuso: string) => d.toLocaleDateString("sv-SE", { timeZone: fuso });

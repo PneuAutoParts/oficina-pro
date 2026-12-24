@@ -149,16 +149,20 @@ export function useMetricasOrigem(inicio: string, fim: string) {
 }
 
 /** novos contatos por dia (1º contato no período) para o gráfico */
-export function useNovosPorDia(inicio: string, fim: string) {
+export function useNovosPorDia(inicio: string, fim: string, fuso: string) {
   return useQuery({
-    queryKey: ["wa-novos-dia", inicio, fim],
+    queryKey: ["wa-novos-dia", inicio, fim, fuso],
     queryFn: async () => {
+      // busca com folga de 1 dia para cada lado e agrupa pelo dia no fuso da empresa
+      const ini = new Date(new Date(`${inicio}T00:00:00Z`).getTime() - 86400000).toISOString();
+      const fi = new Date(new Date(`${fim}T23:59:59Z`).getTime() + 86400000).toISOString();
       const { data, error } = await supabase.from("whatsapp_contatos").select("primeiro_contato_em,ja_era_cliente")
-        .gte("primeiro_contato_em", `${inicio}T00:00:00-03:00`).lte("primeiro_contato_em", `${fim}T23:59:59.999-03:00`).limit(5000); // dia de Brasília
+        .gte("primeiro_contato_em", ini).lte("primeiro_contato_em", fi).limit(5000);
       if (error) throw new Error(error.message);
       const mapa = new Map<string, { novos: number; base: number }>();
       for (const r of (data ?? []) as Array<{ primeiro_contato_em: string; ja_era_cliente: boolean }>) {
-        const dia = new Date(r.primeiro_contato_em).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+        const dia = new Date(r.primeiro_contato_em).toLocaleDateString("sv-SE", { timeZone: fuso });
+        if (dia < inicio || dia > fim) continue;
         const v = mapa.get(dia) ?? { novos: 0, base: 0 };
         if (r.ja_era_cliente) v.base++; else v.novos++;
         mapa.set(dia, v);

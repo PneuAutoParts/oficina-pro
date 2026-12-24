@@ -16,13 +16,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { lerWhatsappConfig, linkRastreavel, useMetricasOrigem, useNovosPorDia, useOrigensWA, useTempoRealWA } from "@/hooks/useWhatsapp";
 import { supabase } from "@/lib/supabase";
+import { dataNoFuso, fusoEmpresa } from "@/lib/marketing";
 
 export const Route = createFileRoute("/_app/crm/origens")({ component: OrigensPage });
 
 const COR_NOVOS = "#338ced";
 const COR_BASE = "#e76624";
 const GESTAO = ["super_admin", "gerencial", "gestor"];
-const iso = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "—");
 const sugerirCodigo = (nome: string) =>
   nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).map((p) => p[0]).join("").toUpperCase().slice(0, 4) || "LINK";
@@ -33,11 +33,13 @@ function OrigensPage() {
   const ehGestao = GESTAO.includes(role ?? "");
   const { config } = useConfigOficina();
   const wa = lerWhatsappConfig(config?.whatsapp_config);
+  const fuso = fusoEmpresa(config); // fuso da empresa (Configurações > Oficina)
+  const iso = (d: Date) => dataNoFuso(d, fuso);
   const hoje = new Date();
   const [inicio, setInicio] = useState(iso(new Date(hoje.getTime() - 29 * 86400000)));
   const [fim, setFim] = useState(iso(hoje));
   const { data: metricas = [], isLoading } = useMetricasOrigem(inicio, fim);
-  const { data: porDia } = useNovosPorDia(inicio, fim);
+  const { data: porDia } = useNovosPorDia(inicio, fim, fuso);
   const { data: origens = [] } = useOrigensWA();
   useTempoRealWA(() => { void qc.invalidateQueries({ queryKey: ["wa-metricas"] }); void qc.invalidateQueries({ queryKey: ["wa-novos-dia"] }); });
 

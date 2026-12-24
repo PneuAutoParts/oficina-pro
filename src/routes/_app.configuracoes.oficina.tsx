@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { maskCNPJ, maskTelefone } from "@/lib/masks";
+import { FUSOS_BR, FUSO_PADRAO, fusoEmpresa } from "@/lib/marketing";
 import type { ConfigOficina } from "@/types/database";
 
 export const Route = createFileRoute("/_app/configuracoes/oficina")({
@@ -53,6 +54,7 @@ function ConfiguracoesOficinaPage() {
   const [saving, setSaving] = useState(false);
   const [cpfObrigatorio, setCpfObrigatorio] = useState<boolean>(false);
   const [somenteAprovados, setSomenteAprovados] = useState<boolean>(false);
+  const [fuso, setFuso] = useState<string>(FUSO_PADRAO);
 
   useEffect(() => {
     if (!config) return;
@@ -68,6 +70,7 @@ function ConfiguracoesOficinaPage() {
     });
     setCpfObrigatorio(cfg.cpf_cnpj_obrigatorio ?? false);
     setSomenteAprovados(Boolean(config.orcamento_somente_aprovados));
+    setFuso(fusoEmpresa(config));
   }, [config]);
 
   const set = (key: keyof FormState, value: string) =>
@@ -91,6 +94,7 @@ function ConfiguracoesOficinaPage() {
         aliquota_iss: Number(form.aliquota_iss) || 0,
         cpf_cnpj_obrigatorio: cpfObrigatorio,
         orcamento_somente_aprovados: somenteAprovados,
+        fuso_horario: fuso,
       } as Partial<ConfigOficina>);
       toast.success("Configurações salvas com sucesso");
     } catch (error) {
@@ -191,6 +195,14 @@ function ConfiguracoesOficinaPage() {
                   checked={cpfObrigatorio}
                   onCheckedChange={setCpfObrigatorio}
                 />
+              </div>
+              {/* configuração por empresa: dia e mês das métricas contados no fuso da oficina */}
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="cfg-fuso">Fuso horário da oficina</Label>
+                <select id="cfg-fuso" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={fuso} onChange={(e) => setFuso(e.target.value)}>
+                  {FUSOS_BR.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">Usado para contar o dia e o mês nas métricas (CRM, pesquisa de satisfação).</p>
               </div>
               {/* FEAT-ORC-OS-001: regra do "Lançar na OS" dos orçamentos feitos a partir da OS */}
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4 sm:col-span-2">

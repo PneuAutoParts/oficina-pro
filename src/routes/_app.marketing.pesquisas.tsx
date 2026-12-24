@@ -29,7 +29,7 @@ function PesquisasPage() {
   const [obs, setObs] = useState<Record<string, string>>({});
 
   const enviar = async (p: Pesquisa) => {
-    const temTel = abrirEnvioPesquisa(p, mkt.pesquisa.mensagem, config?.nome_oficina);
+    const temTel = abrirEnvioPesquisa(p, mkt.pesquisa, config?.nome_oficina);
     if (!temTel) toast.info("Cliente sem celular válido no cadastro: escolha o contato no WhatsApp.");
     try { await marcarEnviada(p, user?.id ?? null); await invalidar(); } catch (e) { toast.error((e as Error).message); }
   };

@@ -36,7 +36,7 @@ export function PesquisaDaOS({ os }: { os: { id: string; cliente_id: string | nu
         atual = data as unknown as typeof p;
       }
       if (!atual) return;
-      if (!abrirEnvioPesquisa(atual, mkt.pesquisa.mensagem, config?.nome_oficina)) toast.info("Cliente sem celular válido no cadastro: escolha o contato no WhatsApp.");
+      if (!abrirEnvioPesquisa(atual, mkt.pesquisa, config?.nome_oficina)) toast.info("Cliente sem celular válido no cadastro: escolha o contato no WhatsApp.");
       await marcarEnviada(atual, user?.id ?? null);
       await invalidar();
     } catch (e) { toast.error((e as Error).message); } finally { setOcupado(false); }
