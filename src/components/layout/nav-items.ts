@@ -74,6 +74,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Pesquisas de satisfação", to: "/marketing/pesquisas" },
       { label: "Satisfação (NPS e CES)", to: "/marketing/satisfacao" },
       { label: "Retorno de clientes", to: "/marketing/retorno" },
+      { label: "Serviços que voltam", to: "/marketing/servicos-que-voltam" },
       { label: "Como funciona", to: "/marketing/como-funciona" },
     ],
   },

@@ -45,6 +45,7 @@ import { Route as AppMarketingComoFuncionaRouteImport } from './routes/_app.mark
 import { Route as AppMarketingPesquisasRouteImport } from './routes/_app.marketing.pesquisas'
 import { Route as AppMarketingRetornoRouteImport } from './routes/_app.marketing.retorno'
 import { Route as AppMarketingSatisfacaoRouteImport } from './routes/_app.marketing.satisfacao'
+import { Route as AppMarketingServicosQueVoltamRouteImport } from './routes/_app.marketing.servicos-que-voltam'
 import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
 import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
 import { Route as AppOrcamentosNovoRouteImport } from './routes/_app.orcamentos.novo'
@@ -261,6 +262,12 @@ const AppMarketingSatisfacaoRoute = AppMarketingSatisfacaoRouteImport.update({
   path: '/marketing/satisfacao',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMarketingServicosQueVoltamRoute =
+  AppMarketingServicosQueVoltamRouteImport.update({
+    id: '/marketing/servicos-que-voltam',
+    path: '/marketing/servicos-que-voltam',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppOrcamentosIndexRoute = AppOrcamentosIndexRouteImport.update({
   id: '/orcamentos/',
   path: '/orcamentos/',
@@ -430,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/marketing/retorno': typeof AppMarketingRetornoRoute
   '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
+  '/marketing/servicos-que-voltam': typeof AppMarketingServicosQueVoltamRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
@@ -493,6 +501,7 @@ export interface FileRoutesByTo {
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/marketing/retorno': typeof AppMarketingRetornoRoute
   '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
+  '/marketing/servicos-que-voltam': typeof AppMarketingServicosQueVoltamRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
@@ -558,6 +567,7 @@ export interface FileRoutesById {
   '/_app/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/_app/marketing/retorno': typeof AppMarketingRetornoRoute
   '/_app/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
+  '/_app/marketing/servicos-que-voltam': typeof AppMarketingServicosQueVoltamRoute
   '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/_app/os/$id': typeof AppOsIdRoute
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/marketing/pesquisas'
     | '/marketing/retorno'
     | '/marketing/satisfacao'
+    | '/marketing/servicos-que-voltam'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/marketing/pesquisas'
     | '/marketing/retorno'
     | '/marketing/satisfacao'
+    | '/marketing/servicos-que-voltam'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
@@ -750,6 +762,7 @@ export interface FileRouteTypes {
     | '/_app/marketing/pesquisas'
     | '/_app/marketing/retorno'
     | '/_app/marketing/satisfacao'
+    | '/_app/marketing/servicos-que-voltam'
     | '/_app/orcamentos/$id'
     | '/_app/orcamentos/novo'
     | '/_app/os/$id'
@@ -1040,6 +1053,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMarketingSatisfacaoRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/marketing/servicos-que-voltam': {
+      id: '/_app/marketing/servicos-que-voltam'
+      path: '/marketing/servicos-que-voltam'
+      fullPath: '/marketing/servicos-que-voltam'
+      preLoaderRoute: typeof AppMarketingServicosQueVoltamRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orcamentos/': {
       id: '/_app/orcamentos/'
       path: '/orcamentos'
@@ -1257,6 +1277,7 @@ interface AppRouteChildren {
   AppMarketingPesquisasRoute: typeof AppMarketingPesquisasRoute
   AppMarketingRetornoRoute: typeof AppMarketingRetornoRoute
   AppMarketingSatisfacaoRoute: typeof AppMarketingSatisfacaoRoute
+  AppMarketingServicosQueVoltamRoute: typeof AppMarketingServicosQueVoltamRoute
   AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
   AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
   AppOsIdRoute: typeof AppOsIdRoute
@@ -1318,6 +1339,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMarketingPesquisasRoute: AppMarketingPesquisasRoute,
   AppMarketingRetornoRoute: AppMarketingRetornoRoute,
   AppMarketingSatisfacaoRoute: AppMarketingSatisfacaoRoute,
+  AppMarketingServicosQueVoltamRoute: AppMarketingServicosQueVoltamRoute,
   AppOrcamentosIdRoute: AppOrcamentosIdRoute,
   AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,
   AppOsIdRoute: AppOsIdRoute,

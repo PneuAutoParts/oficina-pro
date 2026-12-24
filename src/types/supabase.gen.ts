@@ -1865,6 +1865,7 @@ export type Database = {
           deleted_at: string | null
           dias: number
           filial_id: string
+          grupo_id: string | null
           id: string
           mensagem: string
           nome: string
@@ -1880,6 +1881,7 @@ export type Database = {
           deleted_at?: string | null
           dias: number
           filial_id: string
+          grupo_id?: string | null
           id?: string
           mensagem: string
           nome: string
@@ -1894,6 +1896,7 @@ export type Database = {
           deleted_at?: string | null
           dias?: number
           filial_id?: string
+          grupo_id?: string | null
           id?: string
           mensagem?: string
           nome?: string
@@ -1908,6 +1911,13 @@ export type Database = {
             columns: ["filial_id"]
             isOneToOne: false
             referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_regras_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "servico_grupos"
             referencedColumns: ["id"]
           },
           {
@@ -3751,6 +3761,117 @@ export type Database = {
           },
         ]
       }
+      servico_grupo_itens: {
+        Row: {
+          created_at: string
+          filial_id: string
+          grupo_id: string
+          servico_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          filial_id: string
+          grupo_id: string
+          servico_id: string
+        }
+        Update: {
+          created_at?: string
+          filial_id?: string
+          grupo_id?: string
+          servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servico_grupo_itens_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servico_grupo_itens_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "servico_grupos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servico_grupo_itens_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servico_grupos: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          filial_id: string
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          filial_id: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          filial_id?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servico_grupos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servico_inteligencia_ignorar: {
+        Row: {
+          created_at: string
+          filial_id: string
+          servico_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          filial_id: string
+          servico_id: string
+        }
+        Update: {
+          created_at?: string
+          filial_id?: string
+          servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servico_inteligencia_ignorar_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "servico_inteligencia_ignorar_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sugestoes_compra: {
         Row: {
           created_at: string
@@ -4869,6 +4990,37 @@ export type Database = {
           p_tipo_veiculo?: string
         }
         Returns: Json
+      }
+      servico_inteligencia: {
+        Args: { p_limite?: number; p_meses?: number }
+        Returns: {
+          amostras: number
+          chave: string
+          execucoes: number
+          generico: boolean
+          grupo_id: string
+          mediana: number
+          nome: string
+          p25: number
+          p75: number
+          pct_repetem: number
+          regra_dias: number
+          regra_id: string
+          servico_id: string
+          ticket_medio: number
+          variacoes: number
+          veiculos: number
+          veiculos_repetem: number
+          vencidos_agora: number
+        }[]
+      }
+      servico_sugestao_grupos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          palavra: string
+          servicos: Json
+          usos: number
+        }[]
       }
       sugerir_pecas_servico: {
         Args: {

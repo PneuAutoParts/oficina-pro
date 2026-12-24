@@ -154,6 +154,7 @@ export const VARIAVEIS_RETORNO = [
   { v: "{veiculo}", d: "marca e modelo" },
   { v: "{placa}", d: "placa" },
   { v: "{servico}", d: "serviço do catálogo ou item recusado" },
+  { v: "{grupo}", d: "nome do grupo de serviço da regra (ex.: alinhamento)" },
   { v: "{dias}", d: "dias desde a última vez" },
   { v: "{data}", d: "data da última vez" },
   { v: "{oficina}", d: "nome da oficina" },
@@ -161,7 +162,7 @@ export const VARIAVEIS_RETORNO = [
 
 export function montarMensagemRetorno(modelo: string, d: {
   nome?: string | null | undefined; tipo?: string | null | undefined; saudacao?: Saudacao | undefined; veiculo?: string | null | undefined;
-  placa?: string | null | undefined; servico?: string | null | undefined; dias?: number | null | undefined; data?: string | null | undefined; oficina?: string | null | undefined;
+  placa?: string | null | undefined; servico?: string | null | undefined; grupo?: string | null | undefined; dias?: number | null | undefined; data?: string | null | undefined; oficina?: string | null | undefined;
 }) {
   const cfg = d.saudacao ?? SAUDACAO_PADRAO;
   const saud = nomeSaudacao(d.nome, d.tipo, cfg);
@@ -172,6 +173,7 @@ export function montarMensagemRetorno(modelo: string, d: {
     .replaceAll("{veiculo}", d.veiculo?.trim() ? cap(d.veiculo.trim()) : "veículo")
     .replaceAll("{placa}", d.placa ?? "")
     .replaceAll("{servico}", d.servico ? (cfg.iniciais ? d.servico.toLocaleLowerCase("pt-BR") : d.servico) : "serviço")
+    .replaceAll("{grupo}", (d.grupo ?? d.servico ?? "serviço").toLocaleLowerCase("pt-BR"))
     .replaceAll("{dias}", d.dias != null ? String(d.dias) : "")
     .replaceAll("{data}", d.data ? new Date(d.data).toLocaleDateString("pt-BR") : "")
     .replaceAll("{oficina}", d.oficina ?? "oficina")

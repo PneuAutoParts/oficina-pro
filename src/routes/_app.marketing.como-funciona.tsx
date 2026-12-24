@@ -6,9 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_app/marketing/como-funciona")({ component: ManualPage });
 
-function Secao({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
+function Secao({ n, titulo, children, id }: { n: number; titulo: string; children: React.ReactNode; id?: string | undefined }) {
   return (
-    <Card>
+    <Card id={id} className="scroll-mt-20">
       <CardHeader className="pb-2"><CardTitle className="text-base"><span className="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-primary/15 text-sm text-primary">{n}</span>{titulo}</CardTitle></CardHeader>
       <CardContent className="space-y-2 text-sm leading-relaxed">{children}</CardContent>
     </Card>
@@ -18,7 +18,7 @@ function Secao({ n, titulo, children }: { n: number; titulo: string; children: R
 function ManualPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-10" data-testid="manual">
-      <PageHeader title="Como funciona o marketing" description="Manual da pesquisa de satisfação (NPS, CES, notas por aspecto) e das ações de retorno de clientes." />
+      <PageHeader title="Como funciona o marketing" description="Manual da pesquisa de satisfação (NPS, CES, notas por aspecto), das ações de retorno de clientes e da análise de serviços que voltam." />
 
       <Secao n={1} titulo="O caminho da pesquisa">
         <ol className="list-decimal space-y-1 pl-5">
@@ -102,10 +102,23 @@ function ManualPage() {
           <li><b>Orçamento recusado</b> — itens recusados pelo cliente há mais de X dias, sem nenhuma OS do veículo depois (considera até 1 ano).</li>
           <li><b>Cliente inativo</b> — clientes sem nenhuma OS há mais de X dias.</li>
         </ul>
-        <p><b>Como usar:</b> escolha a regra → “Enviar no WhatsApp” abre a conversa com a mensagem pronta (variáveis {"{nome}"}, {"{veiculo}"}, {"{placa}"}, {"{servico}"}, {"{dias}"}, {"{data}"}, {"{oficina}"}). “Descartar” tira da lista sem enviar. Quem foi chamado ou descartado só volta à lista depois do prazo “não chamar de novo por” da regra.</p>
+        <p><b>Como usar:</b> escolha a regra → “Enviar no WhatsApp” abre a conversa com a mensagem pronta (variáveis {"{nome}"}, {"{veiculo}"}, {"{placa}"}, {"{servico}"}, {"{grupo}"}, {"{dias}"}, {"{data}"}, {"{oficina}"}). “Descartar” tira da lista sem enviar. Quem foi chamado ou descartado só volta à lista depois do prazo “não chamar de novo por” da regra.</p>
         <p><b>Resultado:</b> para cada regra, quantos foram chamados, quantos <b>voltaram</b> (abriram uma OS em até 60 dias depois do envio, de qualquer serviço), a <b>taxa de retorno</b> e a <b>receita</b> da primeira OS depois do envio.</p>
         <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> 40 chamados na regra de troca de óleo, 9 voltaram → taxa de retorno de 22,5%; se essas 9 OS somaram R$ 5.400, a regra trouxe R$ 5.400 em 60 dias.</p>
         <p><b>Dicas:</b> mensagens curtas e com o nome do veículo; chame em lotes pequenos ao longo do dia; comece pelas regras com mais clientes; acompanhe a taxa de retorno de cada regra e ajuste o texto e o intervalo das que trazem pouco retorno.</p>
+      </Secao>
+
+      <Secao n={10} titulo="Serviços que voltam e grupos de serviço (Marketing > Serviços que voltam)" id="servicos-que-voltam">
+        <p>Mostra, com o histórico da <b>sua</b> oficina, de quanto em quanto tempo os veículos voltam para repetir cada serviço, e quais regras de retorno vale criar.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><b>Grupos de serviço</b> — o catálogo costuma ter o mesmo serviço com vários nomes (alinhamento de utilitário, de passeio, de van…). Junte as variações num grupo com um nome só. A análise e as regras passam a contar o grupo inteiro. Um serviço do catálogo fica num grupo só.</li>
+          <li><b>Sugestões de grupo</b> — o sistema junta nomes parecidos pela palavra principal. É só sugestão: revise e desmarque o que não é o mesmo serviço antes de criar.</li>
+          <li><b>Ignorar</b> — tire da análise serviços genéricos (ex.: “serviços diversos”), que distorcem os números. Dá para voltar a considerar depois.</li>
+        </ul>
+        <p><b>O que cada linha mostra:</b> quantas vezes o serviço foi feito, em quantos veículos, a % de veículos que repetiram, o <b>intervalo típico</b> (mediana: metade volta antes, metade depois) e a faixa em que a maioria volta, quantas repetições foram observadas, o ticket médio e quantos veículos <b>já passaram do prazo</b> típico.</p>
+        <p><b>Criar regra:</b> o botão abre a regra de retorno já preenchida com o grupo e o prazo sugerido. Se já existe regra e o prazo dela está muito diferente do que o histórico mostra, aparece o aviso com o botão <b>Ajustar</b>.</p>
+        <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> troca de óleo — 41% dos veículos repetiram, volta típica em 112 dias (a maioria entre 69 e 171). Uma regra em 180 dias chama tarde: o aviso sugere ~110 dias.</p>
+        <p><b>Cuidados:</b> o prazo só é sugerido com 30 repetições ou mais (selo “confiança alta”). Repetições com menos de 15 dias contam como retrabalho e ficam de fora, assim como OS canceladas, de garantia e de retorno. Com pouco histórico, serviços de ciclo longo (embreagem, correia) aparecem com prazo <b>menor</b> que o real: use o bom senso e a recomendação do fabricante. Empresa nova, sem histórico, usa as regras manuais.</p>
       </Secao>
     </div>
   );

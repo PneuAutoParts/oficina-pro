@@ -1,9 +1,9 @@
 // FEAT-MKT-002 — Marketing > Retorno de clientes: regras por empresa (revisão por serviço, orçamento recusado, cliente inativo),
 // fila de quem contatar agora (um por vez pelo WhatsApp), descartar, e resultado (quantos voltaram em até 60 dias e quanto geraram).
-import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, MessageCircle, Pencil, Plus, X } from "lucide-react";
+import { BarChart3, BookOpen, Layers, MessageCircle, Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -18,15 +18,28 @@ import {
   registrarEnvio, removerRegra, salvarRegra, useCandidatos, useContagemCandidatos, useInvalidarRetorno, useRegrasRetorno, useResultadosRetorno,
   type Candidato, type RegraRetorno,
 } from "@/hooks/useRetorno";
+import { useGruposServico } from "@/hooks/useServicoGrupos";
 import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { formatCurrency } from "@/lib/format";
 import { TIPOS_RETORNO, VARIAVEIS_RETORNO, dataNoFuso, fusoEmpresa, lerMarketingConfig, montarMensagemRetorno, type TipoRetorno } from "@/lib/marketing";
 import { supabase } from "@/lib/supabase";
 
-export const Route = createFileRoute("/_app/marketing/retorno")({ component: RetornoPage });
+type BuscaRetorno = { novo?: "servico" | undefined; grupo?: string | undefined; servico?: string | undefined; dias?: number | undefined; nome?: string | undefined; editar?: string | undefined };
+const txt = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 80) : undefined);
+export const Route = createFileRoute("/_app/marketing/retorno")({
+  // vindo de "Serviços que voltam": ?novo=servico&grupo=…&servico=…&dias=…&nome=…  ou  ?editar=<regra>&dias=…
+  validateSearch: (s: Record<string, unknown>): BuscaRetorno => {
+    const dias = Number(s["dias"]);
+    return {
+      novo: s["novo"] === "servico" ? "servico" : undefined, grupo: txt(s["grupo"]), servico: txt(s["servico"]),
+      dias: Number.isFinite(dias) && dias >= 1 && dias <= 3650 ? Math.round(dias) : undefined, nome: txt(s["nome"]), editar: txt(s["editar"]),
+    };
+  },
+  component: RetornoPage,
+});
 
 const GESTAO = ["super_admin", "gerencial", "gestor"];
-type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
+type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
 
 function RetornoPage() {
   const { role } = useAuth();
@@ -57,10 +70,34 @@ function RetornoPage() {
     },
   });
   const [filtroServ, setFiltroServ] = useState("");
+  const { data: grupos = [] } = useGruposServico();
+  const nomeGrupo = (id: string | null | undefined) => grupos.find((g) => g.id === id)?.nome ?? null;
+  const busca = Route.useSearch();
+  const navigate = useNavigate();
+  const aplicouBusca = useRef(false);
+  useEffect(() => {
+    if (aplicouBusca.current || !ehGestao) return;
+    if (busca.editar) {
+      const r = regras.find((x) => x.id === busca.editar);
+      if (!r) return;
+      setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null), dias: busca.dias ?? r.dias });
+    } else if (busca.novo === "servico") {
+      if (busca.grupo && !grupos.length) return; // espera os grupos carregarem
+      const m = TIPOS_RETORNO.find((x) => x.id === "servico")!;
+      const g = grupos.find((x) => x.id === busca.grupo);
+      setEdicao({ tipo: "servico", nome: busca.nome ?? m.nome, grupo_id: g?.id ?? null,
+        servico_ids: g ? g.itens.map((i) => i.servico_id) : busca.servico ? [busca.servico] : null, servico_id: null,
+        dias: busca.dias ?? m.dias, repetir_dias: m.repetir,
+        mensagem: g ? "Olá, {nome}! Aqui é da {oficina}. Já faz {dias} dias do último serviço de {grupo} do seu {veiculo} ({placa}). Que tal agendar?" : m.mensagem, ativo: true });
+    } else return;
+    aplicouBusca.current = true;
+    void navigate({ to: "/marketing/retorno", search: {}, replace: true });
+    setTimeout(() => document.querySelector("[data-testid=rt-edicao]")?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  }, [busca, regras, grupos, ehGestao, navigate]);
 
   const msg = (r: RegraRetorno, c: Candidato) => montarMensagemRetorno(r.mensagem, {
     nome: c.cliente, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa,
-    servico: c.detalhe, dias: c.dias, data: c.referencia_em, oficina: config?.nome_oficina,
+    servico: c.detalhe, grupo: nomeGrupo(r.grupo_id), dias: c.dias, data: c.referencia_em, oficina: config?.nome_oficina,
   });
   const agir = async (c: Candidato, acao: "enviado" | "descartado") => {
     if (!sel || !config?.filial_id) return;
@@ -75,23 +112,28 @@ function RetornoPage() {
   const salvar = async () => {
     if (!edicao || !config?.filial_id) return;
     if (!edicao.nome.trim()) { toast.error("Dê um nome à regra."); return; }
-    if (edicao.tipo === "servico" && !(edicao.servico_ids?.length)) { toast.error("Marque ao menos um serviço do catálogo."); return; }
+    const g = edicao.tipo === "servico" && edicao.grupo_id ? grupos.find((x) => x.id === edicao.grupo_id) : undefined;
+    if (g) edicao.servico_ids = g.itens.map((i) => i.servico_id);
+    if (edicao.tipo === "servico" && !(edicao.servico_ids?.length)) { toast.error(g ? "O grupo está vazio: adicione serviços a ele em Serviços que voltam." : "Marque ao menos um serviço do catálogo."); return; }
     if (edicao.mensagem.trim().length < 10) { toast.error("Escreva a mensagem."); return; }
     try { await salvarRegra(config.filial_id, edicao); toast.success("Regra salva."); setEdicao(null); await invalidar(); }
     catch (e) { toast.error((e as Error).message); }
   };
   const novo = (t: TipoRetorno) => {
     const m = TIPOS_RETORNO.find((x) => x.id === t)!;
-    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
+    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, grupo_id: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     setFiltroServ("");
   };
   const exemplo = edicao ? montarMensagemRetorno(edicao.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23",
-    servico: edicao.tipo === "servico" ? (servicos.data?.find((s) => s.id === edicao.servico_ids?.[0])?.nome ?? "serviço") : "Troca de pastilhas", dias: edicao.dias, data: new Date(Date.now() - edicao.dias * 86400000).toISOString(), oficina: config?.nome_oficina }) : "";
+    servico: edicao.tipo === "servico" ? (servicos.data?.find((s) => s.id === edicao.servico_ids?.[0])?.nome ?? "serviço") : "Troca de pastilhas", grupo: nomeGrupo(edicao.grupo_id), dias: edicao.dias, data: new Date(Date.now() - edicao.dias * 86400000).toISOString(), oficina: config?.nome_oficina }) : "";
 
   return (
     <div className="space-y-4">
       <PageHeader title="Retorno de clientes" description="Quem chamar agora: revisão vencida, orçamento recusado e clientes sumidos. Envio um por vez pelo WhatsApp e resultado de quem voltou."
-        action={<Button asChild variant="outline"><Link to="/marketing/como-funciona"><BookOpen className="mr-1 size-4" /> Como funciona</Link></Button>} />
+        action={<div className="flex gap-2">
+          <Button asChild variant="outline"><Link to="/marketing/servicos-que-voltam"><BarChart3 className="mr-1 size-4" /> Serviços que voltam</Link></Button>
+          <Button asChild variant="outline"><Link to="/marketing/como-funciona"><BookOpen className="mr-1 size-4" /> Como funciona</Link></Button>
+        </div>} />
 
       {/* regras */}
       <div className="flex flex-wrap items-center gap-2" data-testid="rt-regras">
@@ -117,7 +159,7 @@ function RetornoPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{r.nome}{!r.ativo && <span className="ml-2 text-xs text-muted-foreground">(desativada)</span>}</p>
                       <p className="text-xs text-muted-foreground">
-                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}${(r.servico_ids?.length ?? 1) > 1 ? ` + ${(r.servico_ids?.length ?? 1) - 1} variação(ões)` : ""}` : ""} · depois de {r.dias} dias · não repete por {r.repetir_dias} dias
+                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.grupo_id && nomeGrupo(r.grupo_id) ? ` · grupo ${nomeGrupo(r.grupo_id)} (${grupos.find((g) => g.id === r.grupo_id)?.itens.length ?? 0} serviços)` : r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}${(r.servico_ids?.length ?? 1) > 1 ? ` + ${(r.servico_ids?.length ?? 1) - 1} variação(ões)` : ""}` : ""} · depois de {r.dias} dias · não repete por {r.repetir_dias} dias
                       </p>
                     </div>
                     <Button size="sm" variant="ghost" onClick={() => setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null) })} aria-label="Editar regra"><Pencil className="size-4" /></Button>
@@ -133,6 +175,25 @@ function RetornoPage() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="space-y-1 sm:col-span-3"><Label htmlFor="rt-nome">Nome</Label><Input id="rt-nome" maxLength={80} value={edicao.nome} onChange={(e) => setEdicao({ ...edicao, nome: e.target.value })} /></div>
                   {edicao.tipo === "servico" && (
+                    <div className="space-y-1 sm:col-span-3">
+                      <Label htmlFor="rt-grupo">Grupo de serviço</Label>
+                      <select id="rt-grupo" data-testid="rt-grupo" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={edicao.grupo_id ?? ""}
+                        onChange={(e) => {
+                          const g = grupos.find((x) => x.id === e.target.value);
+                          setEdicao({ ...edicao, grupo_id: g?.id ?? null, servico_ids: g ? g.itens.map((i) => i.servico_id) : edicao.servico_ids, nome: !edicao.id && g && (!edicao.nome || edicao.nome === TIPOS_RETORNO[0]!.nome) ? g.nome : edicao.nome });
+                        }}>
+                        <option value="">— Sem grupo: escolher serviços avulsos —</option>
+                        {grupos.map((g) => <option key={g.id} value={g.id}>{g.nome} ({g.itens.length} serviços)</option>)}
+                      </select>
+                      {edicao.grupo_id && (
+                        <div className="space-y-1 rounded-md bg-muted/40 p-2">
+                          <div className="flex flex-wrap gap-1">{grupos.find((g) => g.id === edicao.grupo_id)?.itens.map((i) => <span key={i.servico_id} className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs"><Layers className="size-3" />{i.nome}</span>)}</div>
+                          <p className="text-[11px] text-muted-foreground">A regra acompanha o grupo: serviço que entrar ou sair do grupo vale para a regra na hora. <Link to="/marketing/servicos-que-voltam" className="underline">Editar grupos</Link></p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {edicao.tipo === "servico" && !edicao.grupo_id && (
                     <div className="space-y-1 sm:col-span-3">
                       <Label htmlFor="rt-serv-busca">Serviços do catálogo</Label>
                       <Input id="rt-serv-busca" placeholder="Buscar serviço (ex.: óleo)" value={filtroServ} onChange={(e) => setFiltroServ(e.target.value)} />
