@@ -20,6 +20,7 @@ import {
   type Candidato, type RegraRetorno,
 } from "@/hooks/useRetorno";
 import { useGruposServico } from "@/hooks/useServicoGrupos";
+import { enviarCampanhaMeta, lerModeloCampanha, lerWhatsappConfig, metaPronta, useModelosMeta, valoresModelo } from "@/hooks/useWhatsapp";
 import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { formatCurrency } from "@/lib/format";
 import { TIPOS_RETORNO, VARIAVEIS_RETORNO, dataNoFuso, fusoEmpresa, lerMarketingConfig, montarMensagemRetorno, type TipoRetorno } from "@/lib/marketing";
@@ -48,7 +49,7 @@ const MSG_GRUPO = "Olá, {nome}! Aqui é da {oficina}. Já faz {dias} dias do ú
 /** mensagem padrão da regra por km: sem número, para ler bem também quando o veículo entra pelo prazo em dias */
 const MSG_KM = "Olá, {nome}! Aqui é da {oficina}. Pelo tanto que o seu {veiculo} ({placa}) roda, já está na hora de fazer {grupo} de novo. Vamos agendar?";
 const MENSAGENS_PADRAO = [...TIPOS_RETORNO.map((t) => t.mensagem), MSG_GRUPO];
-type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias_max: number | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
+type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias_max: number | null; meta_template: unknown; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
 
 function RetornoPage() {
   const { role } = useAuth();
@@ -92,13 +93,13 @@ function RetornoPage() {
       setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null), dias: busca.dias ?? r.dias, km_intervalo: busca.km ?? r.km_intervalo });
     } else if (busca.novo === "novo") {
       const m = TIPOS_RETORNO.find((x) => x.id === "novo")!;
-      setEdicao({ tipo: "novo", nome: busca.nome ?? m.nome, grupo_id: null, km_intervalo: null, publico: busca.publico ?? null, dias_max: busca.ate ?? null, servico_ids: null, servico_id: null,
+      setEdicao({ tipo: "novo", nome: busca.nome ?? m.nome, grupo_id: null, km_intervalo: null, publico: busca.publico ?? null, dias_max: busca.ate ?? null, meta_template: null, servico_ids: null, servico_id: null,
         dias: busca.dias ?? m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     } else if (busca.novo === "servico") {
       if (busca.grupo && !grupos.length) return; // espera os grupos carregarem
       const m = TIPOS_RETORNO.find((x) => x.id === "servico")!;
       const g = grupos.find((x) => x.id === busca.grupo);
-      setEdicao({ tipo: "servico", nome: busca.nome ?? m.nome, grupo_id: g?.id ?? null, km_intervalo: busca.km ?? null, publico: null, dias_max: null,
+      setEdicao({ tipo: "servico", nome: busca.nome ?? m.nome, grupo_id: g?.id ?? null, km_intervalo: busca.km ?? null, publico: null, dias_max: null, meta_template: null,
         servico_ids: g ? g.itens.map((i) => i.servico_id) : busca.servico ? [busca.servico] : null, servico_id: null,
         dias: busca.dias ?? m.dias, repetir_dias: m.repetir,
         mensagem: busca.km ? MSG_KM : g ? MSG_GRUPO : m.mensagem, ativo: true });
@@ -112,8 +113,31 @@ function RetornoPage() {
     nome: c.cliente, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa,
     servico: c.detalhe, grupo: nomeGrupo(r.grupo_id), kmRodados: c.km_rodados, kmEstimado: c.km_estimado, dias: c.dias, data: c.referencia_em, oficina: config?.nome_oficina,
   });
+  // FEAT-CRM-002: com a API oficial da Meta conectada e a campanha ligada a um modelo aprovado, envia direto pelo sistema
+  const wa = lerWhatsappConfig(config?.whatsapp_config);
+  const apiOficial = metaPronta(wa);
+  const { data: modelosMeta = [] } = useModelosMeta(apiOficial);
+  const modeloSel = sel ? lerModeloCampanha(sel.meta_template) : null;
+  const [enviandoApi, setEnviandoApi] = useState<string | null>(null);
+  const dadosMsg = (r: RegraRetorno, c: Candidato) => ({
+    nome: c.cliente, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa, servico: c.detalhe, grupo: nomeGrupo(r.grupo_id),
+    kmRodados: c.km_rodados, kmEstimado: c.km_estimado, dias: c.dias, data: c.referencia_em, oficina: config?.nome_oficina,
+  });
   const agir = async (c: Candidato, acao: "enviado" | "descartado") => {
     if (!sel || !config?.filial_id) return;
+    if (acao === "enviado" && apiOficial && modeloSel) {
+      const tel = telefoneWhatsapp(c.telefone, ddi);
+      if (!tel) { toast.error("Cliente sem celular válido."); return; }
+      const chave = `${c.cliente_id}-${c.referencia_id}`;
+      setEnviandoApi(chave);
+      const valores = valoresModelo(modeloSel, (v) => montarMensagemRetorno(v, dadosMsg(sel, c)));
+      const texto = modelosMeta.find((m) => m.nome === modeloSel.nome && m.idioma === modeloSel.idioma)?.texto ?? null;
+      const r = await enviarCampanhaMeta({ modelo: modeloSel, textoModelo: texto, telefone: tel, valores, regraId: sel.id, clienteId: c.cliente_id, veiculoId: c.veiculo_id, referenciaId: c.referencia_id });
+      setEnviandoApi(null);
+      if (r.ok) { toast.success(`Enviado pela API oficial para ${c.cliente}.`); await invalidar(); }
+      else toast.error(`A Meta não aceitou: ${r.erro ?? "erro"}`);
+      return;
+    }
     if (acao === "enviado") {
       const tel = telefoneWhatsapp(c.telefone, ddi);
       window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(msg(sel, c))}`, "_blank", "noopener");
@@ -134,7 +158,7 @@ function RetornoPage() {
   };
   const novo = (t: TipoRetorno) => {
     const m = TIPOS_RETORNO.find((x) => x.id === t)!;
-    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, grupo_id: null, km_intervalo: null, publico: null, dias_max: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
+    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, grupo_id: null, km_intervalo: null, publico: null, dias_max: null, meta_template: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     setFiltroServ("");
   };
   const exemplo = edicao ? montarMensagemRetorno(edicao.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23",
@@ -282,6 +306,39 @@ function RetornoPage() {
                     <p className="text-[11px] text-muted-foreground">Variáveis: {VARIAVEIS_RETORNO.map((v) => v.v).join(" · ")}{edicao.km_intervalo != null && " · {km_rodados} fica vazio quando o veículo entra pelo prazo em dias"}</p>
                     <p className="rounded-md bg-emerald-900/30 p-2 text-sm" data-testid="rt-previa">{exemplo}</p>
                   </div>
+                  {wa.provedor === "meta" && (
+                    <div className="space-y-2 rounded-md border border-dashed p-2 sm:col-span-3" data-testid="rt-modelo-meta">
+                      <p className="text-sm font-medium">Envio pela API oficial da Meta (opcional)</p>
+                      <p className="text-[11px] text-muted-foreground">Fora da janela de 24 h a Meta só aceita modelo aprovado. Escolha o modelo desta campanha e diga qual informação entra em cada {"{{n}}"} do modelo. Sem modelo, o envio continua abrindo o WhatsApp com a mensagem acima.</p>
+                      {!apiOficial && <p className="text-[11px] text-amber-300">Conecte e teste a API em Configurações &gt; WhatsApp para listar os modelos.</p>}
+                      {apiOficial && (() => {
+                        const atual = lerModeloCampanha(edicao.meta_template);
+                        const aprovados = modelosMeta.filter((m) => m.status === "APPROVED");
+                        const mm = aprovados.find((m) => atual && m.nome === atual.nome && m.idioma === atual.idioma);
+                        return (
+                          <div className="flex flex-wrap items-end gap-2">
+                            <select aria-label="Modelo da Meta" data-testid="rt-modelo-select" className="h-9 min-w-56 rounded-md border bg-background px-2 text-sm" value={atual ? `${atual.nome}|${atual.idioma}` : ""}
+                              onChange={(e) => {
+                                const m = aprovados.find((x) => `${x.nome}|${x.idioma}` === e.target.value);
+                                setEdicao({ ...edicao, meta_template: m ? { nome: m.nome, idioma: m.idioma, params: Array.from({ length: m.params }, (_, i) => ["nome", "veiculo", "dias", "placa"][i] ?? "oficina") } : null });
+                              }}>
+                              <option value="">Sem modelo (abre o WhatsApp)</option>
+                              {aprovados.map((m) => <option key={`${m.nome}|${m.idioma}`} value={`${m.nome}|${m.idioma}`}>{m.nome} ({m.idioma})</option>)}
+                            </select>
+                            {atual?.params.map((v, i) => (
+                              <label key={i} className="text-xs">{`{{${i + 1}}}`}
+                                <select className="ml-1 h-9 rounded-md border bg-background px-1 text-sm" value={v}
+                                  onChange={(e) => { const p = [...atual.params]; p[i] = e.target.value; setEdicao({ ...edicao, meta_template: { ...atual, params: p } }); }}>
+                                  {VARIAVEIS_RETORNO.map((x) => <option key={x.v} value={x.v.slice(1, -1)}>{x.v}</option>)}
+                                </select>
+                              </label>
+                            ))}
+                            {mm && <p className="w-full rounded bg-emerald-900/30 p-2 text-sm">{mm.texto}</p>}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
                 <div className="flex gap-2"><Button onClick={salvar} data-testid="rt-salvar">Salvar regra</Button><Button variant="ghost" onClick={() => setEdicao(null)}>Cancelar</Button></div>
               </div>
@@ -316,7 +373,8 @@ function RetornoPage() {
                       </p>
                     )}
                   </div>
-                  <Button size="sm" onClick={() => agir(c, "enviado")} data-testid="rt-enviar"><MessageCircle className="mr-1 size-4" /> Enviar no WhatsApp</Button>
+                  <Button size="sm" onClick={() => agir(c, "enviado")} data-testid="rt-enviar" disabled={enviandoApi === `${c.cliente_id}-${c.referencia_id}`}>
+                    <MessageCircle className="mr-1 size-4" /> {apiOficial && modeloSel ? "Enviar pela API oficial" : "Enviar no WhatsApp"}</Button>
                   <Button size="sm" variant="ghost" onClick={() => agir(c, "descartado")} title="Tirar da lista (não chamar agora)">Descartar</Button>
                 </div>
               ))}

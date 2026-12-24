@@ -20,6 +20,7 @@ import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { formatCurrency } from "@/lib/format";
 import { TIPOS_RETORNO, dataNoFuso, fusoEmpresa, lerMarketingConfig, montarMensagemRetorno } from "@/lib/marketing";
 import { supabase } from "@/lib/supabase";
+import { enviarCampanhaMeta, lerModeloCampanha, lerWhatsappConfig, metaPronta, useModelosMeta, valoresModelo } from "@/hooks/useWhatsapp";
 
 export const Route = createFileRoute("/_app/marketing/clientes-novos")({ component: ClientesNovosPage });
 
@@ -89,8 +90,23 @@ function ClientesNovosPage() {
     nome: c.nome, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa,
     servico: c.primeiro_servico?.split(", ").find((x) => !/diversos|geral|outros/i.test(x)) ?? null, dias: c.dias_sem_voltar, data: c.ultima_visita, oficina: config?.nome_oficina,
   });
+  // FEAT-CRM-002: campanha ligada a modelo aprovado + API oficial conectada → envia direto pelo sistema
+  const apiOficial = metaPronta(lerWhatsappConfig(config?.whatsapp_config));
+  const { data: modelosMeta = [] } = useModelosMeta(apiOficial);
+  const modeloCampanha = campanha ? lerModeloCampanha(campanha.meta_template) : null;
   const enviar = async (c: ClienteNovo) => {
     const tel = telefoneWhatsapp(c.telefone, ddi);
+    if (apiOficial && modeloCampanha && campanha) {
+      if (!tel) { toast.error("Cliente sem celular válido."); return; }
+      const dados = { nome: c.nome, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa,
+        servico: c.primeiro_servico?.split(", ").find((x) => !/diversos|geral|outros/i.test(x)) ?? null, dias: c.dias_sem_voltar, data: c.ultima_visita, oficina: config?.nome_oficina };
+      const valores = valoresModelo(modeloCampanha, (v) => montarMensagemRetorno(v, dados));
+      const texto = modelosMeta.find((m) => m.nome === modeloCampanha.nome && m.idioma === modeloCampanha.idioma)?.texto ?? null;
+      const r = await enviarCampanhaMeta({ modelo: modeloCampanha, textoModelo: texto, telefone: tel, valores, regraId: campanha.id, clienteId: c.cliente_id });
+      if (r.ok) { toast.success(`Enviado pela API oficial para ${c.nome}.`); await invalidar(); }
+      else toast.error(`A Meta não aceitou: ${r.erro ?? "erro"}`);
+      return;
+    }
     window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(mensagem(c))}`, "_blank", "noopener");
     if (campanha && config?.filial_id) {
       const { error } = await supabase.from("marketing_envios").insert({ filial_id: config.filial_id, regra_id: campanha.id, cliente_id: c.cliente_id, acao: "enviado" });
@@ -202,7 +218,7 @@ function ClientesNovosPage() {
                     {c.ultimo_contato && <> · último contato {br(c.ultimo_contato)}</>}
                   </p>
                 </div>
-                <Button size="sm" onClick={() => void enviar(c)} data-testid="cn-enviar"><MessageCircle className="mr-1 size-4" /> WhatsApp</Button>
+                <Button size="sm" onClick={() => void enviar(c)} data-testid="cn-enviar"><MessageCircle className="mr-1 size-4" /> {apiOficial && modeloCampanha ? "Enviar (API oficial)" : "WhatsApp"}</Button>
               </div>
             ))}
           </div>

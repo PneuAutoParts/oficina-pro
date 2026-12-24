@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { TipoRetorno } from "@/lib/marketing";
 
 export interface RegraRetorno {
-  id: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias: number; dias_max: number | null; repetir_dias: number; mensagem: string; ativo: boolean;
+  id: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias: number; dias_max: number | null; meta_template: unknown; repetir_dias: number; mensagem: string; ativo: boolean;
   catalogo_servicos?: { nome: string } | null;
 }
 export interface Candidato {
@@ -19,7 +19,7 @@ export function useRegrasRetorno() {
   return useQuery({
     queryKey: ["retorno", "regras"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("marketing_regras").select("id,tipo,nome,servico_id,servico_ids,grupo_id,km_intervalo,publico,dias,dias_max,repetir_dias,mensagem,ativo,catalogo_servicos(nome)")
+      const { data, error } = await supabase.from("marketing_regras").select("id,tipo,nome,servico_id,servico_ids,grupo_id,km_intervalo,publico,dias,dias_max,meta_template,repetir_dias,mensagem,ativo,catalogo_servicos(nome)")
         .is("deleted_at", null).order("created_at");
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as RegraRetorno[];
@@ -81,7 +81,7 @@ export async function registrarEnvio(filialId: string, regraId: string, c: Candi
 
 export async function salvarRegra(filialId: string, r: Omit<RegraRetorno, "id" | "catalogo_servicos"> & { id?: string }) {
   const ids = r.tipo === "servico" ? (r.servico_ids?.length ? r.servico_ids : r.servico_id ? [r.servico_id] : []) : [];
-  const corpo = { tipo: r.tipo, nome: r.nome.trim(), servico_id: ids[0] ?? null, servico_ids: ids.length ? ids : null, grupo_id: r.tipo === "servico" ? (r.grupo_id ?? null) : null, km_intervalo: r.tipo === "servico" ? (r.km_intervalo || null) : null, publico: r.tipo === "novo" || r.tipo === "inativo" ? (r.publico ?? null) : null, dias_max: r.tipo === "novo" && r.dias_max && r.dias_max > r.dias ? r.dias_max : null, dias: r.dias, repetir_dias: r.repetir_dias, mensagem: r.mensagem.trim(), ativo: r.ativo };
+  const corpo = { tipo: r.tipo, nome: r.nome.trim(), servico_id: ids[0] ?? null, servico_ids: ids.length ? ids : null, grupo_id: r.tipo === "servico" ? (r.grupo_id ?? null) : null, km_intervalo: r.tipo === "servico" ? (r.km_intervalo || null) : null, publico: r.tipo === "novo" || r.tipo === "inativo" ? (r.publico ?? null) : null, dias_max: r.tipo === "novo" && r.dias_max && r.dias_max > r.dias ? r.dias_max : null, meta_template: (r.meta_template ?? null) as never, dias: r.dias, repetir_dias: r.repetir_dias, mensagem: r.mensagem.trim(), ativo: r.ativo };
   const q = r.id ? supabase.from("marketing_regras").update(corpo).eq("id", r.id) : supabase.from("marketing_regras").insert({ ...corpo, filial_id: filialId });
   const { error } = await q;
   if (error) throw new Error(error.message);

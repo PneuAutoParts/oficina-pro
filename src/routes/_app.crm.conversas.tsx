@@ -1,5 +1,5 @@
 // FEAT-CRM-001 · CRM-1 — Conversas do WhatsApp em tempo real (recebidas pelo WAHA), com a origem de cada contato.
-// Responder: por enquanto pelo próprio WhatsApp (botão abre a conversa); envio pelo sistema entra na CRM-2.
+// Responder: com a API oficial da Meta conectada (FEAT-CRM-002), pelo próprio sistema; com o WAHA, pelo WhatsApp (botão abre a conversa).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, CheckCheck, ExternalLink, MessageCircle, Search, UserRound } from "lucide-react";
@@ -11,8 +11,9 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
 import { ddiEmpresa } from "@/lib/compartilhar";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { RespostaMeta } from "@/components/crm/RespostaMeta";
 import {
-  ORIGEM_NOME, formatarTelefone, lerWhatsappConfig, nomeContato, nomeOrigem, useContatosWA, useMensagensWA, useOrigensWA, useTempoRealWA,
+  ORIGEM_NOME, formatarTelefone, lerWhatsappConfig, metaPronta, nomeContato, nomeOrigem, useContatosWA, useMensagensWA, useOrigensWA, useTempoRealWA,
   type ContatoWA, type OrigemTipo,
 } from "@/hooks/useWhatsapp";
 import { useQueryClient } from "@tanstack/react-query";
@@ -162,16 +163,20 @@ function ConversasPage() {
                   <div key={m.id} className={`flex ${m.direcao === "saida" ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[80%] rounded-lg px-3 py-1.5 text-sm shadow-sm ${m.direcao === "saida" ? "bg-emerald-700 text-white" : "bg-card"}`}>
                       <p className="whitespace-pre-wrap break-words">{m.texto ?? (m.tem_midia ? "[mídia]" : `[${m.tipo}]`)}</p>
+                      {m.ack === -1 && m.erro && <p className="mt-0.5 text-[10px] text-red-200">Motivo: {m.erro}</p>}
                       <p className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${m.direcao === "saida" ? "text-white/70" : "text-muted-foreground"}`}>
                         {new Date(m.enviada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
-                        {m.direcao === "saida" && (m.ack != null && m.ack >= 3 ? <CheckCheck className="size-3 text-sky-300" /> : m.ack != null && m.ack >= 2 ? <CheckCheck className="size-3" /> : <Check className="size-3" />)}
+                        {m.direcao === "saida" && m.ack === -1 && <span className="text-red-200" title={m.erro ?? ""}>não entregue</span>}
+                        {m.direcao === "saida" && m.ack !== -1 && (m.ack != null && m.ack >= 3 ? <CheckCheck className="size-3 text-sky-300" /> : m.ack != null && m.ack >= 2 ? <CheckCheck className="size-3" /> : <Check className="size-3" />)}
                       </p>
                     </div>
                   </div>
                 ))}
                 <div ref={fim} />
               </div>
-              <p className="border-t p-2 text-center text-xs text-muted-foreground">Responder pelo sistema entra na próxima fase. Por enquanto, use “Responder no WhatsApp”: a resposta aparece aqui também.</p>
+              {metaPronta(wa)
+                ? <RespostaMeta contato={sel} mensagens={mensagens} />
+                : <p className="border-t p-2 text-center text-xs text-muted-foreground">Para responder pelo sistema, conecte a API oficial da Meta em Configurações &gt; WhatsApp. Por enquanto, use “Responder no WhatsApp”: a resposta aparece aqui também.</p>}
             </>
           )}
         </div>

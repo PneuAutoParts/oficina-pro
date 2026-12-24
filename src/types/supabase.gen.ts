@@ -1870,6 +1870,7 @@ export type Database = {
           id: string
           km_intervalo: number | null
           mensagem: string
+          meta_template: Json | null
           nome: string
           publico: string | null
           repetir_dias: number
@@ -1889,6 +1890,7 @@ export type Database = {
           id?: string
           km_intervalo?: number | null
           mensagem: string
+          meta_template?: Json | null
           nome: string
           publico?: string | null
           repetir_dias?: number
@@ -1907,6 +1909,7 @@ export type Database = {
           id?: string
           km_intervalo?: number | null
           mensagem?: string
+          meta_template?: Json | null
           nome?: string
           publico?: string | null
           repetir_dias?: number
@@ -4262,6 +4265,7 @@ export type Database = {
           created_at: string
           direcao: string
           enviada_em: string
+          erro: string | null
           filial_id: string
           id: string
           tem_midia: boolean
@@ -4276,6 +4280,7 @@ export type Database = {
           created_at?: string
           direcao: string
           enviada_em: string
+          erro?: string | null
           filial_id: string
           id?: string
           tem_midia?: boolean
@@ -4289,6 +4294,7 @@ export type Database = {
           created_at?: string
           direcao?: string
           enviada_em?: string
+          erro?: string | null
           filial_id?: string
           id?: string
           tem_midia?: boolean
@@ -5120,6 +5126,17 @@ export type Database = {
           origem: string
           origem_detalhe: string
           origem_id: string
+        }[]
+      }
+      whatsapp_config_mesclar: {
+        Args: { p_filial: string; p_patch: Json }
+        Returns: undefined
+      }
+      whatsapp_contexto_usuario: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          filial_id: string
+          papel: string
         }[]
       }
       whatsapp_definir_segredo: {

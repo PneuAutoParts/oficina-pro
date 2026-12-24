@@ -14,7 +14,10 @@ export const ORIGEM_NOME: Record<OrigemTipo, string> = {
   outro: "Outro",
 };
 
+export type ProvedorWA = "meta" | "waha";
 export interface WhatsappConfig {
+  /** FEAT-CRM-002: como a empresa conecta o WhatsApp — API oficial da Meta ou WAHA (auto-hospedado) */
+  provedor: ProvedorWA | null;
   waha_url: string;
   sessao: string;
   numero: string;
@@ -23,6 +26,22 @@ export interface WhatsappConfig {
   conectado_como: string | null;
   waha_hmac_definida_em: string | null;
   waha_api_key_definida_em: string | null;
+  // ---- Meta (WhatsApp Business Platform / Cloud API) ----
+  meta_phone_number_id: string;
+  meta_waba_id: string;
+  meta_api_versao: string;
+  meta_token_definida_em: string | null;
+  meta_app_secret_definida_em: string | null;
+  meta_verify_token_definida_em: string | null;
+  meta_webhook_verificado_em: string | null;
+  meta_ultimo_evento_em: string | null;
+  meta_status: string | null;
+  meta_status_em: string | null;
+  meta_erro: string | null;
+  meta_numero_exibicao: string | null;
+  meta_nome_verificado: string | null;
+  meta_qualidade: string | null;
+  meta_limite: string | null;
 }
 export function lerWhatsappConfig(raw: unknown): WhatsappConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -31,6 +50,12 @@ export function lerWhatsappConfig(raw: unknown): WhatsappConfig {
     waha_url: s("waha_url") ?? "", sessao: s("sessao") ?? "default", numero: s("numero") ?? "",
     status: s("status"), status_em: s("status_em"), conectado_como: s("conectado_como"),
     waha_hmac_definida_em: s("waha_hmac_definida_em"), waha_api_key_definida_em: s("waha_api_key_definida_em"),
+    provedor: r["provedor"] === "meta" || r["provedor"] === "waha" ? (r["provedor"] as ProvedorWA) : null,
+    meta_phone_number_id: s("meta_phone_number_id") ?? "", meta_waba_id: s("meta_waba_id") ?? "", meta_api_versao: s("meta_api_versao") ?? "v23.0",
+    meta_token_definida_em: s("meta_token_definida_em"), meta_app_secret_definida_em: s("meta_app_secret_definida_em"),
+    meta_verify_token_definida_em: s("meta_verify_token_definida_em"), meta_webhook_verificado_em: s("meta_webhook_verificado_em"),
+    meta_ultimo_evento_em: s("meta_ultimo_evento_em"), meta_status: s("meta_status"), meta_status_em: s("meta_status_em"), meta_erro: s("meta_erro"),
+    meta_numero_exibicao: s("meta_numero_exibicao"), meta_nome_verificado: s("meta_nome_verificado"), meta_qualidade: s("meta_qualidade"), meta_limite: s("meta_limite"),
   };
 }
 
@@ -55,7 +80,7 @@ export interface ContatoWA {
   clientes?: { nome: string } | null;
   whatsapp_origens?: { nome: string } | null;
 }
-export interface MensagemWA { id: string; direcao: "entrada" | "saida"; tipo: string; texto: string | null; tem_midia: boolean; ack: number | null; enviada_em: string }
+export interface MensagemWA { id: string; direcao: "entrada" | "saida"; tipo: string; texto: string | null; tem_midia: boolean; ack: number | null; enviada_em: string; erro?: string | null }
 export interface OrigemWA { id: string; nome: string; codigo: string | null; mensagem: string | null; ativo: boolean; created_at: string }
 
 export function nomeContato(c: Pick<ContatoWA, "nome_whatsapp" | "telefone" | "clientes">, ddi = "55"): string {
@@ -99,7 +124,7 @@ export function useMensagensWA(contatoId: string | null) {
     queryKey: ["wa-mensagens", contatoId],
     enabled: !!contatoId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("whatsapp_mensagens").select("id,direcao,tipo,texto,tem_midia,ack,enviada_em")
+      const { data, error } = await supabase.from("whatsapp_mensagens").select("id,direcao,tipo,texto,tem_midia,ack,enviada_em,erro")
         .eq("contato_id", contatoId!).order("enviada_em", { ascending: true }).limit(500);
       if (error) throw new Error(error.message);
       return (data ?? []) as MensagemWA[];
@@ -180,4 +205,64 @@ export function linkRastreavel(numero: string, mensagem: string): string | null 
   const d = numero.replace(/\D/g, "");
   if (d.length < 12) return null;
   return `https://wa.me/${d}?text=${encodeURIComponent(mensagem)}`;
+}
+
+// ---------- FEAT-CRM-002: API oficial da Meta ----------
+/** a empresa usa a API oficial e ela está pronta para enviar (número + token + teste ok) */
+export const metaPronta = (w: WhatsappConfig) => w.provedor === "meta" && !!w.meta_phone_number_id && !!w.meta_token_definida_em && w.meta_status === "CONECTADO";
+
+export interface ModeloMeta { nome: string; idioma: string; status: string; categoria: string; texto: string; params: number }
+type RespostaMeta = { ok?: boolean; erro?: string; fora_janela?: boolean; [k: string]: unknown };
+
+/** chama a função do servidor whatsapp-meta (com o login do usuário; o token da Meta nunca vem para o navegador) */
+export async function chamarMeta(acao: "testar" | "modelos" | "enviar", corpo: Record<string, unknown> = {}): Promise<RespostaMeta> {
+  const { data, error } = await supabase.functions.invoke(`whatsapp-meta?acao=${acao}`, { body: corpo });
+  if (error) {
+    // erro HTTP (400/403/409): a função manda o motivo no corpo
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === "function") { try { return (await ctx.json()) as RespostaMeta; } catch { /* sem corpo */ } }
+    return { ok: false, erro: error.message };
+  }
+  return data as RespostaMeta;
+}
+
+export function useModelosMeta(habilitado: boolean) {
+  return useQuery({
+    queryKey: ["whatsapp", "modelos-meta"],
+    enabled: habilitado,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const r = await chamarMeta("modelos");
+      if (!r.ok) throw new Error(r.erro ?? "não foi possível ler os modelos");
+      return (r["modelos"] as ModeloMeta[]) ?? [];
+    },
+  });
+}
+
+/** modelo ligado a uma campanha: nome, idioma e a variável de cada {{n}} do texto do modelo */
+export interface ModeloCampanha { nome: string; idioma: string; params: string[] }
+export function lerModeloCampanha(raw: unknown): ModeloCampanha | null {
+  const r = (raw && typeof raw === "object" ? raw : null) as Record<string, unknown> | null;
+  if (!r || typeof r["nome"] !== "string" || !r["nome"]) return null;
+  return { nome: r["nome"] as string, idioma: typeof r["idioma"] === "string" ? (r["idioma"] as string) : "pt_BR",
+    params: Array.isArray(r["params"]) ? (r["params"] as unknown[]).map(String) : [] };
+}
+
+/** valores das variáveis {{1}}, {{2}}… do modelo, a partir das variáveis da campanha ({nome}, {veiculo}…) */
+export function valoresModelo(m: ModeloCampanha, render: (variavel: string) => string): string[] {
+  return m.params.map((v) => render(`{${v}}`).trim() || "-");
+}
+/** texto do modelo com as variáveis preenchidas (para guardar na conversa e mostrar a prévia) */
+export const previaModelo = (texto: string, valores: string[]) => texto.replace(/\{\{\s*(\d+)\s*\}\}/g, (_t, n: string) => valores[Number(n) - 1] ?? `{{${n}}}`);
+
+/** envia a mensagem de uma campanha pelo modelo aprovado (a função do servidor registra o envio da campanha) */
+export async function enviarCampanhaMeta(a: {
+  modelo: ModeloCampanha; textoModelo: string | null; telefone: string; valores: string[];
+  regraId: string; clienteId: string; veiculoId?: string | null | undefined; referenciaId?: string | null | undefined;
+}) {
+  return chamarMeta("enviar", {
+    telefone: a.telefone, template: { nome: a.modelo.nome, idioma: a.modelo.idioma, params: a.valores },
+    previa: a.textoModelo ? previaModelo(a.textoModelo, a.valores) : undefined,
+    regra_id: a.regraId, cliente_id: a.clienteId, veiculo_id: a.veiculoId ?? null, referencia_id: a.referenciaId ?? null,
+  });
 }

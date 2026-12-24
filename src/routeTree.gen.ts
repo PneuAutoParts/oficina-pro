@@ -30,6 +30,7 @@ import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.
 import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
 import { Route as AppConfiguracoesWhatsappRouteImport } from './routes/_app.configuracoes.whatsapp'
 import { Route as AppCrmConversasRouteImport } from './routes/_app.crm.conversas'
+import { Route as AppCrmManualRouteImport } from './routes/_app.crm.manual'
 import { Route as AppCrmOrigensRouteImport } from './routes/_app.crm.origens'
 import { Route as AppEstoqueComprasRouteImport } from './routes/_app.estoque.compras'
 import { Route as AppEstoqueEtiquetasRouteImport } from './routes/_app.estoque.etiquetas'
@@ -182,6 +183,11 @@ const AppConfiguracoesWhatsappRoute =
 const AppCrmConversasRoute = AppCrmConversasRouteImport.update({
   id: '/crm/conversas',
   path: '/crm/conversas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCrmManualRoute = AppCrmManualRouteImport.update({
+  id: '/crm/manual',
+  path: '/crm/manual',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCrmOrigensRoute = AppCrmOrigensRouteImport.update({
@@ -435,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/crm/conversas': typeof AppCrmConversasRoute
+  '/crm/manual': typeof AppCrmManualRoute
   '/crm/origens': typeof AppCrmOrigensRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
@@ -501,6 +508,7 @@ export interface FileRoutesByTo {
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/crm/conversas': typeof AppCrmConversasRoute
+  '/crm/manual': typeof AppCrmManualRoute
   '/crm/origens': typeof AppCrmOrigensRoute
   '/estoque/compras': typeof AppEstoqueComprasRoute
   '/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
@@ -569,6 +577,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/_app/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/_app/crm/conversas': typeof AppCrmConversasRoute
+  '/_app/crm/manual': typeof AppCrmManualRoute
   '/_app/crm/origens': typeof AppCrmOrigensRoute
   '/_app/estoque/compras': typeof AppEstoqueComprasRoute
   '/_app/estoque/etiquetas': typeof AppEstoqueEtiquetasRoute
@@ -637,6 +646,7 @@ export interface FileRouteTypes {
     | '/configuracoes/status'
     | '/configuracoes/whatsapp'
     | '/crm/conversas'
+    | '/crm/manual'
     | '/crm/origens'
     | '/estoque/compras'
     | '/estoque/etiquetas'
@@ -703,6 +713,7 @@ export interface FileRouteTypes {
     | '/configuracoes/status'
     | '/configuracoes/whatsapp'
     | '/crm/conversas'
+    | '/crm/manual'
     | '/crm/origens'
     | '/estoque/compras'
     | '/estoque/etiquetas'
@@ -770,6 +781,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/status'
     | '/_app/configuracoes/whatsapp'
     | '/_app/crm/conversas'
+    | '/_app/crm/manual'
     | '/_app/crm/origens'
     | '/_app/estoque/compras'
     | '/_app/estoque/etiquetas'
@@ -971,6 +983,13 @@ declare module '@tanstack/react-router' {
       path: '/crm/conversas'
       fullPath: '/crm/conversas'
       preLoaderRoute: typeof AppCrmConversasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/crm/manual': {
+      id: '/_app/crm/manual'
+      path: '/crm/manual'
+      fullPath: '/crm/manual'
+      preLoaderRoute: typeof AppCrmManualRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/crm/origens': {
@@ -1301,6 +1320,7 @@ interface AppRouteChildren {
   AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
   AppConfiguracoesWhatsappRoute: typeof AppConfiguracoesWhatsappRoute
   AppCrmConversasRoute: typeof AppCrmConversasRoute
+  AppCrmManualRoute: typeof AppCrmManualRoute
   AppCrmOrigensRoute: typeof AppCrmOrigensRoute
   AppEstoqueComprasRoute: typeof AppEstoqueComprasRoute
   AppEstoqueEtiquetasRoute: typeof AppEstoqueEtiquetasRoute
@@ -1365,6 +1385,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,
   AppConfiguracoesWhatsappRoute: AppConfiguracoesWhatsappRoute,
   AppCrmConversasRoute: AppCrmConversasRoute,
+  AppCrmManualRoute: AppCrmManualRoute,
   AppCrmOrigensRoute: AppCrmOrigensRoute,
   AppEstoqueComprasRoute: AppEstoqueComprasRoute,
   AppEstoqueEtiquetasRoute: AppEstoqueEtiquetasRoute,
