@@ -383,13 +383,16 @@ export function useCriarMovimentacao() {
 
 // ─── DRE ─────────────────────────────────────────────────────────────────────
 
-export function useDRE(dataInicio: string, dataFim: string) {
+/** F4: DRE gerencial (migration 068). regime: competência (padrão) ou caixa */
+export function useDRE(dataInicio: string, dataFim: string, regime: "competencia" | "caixa" = "competencia") {
   return useQuery({
-    queryKey: ["dre", dataInicio, dataFim],
+    queryKey: ["dre", dataInicio, dataFim, regime],
+    placeholderData: (prev) => prev,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("gerar_dre", {
         p_data_inicio: dataInicio,
         p_data_fim: dataFim,
+        p_regime: regime,
       });
       if (error) throw new Error(error.message);
       return data?.[0] ?? null;
