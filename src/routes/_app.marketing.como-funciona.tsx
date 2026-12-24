@@ -1,0 +1,99 @@
+// FEAT-MKT-001 — manual da pesquisa de satisfação: fluxo, NPS, CES, notas por aspecto, taxa de resposta,
+// tratamento das notas baixas, Google e boas práticas. Texto mantido igual ao do Notion (FEAT-MKT-001).
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export const Route = createFileRoute("/_app/marketing/como-funciona")({ component: ManualPage });
+
+function Secao({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <CardHeader className="pb-2"><CardTitle className="text-base"><span className="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-primary/15 text-sm text-primary">{n}</span>{titulo}</CardTitle></CardHeader>
+      <CardContent className="space-y-2 text-sm leading-relaxed">{children}</CardContent>
+    </Card>
+  );
+}
+
+function ManualPage() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-4 pb-10" data-testid="manual">
+      <PageHeader title="Como funciona a pesquisa de satisfação" description="Manual de NPS, CES e das notas por aspecto: o que cada um mede, como calcular, como ler e o que fazer." />
+
+      <Secao n={1} titulo="O caminho da pesquisa">
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>A OS é <b>concluída ou faturada</b> → a pesquisa entra sozinha em <Link to="/marketing/pesquisas" className="underline">Marketing &gt; Pesquisas</Link>, na aba “A enviar”. Também dá para pedir pela própria OS (“Pedir avaliação”).</li>
+          <li>O atendente clica em <b>“Enviar no WhatsApp”</b>: abre a conversa do cliente com a mensagem pronta e o link. (Quando o WAHA estiver ligado, o envio passa a ser automático.)</li>
+          <li>O cliente abre o link no celular, responde em menos de 1 minuto e vê os botões <b>“Avaliar no Google”</b> e <b>“Conhecer nosso site”</b>.</li>
+          <li>As respostas viram as métricas em <Link to="/marketing/satisfacao" className="underline">Marketing &gt; Satisfação</Link>.</li>
+          <li>Nota baixa abre um <b>tratamento</b> na aba “Notas baixas” para a equipe ligar e resolver.</li>
+        </ol>
+        <p className="text-muted-foreground">O link é único por OS, vale 30 dias e só pode ser respondido uma vez. O mesmo cliente não recebe outra pesquisa antes do intervalo configurado (padrão: 60 dias).</p>
+      </Secao>
+
+      <Secao n={2} titulo="NPS — Net Promoter Score (lealdade)">
+        <p><b>Pergunta:</b> “De 0 a 10, quanto você recomendaria a oficina a um amigo?”</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <div className="rounded-md border border-red-600/40 p-2"><p className="font-semibold text-red-500">0 a 6 · Detratores</p><p className="text-xs text-muted-foreground">Insatisfeitos. Podem falar mal e não voltar.</p></div>
+          <div className="rounded-md border border-amber-500/40 p-2"><p className="font-semibold text-amber-500">7 a 8 · Neutros</p><p className="text-xs text-muted-foreground">Satisfeitos, mas trocam de oficina por preço ou prazo.</p></div>
+          <div className="rounded-md border border-emerald-600/40 p-2"><p className="font-semibold text-emerald-500">9 a 10 · Promotores</p><p className="text-xs text-muted-foreground">Fiéis. Voltam e indicam.</p></div>
+        </div>
+        <p><b>Cálculo:</b> NPS = % de promotores − % de detratores. Os neutros contam no total, mas não somam nem subtraem. Vai de −100 a +100.</p>
+        <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> 20 respostas = 12 promotores (60%), 5 neutros (25%) e 3 detratores (15%). NPS = 60 − 15 = <b>+45</b>.</p>
+        <p><b>Como ler</b> (faixas usadas no mercado, como referência):</p>
+        <ul className="list-disc pl-5">
+          <li><b>75 a 100</b> — excelente</li>
+          <li><b>50 a 74</b> — muito bom</li>
+          <li><b>0 a 49</b> — razoável: há o que melhorar</li>
+          <li><b>abaixo de 0</b> — crítico: há mais detratores que promotores</li>
+        </ul>
+        <p><b>O que fazer:</b> ligar para todo detrator (ver item 6); pedir indicação e avaliação no Google aos promotores; acompanhar a tendência mês a mês, mais do que um número isolado.</p>
+      </Secao>
+
+      <Secao n={3} titulo="CES — Customer Effort Score (facilidade)">
+        <p><b>Pergunta:</b> “Foi fácil resolver o que você precisava com a gente?” — <b>1</b> Muito difícil · <b>2</b> Difícil · <b>3</b> Normal · <b>4</b> Fácil · <b>5</b> Muito fácil.</p>
+        <p><b>O que mede:</b> o esforço do cliente — conseguir horário, entender o orçamento, aprovar, ser avisado, buscar o carro, pagar. Cliente que teve trabalho tende a não voltar, mesmo que o serviço tenha ficado bom.</p>
+        <p><b>Cálculo:</b> média das notas (de 1 a 5) e o percentual de “fácil” (notas 4 e 5). Notas 1 e 2 contam como “difícil”.</p>
+        <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> notas 5, 4, 4, 3, 5, 2 → média <b>3,8</b>; “fácil” = 4 de 6 = <b>67%</b>; 1 “difícil”.</p>
+        <p><b>Como ler:</b> média <b>4 ou mais</b> é bom; abaixo de 3,5 indica atrito no processo. Olhe os comentários de quem deu 1 ou 2 — eles dizem onde travou.</p>
+        <p><b>NPS × CES:</b> o NPS responde “o cliente gosta da oficina?”; o CES responde “foi fácil ser atendido?”. NPS alto com CES baixo = gostam do serviço, mas o processo cansa (ex.: demora para aprovar orçamento, falta de aviso).</p>
+      </Secao>
+
+      <Secao n={4} titulo="Notas por aspecto (1 a 5 estrelas)">
+        <p>Atendimento, prazo, preço e qualidade do serviço — opcionais para o cliente. Mostram <b>onde</b> agir: o aspecto com a menor média é o primeiro a trabalhar.</p>
+        <p>Exemplo: NPS caindo e “Prazo” com 3,1 enquanto os outros estão acima de 4 → o problema é prazo, não qualidade.</p>
+      </Secao>
+
+      <Secao n={5} titulo="Taxa de resposta e cliques no Google">
+        <p><b>Taxa de resposta</b> = respondidas ÷ enviadas. Envie no mesmo dia ou no dia seguinte à entrega do veículo — depois disso a taxa cai. Uma referência comum para pesquisas por WhatsApp fica entre 20% e 40%.</p>
+        <p><b>Cliques no Google</b> = quantos, depois de responder, tocaram em “Avaliar no Google”. Não dá para saber se publicaram de fato, mas mostra o interesse.</p>
+        <p><b>Amostra:</b> com poucas respostas o número oscila muito. Considere o NPS confiável a partir de umas 30 respostas no período.</p>
+      </Secao>
+
+      <Secao n={6} titulo="Notas baixas: tratamento">
+        <p>Toda resposta com <b>NPS de 0 a 6</b> ou <b>CES 1 ou 2</b> abre um tratamento em “Notas baixas”.</p>
+        <ol className="list-decimal pl-5">
+          <li>Ligar ou chamar no WhatsApp em até 24 horas (botão “Falar”).</li>
+          <li>Ouvir, registrar o que foi feito e marcar <b>Contatado</b>.</li>
+          <li>Depois de resolver (retorno, ajuste, explicação), marcar <b>Resolvido</b>.</li>
+        </ol>
+        <p>Cliente insatisfeito que é bem atendido depois costuma voltar — e muitas vezes vira promotor.</p>
+      </Secao>
+
+      <Secao n={7} titulo="Avaliação no Google — regra importante">
+        <p>O Google <b>proíbe</b> pedir avaliação só a quem ficou satisfeito (“review gating”) e pode remover avaliações ou punir o perfil. Por isso o botão do Google aparece para <b>todos</b> que respondem, com qualquer nota.</p>
+        <p>O link vem do Perfil da Empresa no Google: “Pedir avaliações” → copiar o link (g.page/r/…/review). Cadastre em <Link to="/configuracoes/marketing" className="underline">Configurações &gt; Marketing</Link>.</p>
+        <p>Também não ofereça brinde ou desconto em troca de avaliação (regra do Google).</p>
+      </Secao>
+
+      <Secao n={8} titulo="Boas práticas">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Não peça a nota pessoalmente nem diga qual nota dar: isso distorce o resultado.</li>
+          <li>Mensagem curta, com o nome do cliente e do veículo (já vem no modelo).</li>
+          <li>Respeite quem pedir para não receber mensagens.</li>
+          <li>Reveja as métricas todo mês com a equipe: o que melhorou, o que piorou, quais comentários se repetem.</li>
+        </ul>
+      </Secao>
+    </div>
+  );
+}

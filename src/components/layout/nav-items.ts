@@ -67,6 +67,16 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    label: "Marketing",
+    to: "/marketing/pesquisas",
+    icon: "⭐",
+    children: [
+      { label: "Pesquisas de satisfação", to: "/marketing/pesquisas" },
+      { label: "Satisfação (NPS e CES)", to: "/marketing/satisfacao" },
+      { label: "Como funciona", to: "/marketing/como-funciona" },
+    ],
+  },
+  {
     label: "Relatórios",
     to: "/relatorios/os",
     icon: "📊",
@@ -91,6 +101,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
       { label: "Checklist de entrada", to: "/configuracoes/checklist" },
+      { label: "Marketing", to: "/configuracoes/marketing" },
       { label: "WhatsApp (WAHA)", to: "/configuracoes/whatsapp" },
     ],
   },

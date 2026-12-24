@@ -54,6 +54,7 @@ export interface ConfigOficina {
   etiqueta_modelos_salvos?: unknown; // jsonb: ModeloEtiqueta[] (validado no front)
   impressao_config?: unknown; // FEAT-IMP-003: jsonb (lerImpressaoConfig)
   checklist_modelo?: unknown; // FEAT-OS-CHECKLIST-001: jsonb (lerChecklistModelo)
+  marketing_config?: unknown; // FEAT-MKT-001: jsonb (lerMarketingConfig)
   whatsapp_config?: unknown; // FEAT-CRM-001: jsonb { waha_url, sessao, numero, status, status_em, ... } (lerWhatsappConfig)
   orcamento_somente_aprovados?: boolean | null; // FEAT-ORC-OS-001: Lançar na OS só aprovados (false = todos não recusados)
   tenant_id: UUID | null;

@@ -36,11 +36,14 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/relatorios", [...GESTAO, "financeiro"]],
   // FEAT-CRM-001: conversas do WhatsApp e origem dos contatos — quem atende (RLS igual)
   ["/crm", [...GESTAO, "atendente"]],
+  // FEAT-MKT-001: pesquisas de satisfação e métricas — quem atende (RLS igual)
+  ["/marketing", [...GESTAO, "atendente"]],
   // FEAT-OS-STATUS-001: status e pátio — gestão (o banco aceita super_admin, gerencial, gestor)
   ["/configuracoes/status", GESTAO],
   // FEAT-IMP-003: impressão da OS — gestão (RLS config_update)
   ["/configuracoes/impressao", GESTAO],
   ["/configuracoes/checklist", GESTAO], // FEAT-OS-CHECKLIST-001: modelo do checklist de entrada
+  ["/configuracoes/marketing", GESTAO], // FEAT-MKT-001: links e pesquisa (RLS config_update)
   ["/configuracoes/whatsapp", GESTAO], // FEAT-CRM-001: conexão WAHA (chaves: só super_admin/gerencial, conferido no banco)
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],

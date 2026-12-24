@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAtendimentoRouteImport } from './routes/_app.atendimento'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
+import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
@@ -23,6 +24,7 @@ import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.con
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
+import { Route as AppConfiguracoesMarketingRouteImport } from './routes/_app.configuracoes.marketing'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
 import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
@@ -39,6 +41,9 @@ import { Route as AppFinanceiroContasReceberRouteImport } from './routes/_app.fi
 import { Route as AppFinanceiroDreRouteImport } from './routes/_app.financeiro.dre'
 import { Route as AppFinanceiroEntradaNotasRouteImport } from './routes/_app.financeiro.entrada-notas'
 import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.financeiro.notas-fiscais'
+import { Route as AppMarketingComoFuncionaRouteImport } from './routes/_app.marketing.como-funciona'
+import { Route as AppMarketingPesquisasRouteImport } from './routes/_app.marketing.pesquisas'
+import { Route as AppMarketingSatisfacaoRouteImport } from './routes/_app.marketing.satisfacao'
 import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
 import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
 import { Route as AppOrcamentosNovoRouteImport } from './routes/_app.orcamentos.novo'
@@ -95,6 +100,11 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
+const AvaliacaoTokenRoute = AvaliacaoTokenRouteImport.update({
+  id: '/avaliacao/$token',
+  path: '/avaliacao/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCatalogoPecasRoute = AppCatalogoPecasRouteImport.update({
   id: '/catalogo/pecas',
   path: '/catalogo/pecas',
@@ -135,6 +145,12 @@ const AppConfiguracoesImpressaoRoute =
   AppConfiguracoesImpressaoRouteImport.update({
     id: '/configuracoes/impressao',
     path: '/configuracoes/impressao',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppConfiguracoesMarketingRoute =
+  AppConfiguracoesMarketingRouteImport.update({
+    id: '/configuracoes/marketing',
+    path: '/configuracoes/marketing',
     getParentRoute: () => AppRoute,
   } as any)
 const AppConfiguracoesOficinaRoute = AppConfiguracoesOficinaRouteImport.update({
@@ -223,6 +239,22 @@ const AppFinanceiroNotasFiscaisRoute =
     path: '/financeiro/notas-fiscais',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMarketingComoFuncionaRoute =
+  AppMarketingComoFuncionaRouteImport.update({
+    id: '/marketing/como-funciona',
+    path: '/marketing/como-funciona',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMarketingPesquisasRoute = AppMarketingPesquisasRouteImport.update({
+  id: '/marketing/pesquisas',
+  path: '/marketing/pesquisas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingSatisfacaoRoute = AppMarketingSatisfacaoRouteImport.update({
+  id: '/marketing/satisfacao',
+  path: '/marketing/satisfacao',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOrcamentosIndexRoute = AppOrcamentosIndexRouteImport.update({
   id: '/orcamentos/',
   path: '/orcamentos/',
@@ -363,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
@@ -370,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -386,6 +420,9 @@ export interface FileRoutesByFullPath {
   '/financeiro/dre': typeof AppFinanceiroDreRoute
   '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
+  '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
@@ -420,6 +457,7 @@ export interface FileRoutesByTo {
   '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
@@ -427,6 +465,7 @@ export interface FileRoutesByTo {
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -443,6 +482,9 @@ export interface FileRoutesByTo {
   '/financeiro/dre': typeof AppFinanceiroDreRoute
   '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
+  '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/os/$id': typeof AppOsIdRoute
@@ -479,6 +521,7 @@ export interface FileRoutesById {
   '/_app/atendimento': typeof AppAtendimentoRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
+  '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
@@ -486,6 +529,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/_app/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
@@ -502,6 +546,9 @@ export interface FileRoutesById {
   '/_app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/_app/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/_app/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/_app/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
+  '/_app/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/_app/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
   '/_app/os/$id': typeof AppOsIdRoute
@@ -538,6 +585,7 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/dashboard'
     | '/onboarding'
+    | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
@@ -545,6 +593,7 @@ export interface FileRouteTypes {
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/impressao'
+    | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
@@ -561,6 +610,9 @@ export interface FileRouteTypes {
     | '/financeiro/dre'
     | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
+    | '/marketing/como-funciona'
+    | '/marketing/pesquisas'
+    | '/marketing/satisfacao'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
@@ -595,6 +647,7 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/dashboard'
     | '/onboarding'
+    | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
@@ -602,6 +655,7 @@ export interface FileRouteTypes {
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/impressao'
+    | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
@@ -618,6 +672,9 @@ export interface FileRouteTypes {
     | '/financeiro/dre'
     | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
+    | '/marketing/como-funciona'
+    | '/marketing/pesquisas'
+    | '/marketing/satisfacao'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
     | '/os/$id'
@@ -653,6 +710,7 @@ export interface FileRouteTypes {
     | '/_app/atendimento'
     | '/_app/dashboard'
     | '/_app/onboarding'
+    | '/avaliacao/$token'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
     | '/_app/clientes/novo'
@@ -660,6 +718,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
     | '/_app/configuracoes/impressao'
+    | '/_app/configuracoes/marketing'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/precificacao'
     | '/_app/configuracoes/status'
@@ -676,6 +735,9 @@ export interface FileRouteTypes {
     | '/_app/financeiro/dre'
     | '/_app/financeiro/entrada-notas'
     | '/_app/financeiro/notas-fiscais'
+    | '/_app/marketing/como-funciona'
+    | '/_app/marketing/pesquisas'
+    | '/_app/marketing/satisfacao'
     | '/_app/orcamentos/$id'
     | '/_app/orcamentos/novo'
     | '/_app/os/$id'
@@ -709,6 +771,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -754,6 +817,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/avaliacao/$token': {
+      id: '/avaliacao/$token'
+      path: '/avaliacao/$token'
+      fullPath: '/avaliacao/$token'
+      preLoaderRoute: typeof AvaliacaoTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/catalogo/pecas': {
       id: '/_app/catalogo/pecas'
@@ -809,6 +879,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/impressao'
       fullPath: '/configuracoes/impressao'
       preLoaderRoute: typeof AppConfiguracoesImpressaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/marketing': {
+      id: '/_app/configuracoes/marketing'
+      path: '/configuracoes/marketing'
+      fullPath: '/configuracoes/marketing'
+      preLoaderRoute: typeof AppConfiguracoesMarketingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/oficina': {
@@ -921,6 +998,27 @@ declare module '@tanstack/react-router' {
       path: '/financeiro/notas-fiscais'
       fullPath: '/financeiro/notas-fiscais'
       preLoaderRoute: typeof AppFinanceiroNotasFiscaisRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/como-funciona': {
+      id: '/_app/marketing/como-funciona'
+      path: '/marketing/como-funciona'
+      fullPath: '/marketing/como-funciona'
+      preLoaderRoute: typeof AppMarketingComoFuncionaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/pesquisas': {
+      id: '/_app/marketing/pesquisas'
+      path: '/marketing/pesquisas'
+      fullPath: '/marketing/pesquisas'
+      preLoaderRoute: typeof AppMarketingPesquisasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/satisfacao': {
+      id: '/_app/marketing/satisfacao'
+      path: '/marketing/satisfacao'
+      fullPath: '/marketing/satisfacao'
+      preLoaderRoute: typeof AppMarketingSatisfacaoRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orcamentos/': {
@@ -1119,6 +1217,7 @@ interface AppRouteChildren {
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
+  AppConfiguracoesMarketingRoute: typeof AppConfiguracoesMarketingRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
   AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
@@ -1135,6 +1234,9 @@ interface AppRouteChildren {
   AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
   AppFinanceiroEntradaNotasRoute: typeof AppFinanceiroEntradaNotasRoute
   AppFinanceiroNotasFiscaisRoute: typeof AppFinanceiroNotasFiscaisRoute
+  AppMarketingComoFuncionaRoute: typeof AppMarketingComoFuncionaRoute
+  AppMarketingPesquisasRoute: typeof AppMarketingPesquisasRoute
+  AppMarketingSatisfacaoRoute: typeof AppMarketingSatisfacaoRoute
   AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
   AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
   AppOsIdRoute: typeof AppOsIdRoute
@@ -1175,6 +1277,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
+  AppConfiguracoesMarketingRoute: AppConfiguracoesMarketingRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
   AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,
@@ -1191,6 +1294,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroDreRoute: AppFinanceiroDreRoute,
   AppFinanceiroEntradaNotasRoute: AppFinanceiroEntradaNotasRoute,
   AppFinanceiroNotasFiscaisRoute: AppFinanceiroNotasFiscaisRoute,
+  AppMarketingComoFuncionaRoute: AppMarketingComoFuncionaRoute,
+  AppMarketingPesquisasRoute: AppMarketingPesquisasRoute,
+  AppMarketingSatisfacaoRoute: AppMarketingSatisfacaoRoute,
   AppOrcamentosIdRoute: AppOrcamentosIdRoute,
   AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,
   AppOsIdRoute: AppOsIdRoute,
@@ -1226,6 +1332,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  AvaliacaoTokenRoute: AvaliacaoTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

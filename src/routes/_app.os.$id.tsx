@@ -31,6 +31,7 @@ import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
 import { ImpressaoOS } from "@/components/os/ImpressaoOS";
 import { ChecklistDaOS } from "@/components/os/ChecklistDaOS";
+import { PesquisaDaOS } from "@/components/os/PesquisaDaOS";
 import { EnviarDocumento } from "@/components/impressao/EnviarDocumento";
 import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
@@ -612,6 +613,8 @@ function OSDetalhePage() {
       {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
       {/* FEAT-OS-CHECKLIST-001: vistoria na chegada (combustível, avarias, fotos, ciência do cliente) */}
       {os.origem !== "historico" && <ChecklistDaOS osId={os.id} podePreencher={!["faturada", "cancelada"].includes(os.status)} />}
+      {/* FEAT-MKT-001: pesquisa de satisfação pós-serviço */}
+      {os.origem !== "historico" && <PesquisaDaOS os={{ id: os.id, cliente_id: os.cliente_id, status: os.status }} />}
       {/* FEAT-ORC-OS-001: orçamento do diagnóstico, aprovação por item e recusados */}
       {os.origem !== "historico" && (
         <OrcamentosDaOS osId={os.id} podeCriar={podeOrcar && ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca"].includes(os.status)} />

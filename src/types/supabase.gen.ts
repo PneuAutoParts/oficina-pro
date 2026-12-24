@@ -641,6 +641,7 @@ export type Database = {
           limite_reaprovacao_percentual: number | null
           logo_url: string | null
           margem_lucro: number | null
+          marketing_config: Json | null
           municipio: string | null
           nome_oficina: string | null
           num_mecanicos: number | null
@@ -687,6 +688,7 @@ export type Database = {
           limite_reaprovacao_percentual?: number | null
           logo_url?: string | null
           margem_lucro?: number | null
+          marketing_config?: Json | null
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
@@ -732,6 +734,7 @@ export type Database = {
           limite_reaprovacao_percentual?: number | null
           logo_url?: string | null
           margem_lucro?: number | null
+          marketing_config?: Json | null
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
@@ -3501,6 +3504,120 @@ export type Database = {
         }
         Relationships: []
       }
+      pesquisas_satisfacao: {
+        Row: {
+          ces: number | null
+          clicou_google_em: string | null
+          clicou_site_em: string | null
+          cliente_id: string | null
+          comentario: string | null
+          created_at: string
+          enviada_em: string | null
+          enviada_por: string | null
+          expira_em: string
+          filial_id: string
+          id: string
+          nota_atendimento: number | null
+          nota_prazo: number | null
+          nota_preco: number | null
+          nota_qualidade: number | null
+          nps: number | null
+          origem: string
+          os_id: string
+          respondida_em: string | null
+          status: string
+          token: string
+          tratado_em: string | null
+          tratado_por: string | null
+          tratamento: string | null
+          tratamento_obs: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ces?: number | null
+          clicou_google_em?: string | null
+          clicou_site_em?: string | null
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          enviada_em?: string | null
+          enviada_por?: string | null
+          expira_em?: string
+          filial_id: string
+          id?: string
+          nota_atendimento?: number | null
+          nota_prazo?: number | null
+          nota_preco?: number | null
+          nota_qualidade?: number | null
+          nps?: number | null
+          origem?: string
+          os_id: string
+          respondida_em?: string | null
+          status?: string
+          token?: string
+          tratado_em?: string | null
+          tratado_por?: string | null
+          tratamento?: string | null
+          tratamento_obs?: string | null
+        }
+        Update: {
+          ces?: number | null
+          clicou_google_em?: string | null
+          clicou_site_em?: string | null
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          enviada_em?: string | null
+          enviada_por?: string | null
+          expira_em?: string
+          filial_id?: string
+          id?: string
+          nota_atendimento?: number | null
+          nota_prazo?: number | null
+          nota_preco?: number | null
+          nota_qualidade?: number | null
+          nps?: number | null
+          origem?: string
+          os_id?: string
+          respondida_em?: string | null
+          status?: string
+          token?: string
+          tratado_em?: string | null
+          tratado_por?: string | null
+          tratamento?: string | null
+          tratamento_obs?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pesquisas_satisfacao_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pesquisas_satisfacao_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pesquisas_satisfacao_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pesquisas_satisfacao_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sugestoes_compra: {
         Row: {
           created_at: string
@@ -4478,6 +4595,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      marketing_pesquisa_cfg: { Args: { p_filial: string }; Returns: Json }
       normalizar_codigo_peca: { Args: { p: string }; Returns: string }
       normalize_search: { Args: { txt: string }; Returns: string }
       orcamento_aplicar_na_os: {
@@ -4507,6 +4625,28 @@ export type Database = {
           p_similaridade: string
         }
         Returns: string
+      }
+      pesquisa_metricas: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: Json
+      }
+      pesquisa_publica_clique: {
+        Args: { p_destino: string; p_token: string }
+        Returns: undefined
+      }
+      pesquisa_publica_obter: { Args: { p_token: string }; Returns: Json }
+      pesquisa_publica_responder: {
+        Args: {
+          p_atendimento: number
+          p_ces: number
+          p_comentario: string
+          p_nps: number
+          p_prazo: number
+          p_preco: number
+          p_qualidade: number
+          p_token: string
+        }
+        Returns: Json
       }
       proximo_numero_os: { Args: Record<PropertyKey, never>; Returns: string }
       registrar_alteracao_os: {
