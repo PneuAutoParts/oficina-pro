@@ -23,12 +23,14 @@ export function useClientesNovos(ano: number) {
   });
 }
 
-/** faixas rápidas de "não voltou há" (dias), iguais às sugeridas para as campanhas */
+/** faixas rápidas de "não voltou há" (dias), iguais às das campanhas de cliente novo (sem sobreposição:
+ *  o mesmo cliente não cai em duas campanhas) */
 export const FAIXAS_SEM_VOLTAR = [
-  { id: "1m", rotulo: "1 mês+", dias: 30 },
-  { id: "3m", rotulo: "3 meses+", dias: 90 },
-  { id: "6m", rotulo: "6 meses+", dias: 180 },
+  { id: "1m", rotulo: "1 a 3 meses", dias: 30, ate: 89 },
+  { id: "3m", rotulo: "3 a 6 meses", dias: 90, ate: 179 },
+  { id: "6m", rotulo: "6 meses+", dias: 180, ate: null },
 ] as const;
+export const naFaixa = (dias: number, f: { dias: number; ate: number | null }) => dias >= f.dias && (f.ate == null || dias <= f.ate);
 
 /** baixa CSV (Excel em português: ";" e BOM) com nome, celular no formato do WhatsApp e a mensagem pronta */
 export function exportarClientesCsv(nomeArquivo: string, linhas: Array<{ c: ClienteNovo; mensagem: string }>, ddi: string) {

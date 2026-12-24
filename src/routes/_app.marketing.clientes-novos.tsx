@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { FAIXAS_SEM_VOLTAR, exportarClientesCsv, registrarEnviosEmLote, useClientesNovos, type ClienteNovo } from "@/hooks/useClientesNovos";
+import { FAIXAS_SEM_VOLTAR, exportarClientesCsv, naFaixa, registrarEnviosEmLote, useClientesNovos, type ClienteNovo } from "@/hooks/useClientesNovos";
 import { useInvalidarRetorno, useRegrasRetorno } from "@/hooks/useRetorno";
 import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { formatCurrency } from "@/lib/format";
@@ -30,9 +30,9 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 /** abordagem sugerida para cada faixa (a mesma do manual) */
 const ESTRATEGIA: Record<string, string> = {
   todos: "Veja quem chegou no período e quantos voltaram. Use os cliques rápidos para separar por tempo sem voltar.",
-  "1m": "Boas-vindas: agradeça a primeira visita e mostre que a oficina faz muito mais que o primeiro serviço. Sem oferta.",
-  "3m": "Revisão: ofereça uma checagem rápida (freios, suspensão, óleo). É barata e abre orçamento.",
-  "6m": "Reconquista: “sentimos sua falta”, com um motivo concreto (ex.: alinhamento a cada 6 meses ou 10.000 km).",
+  "1m": "Boas-vindas (campanha de 30 a 89 dias): agradeça a primeira visita e mostre que a oficina faz muito mais que o primeiro serviço. Sem oferta.",
+  "3m": "Revisão (90 a 179 dias): ofereça uma checagem rápida (freios, suspensão, óleo). É barata e abre orçamento.",
+  "6m": "Reconquista (180 dias ou mais): “sentimos sua falta”, com um motivo concreto (ex.: alinhamento a cada 6 meses ou 10.000 km).",
 };
 
 function ClientesNovosPage() {
@@ -66,9 +66,9 @@ function ClientesNovosPage() {
   }, [todos]);
   const doPeriodo = useMemo(() => todos.filter((c) => mes == null || Number(c.primeira_visita.slice(5, 7)) === mes + 1), [todos, mes]);
   const lista = useMemo(() => {
-    const dias = FAIXAS_SEM_VOLTAR.find((f) => f.id === faixa)?.dias ?? 0;
+    const f = FAIXAS_SEM_VOLTAR.find((x) => x.id === faixa);
     const q = semAcento(busca.trim());
-    return doPeriodo.filter((c) => (faixa === "todos" || (c.dias_sem_voltar >= dias && (!soUmaVez || c.visitas === 1)))
+    return doPeriodo.filter((c) => (!f || (naFaixa(c.dias_sem_voltar, f) && (!soUmaVez || c.visitas === 1)))
       && (!publico || (publico === "pj") === (c.tipo_pessoa === "juridica"))
       && (!soCelular || !!telefoneWhatsapp(c.telefone, ddi))
       && (!q || semAcento(c.nome).includes(q) || (c.telefone ?? "").includes(q) || semAcento(c.placa ?? "").includes(q)));
@@ -80,7 +80,7 @@ function ClientesNovosPage() {
       novos: doPeriodo.length, voltaram, pct: doPeriodo.length ? Math.round((voltaram / doPeriodo.length) * 100) : 0,
       receita: doPeriodo.reduce((s, c) => s + c.gasto, 0),
       receitaVoltaram: doPeriodo.filter((c) => c.visitas >= 2).reduce((s, c) => s + c.gasto, 0),
-      faixas: FAIXAS_SEM_VOLTAR.map((f) => ({ ...f, n: um.filter((c) => c.dias_sem_voltar >= f.dias).length })),
+      faixas: FAIXAS_SEM_VOLTAR.map((f) => ({ ...f, n: um.filter((c) => naFaixa(c.dias_sem_voltar, f)).length })),
     };
   }, [doPeriodo]);
 
@@ -110,9 +110,9 @@ function ClientesNovosPage() {
     }
   };
   const criarCampanha = () => {
-    const dias = FAIXAS_SEM_VOLTAR.find((f) => f.id === faixa)?.dias ?? 90;
-    const nome = `Cliente novo · ${faixa === "todos" ? "3 meses" : FAIXAS_SEM_VOLTAR.find((f) => f.id === faixa)!.rotulo.replace("+", "")}${publico === "pj" ? " · empresas" : publico === "pf" ? " · pessoa física" : ""}`;
-    void navigate({ to: "/marketing/retorno", search: { novo: "novo", dias, publico: publico || undefined, nome } });
+    const f = FAIXAS_SEM_VOLTAR.find((x) => x.id === faixa) ?? FAIXAS_SEM_VOLTAR[1];
+    const nome = `Cliente novo · ${f.rotulo}${publico === "pj" ? " · empresas" : publico === "pf" ? " · pessoa física" : ""}`;
+    void navigate({ to: "/marketing/retorno", search: { novo: "novo", dias: f.dias, ate: f.ate ?? undefined, publico: publico || undefined, nome } });
   };
 
   return (
@@ -140,7 +140,7 @@ function ClientesNovosPage() {
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Receita desses clientes</p><p className="text-2xl font-semibold">{formatCurrency(resumo.receita)}</p>
           <p className="text-[11px] text-muted-foreground">{resumo.receita ? Math.round((resumo.receitaVoltaram / resumo.receita) * 100) : 0}% veio de quem voltou</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Vieram uma vez e não voltaram há</p>
-          <p className="text-sm">{resumo.faixas.map((f) => <span key={f.id} className="mr-3"><b className="text-lg">{f.n}</b> {f.rotulo}</span>)}</p></CardContent></Card>
+          <p className="text-sm">{resumo.faixas.map((f) => <span key={f.id} className="mr-3 whitespace-nowrap"><b className="text-lg">{f.n}</b> {f.rotulo}</span>)}</p></CardContent></Card>
       </div>
 
       {/* filtros rápidos */}
@@ -162,7 +162,16 @@ function ClientesNovosPage() {
             <label className="flex items-center gap-1.5 pb-1.5 text-xs"><Switch checked={soCelular} onCheckedChange={setSoCelular} /> só com celular</label>
             <Input className="h-8 w-56" placeholder="Buscar nome, telefone ou placa" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar" />
             <div className="space-y-1"><Label htmlFor="cn-campanha" className="text-xs">Mensagem / campanha</Label>
-              <select id="cn-campanha" data-testid="cn-campanha" className="h-8 max-w-64 rounded-md border bg-background px-2 text-sm" value={campanhaId} onChange={(e) => setCampanhaId(e.target.value)}>
+              <select id="cn-campanha" data-testid="cn-campanha" className="h-8 max-w-64 rounded-md border bg-background px-2 text-sm" value={campanhaId} onChange={(e) => {
+                setCampanhaId(e.target.value);
+                // a lista passa a mostrar o mesmo público e a mesma faixa da campanha escolhida
+                const r = campanhasNovo.find((x) => x.id === e.target.value);
+                if (r) {
+                  const f = FAIXAS_SEM_VOLTAR.find((x) => x.dias === r.dias && (x.ate ?? null) === (r.dias_max ?? null));
+                  setFaixa(f ? f.id : "todos");
+                  setPublico(r.publico ?? "");
+                }
+              }}>
                 <option value="">Mensagem padrão (sem registrar)</option>
                 {campanhasNovo.map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
               </select></div>

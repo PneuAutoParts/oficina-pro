@@ -90,8 +90,8 @@ function PainelMarketingPage() {
           <div className="grid grid-cols-4 gap-2">
             <Num v={cn.total} rotulo="chegaram" />
             <Num v={`${cn.total ? Math.round((cn.voltaram / cn.total) * 100) : 0}%`} rotulo="voltaram" />
-            <Num v={cn.m3} rotulo="1 visita, 3 meses+" />
-            <Num v={cn.m6} rotulo="1 visita, 6 meses+" />
+            <Num v={cn.m3} rotulo="1 visita, 3 meses ou mais" />
+            <Num v={cn.m6} rotulo="1 visita, 6 meses ou mais" />
           </div>
         </Bloco>
         <Bloco titulo="Campanhas e retorno" to="/marketing/retorno" testid="mkt-bloco-campanhas">

@@ -1864,6 +1864,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           dias: number
+          dias_max: number | null
           filial_id: string
           grupo_id: string | null
           id: string
@@ -1882,6 +1883,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           dias: number
+          dias_max?: number | null
           filial_id: string
           grupo_id?: string | null
           id?: string
@@ -1899,6 +1901,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           dias?: number
+          dias_max?: number | null
           filial_id?: string
           grupo_id?: string | null
           id?: string

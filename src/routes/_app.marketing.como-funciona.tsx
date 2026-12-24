@@ -7,6 +7,35 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_app/marketing/como-funciona")({ component: ManualPage });
 
+/** figura do passo a passo: imagem da tela (dados pessoais borrados) + legenda numerada igual às marcações */
+function Figura({ src, alt, titulo, itens, numerar = true }: { src: string; alt: string; titulo: string; itens: string[]; numerar?: boolean }) {
+  return (
+    <figure className="space-y-2 rounded-md border p-2" data-testid="manual-figura">
+      <figcaption className="text-sm font-medium">{titulo}</figcaption>
+      <a href={src} target="_blank" rel="noopener"><img src={src} alt={alt} loading="lazy" className="w-full rounded border" /></a>
+      <ol className="space-y-1 text-sm">
+        {itens.map((t, i) => (
+          <li key={t} className="flex gap-2">
+            {numerar && <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-black">{i + 1}</span>}
+            <span>{t}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+const MENSAGENS_EXEMPLO = [
+  { titulo: "Cliente novo · boas-vindas (1 mês)", faixa: "pessoa física, 30 a 89 dias sem voltar",
+    texto: "Olá, Maria! Aqui é da Oficina. Obrigado por confiar no nosso trabalho com o seu Fiat Ducato. Além do que fizemos, cuidamos de freios, suspensão, motor, injeção e revisão completa. Quando precisar, é só chamar por aqui!" },
+  { titulo: "Cliente novo · revisão (3 meses)", faixa: "pessoa física, 90 a 179 dias",
+    texto: "Olá, Maria! Aqui é da Oficina. Já faz 95 dias da sua visita com o Fiat Ducato (ABC1D23). Que tal uma checagem rápida de freios, suspensão e óleo, sem compromisso? Responda aqui que a gente agenda no melhor horário para você." },
+  { titulo: "Cliente novo · reconquista (6 meses)", faixa: "pessoa física, 180 dias ou mais",
+    texto: "Olá, Maria! Aqui é da Oficina. Sentimos sua falta! Faz um tempo que não vemos o seu Fiat Ducato por aqui. Alinhamento, balanceamento e revisão a cada 6 meses evitam desgaste de pneus e suspensão. Vamos agendar?" },
+  { titulo: "Cliente novo · empresas (frota)", faixa: "empresas, 30 dias ou mais",
+    texto: "Olá, Transportes Silva! Aqui é da Oficina. Atendemos o Renault Master (ABC1D23) da sua empresa e queremos cuidar de toda a frota: manutenção preventiva programada, prioridade no atendimento e histórico por veículo. Posso enviar uma proposta?" },
+];
+
 function Secao({ n, titulo, children, id }: { n: number; titulo: string; children: React.ReactNode; id?: string | undefined }) {
   return (
     <Card id={id} className="scroll-mt-20">
@@ -129,12 +158,60 @@ function ManualPage() {
         <p>O marketing fica num lugar só. As abas no topo de cada tela levam ao <b>Painel</b>, a <b>Clientes novos</b>, a <b>Campanhas e retorno</b>, a <b>Serviços que voltam</b>, às <b>Pesquisas</b> e às <b>Avaliações</b>. Uma tela alimenta a outra: quem chega vira campanha, a campanha mede quem voltou, e a avaliação mostra como foi o atendimento.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Painel</b> — os números principais de cada área e os <b>próximos passos</b> (ex.: “crie a campanha de cliente novo”, “há avaliações negativas para tratar”, “cadastre o link do Google”).</li>
-          <li><b>Clientes novos</b> — quem fez a primeira visita no ano ou no mês escolhido, quantos voltaram, a receita e quanto dela veio de quem voltou. Os cliques rápidos <b>1 mês+, 3 meses+ e 6 meses+</b> mostram quem não voltou há esse tempo (por padrão, só quem veio uma vez). Cada cliente mostra o primeiro serviço, o último contato das campanhas e a última nota NPS.</li>
+          <li><b>Clientes novos</b> — quem fez a primeira visita no ano ou no mês escolhido, quantos voltaram, a receita e quanto dela veio de quem voltou. Os cliques rápidos <b>1 a 3 meses, 3 a 6 meses e 6 meses+</b> mostram quem não voltou nessa faixa (por padrão, só quem veio uma vez). As faixas são as mesmas das campanhas, para o mesmo cliente não receber duas mensagens. Cada cliente mostra o primeiro serviço, o último contato das campanhas e a última nota NPS.</li>
           <li><b>WhatsApp e exportação</b> — envie um por vez pelo WhatsApp ou exporte a lista em CSV, para o Excel, com nome, celular no formato do WhatsApp e a <b>mensagem pronta</b> de cada cliente. Ao escolher uma campanha de cliente novo, a mensagem é a dela e os exportados podem ser registrados como enviados: assim o resultado aparece em Campanhas e retorno.</li>
-          <li><b>Campanha “Cliente novo que não voltou”</b> — cliente que veio UMA vez (primeira visita nos últimos 12 meses) e não voltou há X dias. Pode ser só pessoa física ou só empresas (frota). O botão “Criar campanha com este filtro” já abre a campanha com o prazo e o público escolhidos.</li>
+          <li><b>Campanha “Cliente novo que não voltou”</b> — cliente que veio UMA vez (primeira visita nos últimos 12 meses) e não voltou há X dias. Tem o prazo inicial (“não voltou há”) e, opcional, o final (“até”), e pode ser só pessoa física ou só empresas (frota). O botão “Criar campanha com este filtro” já abre a campanha com a faixa e o público escolhidos.</li>
         </ul>
         <p className="rounded-md bg-muted/50 p-2"><b>Abordagem sugerida:</b> <b>1 mês</b> — boas-vindas, mostre tudo o que a oficina faz, sem oferta. <b>3 meses</b> — ofereça uma checagem rápida (freios, suspensão, óleo). <b>6 meses ou mais</b> — reconquista, “sentimos sua falta”, com um motivo concreto. <b>Empresas</b> — proposta de manutenção preventiva da frota.</p>
         <p><b>Atenção:</b> “cliente novo” é a primeira OS registrada no sistema. Quem já era cliente antes do início do histórico aparece como novo na primeira OS registrada.</p>
+      </Secao>
+
+      <Secao n={12} titulo="Passo a passo com imagens: cliente novo do início ao resultado" id="guia-clientes-novos">
+        <p className="text-muted-foreground">As imagens são da tela real, com nomes, telefones e placas borrados. Os números em laranja indicam a ordem de uso.</p>
+        <Figura src="/manual/mkt-01-painel.jpg" alt="Painel de marketing" titulo="1. Comece pelo Painel (Marketing > Painel)" itens={[
+          "Abas: levam a qualquer tela de marketing (estão no topo de todas).",
+          "Próximos passos: o que os números pedem agora. Clique para ir direto à tela que resolve.",
+          "Clientes novos do ano: quantos chegaram, quantos voltaram e quantos vieram uma vez e sumiram.",
+          "Campanhas: quantas estão ativas, quantos clientes há para chamar e o resultado dos últimos 90 dias.",
+        ]} />
+        <Figura src="/manual/mkt-02-clientes-novos.jpg" alt="Tela de clientes novos" titulo="2. Veja quem chegou e quem não voltou (Marketing > Clientes novos)" itens={[
+          "Ano e mês: o número ao lado do mês é quantos clientes novos chegaram nele.",
+          "Resumo: novos, quantos voltaram, a receita e quanto dela veio de quem voltou.",
+          "Faixa de tempo sem voltar: 1 a 3 meses, 3 a 6 meses ou 6 meses+.",
+          "Abordagem sugerida para a faixa escolhida.",
+          "Campanha: ao escolher, a lista assume a faixa e o público dela e passa a usar a mensagem dela.",
+          "Exportar: baixa o CSV para o Excel (nome, WhatsApp, mensagem pronta…). Com a chave “registrar” ligada, os exportados contam como enviados.",
+          "Criar campanha com este filtro (gestão): abre uma campanha nova já com a faixa e o público.",
+          "WhatsApp: abre a conversa com a mensagem pronta, um cliente por vez.",
+        ]} />
+        <Figura src="/manual/mkt-03-campanha.jpg" alt="Edição da campanha de cliente novo" titulo="3. Ajuste a campanha (Campanhas e retorno > lápis da campanha)" itens={[
+          "Nome da campanha.",
+          "Não voltou há (dias): início da faixa.",
+          "Até (dias): fim da faixa. Deixe vazio na última (6 meses+).",
+          "Público: todos, pessoa física ou empresas.",
+          "Mensagem, com variáveis como {nome}, {veiculo}, {placa} e {dias}.",
+          "Prévia: como a mensagem chega ao cliente.",
+          "Salvar.",
+        ]} />
+        <Figura src="/manual/mkt-04-fila.jpg" alt="Fila de envio da campanha" titulo="4. Envie (Campanhas e retorno)" itens={[
+          "Escolha a campanha. O número é quantos clientes há para chamar agora.",
+          "Enviar no WhatsApp: abre a conversa com a mensagem pronta e registra o envio.",
+          "Descartar: tira o cliente da lista sem enviar.",
+        ]} />
+        <Figura src="/manual/mkt-05-resultado.jpg" alt="Resultado das campanhas" titulo="5. Acompanhe o resultado (fim da tela Campanhas e retorno)" itens={[
+          "Para cada campanha: enviados, quantos voltaram em até 60 dias, a taxa de retorno e a receita. Compare as mensagens e ajuste o texto das que trazem pouco retorno.",
+        ]} numerar={false} />
+
+        <p className="pt-2 font-medium">Mensagens de exemplo (já cadastradas como campanhas; edite à vontade)</p>
+        <div className="space-y-2" data-testid="manual-mensagens">
+          {MENSAGENS_EXEMPLO.map((m) => (
+            <div key={m.titulo} className="rounded-md border p-2">
+              <p className="text-xs font-medium">{m.titulo} <span className="font-normal text-muted-foreground">· {m.faixa}</span></p>
+              <p className="mt-1 rounded bg-emerald-900/30 p-2 text-sm">{m.texto}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">Dicas: mensagens curtas, com o nome do cliente e do veículo; uma pergunta no fim (“Vamos agendar?”) aumenta as respostas; envie em lotes pequenos ao longo do dia; e respeite quem pedir para não receber mensagens.</p>
       </Secao>
     </div>
   );

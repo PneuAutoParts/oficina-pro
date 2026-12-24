@@ -25,7 +25,7 @@ import { formatCurrency } from "@/lib/format";
 import { TIPOS_RETORNO, VARIAVEIS_RETORNO, dataNoFuso, fusoEmpresa, lerMarketingConfig, montarMensagemRetorno, type TipoRetorno } from "@/lib/marketing";
 import { supabase } from "@/lib/supabase";
 
-type BuscaRetorno = { novo?: "servico" | "novo" | undefined; publico?: "pf" | "pj" | undefined; grupo?: string | undefined; servico?: string | undefined; dias?: number | undefined; km?: number | undefined; nome?: string | undefined; editar?: string | undefined };
+type BuscaRetorno = { novo?: "servico" | "novo" | undefined; publico?: "pf" | "pj" | undefined; ate?: number | undefined; grupo?: string | undefined; servico?: string | undefined; dias?: number | undefined; km?: number | undefined; nome?: string | undefined; editar?: string | undefined };
 const txt = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 80) : undefined);
 export const Route = createFileRoute("/_app/marketing/retorno")({
   // vindo de "Serviços que voltam": ?novo=servico&grupo=…&servico=…&dias=…&nome=…  ou  ?editar=<regra>&dias=…
@@ -34,7 +34,8 @@ export const Route = createFileRoute("/_app/marketing/retorno")({
     const km = Number(s["km"]);
     return {
       novo: s["novo"] === "servico" ? "servico" : s["novo"] === "novo" ? "novo" : undefined,
-      publico: s["publico"] === "pf" || s["publico"] === "pj" ? s["publico"] : undefined, grupo: txt(s["grupo"]), servico: txt(s["servico"]),
+      publico: s["publico"] === "pf" || s["publico"] === "pj" ? s["publico"] : undefined,
+      ate: Number.isFinite(Number(s["ate"])) && Number(s["ate"]) > 1 && Number(s["ate"]) <= 3650 ? Math.round(Number(s["ate"])) : undefined, grupo: txt(s["grupo"]), servico: txt(s["servico"]),
       dias: Number.isFinite(dias) && dias >= 1 && dias <= 3650 ? Math.round(dias) : undefined, nome: txt(s["nome"]), editar: txt(s["editar"]),
       km: Number.isFinite(km) && km >= 500 && km <= 200000 ? Math.round(km) : undefined,
     };
@@ -47,7 +48,7 @@ const MSG_GRUPO = "Olá, {nome}! Aqui é da {oficina}. Já faz {dias} dias do ú
 /** mensagem padrão da regra por km: sem número, para ler bem também quando o veículo entra pelo prazo em dias */
 const MSG_KM = "Olá, {nome}! Aqui é da {oficina}. Pelo tanto que o seu {veiculo} ({placa}) roda, já está na hora de fazer {grupo} de novo. Vamos agendar?";
 const MENSAGENS_PADRAO = [...TIPOS_RETORNO.map((t) => t.mensagem), MSG_GRUPO];
-type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
+type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; grupo_id: string | null; km_intervalo: number | null; publico: "pf" | "pj" | null; dias_max: number | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
 
 function RetornoPage() {
   const { role } = useAuth();
@@ -91,13 +92,13 @@ function RetornoPage() {
       setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null), dias: busca.dias ?? r.dias, km_intervalo: busca.km ?? r.km_intervalo });
     } else if (busca.novo === "novo") {
       const m = TIPOS_RETORNO.find((x) => x.id === "novo")!;
-      setEdicao({ tipo: "novo", nome: busca.nome ?? m.nome, grupo_id: null, km_intervalo: null, publico: busca.publico ?? null, servico_ids: null, servico_id: null,
+      setEdicao({ tipo: "novo", nome: busca.nome ?? m.nome, grupo_id: null, km_intervalo: null, publico: busca.publico ?? null, dias_max: busca.ate ?? null, servico_ids: null, servico_id: null,
         dias: busca.dias ?? m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     } else if (busca.novo === "servico") {
       if (busca.grupo && !grupos.length) return; // espera os grupos carregarem
       const m = TIPOS_RETORNO.find((x) => x.id === "servico")!;
       const g = grupos.find((x) => x.id === busca.grupo);
-      setEdicao({ tipo: "servico", nome: busca.nome ?? m.nome, grupo_id: g?.id ?? null, km_intervalo: busca.km ?? null, publico: null,
+      setEdicao({ tipo: "servico", nome: busca.nome ?? m.nome, grupo_id: g?.id ?? null, km_intervalo: busca.km ?? null, publico: null, dias_max: null,
         servico_ids: g ? g.itens.map((i) => i.servico_id) : busca.servico ? [busca.servico] : null, servico_id: null,
         dias: busca.dias ?? m.dias, repetir_dias: m.repetir,
         mensagem: busca.km ? MSG_KM : g ? MSG_GRUPO : m.mensagem, ativo: true });
@@ -133,7 +134,7 @@ function RetornoPage() {
   };
   const novo = (t: TipoRetorno) => {
     const m = TIPOS_RETORNO.find((x) => x.id === t)!;
-    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, grupo_id: null, km_intervalo: null, publico: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
+    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, grupo_id: null, km_intervalo: null, publico: null, dias_max: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     setFiltroServ("");
   };
   const exemplo = edicao ? montarMensagemRetorno(edicao.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23",
@@ -172,7 +173,7 @@ function RetornoPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{r.nome}{!r.ativo && <span className="ml-2 text-xs text-muted-foreground">(desativada)</span>}</p>
                       <p className="text-xs text-muted-foreground">
-                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.grupo_id && nomeGrupo(r.grupo_id) ? ` · grupo ${nomeGrupo(r.grupo_id)} (${grupos.find((g) => g.id === r.grupo_id)?.itens.length ?? 0} serviços)` : r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}${(r.servico_ids?.length ?? 1) > 1 ? ` + ${(r.servico_ids?.length ?? 1) - 1} variação(ões)` : ""}` : ""} {r.publico ? ` · ${r.publico === "pj" ? "empresas" : "pessoa física"}` : ""} · {r.km_intervalo ? `a cada ${r.km_intervalo.toLocaleString("pt-BR")} km (pelo ritmo de cada veículo) ou no máximo ${r.dias} dias` : `depois de ${r.dias} dias`} · não repete por {r.repetir_dias} dias
+                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.grupo_id && nomeGrupo(r.grupo_id) ? ` · grupo ${nomeGrupo(r.grupo_id)} (${grupos.find((g) => g.id === r.grupo_id)?.itens.length ?? 0} serviços)` : r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}${(r.servico_ids?.length ?? 1) > 1 ? ` + ${(r.servico_ids?.length ?? 1) - 1} variação(ões)` : ""}` : ""} {r.publico ? ` · ${r.publico === "pj" ? "empresas" : "pessoa física"}` : ""} · {r.tipo === "novo" ? `${r.dias_max ? `de ${r.dias} a ${r.dias_max}` : `${r.dias}+`} dias sem voltar` : r.km_intervalo ? `a cada ${r.km_intervalo.toLocaleString("pt-BR")} km (pelo ritmo de cada veículo) ou no máximo ${r.dias} dias` : `depois de ${r.dias} dias`} · não repete por {r.repetir_dias} dias
                       </p>
                     </div>
                     <Button size="sm" variant="ghost" onClick={() => setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null) })} aria-label="Editar regra"><Pencil className="size-4" /></Button>
@@ -261,6 +262,12 @@ function RetornoPage() {
                     <Input id="rt-dias" type="number" min={1} max={3650} value={edicao.dias} onChange={(e) => setEdicao({ ...edicao, dias: Math.min(3650, Math.max(1, Number(e.target.value) || 1)) })} /></div>
                   <div className="space-y-1"><Label htmlFor="rt-rep">Não chamar de novo por (dias)</Label>
                     <Input id="rt-rep" type="number" min={1} max={3650} value={edicao.repetir_dias} onChange={(e) => setEdicao({ ...edicao, repetir_dias: Math.min(3650, Math.max(1, Number(e.target.value) || 1)) })} /></div>
+                  {edicao.tipo === "novo" && (
+                    <div className="space-y-1"><Label htmlFor="rt-dias-max">Até (dias) — opcional</Label>
+                      <Input id="rt-dias-max" data-testid="rt-dias-max" type="number" min={edicao.dias + 1} max={3650} placeholder="sem limite" value={edicao.dias_max ?? ""}
+                        onChange={(e) => setEdicao({ ...edicao, dias_max: e.target.value ? Math.min(3650, Math.max(edicao.dias + 1, Number(e.target.value) || 0)) : null })} />
+                      <p className="text-[11px] text-muted-foreground">Use faixas (ex.: 30–89, 90–179, 180+) para o mesmo cliente não receber várias mensagens.</p></div>
+                  )}
                   {(edicao.tipo === "novo" || edicao.tipo === "inativo") && (
                     <div className="space-y-1"><Label htmlFor="rt-publico">Público</Label>
                       <select id="rt-publico" data-testid="rt-publico" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={edicao.publico ?? ""}
