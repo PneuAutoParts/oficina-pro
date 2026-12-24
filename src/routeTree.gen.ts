@@ -26,6 +26,7 @@ import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.con
 import { Route as AppConfiguracoesComissoesRouteImport } from './routes/_app.configuracoes.comissoes'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
+import { Route as AppConfiguracoesFiscalRouteImport } from './routes/_app.configuracoes.fiscal'
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
 import { Route as AppConfiguracoesMarketingRouteImport } from './routes/_app.configuracoes.marketing'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
@@ -165,6 +166,11 @@ const AppConfiguracoesCustosRoute = AppConfiguracoesCustosRouteImport.update({
 const AppConfiguracoesEquipeRoute = AppConfiguracoesEquipeRouteImport.update({
   id: '/configuracoes/equipe',
   path: '/configuracoes/equipe',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
+  id: '/configuracoes/fiscal',
+  path: '/configuracoes/fiscal',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesImpressaoRoute =
@@ -468,6 +474,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
@@ -540,6 +547,7 @@ export interface FileRoutesByTo {
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
@@ -614,6 +622,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
+  '/_app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/_app/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
@@ -688,6 +697,7 @@ export interface FileRouteTypes {
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
+    | '/configuracoes/fiscal'
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
@@ -760,6 +770,7 @@ export interface FileRouteTypes {
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
+    | '/configuracoes/fiscal'
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
@@ -833,6 +844,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/comissoes'
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
+    | '/_app/configuracoes/fiscal'
     | '/_app/configuracoes/impressao'
     | '/_app/configuracoes/marketing'
     | '/_app/configuracoes/oficina'
@@ -1017,6 +1029,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/equipe'
       fullPath: '/configuracoes/equipe'
       preLoaderRoute: typeof AppConfiguracoesEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/fiscal': {
+      id: '/_app/configuracoes/fiscal'
+      path: '/configuracoes/fiscal'
+      fullPath: '/configuracoes/fiscal'
+      preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/impressao': {
@@ -1412,6 +1431,7 @@ interface AppRouteChildren {
   AppConfiguracoesComissoesRoute: typeof AppConfiguracoesComissoesRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
+  AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
   AppConfiguracoesMarketingRoute: typeof AppConfiguracoesMarketingRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
@@ -1482,6 +1502,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesComissoesRoute: AppConfiguracoesComissoesRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
+  AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
   AppConfiguracoesMarketingRoute: AppConfiguracoesMarketingRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,

@@ -45,6 +45,7 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/configuracoes/impressao", GESTAO],
   ["/configuracoes/checklist", GESTAO], // FEAT-OS-CHECKLIST-001: modelo do checklist de entrada
   ["/configuracoes/marketing", GESTAO], // FEAT-MKT-001: links e pesquisa (RLS config_update)
+  ["/configuracoes/fiscal", ["super_admin", "gerencial", "gestor", "financeiro"]], // F9: CNPJ/UF/ambiente e certificado A1 (envio só super_admin/gerencial, conferido no servidor)
   ["/configuracoes/whatsapp", GESTAO], // FEAT-CRM-001: conexão WAHA (chaves: só super_admin/gerencial, conferido no banco)
   ["/configuracoes/comissoes", GESTAO], // FEAT-COM-001: regras de comissão e equipe
   ["/configuracoes", ["super_admin", "gerencial"]],

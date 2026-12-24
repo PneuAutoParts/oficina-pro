@@ -12,8 +12,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { dataBR } from "@/lib/csv";
-import { lerNFe, temErro, type NFe } from "@/lib/nfe";
+import { chaveValida, lerNFe, temErro, type NFe } from "@/lib/nfe";
 import { supabase } from "@/lib/supabase";
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -22,6 +23,8 @@ interface Ligacao { peca_id: string | null; nome: string | null; origem: string 
 export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { config } = useConfigOficina();
+  const fiscal = useFiscalConfig();
+  const [chaveBusca, setChaveBusca] = useState("");
   const [nota, setNota] = useState<NFe | null>(null);
   const [xml, setXml] = useState("");
   const [arquivo, setArquivo] = useState("");
@@ -35,7 +38,9 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
     setLendo(true); setArquivo(f.name); setNota(null); setJaImportada(null);
     try {
       const texto = await f.text();
-      const cnpjEmpresa = (config as { cnpj?: string | null } | null)?.cnpj ?? null;
+      // espera a configuração fiscal carregar (senão o destinatário não é conferido)
+      const fx = fiscal.data !== undefined ? fiscal.data : (await fiscal.refetch()).data;
+      const cnpjEmpresa = fx?.cnpj ?? (((config as { cnpj?: string | null } | null)?.cnpj ?? "").replace(/\D/g, "") || null);
       const n = lerNFe(texto, cnpjEmpresa);
       setXml(texto); setNota(n);
       setVencimento(n.duplicatas[0]?.vencimento ?? (() => { const d = new Date(`${n.emissao}T12:00:00`); d.setDate(d.getDate() + 30); return d.toLocaleDateString("sv-SE"); })());
@@ -101,6 +106,15 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
             <input type="file" accept=".xml,text/xml,application/xml" className="hidden" data-testid="xml-arquivo" onChange={(e) => { const f = e.target.files?.[0]; if (f) void ler(f); e.target.value = ""; }} />
           </label>
           {lendo && <Loader2 className="size-4 animate-spin" />}
+          <span className="text-xs text-muted-foreground">ou</span>
+          <Input className="h-8 w-[22rem] font-mono text-xs" placeholder="chave de acesso (44 dígitos)" value={chaveBusca} data-testid="xml-chave"
+            onChange={(e) => setChaveBusca(e.target.value.replace(/\D/g, "").slice(0, 44))} />
+          <Button size="sm" variant="outline" className="h-8" data-testid="xml-buscar-chave" disabled={chaveBusca.length !== 44}
+            onClick={() => {
+              if (!chaveValida(chaveBusca)) { toast.error("Chave inválida: o dígito verificador não confere. Confira os 44 números."); return; }
+              if (!fiscal.data?.cert_valido_ate) { toast.warning("Chave válida. Para baixar o XML direto da SEFAZ é preciso o certificado digital (Configurações → Fiscal). Por enquanto, peça o XML ao fornecedor e use o botão acima.", { duration: 9000 }); return; }
+              toast.info("Certificado configurado. O download pela SEFAZ será ligado na próxima etapa; por enquanto, importe o arquivo XML.", { duration: 9000 });
+            }}>Buscar na SEFAZ</Button>
           <a href="/exemplos/nfe-exemplo-teste.xml" download className="inline-flex items-center text-xs text-primary underline"><Download className="mr-1 size-3" /> XML de exemplo (teste, sem valor fiscal)</a>
         </div>
 

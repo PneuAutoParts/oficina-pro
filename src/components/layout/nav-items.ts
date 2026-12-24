@@ -113,6 +113,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Checklist de entrada", to: "/configuracoes/checklist" },
       { label: "Marketing", to: "/configuracoes/marketing" },
       { label: "WhatsApp", to: "/configuracoes/whatsapp" },
+      { label: "Fiscal (NF-e e certificado)", to: "/configuracoes/fiscal" },
     ],
   },
 ];

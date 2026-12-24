@@ -1723,6 +1723,63 @@ export type Database = {
           },
         ]
       }
+      fiscal_config: {
+        Row: {
+          ambiente: string
+          cert_cnpj: string | null
+          cert_emissor: string | null
+          cert_enviado_em: string | null
+          cert_enviado_por: string | null
+          cert_serial: string | null
+          cert_titular: string | null
+          cert_valido_ate: string | null
+          cert_valido_de: string | null
+          cnpj: string | null
+          filial_id: string
+          uf: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ambiente?: string
+          cert_cnpj?: string | null
+          cert_emissor?: string | null
+          cert_enviado_em?: string | null
+          cert_enviado_por?: string | null
+          cert_serial?: string | null
+          cert_titular?: string | null
+          cert_valido_ate?: string | null
+          cert_valido_de?: string | null
+          cnpj?: string | null
+          filial_id: string
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ambiente?: string
+          cert_cnpj?: string | null
+          cert_emissor?: string | null
+          cert_enviado_em?: string | null
+          cert_enviado_por?: string | null
+          cert_serial?: string | null
+          cert_titular?: string | null
+          cert_valido_ate?: string | null
+          cert_valido_de?: string | null
+          cnpj?: string | null
+          filial_id?: string
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fiscal_config_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: true
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fornecedores: {
         Row: {
           ativo: boolean
@@ -5454,6 +5511,34 @@ export type Database = {
           recebido: number
           resultado: number
         }[]
+      }
+      fiscal_contexto_usuario: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          filial_id: string
+          papel: string
+        }[]
+      }
+      fiscal_ler_certificado: {
+        Args: { p_filial: string }
+        Returns: {
+          pfx: string
+          senha: string
+        }[]
+      }
+      fiscal_remover_certificado: {
+        Args: { p_filial: string }
+        Returns: undefined
+      }
+      fiscal_salvar_certificado: {
+        Args: {
+          p_filial: string
+          p_meta: Json
+          p_pfx_base64: string
+          p_senha: string
+          p_usuario: string
+        }
+        Returns: undefined
       }
       fuso_da_filial: { Args: { p_filial: string }; Returns: string }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
