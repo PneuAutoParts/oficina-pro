@@ -1,4 +1,6 @@
 // FEAT-NF-001 — Entrada de Notas de Autopeças
+import { FileCode2 } from "lucide-react";
+import { ImportarXmlNFe } from "@/components/financeiro/ImportarXmlNFe";
 import { BotaoExportar } from "@/components/financeiro/BotaoExportar";
 import { exportarEntradaNotas } from "@/lib/exportFinanceiro";
 // Cada nota lançada gera uma Conta a Pagar vinculada (categoria "fornecedor").
@@ -114,6 +116,7 @@ function EntradaNotasPage() {
   const [salvando, setSalvando] = useState(false);
   const [cancelar, setCancelar] = useState<EntradaNota | null>(null);
   const [detalhe, setDetalhe] = useState<EntradaNota | null>(null);
+  const [importarXml, setImportarXml] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
@@ -125,7 +128,7 @@ function EntradaNotasPage() {
     queryFn: async () => {
       let request = supabase
         .from("entrada_notas" as never)
-        .select("*, contas_pagar(id,status,valor_pago)", { count: "exact" })
+        .select("*, contas_pagar!entrada_notas_conta_pagar_id_fkey(id,status,valor_pago)", { count: "exact" })
         .order("data_emissao", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false });
       if (!mostrarCanceladas) request = request.eq("ativo", true);
@@ -246,6 +249,12 @@ function EntradaNotasPage() {
       if (nota.contas_pagar && (pago > 0 || nota.contas_pagar.status === "pago" || nota.contas_pagar.status === "parcial")) {
         throw new Error("A conta a pagar desta nota já tem pagamento. Estorne em Contas a Pagar antes de cancelar.");
       }
+      // F9: nota importada do XML pode ter várias parcelas (contas_pagar.entrada_nota_id) — nenhuma pode ter pagamento
+      const { data: parcelas, error: errParc } = await supabase.from("contas_pagar").select("id,status,valor_pago").eq("entrada_nota_id", nota.id);
+      if (errParc) throw new Error(errParc.message);
+      if ((parcelas ?? []).some((c) => Number(c.valor_pago ?? 0) > 0 || c.status === "pago" || c.status === "parcial")) {
+        throw new Error("Uma das parcelas desta nota já tem pagamento. Estorne em Contas a Pagar antes de cancelar.");
+      }
       // FEAT-EST-003: estorna a entrada no estoque antes (se as peças já saíram, o banco recusa e nada é cancelado)
       if ((nota.itens ?? []).some((i) => i.peca_id)) {
         const { error: errEst } = await supabase.rpc("entrada_nota_estoque", { p_nota_id: nota.id, p_estornar: true });
@@ -256,16 +265,17 @@ function EntradaNotasPage() {
         .update({ ativo: false, status: "cancelada", updated_at: new Date().toISOString() } as never)
         .eq("id", nota.id);
       if (error) throw new Error(error.message);
-      if (nota.conta_pagar_id) {
+      const idsContas = [...new Set([nota.conta_pagar_id, ...(parcelas ?? []).map((c) => c.id)].filter(Boolean))] as string[];
+      if (idsContas.length) {
         const { error: errConta } = await supabase
           .from("contas_pagar")
           .update({ status: "cancelado" } as never)
-          .eq("id", nota.conta_pagar_id);
+          .in("id", idsContas);
         if (errConta) throw new Error(`Nota cancelada, mas a conta a pagar não: ${errConta.message}`);
       }
     },
     onSuccess: async () => {
-      toast.success("Nota cancelada e conta a pagar cancelada.");
+      toast.success("Nota cancelada e conta(s) a pagar cancelada(s).");
       setCancelar(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["entrada-notas"] }),
@@ -283,13 +293,15 @@ function EntradaNotasPage() {
 
   return (
     <div className="space-y-5">
+      {importarXml && <ImportarXmlNFe onClose={() => setImportarXml(false)} />}
       <PageHeader
         title="Entrada de notas"
-        description="Notas e cupons de autopeças. Cada nota gera uma conta a pagar."
+        description="Notas e cupons de autopeças: importe o XML da NF-e ou lance à mão. Cada nota gera as contas a pagar."
         breadcrumbs={[{ label: "Financeiro" }, { label: "Entrada de notas" }]}
         action={
           <div className="flex flex-wrap gap-2">
             <BotaoExportar testid="nf-exportar" exportar={() => exportarEntradaNotas({ mostrarCanceladas })} />
+            <Button variant="outline" onClick={() => setImportarXml(true)} data-testid="nf-importar-xml"><FileCode2 className="mr-1 size-4" /> Importar XML</Button>
             <Button onClick={() => setForm(FORM_VAZIO())}>
               <Plus className="mr-2 size-4" /> Lançar nota
             </Button>

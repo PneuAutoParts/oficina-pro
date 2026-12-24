@@ -1015,6 +1015,7 @@ export type Database = {
           data_pagamento: string | null
           data_vencimento: string
           descricao: string
+          entrada_nota_id: string | null
           favorecido: string
           filial_id: string | null
           forma_pagamento: string | null
@@ -1044,6 +1045,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento: string
           descricao: string
+          entrada_nota_id?: string | null
           favorecido: string
           filial_id?: string | null
           forma_pagamento?: string | null
@@ -1072,6 +1074,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento?: string
           descricao?: string
+          entrada_nota_id?: string | null
           favorecido?: string
           filial_id?: string | null
           forma_pagamento?: string | null
@@ -1096,6 +1099,13 @@ export type Database = {
             columns: ["conta_pai_id"]
             isOneToOne: false
             referencedRelation: "contas_pagar"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_entrada_nota_id_fkey"
+            columns: ["entrada_nota_id"]
+            isOneToOne: false
+            referencedRelation: "entrada_notas"
             referencedColumns: ["id"]
           },
           {
@@ -1272,6 +1282,8 @@ export type Database = {
       entrada_notas: {
         Row: {
           ativo: boolean
+          chave: string | null
+          cnpj_emitente: string | null
           conta_pagar_id: string | null
           created_at: string
           created_by: string | null
@@ -1279,17 +1291,26 @@ export type Database = {
           data_vencimento: string | null
           filial_id: string | null
           fornecedor: string
+          fornecedor_id: string | null
           id: string
           itens: NonNullable<Json>
+          natureza_operacao: string | null
           numero_nf: string
           observacoes: string | null
+          origem: string
+          protocolo: string | null
+          serie: string | null
           status: string
+          totais: Json | null
           updated_at: string
           valor_total: number
+          xml: string | null
         }
         ComputedFields: never
         Insert: {
           ativo?: boolean
+          chave?: string | null
+          cnpj_emitente?: string | null
           conta_pagar_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -1297,16 +1318,25 @@ export type Database = {
           data_vencimento?: string | null
           filial_id?: string | null
           fornecedor: string
+          fornecedor_id?: string | null
           id?: string
           itens?: NonNullable<Json>
+          natureza_operacao?: string | null
           numero_nf: string
           observacoes?: string | null
+          origem?: string
+          protocolo?: string | null
+          serie?: string | null
           status?: string
+          totais?: Json | null
           updated_at?: string
           valor_total?: number
+          xml?: string | null
         }
         Update: {
           ativo?: boolean
+          chave?: string | null
+          cnpj_emitente?: string | null
           conta_pagar_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -1314,13 +1344,20 @@ export type Database = {
           data_vencimento?: string | null
           filial_id?: string | null
           fornecedor?: string
+          fornecedor_id?: string | null
           id?: string
           itens?: NonNullable<Json>
+          natureza_operacao?: string | null
           numero_nf?: string
           observacoes?: string | null
+          origem?: string
+          protocolo?: string | null
+          serie?: string | null
           status?: string
+          totais?: Json | null
           updated_at?: string
           valor_total?: number
+          xml?: string | null
         }
         Relationships: [
           {
@@ -1335,6 +1372,13 @@ export type Database = {
             columns: ["filial_id"]
             isOneToOne: false
             referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entrada_notas_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
             referencedColumns: ["id"]
           },
         ]
@@ -1675,6 +1719,63 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fornecedores: {
+        Row: {
+          ativo: boolean
+          cnpj: string
+          created_at: string
+          email: string | null
+          filial_id: string
+          id: string
+          ie: string | null
+          municipio: string | null
+          nome_fantasia: string | null
+          razao_social: string
+          telefone: string | null
+          uf: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          cnpj: string
+          created_at?: string
+          email?: string | null
+          filial_id: string
+          id?: string
+          ie?: string | null
+          municipio?: string | null
+          nome_fantasia?: string | null
+          razao_social: string
+          telefone?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cnpj?: string
+          created_at?: string
+          email?: string | null
+          filial_id?: string
+          id?: string
+          ie?: string | null
+          municipio?: string | null
+          nome_fantasia?: string | null
+          razao_social?: string
+          telefone?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fornecedores_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
             referencedColumns: ["id"]
           },
         ]
@@ -2408,6 +2509,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "os_completa"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      nfe_vinculos: {
+        Row: {
+          codigo_fornecedor: string
+          ean: string | null
+          filial_id: string
+          fornecedor_id: string
+          id: string
+          peca_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_fornecedor: string
+          ean?: string | null
+          filial_id: string
+          fornecedor_id: string
+          id?: string
+          peca_id: string
+          updated_at?: string
+        }
+        Update: {
+          codigo_fornecedor?: string
+          ean?: string | null
+          filial_id?: string
+          fornecedor_id?: string
+          id?: string
+          peca_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nfe_vinculos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nfe_vinculos_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nfe_vinculos_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "pecas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nfe_vinculos_peca_id_fkey"
+            columns: ["peca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pecas_area"
+            referencedColumns: ["peca_id"]
           },
         ]
       }
@@ -5513,6 +5674,7 @@ export type Database = {
           voltaram: number
         }[]
       }
+      nfe_importar: { Args: { p: Json }; Returns: Json }
       nome_saudacao:
         | { Args: { p_nome: string; p_tipo: string }; Returns: string }
         | {
