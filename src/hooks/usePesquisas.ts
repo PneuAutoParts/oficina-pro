@@ -128,13 +128,13 @@ export function useMetricasPesquisa(inicio: string, fim: string) {
 }
 
 /** abre o WhatsApp com a mensagem da pesquisa pronta (envio um por vez); devolve false se o cliente não tem celular válido */
-export function abrirEnvioPesquisa(p: Pesquisa, pesquisa: MarketingConfig["pesquisa"], oficina: string | null | undefined) {
+export function abrirEnvioPesquisa(p: Pesquisa, pesquisa: MarketingConfig["pesquisa"], oficina: string | null | undefined, ddi?: string) {
   const v = p.ordens_servico?.veiculos;
   const texto = montarMensagem(pesquisa.mensagem, {
     nome: p.clientes?.nome, tipo: p.clientes?.tipo_pessoa, saudacao: pesquisa.saudacao, veiculo: [v?.marca, v?.modelo].filter(Boolean).join(" "), placa: v?.placa ?? null,
     os: p.ordens_servico?.numero ?? null, oficina, link: linkPesquisa(p.token),
   });
-  const tel = telefoneWhatsapp(p.clientes?.telefone);
+  const tel = telefoneWhatsapp(p.clientes?.telefone, ddi);
   window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   return !!tel;
 }

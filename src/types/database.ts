@@ -54,6 +54,7 @@ export interface ConfigOficina {
   etiqueta_modelos_salvos?: unknown; // jsonb: ModeloEtiqueta[] (validado no front)
   impressao_config?: unknown; // FEAT-IMP-003: jsonb (lerImpressaoConfig)
   checklist_modelo?: unknown; // FEAT-OS-CHECKLIST-001: jsonb (lerChecklistModelo)
+  ddi_padrao?: string | null; // código do país (nulo = 55), migration 055
   fuso_horario?: string | null; // fuso da empresa (nulo = America/Sao_Paulo), migration 054
   marketing_config?: unknown; // FEAT-MKT-001: jsonb (lerMarketingConfig)
   whatsapp_config?: unknown; // FEAT-CRM-001: jsonb { waha_url, sessao, numero, status, status_em, ... } (lerWhatsappConfig)

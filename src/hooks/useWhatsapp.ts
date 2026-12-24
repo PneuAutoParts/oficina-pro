@@ -58,11 +58,14 @@ export interface ContatoWA {
 export interface MensagemWA { id: string; direcao: "entrada" | "saida"; tipo: string; texto: string | null; tem_midia: boolean; ack: number | null; enviada_em: string }
 export interface OrigemWA { id: string; nome: string; codigo: string | null; mensagem: string | null; ativo: boolean; created_at: string }
 
-export function nomeContato(c: Pick<ContatoWA, "nome_whatsapp" | "telefone" | "clientes">): string {
-  return c.clientes?.nome ?? c.nome_whatsapp ?? (c.telefone ? formatarTelefone(c.telefone) : "Contato sem número");
+export function nomeContato(c: Pick<ContatoWA, "nome_whatsapp" | "telefone" | "clientes">, ddi = "55"): string {
+  return c.clientes?.nome ?? c.nome_whatsapp ?? (c.telefone ? formatarTelefone(c.telefone, ddi) : "Contato sem número");
 }
-export function formatarTelefone(t: string): string {
-  const d = t.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+/** mostra o telefone: Brasil como (11) 99999-9999; outros países como +DDI número */
+export function formatarTelefone(t: string, ddi = "55"): string {
+  const tudo = t.replace(/\D/g, "");
+  if (ddi !== "55") return tudo.startsWith(ddi) ? `+${ddi} ${tudo.slice(ddi.length)}` : t;
+  const d = tudo.replace(/^55(?=\d{10,11}$)/, "");
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return t;

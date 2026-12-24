@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
+import { ddiEmpresa } from "@/lib/compartilhar";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import {
   ORIGEM_NOME, formatarTelefone, lerWhatsappConfig, nomeContato, nomeOrigem, useContatosWA, useMensagensWA, useOrigensWA, useTempoRealWA,
@@ -31,6 +32,7 @@ function ConversasPage() {
   const qc = useQueryClient();
   const { config } = useConfigOficina();
   const wa = lerWhatsappConfig(config?.whatsapp_config);
+  const ddi = ddiEmpresa(config); // código do país da empresa
   const [busca, setBusca] = useState("");
   const [somenteNovos, setSomenteNovos] = useState(false);
   const [origem, setOrigem] = useState("");
@@ -100,16 +102,16 @@ function ConversasPage() {
               <button key={c.id} type="button" onClick={() => setSelId(c.id)} data-testid="wa-contato"
                 className={`flex w-full items-start gap-2 p-2.5 text-left hover:bg-muted ${c.id === selId ? "bg-muted" : ""}`}>
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-                  {nomeContato(c).slice(0, 1).toUpperCase()}
+                  {nomeContato(c, ddi).slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-medium">{nomeContato(c)}</span>
+                    <span className="truncate text-sm font-medium">{nomeContato(c, ddi)}</span>
                     {!c.ja_era_cliente && <Badge className="h-4 bg-emerald-600 px-1.5 text-[10px] hover:bg-emerald-600">novo</Badge>}
                     <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{hora(c.ultimo_contato_em)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs text-muted-foreground">{nomeOrigem(c)}{c.telefone ? ` · ${formatarTelefone(c.telefone)}` : ""}</span>
+                    <span className="truncate text-xs text-muted-foreground">{nomeOrigem(c)}{c.telefone ? ` · ${formatarTelefone(c.telefone, ddi)}` : ""}</span>
                     {c.nao_lidas > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">{c.nao_lidas}</span>}
                   </div>
                 </div>
@@ -127,9 +129,9 @@ function ConversasPage() {
               <div className="flex flex-wrap items-center gap-2 border-b p-3">
                 <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setSelId(null)} aria-label="Voltar"><ArrowLeft className="size-4" /></Button>
                 <div className="min-w-0">
-                  <p className="font-semibold">{nomeContato(sel)}</p>
+                  <p className="font-semibold">{nomeContato(sel, ddi)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {sel.telefone ? formatarTelefone(sel.telefone) : sel.wa_id} · 1º contato {new Date(sel.primeiro_contato_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                    {sel.telefone ? formatarTelefone(sel.telefone, ddi) : sel.wa_id} · 1º contato {new Date(sel.primeiro_contato_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                     {sel.primeira_resposta_em && ` · respondido em ${Math.max(0, Math.round((+new Date(sel.primeira_resposta_em) - +new Date(sel.primeiro_contato_em)) / 60000))} min`}
                   </p>
                 </div>

@@ -6,7 +6,8 @@ import { Download, FileImage, FileText, Loader2, MessageCircle, Send } from "luc
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { baixar, enviarArquivo, gerarDocumento, podeCompartilharArquivo, telefoneWhatsapp, type DocumentoGerado } from "@/lib/compartilhar";
+import { baixar, ddiEmpresa, enviarArquivo, gerarDocumento, podeCompartilharArquivo, telefoneWhatsapp, type DocumentoGerado } from "@/lib/compartilhar";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 
 export interface EnviarDocumentoProps {
   /** a folha de impressão já montada na página (elemento "hidden print:block") */
@@ -33,7 +34,9 @@ export function EnviarDocumento({ alvo, titulo, telefone, clienteNome, oficinaNo
 
   const primeiroNome = (clienteNome ?? "").trim().split(/\s+/)[0] ?? "";
   const mensagem = `Olá${primeiroNome ? `, ${primeiroNome}` : ""}! Segue ${titulo.toLowerCase().startsWith("orçamento") ? "o" : titulo.toLowerCase().startsWith("checklist") ? "o" : "a"} ${titulo}${oficinaNome ? ` da ${oficinaNome}` : ""}.`;
-  const telOk = telefoneWhatsapp(telefone);
+  const { config } = useConfigOficina();
+  const ddi = ddiEmpresa(config); // código do país da empresa
+  const telOk = telefoneWhatsapp(telefone, ddi);
 
   const abrir = async () => {
     if (antes && !(await antes())) return;
@@ -55,7 +58,7 @@ export function EnviarDocumento({ alvo, titulo, telefone, clienteNome, oficinaNo
   };
 
   const enviar = async (arquivo: File) => {
-    const r = await enviarArquivo(arquivo, { titulo, mensagem, telefone });
+    const r = await enviarArquivo(arquivo, { titulo, mensagem, telefone, ddi });
     if (r === "baixado") toast.success(`${arquivo.name} baixado. A conversa do WhatsApp abriu: arraste o arquivo para ela (ou use o clipe 📎).`, { duration: 10000 });
     if (r === "compartilhado") setAberto(false);
   };

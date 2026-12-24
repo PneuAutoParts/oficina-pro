@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { abrirEnvioPesquisa, atualizarTratamento, descartar, marcarEnviada, useContagemPesquisas, useInvalidarPesquisas, usePesquisas, type Aba, type Pesquisa } from "@/hooks/usePesquisas";
-import { telefoneWhatsapp } from "@/lib/compartilhar";
+import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { ASPECTOS, classeNps, lerMarketingConfig, linkPesquisa } from "@/lib/marketing";
 
 export const Route = createFileRoute("/_app/marketing/pesquisas")({ component: PesquisasPage });
@@ -29,7 +29,7 @@ function PesquisasPage() {
   const [obs, setObs] = useState<Record<string, string>>({});
 
   const enviar = async (p: Pesquisa) => {
-    const temTel = abrirEnvioPesquisa(p, mkt.pesquisa, config?.nome_oficina);
+    const temTel = abrirEnvioPesquisa(p, mkt.pesquisa, config?.nome_oficina, ddiEmpresa(config));
     if (!temTel) toast.info("Cliente sem celular válido no cadastro: escolha o contato no WhatsApp.");
     try { await marcarEnviada(p, user?.id ?? null); await invalidar(); } catch (e) { toast.error((e as Error).message); }
   };
@@ -97,8 +97,8 @@ function PesquisasPage() {
                   <span className={`rounded px-1.5 text-xs ${p.tratamento === "aberto" ? "bg-red-600/20 text-red-400" : "bg-amber-500/20 text-amber-400"}`}>{p.tratamento === "aberto" ? "aberto" : "contatado"}</span>
                   <Input className="h-8 min-w-48 flex-1 text-xs" placeholder="O que foi feito (ex.: liguei, ofereci revisão)" maxLength={1000}
                     value={obs[p.id] ?? p.tratamento_obs ?? ""} onChange={(e) => setObs({ ...obs, [p.id]: e.target.value })} />
-                  {telefoneWhatsapp(p.clientes?.telefone) && (
-                    <Button asChild size="sm" variant="outline"><a href={`https://wa.me/${telefoneWhatsapp(p.clientes?.telefone)}`} target="_blank" rel="noreferrer"><MessageCircle className="mr-1 size-4" /> Falar</a></Button>
+                  {telefoneWhatsapp(p.clientes?.telefone, ddiEmpresa(config)) && (
+                    <Button asChild size="sm" variant="outline"><a href={`https://wa.me/${telefoneWhatsapp(p.clientes?.telefone, ddiEmpresa(config))}`} target="_blank" rel="noreferrer"><MessageCircle className="mr-1 size-4" /> Falar</a></Button>
                   )}
                   <Button size="sm" variant="outline" onClick={() => tratar(p, "contatado")}>Contatado</Button>
                   <Button size="sm" onClick={() => tratar(p, "resolvido")} data-testid="pq-resolvido">Resolvido</Button>

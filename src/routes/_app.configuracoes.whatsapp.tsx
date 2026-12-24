@@ -13,6 +13,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { lerWhatsappConfig } from "@/hooks/useWhatsapp";
 import { SUPABASE_URL, supabase } from "@/lib/supabase";
+import { ddiEmpresa } from "@/lib/compartilhar";
 
 export const Route = createFileRoute("/_app/configuracoes/whatsapp")({ component: ConfigWhatsappPage });
 
@@ -29,6 +30,7 @@ function ConfigWhatsappPage() {
   const podeChaves = role === "super_admin" || role === "gerencial";
   const { config, update } = useConfigOficina();
   const wa = lerWhatsappConfig(config?.whatsapp_config);
+  const ddi = ddiEmpresa(config); // código do país da empresa (Configurações > Oficina)
   const [url, setUrl] = useState<string | null>(null);
   const [sessao, setSessao] = useState<string | null>(null);
   const [numero, setNumero] = useState<string | null>(null);
@@ -45,7 +47,9 @@ function ConfigWhatsappPage() {
     const u = vUrl.trim().replace(/\/+$/, "");
     if (u && !/^https:\/\/[a-z0-9.-]+(:\d+)?(\/.*)?$/i.test(u)) { toast.error("O endereço do WAHA precisa começar com https:// (use HTTPS)."); return; }
     const n = vNumero.replace(/\D/g, "");
-    if (n && !/^55\d{10,11}$/.test(n)) { toast.error("Número no formato 55 + DDD + número (ex.: 5511999998888)."); return; }
+    if (n && !(n.startsWith(ddi) && n.length - ddi.length >= 6 && n.length <= 15) || (n && ddi === "55" && !/^55\d{10,11}$/.test(n))) {
+      toast.error(`Número com o código do país (${ddi}) na frente${ddi === "55" ? ", ex.: 5511999998888" : ""}.`); return;
+    }
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(vSessao.trim())) { toast.error("Nome da sessão: letras, números, - ou _."); return; }
     setSalvando(true);
     try {
@@ -102,7 +106,7 @@ function ConfigWhatsappPage() {
             </div>
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="wa-numero">Número do WhatsApp da oficina</Label>
-              <Input id="wa-numero" placeholder="5511999998888" inputMode="numeric" value={vNumero} onChange={(e) => setNumero(e.target.value)} />
+              <Input id="wa-numero" placeholder={ddi === "55" ? "5511999998888" : `${ddi}…`} inputMode="numeric" value={vNumero} onChange={(e) => setNumero(e.target.value)} />
               <p className="text-[11px] text-muted-foreground">Usado nos links rastreáveis (CRM &gt; Origem dos contatos).</p>
             </div>
           </div>

@@ -16,6 +16,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCurrency } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
+import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
+import { lerMarketingConfig, nomeSaudacao } from "@/lib/marketing";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 
 export const Route = createFileRoute("/_app/relatorios/oportunidades")({
   head: () => ({ meta: [{ title: "Oportunidades de retorno | OficinaCalc Pro" }] }),
@@ -32,11 +35,9 @@ interface Recusado {
 }
 
 const data = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString("pt-BR") : "—");
-const soDig = (t: string) => t.replace(/\D/g, "");
-const linkWa = (tel: string | null, texto: string) => {
-  const d = soDig(tel ?? "");
-  if (d.length < 10) return null;
-  return `https://wa.me/${d.length <= 11 ? `55${d}` : d}?text=${encodeURIComponent(texto)}`;
+const linkWa = (tel: string | null, texto: string, ddi: string) => {
+  const d = telefoneWhatsapp(tel, ddi); // código do país da empresa (Configurações > Oficina)
+  return d ? `https://wa.me/${d}?text=${encodeURIComponent(texto)}` : null;
 };
 function baixarCSV(nome: string, cab: string[], linhas: (string | number)[][]) {
   const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -70,12 +71,20 @@ function Vencidos() {
       return (r ?? []) as unknown as Array<{ id: string; nome: string }>;
     },
   });
-  const [servicoId, setServicoId] = useState<string | null>(null);
+  const { config } = useConfigOficina();
+  const ddi = ddiEmpresa(config); // código do país da empresa
+  const saudacao = lerMarketingConfig(config?.marketing_config).pesquisa.saudacao; // como chamar o cliente (Configurações > Marketing)
+  const CHAVE = "oportunidades:servico";
+  const [servicoId, setServicoIdState] = useState<string | null>(() => (typeof window !== "undefined" ? window.localStorage.getItem(CHAVE) : null));
+  const setServicoId = (v: string | null) => { setServicoIdState(v); try { if (v) window.localStorage.setItem(CHAVE, v); } catch { /* sem armazenamento */ } };
   const [aberto, setAberto] = useState(false);
   const [meses, setMeses] = useState("6");
   const [soComTelefone, setSoComTelefone] = useState(false);
-  const padrao = (servicos.data ?? []).find((s) => s.nome === "TROCA DE OLEO COMPLETA") ?? null;
-  const id = servicoId ?? padrao?.id ?? null;
+  // sem escolha salva: sugere um serviço com "óleo" no nome (qualquer empresa), senão nenhum
+  const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const lista = servicos.data ?? [];
+  const padrao = (servicoId && lista.some((s) => s.id === servicoId) ? null : lista.find((s) => semAcento(s.nome).includes("oleo"))) ?? null;
+  const id = (servicoId && lista.some((s) => s.id === servicoId) ? servicoId : null) ?? padrao?.id ?? null;
   const nomeServico = (servicos.data ?? []).find((s) => s.id === id)?.nome ?? "Escolha o serviço";
 
   const q = useQuery({
@@ -87,8 +96,8 @@ function Vencidos() {
       return (r ?? []) as unknown as Vencido[];
     },
   });
-  const linhas = useMemo(() => (q.data ?? []).filter((v) => !soComTelefone || soDig(v.telefone ?? "").length >= 10), [q.data, soComTelefone]);
-  const comTel = (q.data ?? []).filter((v) => soDig(v.telefone ?? "").length >= 10).length;
+  const linhas = useMemo(() => (q.data ?? []).filter((v) => !soComTelefone || !!telefoneWhatsapp(v.telefone, ddi)), [q.data, soComTelefone, ddi]);
+  const comTel = (q.data ?? []).filter((v) => !!telefoneWhatsapp(v.telefone, ddi)).length;
 
   return (
     <div className="space-y-3 pt-2">
@@ -139,7 +148,8 @@ function Vencidos() {
               </thead>
               <tbody>
                 {linhas.map((v) => {
-                  const wa = linkWa(v.telefone, `Olá${v.cliente ? `, ${v.cliente.split(" ")[0]}` : ""}! O ${v.veiculo || "seu veículo"} (placa ${v.placa}) fez ${nomeServico.toLowerCase()} conosco em ${data(v.ultima_vez)}. Já está na hora de repetir — quer agendar?`);
+                  const saud = nomeSaudacao(v.cliente, null, saudacao);
+                  const wa = linkWa(v.telefone, `Olá${saud ? `, ${saud}` : ""}! O ${v.veiculo || "seu veículo"} (placa ${v.placa}) fez ${nomeServico.toLowerCase()} conosco em ${data(v.ultima_vez)}. Já está na hora de repetir — quer agendar?`, ddi);
                   const voltou = v.ultima_visita && new Date(v.ultima_visita) > new Date(v.ultima_vez);
                   return (
                     <tr key={v.veiculo_id} className="border-b border-border last:border-0">

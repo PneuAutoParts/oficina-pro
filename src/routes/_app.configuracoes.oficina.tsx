@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { maskCNPJ, maskTelefone } from "@/lib/masks";
 import { FUSOS_BR, FUSO_PADRAO, fusoEmpresa } from "@/lib/marketing";
+import { DDI_PADRAO, PAISES, ddiEmpresa } from "@/lib/compartilhar";
 import type { ConfigOficina } from "@/types/database";
 
 export const Route = createFileRoute("/_app/configuracoes/oficina")({
@@ -55,6 +56,8 @@ function ConfiguracoesOficinaPage() {
   const [cpfObrigatorio, setCpfObrigatorio] = useState<boolean>(false);
   const [somenteAprovados, setSomenteAprovados] = useState<boolean>(false);
   const [fuso, setFuso] = useState<string>(FUSO_PADRAO);
+  const [ddi, setDdi] = useState<string>(DDI_PADRAO); // Brasil pré-configurado
+  const [ddiOutro, setDdiOutro] = useState("");
 
   useEffect(() => {
     if (!config) return;
@@ -71,6 +74,9 @@ function ConfiguracoesOficinaPage() {
     setCpfObrigatorio(cfg.cpf_cnpj_obrigatorio ?? false);
     setSomenteAprovados(Boolean(config.orcamento_somente_aprovados));
     setFuso(fusoEmpresa(config));
+    const d = ddiEmpresa(config);
+    setDdi(PAISES.some((p) => p.ddi === d) ? d : "outro");
+    setDdiOutro(PAISES.some((p) => p.ddi === d) ? "" : d);
   }, [config]);
 
   const set = (key: keyof FormState, value: string) =>
@@ -80,6 +86,11 @@ function ConfiguracoesOficinaPage() {
     event.preventDefault();
     if (!form.nome_oficina.trim()) {
       toast.error("Informe o nome da oficina.");
+      return;
+    }
+    const ddiFinal = ddi === "outro" ? ddiOutro.trim() : ddi;
+    if (!/^[1-9]\d{0,2}$/.test(ddiFinal)) {
+      toast.error("Código do país: de 1 a 3 números (ex.: 55).");
       return;
     }
     setSaving(true);
@@ -95,6 +106,7 @@ function ConfiguracoesOficinaPage() {
         cpf_cnpj_obrigatorio: cpfObrigatorio,
         orcamento_somente_aprovados: somenteAprovados,
         fuso_horario: fuso,
+        ddi_padrao: ddiFinal,
       } as Partial<ConfigOficina>);
       toast.success("Configurações salvas com sucesso");
     } catch (error) {
@@ -196,6 +208,25 @@ function ConfiguracoesOficinaPage() {
                   onCheckedChange={setCpfObrigatorio}
                 />
               </div>
+              {/* configuração por empresa: código do país dos telefones (links do WhatsApp e reconhecimento do cliente) */}
+              <fieldset className="space-y-2 sm:col-span-2" data-testid="cfg-ddi">
+                <legend className="text-sm font-medium">Código do país dos telefones</legend>
+                <div className="grid gap-1.5 sm:grid-cols-3" role="radiogroup">
+                  {PAISES.map((p) => (
+                    <label key={p.ddi} className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-2 py-1.5 text-sm">
+                      <input type="radio" name="cfg-ddi" value={p.ddi} checked={ddi === p.ddi} onChange={() => setDdi(p.ddi)} />
+                      {p.nome}
+                    </label>
+                  ))}
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-2 py-1.5 text-sm">
+                    <input type="radio" name="cfg-ddi" value="outro" checked={ddi === "outro"} onChange={() => setDdi("outro")} />
+                    Outro: +
+                    <input aria-label="Outro código do país" inputMode="numeric" maxLength={3} className="h-7 w-16 rounded border border-input bg-background px-1"
+                      value={ddiOutro} onChange={(e) => { setDdiOutro(e.target.value.replace(/\D/g, "")); setDdi("outro"); }} />
+                  </label>
+                </div>
+                <p className="text-xs text-muted-foreground">Usado nos links do WhatsApp (envio de documentos, pesquisas, oportunidades) e para reconhecer o cliente pelo telefone. Padrão: Brasil (+55).</p>
+              </fieldset>
               {/* configuração por empresa: dia e mês das métricas contados no fuso da oficina */}
               <div className="space-y-1 sm:col-span-2">
                 <Label htmlFor="cfg-fuso">Fuso horário da oficina</Label>

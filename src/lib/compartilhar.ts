@@ -12,11 +12,34 @@ export interface DocumentoGerado {
   paginas: number;
 }
 
-/** telefone BR para wa.me (só dígitos, com 55); null se não parece telefone */
-export function telefoneWhatsapp(tel: string | null | undefined): string | null {
+/** código do país padrão (Brasil); cada empresa configura o seu em Configurações > Oficina (config_oficina.ddi_padrao) */
+export const DDI_PADRAO = "55";
+export const PAISES: Array<{ ddi: string; nome: string }> = [
+  { ddi: "55", nome: "Brasil (+55)" },
+  { ddi: "351", nome: "Portugal (+351)" },
+  { ddi: "54", nome: "Argentina (+54)" },
+  { ddi: "595", nome: "Paraguai (+595)" },
+  { ddi: "598", nome: "Uruguai (+598)" },
+  { ddi: "591", nome: "Bolívia (+591)" },
+  { ddi: "56", nome: "Chile (+56)" },
+  { ddi: "1", nome: "Estados Unidos / Canadá (+1)" },
+];
+export function ddiEmpresa(cfg: { ddi_padrao?: unknown } | null | undefined): string {
+  const d = typeof cfg?.ddi_padrao === "string" ? cfg.ddi_padrao : "";
+  return /^[1-9]\d{0,2}$/.test(d) ? d : DDI_PADRAO;
+}
+
+/** telefone para wa.me (só dígitos, com o código do país da empresa); null se não parece telefone */
+export function telefoneWhatsapp(tel: string | null | undefined, ddi: string = DDI_PADRAO): string | null {
   const d = (tel ?? "").replace(/\D/g, "");
-  if (d.length === 10 || d.length === 11) return `55${d}`;
-  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
+  if (ddi === "55") {
+    // Brasil: DDD + número (10 ou 11 dígitos), com ou sem o 55 na frente
+    if (d.length === 10 || d.length === 11) return `55${d}`;
+    if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
+    return null;
+  }
+  if (d.startsWith(ddi) && d.length - ddi.length >= 6 && d.length <= 15) return d;
+  if (d.length >= 6 && d.length + ddi.length <= 15) return `${ddi}${d}`;
   return null;
 }
 
@@ -146,7 +169,7 @@ export function podeCompartilharArquivo(arquivo: File): boolean {
  * Sem isso (ex.: navegador no computador): baixa o arquivo e abre a conversa do cliente no WhatsApp com uma saudação,
  * para arrastar o arquivo para a conversa. Deve ser chamado direto do clique (o iPhone exige).
  */
-export async function enviarArquivo(arquivo: File, d: { titulo: string; mensagem: string; telefone: string | null | undefined }): Promise<"compartilhado" | "cancelado" | "baixado"> {
+export async function enviarArquivo(arquivo: File, d: { titulo: string; mensagem: string; telefone: string | null | undefined; ddi?: string | undefined }): Promise<"compartilhado" | "cancelado" | "baixado"> {
   if (podeCompartilharArquivo(arquivo)) {
     try {
       await navigator.share({ files: [arquivo], title: d.titulo, text: d.mensagem });
@@ -157,7 +180,7 @@ export async function enviarArquivo(arquivo: File, d: { titulo: string; mensagem
     }
   }
   baixar(arquivo);
-  const tel = telefoneWhatsapp(d.telefone);
+  const tel = telefoneWhatsapp(d.telefone, d.ddi);
   window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(d.mensagem)}`, "_blank", "noopener");
   return "baixado";
 }
