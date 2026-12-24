@@ -25,15 +25,32 @@ export interface FiltrosOS {
   status?: OSStatus | undefined;
   cliente?: string | undefined;
   page?: number | undefined;
+  /** FEAT-LISTAS-001: status CADASTRADOS (ids de os_status_config, separados por vírgula) */
+  sts?: string | undefined;
+  /** faixa do total da OS */
+  tmin?: string | undefined;
+  tmax?: string | undefined;
+  /** ordenação por coluna */
+  ord?: CampoOrdemOS | undefined;
+  dir?: "asc" | "desc" | undefined;
+}
+
+export type CampoOrdemOS = "numero" | "abertura" | "status" | "total";
+const COLUNA_ORDEM: Record<CampoOrdemOS, string> = { numero: "numero", abertura: "data_abertura", status: "status", total: "total_geral" };
+
+/** status cadastrado → condição: o padrão da fase também cobre as OS sem etapa escolhida (status_config_id nulo) */
+export function condicaoStatus(cfgs: Array<{ id: string; fase: string; padrao: boolean }>): string | null {
+  if (!cfgs.length) return null;
+  return cfgs.map((c) => c.padrao ? `and(status.eq.${c.fase},or(status_config_id.is.null,status_config_id.eq.${c.id}))` : `status_config_id.eq.${c.id}`).join(",");
 }
 
 export const PAGE_SIZE = 20;
 const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
 
-export function useOrdensBusca(f: FiltrosOS) {
+export function useOrdensBusca(f: FiltrosOS, statusCfg: Array<{ id: string; fase: string; padrao: boolean }> = []) {
   const page = f.page ?? 0;
   return useQuery({
-    queryKey: ["ordens-busca", f],
+    queryKey: ["ordens-busca", f, statusCfg.map((c) => c.id).join(",")],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const args: Record<string, string> = {};
@@ -50,10 +67,13 @@ export function useOrdensBusca(f: FiltrosOS) {
       put("p_status", f.status);
       put("p_cliente", f.cliente);
 
-      const { data, error, count } = await supabase
-        .rpc("buscar_os", args as never, { count: "exact" })
-        .select(OS_SELECT)
-        .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      let q = supabase.rpc("buscar_os", args as never, { count: "exact" }).select(OS_SELECT);
+      const cond = condicaoStatus(statusCfg);
+      if (cond) q = q.or(cond);
+      if (f.tmin && Number.isFinite(Number(f.tmin))) q = q.gte("total_geral", Number(f.tmin));
+      if (f.tmax && Number.isFinite(Number(f.tmax))) q = q.lte("total_geral", Number(f.tmax));
+      if (f.ord) q = q.order(COLUNA_ORDEM[f.ord], { ascending: f.dir !== "desc", nullsFirst: false });
+      const { data, error, count } = await q.range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as OSRow[], total: count ?? 0 };
     },

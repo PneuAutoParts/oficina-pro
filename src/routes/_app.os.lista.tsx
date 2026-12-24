@@ -11,7 +11,9 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { Link } from "@tanstack/react-router";
 import { useOrdensBusca, PAGE_SIZE } from "@/hooks/useOrdensBusca";
-import type { FiltrosOS, TipoItem, CampoData } from "@/hooks/useOrdensBusca";
+import type { FiltrosOS, TipoItem, CampoData, CampoOrdemOS } from "@/hooks/useOrdensBusca";
+import { CabecalhoColuna, FiltroFaixa, FiltroOpcoes, FiltroTexto, type Ordem } from "@/components/shared/ColunaTabela";
+import { statusEfetivo, useStatusConfig } from "@/hooks/useStatusConfig";
 import type { OSStatus } from "@/hooks/useOrdens";
 import { useAreas, useGruposEMarcas } from "@/hooks/useTaxonomiaPecas";
 import { CATEGORIAS_SERVICO, titleCase } from "@/lib/placa";
@@ -35,6 +37,13 @@ export const Route = createFileRoute("/_app/os/lista")({
     const grupo = str(s["grupo"]); if (grupo) out.grupo = grupo;
     const area = str(s["area"]); if (area) out.area = area;
     const page = Number(s["page"]); if (Number.isInteger(page) && page > 0) out.page = page;
+    // FEAT-LISTAS-001: status cadastrados, faixa de total e ordenação por coluna
+    const sts = str(s["sts"]); if (sts && /^[0-9a-f,-]+$/i.test(sts)) out.sts = sts;
+    const num = (v: unknown) => (typeof v === "string" || typeof v === "number") && String(v).trim() !== "" && Number.isFinite(Number(v)) ? String(v) : undefined;
+    const tmin = num(s["tmin"]); if (tmin) out.tmin = tmin;
+    const tmax = num(s["tmax"]); if (tmax) out.tmax = tmax;
+    if (["numero", "abertura", "status", "total"].includes(s["ord"] as string)) out.ord = s["ord"] as CampoOrdemOS;
+    if (s["dir"] === "desc") out.dir = "desc";
     return out;
   },
   head: () => ({
@@ -108,7 +117,13 @@ function OSListaPage() {
   const areas = useAreas();
   const { grupos } = useGruposEMarcas();
 
-  const { data, isLoading, isFetching, error } = useOrdensBusca(filtros);
+  const configs = useStatusConfig();
+  const cfgsOS = (configs.data ?? []).filter((c) => c.tipo === "os");
+  const stsSel = (filtros.sts ?? "").split(",").filter(Boolean);
+  const statusCfg = cfgsOS.filter((c) => stsSel.includes(c.id));
+  const ordem: Ordem<CampoOrdemOS> | null = filtros.ord ? { campo: filtros.ord, dir: filtros.dir ?? "asc" } : null;
+  const ordenarPor = (o: Ordem<CampoOrdemOS> | null) => setFiltros({ ord: o?.campo, dir: o?.dir === "desc" ? "desc" : undefined }, true);
+  const { data, isLoading, isFetching, error } = useOrdensBusca(filtros, statusCfg);
   const rows = data?.rows ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
@@ -123,6 +138,8 @@ function OSListaPage() {
   if (filtros.tipo) chips.push({ label: TIPO_LABEL[filtros.tipo], limpar: { tipo: undefined } });
   if (filtros.status) chips.push({ label: `Status: ${STATUS_LABEL[filtros.status]}`, limpar: { status: undefined } });
   if (filtros.cliente) chips.push({ label: `Cliente: ${filtros.cliente}`, limpar: { cliente: undefined } });
+  if (statusCfg.length) chips.push({ label: `Status: ${statusCfg.map((c) => c.nome).join(", ")}`, limpar: { sts: undefined } });
+  if (filtros.tmin || filtros.tmax) chips.push({ label: `Total: ${filtros.tmin ? moeda(Number(filtros.tmin)) : "…"} – ${filtros.tmax ? moeda(Number(filtros.tmax)) : "…"}`, limpar: { tmin: undefined, tmax: undefined } });
   if (filtros.catServico) chips.push({ label: `Serviço: ${titleCase(filtros.catServico)}`, limpar: { catServico: undefined } });
   if (filtros.grupo) chips.push({ label: `Grupo: ${filtros.grupo}`, limpar: { grupo: undefined } });
   if (filtros.area) chips.push({ label: `Área: ${areas.data?.find((a) => a.id === filtros.area)?.nome ?? "…"}`, limpar: { area: undefined } });
@@ -203,16 +220,6 @@ function OSListaPage() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Status</Label>
-              <Select value={filtros.status ?? "todos"} onValueChange={(v) => setFiltros({ status: v === "todos" ? undefined : v as OSStatus })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos">Todos os status</SelectItem>
-                  {(Object.keys(STATUS_LABEL) as OSStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Tipo de serviço executado</Label>
               <Select value={filtros.catServico ?? "todos"} onValueChange={(v) => setFiltros({ catServico: v === "todos" ? undefined : v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -275,9 +282,20 @@ function OSListaPage() {
             <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-muted/40 border-b border-border">
                 <tr>
-                  {["Nº OS", "Abertura", "Cliente", "Veículo", "Status", "Total", ""].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
-                  ))}
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-numero" rotulo="Nº OS" campo="numero" ordem={ordem} onOrdenar={ordenarPor} filtroAtivo={!!filtros.q}
+                    filtro={<FiltroTexto valor={filtros.q ?? ""} onChange={(v) => setFiltros({ q: v || undefined })} placeholder="Nº, placa ou veículo" />} /></th>
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-abertura" rotulo={filtros.campo === "conclusao" ? "Abertura (filtro: fechamento)" : "Abertura"} campo="abertura" ordem={ordem} onOrdenar={ordenarPor} filtroAtivo={!!(filtros.de || filtros.ate)}
+                    filtro={<FiltroFaixa tipo="date" de={filtros.de ?? ""} ate={filtros.ate ?? ""} onChange={(de, ate) => setFiltros({ de: de || undefined, ate: ate || undefined })} />} /></th>
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-cliente" rotulo="Cliente" filtroAtivo={!!filtros.cliente}
+                    filtro={<FiltroTexto valor={filtros.cliente ?? ""} onChange={(v) => setFiltros({ cliente: v || undefined })} placeholder="Nome ou CPF/CNPJ" />} /></th>
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-veiculo" rotulo="Veículo" filtroAtivo={!!filtros.q}
+                    filtro={<FiltroTexto valor={filtros.q ?? ""} onChange={(v) => setFiltros({ q: v || undefined })} placeholder="Placa, marca ou modelo" />} /></th>
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-status" rotulo="Status" campo="status" ordem={ordem} onOrdenar={ordenarPor} filtroAtivo={stsSel.length > 0}
+                    filtro={<FiltroOpcoes opcoes={cfgsOS.filter((c) => c.ativo || stsSel.includes(c.id)).map((c) => ({ id: c.id, nome: c.nome, cor: c.cor }))} valor={stsSel}
+                      onChange={(v) => setFiltros({ sts: v.length ? v.join(",") : undefined, status: undefined })} />} /></th>
+                  <th className="px-3 py-2 text-left"><CabecalhoColuna testid="osl-col-total" rotulo="Total" campo="total" ordem={ordem} onOrdenar={ordenarPor} filtroAtivo={!!(filtros.tmin || filtros.tmax)}
+                    filtro={<FiltroFaixa tipo="number" de={filtros.tmin ?? ""} ate={filtros.tmax ?? ""} onChange={(a, b) => setFiltros({ tmin: a || undefined, tmax: b || undefined })} />} /></th>
+                  <th />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -287,7 +305,7 @@ function OSListaPage() {
                   </td></tr>
                 )}
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-muted/30 transition-colors cursor-pointer"
+                  <tr key={r.id} data-testid="osl-linha" className="hover:bg-muted/30 transition-colors cursor-pointer"
                     onClick={() => navigate({ to: "/os/$id", params: { id: r.id } })}>
                     <td className="px-4 py-3 font-medium">{r.numero}</td>
                     <td className="px-4 py-3 text-muted-foreground text-xs">{fmtData(r.data_abertura)}</td>
@@ -303,9 +321,9 @@ function OSListaPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge className={`${STATUS_COLOR[r.status]} text-white text-xs`}>
-                        {STATUS_LABEL[r.status]}
-                      </Badge>
+                      {(() => { const st = statusEfetivo(configs.data, "os", r.status, (r as { status_config_id?: string | null }).status_config_id);
+                        return st ? <Badge className="text-xs text-white" style={{ background: st.cor }}>{st.nome}</Badge>
+                          : <Badge className={`${STATUS_COLOR[r.status]} text-white text-xs`}>{STATUS_LABEL[r.status]}</Badge>; })()}
                     </td>
                     <td className="px-4 py-3 font-semibold">{moeda(r.total_geral)}</td>
                     <td className="px-4 py-3">

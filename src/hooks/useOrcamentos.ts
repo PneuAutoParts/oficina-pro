@@ -72,20 +72,34 @@ export async function proximoNumero(
   return `${base}${String(max + 1).padStart(4, "0")}`;
 }
 
-export function useOrcamentos(params: { busca: string; status: string; page: number; pageSize?: number }) {
+/** FEAT-LISTAS-001: filtros por coluna e ordenação da lista de orçamentos */
+export interface FiltrosOrcamento {
+  busca: string; status: string[]; page: number; pageSize?: number;
+  cliente?: string; veiculo?: string; de?: string; ate?: string; tmin?: string; tmax?: string;
+  ord?: "numero" | "data" | "total" | "status" | "validade"; dir?: "asc" | "desc";
+}
+const ORDEM_ORC = { numero: "numero", data: "created_at", total: "total_geral", status: "status", validade: "data_validade" } as const;
+
+export function useOrcamentos(params: FiltrosOrcamento) {
   const pageSize = params.pageSize ?? 20;
   return useQuery({
-    queryKey: ["orcamentos", params.busca, params.status, params.page, pageSize],
+    queryKey: ["orcamentos", params],
+    placeholderData: (prev) => prev,
     queryFn: async () => {
-      let query = supabase
-        .from("orcamentos")
-        .select(SELECT, { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(params.page * pageSize, params.page * pageSize + pageSize - 1);
-      if (params.status !== "todos") query = query.eq("status", params.status);
+      // !inner só quando filtra pelo cliente/veículo (senão o orçamento sem cliente sumiria da lista)
+      const sel = `*, clientes${params.cliente ? "!inner" : ""}(id,nome,telefone,cpf_cnpj), veiculos${params.veiculo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve)`;
+      let query = supabase.from("orcamentos").select(sel, { count: "exact" });
+      if (params.status.length) query = query.in("status", params.status);
       // busca com e sem acento (BUG-BUSCA-001)
       if (params.busca.trim()) query = query.or(searchMulti(["numero"], params.busca));
-      const { data, error, count } = await query;
+      if (params.cliente?.trim()) query = query.or(searchMulti(["nome", "cpf_cnpj"], params.cliente), { referencedTable: "clientes" });
+      if (params.veiculo?.trim()) query = query.or(searchMulti(["placa", "modelo", "marca"], params.veiculo), { referencedTable: "veiculos" });
+      if (params.de) query = query.gte("created_at", `${params.de}T00:00:00`);
+      if (params.ate) query = query.lte("created_at", `${params.ate}T23:59:59.999`);
+      if (params.tmin && Number.isFinite(Number(params.tmin))) query = query.gte("total_geral", Number(params.tmin));
+      if (params.tmax && Number.isFinite(Number(params.tmax))) query = query.lte("total_geral", Number(params.tmax));
+      query = params.ord ? query.order(ORDEM_ORC[params.ord], { ascending: params.dir !== "desc", nullsFirst: false }) : query.order("created_at", { ascending: false });
+      const { data, error, count } = await query.range(params.page * pageSize, params.page * pageSize + pageSize - 1);
       if (error) throw new Error(error.message);
       return { rows: (data ?? []) as unknown as OrcamentoRow[], total: count ?? 0 };
     },
