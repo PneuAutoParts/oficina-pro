@@ -4622,6 +4622,17 @@ export type Database = {
           total_pecas: number
         }[]
       }
+      cliente_buscar_duplicado: {
+        Args: { p_documento?: string; p_telefone?: string }
+        Returns: {
+          cpf_cnpj: string
+          id: string
+          motivo: string
+          nome: string
+          telefone: string
+        }[]
+      }
+      cliente_resumo: { Args: { p_cliente: string }; Returns: Json }
       consumo_mensal_peca: {
         Args: { p_data_ref?: string; p_peca_id: string }
         Returns: number

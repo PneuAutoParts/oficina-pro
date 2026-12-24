@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { fetchAll } from "@/lib/fetchAll";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,15 +18,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { maskDocumento, maskPlaca, maskTelefone, onlyDigits } from "@/lib/masks";
-import { CATEGORIAS_VEICULO, COMBUSTIVEIS, categoriaVeiculoLabel, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
-import { VeiculoBadge } from "@/components/shared/VeiculoBadge";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { KitSugerido } from "@/components/os/KitSugerido";
+import { ClienteVeiculoSeletor } from "@/components/shared/ClienteVeiculoSeletor";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { proximoNumero } from "@/hooks/useOrcamentos";
@@ -48,9 +43,6 @@ interface Linha {
 
 const novaLinhaKey = () => Math.random().toString(36).slice(2);
 
-// FEAT-ORC-001: estado dos cadastros rápidos
-const CLIENTE_VAZIO = { nome: "", telefone: "", cpf_cnpj: "", tipo: "fisica" as "fisica" | "juridica" };
-const VEICULO_VAZIO = { placa: "", marca: "", modelo: "", combustivel: "", categoria: "" };
 
 /** FEAT-ORC-OS-001: orçamento feito a partir de uma OS aberta (diagnóstico) — cliente e veículo vêm da OS */
 export interface OrigemOSOrcamento {
@@ -68,98 +60,14 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
   const [clienteId, setClienteId] = useState<string | null>(origemOS?.cliente_id ?? null);
   const [veiculoId, setVeiculoId] = useState<string | null>(origemOS?.veiculo_id ?? null);
   const [observacoes, setObservacoes] = useState(origemOS?.observacoes ? `Relato do cliente: ${origemOS.observacoes}` : "");
-  const [validade, setValidade] = useState("");
+  // validade padrão de 15 dias (pode mudar); orçamento sem validade fica "aberto" para sempre
+  const [validade, setValidade] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 15); return d.toLocaleDateString("sv-SE"); });
   const [desconto, setDesconto] = useState(0);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [saving, setSaving] = useState(false);
-  const [openCliente, setOpenCliente] = useState(false);
-  const [openVeiculo, setOpenVeiculo] = useState(false);
   const [openServico, setOpenServico] = useState(false);
   const [openPeca, setOpenPeca] = useState(false);
   const queryClient = useQueryClient();
-  const [novoCliente, setNovoCliente] = useState<typeof CLIENTE_VAZIO | null>(null);
-  const [novoVeiculo, setNovoVeiculo] = useState<typeof VEICULO_VAZIO | null>(null);
-  const [salvandoRapido, setSalvandoRapido] = useState(false);
-
-  // FEAT-ORC-001: cadastro rápido de cliente; seleciona o novo cliente ao salvar
-  const salvarClienteRapido = async () => {
-    if (!novoCliente) return;
-    if (!novoCliente.nome.trim()) { toast.error("Informe o nome do cliente."); return; }
-    if (onlyDigits(novoCliente.telefone).length < 10) { toast.error("Informe um telefone com DDD."); return; }
-    const obrigatorio = (config as { cpf_cnpj_obrigatorio?: boolean } | null)?.cpf_cnpj_obrigatorio;
-    if (obrigatorio && !novoCliente.cpf_cnpj.trim()) { toast.error("CPF/CNPJ é obrigatório."); return; }
-    setSalvandoRapido(true);
-    try {
-      const { data, error } = await supabase
-        .from("clientes")
-        .insert({
-          nome: novoCliente.nome.trim(),
-          telefone: novoCliente.telefone,
-          tipo_pessoa: novoCliente.tipo,
-          cpf_cnpj: novoCliente.cpf_cnpj.trim() || null,
-          ativo: true,
-        } as never)
-        .select("id")
-        .single();
-      if (error) {
-        if (error.code === "23505" || error.message.includes("clientes_cpf_cnpj")) {
-          throw new Error("CPF/CNPJ já cadastrado para outro cliente.");
-        }
-        throw new Error(error.message);
-      }
-      const id = (data as { id: string }).id;
-      await queryClient.invalidateQueries({ queryKey: ["clientes", "select"] });
-      setClienteId(id);
-      setVeiculoId(null);
-      setNovoCliente(null);
-      toast.success("Cliente cadastrado e selecionado.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao cadastrar cliente.");
-    } finally {
-      setSalvandoRapido(false);
-    }
-  };
-
-  // FEAT-ORC-001: cadastro rápido de veículo vinculado ao cliente selecionado
-  const salvarVeiculoRapido = async () => {
-    if (!novoVeiculo || !clienteId) return;
-    const placa = maskPlaca(novoVeiculo.placa);
-    if (!isPlacaValida(placa)) { toast.error("Informe uma placa válida."); return; }
-    if (!novoVeiculo.marca.trim() || !novoVeiculo.modelo.trim()) { toast.error("Informe marca e modelo."); return; }
-    if (!novoVeiculo.combustivel || !novoVeiculo.categoria) { toast.error("Selecione combustível e categoria."); return; }
-    setSalvandoRapido(true);
-    try {
-      const { data, error } = await supabase
-        .from("veiculos")
-        .insert({
-          placa,
-          marca: novoVeiculo.marca.trim(),
-          modelo: novoVeiculo.modelo.trim(),
-          combustivel: novoVeiculo.combustivel,
-          categoria: novoVeiculo.categoria,
-          is_diesel_leve: detectDieselLeve(novoVeiculo.combustivel, novoVeiculo.modelo),
-          cliente_id: clienteId,
-          ativo: true,
-        } as never)
-        .select("id")
-        .single();
-      if (error) {
-        if (error.code === "23505" || error.message.includes("veiculos_placa_key")) {
-          throw new Error(`Placa ${placa} já cadastrada.`);
-        }
-        throw new Error(error.message);
-      }
-      const id = (data as { id: string }).id;
-      await queryClient.invalidateQueries({ queryKey: ["veiculos", "select", clienteId] });
-      setVeiculoId(id);
-      setNovoVeiculo(null);
-      toast.success("Veículo cadastrado e selecionado.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao cadastrar veículo.");
-    } finally {
-      setSalvandoRapido(false);
-    }
-  };
 
   const clientes = useQuery({
     queryKey: ["clientes", "select"],
@@ -348,99 +256,10 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Cliente e veículo{origemOS && <span className="ml-2 text-sm font-normal text-muted-foreground">da {origemOS.numero} (não muda)</span>}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Cliente</Label>
-              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" disabled={!!origemOS} onClick={() => setNovoCliente({ ...CLIENTE_VAZIO })}>
-                <Plus className="mr-1 size-4" /> Novo cliente
-              </Button>
-            </div>
-            <Popover open={openCliente} onOpenChange={setOpenCliente}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal" disabled={!!origemOS}>
-                  {(clientes.data ?? []).find((c) => c.id === clienteId)?.nome ?? "Selecione o cliente"}
-                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" align="start">
-                <Command>
-                  <CommandInput placeholder="Buscar por nome ou CPF..." />
-                  <CommandList>
-                    <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
-                    <CommandGroup>
-                      {(clientes.data ?? []).map((cliente) => (
-                        <CommandItem
-                          key={cliente.id}
-                          value={`${cliente.nome} ${cliente.cpf_cnpj ?? ""}`}
-                          onSelect={() => {
-                            setClienteId(cliente.id);
-                            setVeiculoId(null);
-                            setOpenCliente(false);
-                          }}
-                        >
-                          <Check className={cn("mr-2 size-4", clienteId === cliente.id ? "opacity-100" : "opacity-0")} />
-                          {cliente.nome}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Veículo</Label>
-              <Button type="button" size="sm" variant="ghost" className="h-7 px-2" disabled={!clienteId || !!origemOS}
-                title={clienteId ? undefined : "Selecione o cliente primeiro"}
-                onClick={() => setNovoVeiculo({ ...VEICULO_VAZIO })}>
-                <Plus className="mr-1 size-4" /> Novo veículo
-              </Button>
-            </div>
-            <Popover open={openVeiculo} onOpenChange={setOpenVeiculo}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal" disabled={!!origemOS}>
-                  {veiculo ? [veiculo.placa, veiculo.modelo].filter(Boolean).join(" · ") : "Selecione o veículo"}
-                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" align="start">
-                <Command>
-                  <CommandInput placeholder="Buscar por placa ou modelo..." />
-                  <CommandList>
-                    <CommandEmpty>Nenhum veículo encontrado.</CommandEmpty>
-                    <CommandGroup>
-                      {(veiculos.data ?? []).map((item) => (
-                        <CommandItem
-                          key={item.id}
-                          value={`${item.placa} ${item.marca ?? ""} ${item.modelo ?? ""}`}
-                          onSelect={() => {
-                            setVeiculoId(item.id);
-                            setOpenVeiculo(false);
-                          }}
-                        >
-                          <Check className={cn("mr-2 size-4", veiculoId === item.id ? "opacity-100" : "opacity-0")} />
-                          <span className="mr-2">{item.placa}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {[item.marca, item.modelo].filter(Boolean).join(" ")}
-                          </span>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-            {veiculo && <VeiculoBadge tipo={veiculo.is_diesel_leve ? "diesel_leve" : "linha_leve"} />}
-          </div>
-        </CardContent>
-      </Card>
+      {/* FEAT-OS-ORC-CLI-001: mesmo seletor da Nova OS — busca por nome/telefone/CPF/placa, cadastro completo sem sair,
+          resumo do cliente, OS em aberto, orçamentos pendentes e últimas visitas do veículo */}
+      <ClienteVeiculoSeletor clienteId={clienteId} veiculoId={veiculoId} origem="orcamento" travado={!!origemOS}
+        onChange={(c, v) => { setClienteId(c); setVeiculoId(v); }} />
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
@@ -646,99 +465,7 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
         </Button>
       </div>
 
-      {/* FEAT-ORC-001: cadastro rápido de cliente */}
-      <Dialog open={Boolean(novoCliente)} onOpenChange={(open) => !open && setNovoCliente(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
-          <div className="grid gap-3">
-            <div className="space-y-2">
-              <Label>Nome *</Label>
-              <Input value={novoCliente?.nome ?? ""} onChange={(e) => setNovoCliente((p) => p && { ...p, nome: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Telefone *</Label>
-              <Input inputMode="tel" placeholder="(11) 99999-9999" value={novoCliente?.telefone ?? ""}
-                onChange={(e) => setNovoCliente((p) => p && { ...p, telefone: maskTelefone(e.target.value) })} />
-            </div>
-            <div className="grid grid-cols-[8rem_1fr] gap-2">
-              <div className="space-y-2">
-                <Label>Tipo</Label>
-                <Select value={novoCliente?.tipo ?? "fisica"}
-                  onValueChange={(v) => setNovoCliente((p) => p && { ...p, tipo: v as "fisica" | "juridica", cpf_cnpj: "" })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fisica">Física</SelectItem>
-                    <SelectItem value="juridica">Jurídica</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{novoCliente?.tipo === "juridica" ? "CNPJ" : "CPF"}</Label>
-                <Input inputMode="numeric" value={novoCliente?.cpf_cnpj ?? ""}
-                  onChange={(e) => setNovoCliente((p) => p && { ...p, cpf_cnpj: maskDocumento(e.target.value, p.tipo) })} />
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNovoCliente(null)}>Cancelar</Button>
-            <Button onClick={() => void salvarClienteRapido()} disabled={salvandoRapido}>
-              {salvandoRapido && <Loader2 className="mr-2 size-4 animate-spin" />} Salvar e selecionar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      {/* FEAT-ORC-001: cadastro rápido de veículo */}
-      <Dialog open={Boolean(novoVeiculo)} onOpenChange={(open) => !open && setNovoVeiculo(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Novo veículo</DialogTitle></DialogHeader>
-          <p className="text-xs text-muted-foreground">
-            Vinculado a: {(clientes.data ?? []).find((c) => c.id === clienteId)?.nome ?? "—"}
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2 sm:col-span-2">
-              <Label>Placa *</Label>
-              <Input placeholder="ABC1D23" value={novoVeiculo?.placa ?? ""}
-                onChange={(e) => setNovoVeiculo((p) => p && { ...p, placa: maskPlaca(e.target.value) })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Marca *</Label>
-              <Input value={novoVeiculo?.marca ?? ""} onChange={(e) => setNovoVeiculo((p) => p && { ...p, marca: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Modelo *</Label>
-              <Input value={novoVeiculo?.modelo ?? ""} onChange={(e) => setNovoVeiculo((p) => p && { ...p, modelo: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label>Combustível *</Label>
-              <Select value={novoVeiculo?.combustivel ?? ""} onValueChange={(v) => setNovoVeiculo((p) => p && { ...p, combustivel: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                <SelectContent>
-                  {COMBUSTIVEIS.map((item) => <SelectItem key={item} value={item}>{titleCase(item)}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Categoria *</Label>
-              <Select value={novoVeiculo?.categoria ?? ""} onValueChange={(v) => setNovoVeiculo((p) => p && { ...p, categoria: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                <SelectContent>
-                  {CATEGORIAS_VEICULO.map((item) => <SelectItem key={item} value={item}>{categoriaVeiculoLabel(item)}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            {novoVeiculo && detectDieselLeve(novoVeiculo.combustivel, novoVeiculo.modelo) && (
-              <div className="sm:col-span-2"><VeiculoBadge tipo="diesel_leve" /></div>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNovoVeiculo(null)}>Cancelar</Button>
-            <Button onClick={() => void salvarVeiculoRapido()} disabled={salvandoRapido}>
-              {salvandoRapido && <Loader2 className="mr-2 size-4 animate-spin" />} Salvar e selecionar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

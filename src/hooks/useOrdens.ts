@@ -27,6 +27,8 @@ export interface OSRow {
   tempo_total_estimado: number;
   tempo_total_real: number;
   observacoes: string | null;
+  /** só a equipe vê (não sai na impressão para o cliente) */
+  observacoes_internas?: string | null;
   km_entrada?: number | null;
   status_config_id?: string | null;
   prioridade?: string | null;
@@ -293,23 +295,34 @@ export async function criarOS(payload: {
   mecanico_id?: string;
   tempo_total_estimado: number;
   observacoes?: string;
-  servicos: Array<{ servico_id?: string; nome_servico: string; tempo_estimado: number; valor_unitario: number; quantidade: number; subtotal: number; fator_complexidade: number }>;
-  pecas: Array<{ peca_id?: string; nome_peca: string; quantidade: number; valor_unitario: number; subtotal: number }>;
-}) {
+  // FEAT-OS-ORC-CLI-001: dados da entrada direto na Nova OS
+  observacoes_internas?: string | undefined;
+  km_entrada?: number | null | undefined;
+  data_prevista?: string | null | undefined;
+  prioridade?: "baixa" | "normal" | "urgente" | undefined;
+  desconto?: number | undefined;
+  servicos: Array<{ servico_id?: string | null | undefined; nome_servico: string; tempo_estimado: number; valor_unitario: number; quantidade: number; subtotal: number; fator_complexidade: number }>;
+  pecas: Array<{ peca_id?: string | null | undefined; nome_peca: string; quantidade: number; valor_unitario: number; subtotal: number }>;
+}): Promise<{ osId: string; avisos: string[] }> {
   const numero = await proximoNumero("ordens_servico", "OS");
   const total_mao_obra = payload.servicos.reduce((s, i) => s + i.subtotal, 0);
-  const total_pecas = payload.pecas.reduce((s, i) => s + i.subtotal, 0);
-  const data_prevista = new Date();
-  data_prevista.setDate(data_prevista.getDate() + Math.ceil((payload.tempo_total_estimado / 8) * 1.4));
+  const desconto = Math.max(0, payload.desconto ?? 0);
+  let data_prevista = payload.data_prevista ?? null;
+  if (!data_prevista) {
+    const d = new Date();
+    d.setDate(d.getDate() + Math.ceil((payload.tempo_total_estimado / 8) * 1.4));
+    data_prevista = d.toISOString();
+  }
 
   const { data: os, error } = await supabase.from("ordens_servico").insert({
     numero, cliente_id: payload.cliente_id, veiculo_id: payload.veiculo_id,
     mecanico_id: payload.mecanico_id ?? null, status: "aberta",
-    total_mao_obra, total_pecas, desconto: 0,
-    total_geral: total_mao_obra + total_pecas,
+    total_mao_obra, total_pecas: 0, desconto,
+    total_geral: Math.max(0, total_mao_obra - desconto),
     tempo_total_estimado: payload.tempo_total_estimado,
-    tempo_total_real: 0, observacoes: payload.observacoes ?? null,
-    data_prevista: data_prevista.toISOString(),
+    tempo_total_real: 0, observacoes: payload.observacoes || null, observacoes_internas: payload.observacoes_internas || null,
+    km_entrada: payload.km_entrada ?? null, prioridade: payload.prioridade ?? "normal",
+    data_prevista,
   } as never).select("id").single();
   if (error) throw new Error(error.message);
   const osId = (os as { id: string }).id;
@@ -317,19 +330,27 @@ export async function criarOS(payload: {
   if (payload.servicos.length) {
     const { error: es } = await supabase.from("os_servicos").insert(
       payload.servicos.map((s, i) => ({
-        ...s, os_id: osId, status: "pendente",
+        ...s, servico_id: s.servico_id ?? null, os_id: osId, status: "pendente",
         tempo_real: 0, tempo_acumulado_segundos: 0, ordem: i,
       })) as never
     );
     if (es) throw new Error(es.message);
   }
-  if (payload.pecas.length) {
-    const { error: ep } = await supabase.from("os_pecas").insert(
-      payload.pecas.map((p) => ({ ...p, os_id: osId, avulso: !p.peca_id })) as never
-    );
-    if (ep) throw new Error(ep.message);
+  // peças pela RPC: dá baixa no estoque (as do estoque), grava o custo e atualiza os totais numa transação por peça
+  const avisos: string[] = [];
+  for (const p of payload.pecas) {
+    const { error: ep } = await supabase.rpc("os_adicionar_peca", {
+      p_os_id: osId, p_peca_id: (p.peca_id ?? null) as string, p_nome_peca: p.nome_peca,
+      p_quantidade: p.quantidade, p_valor_unitario: p.valor_unitario, p_avulso: !p.peca_id,
+    });
+    if (ep) avisos.push(`${p.nome_peca}: ${ep.message}`);
   }
-  return osId;
+  // km do veículo: guarda o maior conhecido
+  if (payload.km_entrada != null && payload.km_entrada > 0) {
+    await supabase.from("veiculos").update({ quilometragem: payload.km_entrada } as never)
+      .eq("id", payload.veiculo_id).or(`quilometragem.is.null,quilometragem.lt.${Math.round(payload.km_entrada)}`);
+  }
+  return { osId, avisos };
 }
 
 // Aviso de OS atrasadas (cabeçalho): previsão vencida e OS ainda em andamento.

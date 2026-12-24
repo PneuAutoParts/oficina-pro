@@ -1,232 +1,260 @@
-import { useState } from "react";
-import { fetchAll } from "@/lib/fetchAll";
+// Nova OS — FEAT-OS-ORC-CLI-001 (pedido do dono 2026-12-24): tudo sem sair da tela.
+//  - cliente e veículo pelo ClienteVeiculoSeletor (busca por nome/telefone/CPF/placa, cadastro novo com veículo,
+//    resumo do cliente, OS em aberto, orçamentos pendentes e últimas visitas do veículo);
+//  - entrada: KM (avisa se for menor que o último), previsão de entrega, prioridade, relato do cliente e observações internas;
+//  - serviços do catálogo ou avulsos e peças do estoque (com baixa) ou avulsas, com quantidade e valor editáveis;
+//  - peças que costumam acompanhar os serviços (kit sugerido), desconto e "Criar e fazer o checklist de entrada".
+import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ClipboardCheck, Loader2, Plus, Trash2, Wrench } from "lucide-react";
+import { toast } from "sonner";
+import { KitSugerido } from "@/components/os/KitSugerido";
+import { PecaSeletor } from "@/components/pecas/PecaSeletor";
+import { ClienteVeiculoSeletor, type InfoVeiculo } from "@/components/shared/ClienteVeiculoSeletor";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { criarOS } from "@/hooks/useOrdens";
-import { supabase } from "@/lib/supabase";
+import { Textarea } from "@/components/ui/textarea";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { criarOS } from "@/hooks/useOrdens";
+import { formatCurrency } from "@/lib/format";
+import { onlyDigits } from "@/lib/masks";
+import { supabase } from "@/lib/supabase";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const Route = createFileRoute("/_app/os/nova")({
   head: () => ({
     meta: [
       { title: "Nova OS | OficinaCalc Pro" },
-      { name: "description", content: "Abertura de ordem de serviço com serviços, peças e totais." },
-      { property: "og:title", content: "Nova OS | OficinaCalc Pro" },
-      { property: "og:description", content: "Abertura de ordem de serviço com serviços, peças e totais." },
+      { name: "description", content: "Abertura de ordem de serviço com cliente, veículo, serviços, peças e totais." },
     ],
+  }),
+  // atalho vindo do cadastro do cliente/veículo: /os/nova?cliente=…&veiculo=…
+  validateSearch: (s: Record<string, unknown>): { cliente?: string | undefined; veiculo?: string | undefined } => ({
+    cliente: typeof s["cliente"] === "string" && UUID.test(s["cliente"]) ? s["cliente"] : undefined,
+    veiculo: typeof s["veiculo"] === "string" && UUID.test(s["veiculo"]) ? s["veiculo"] : undefined,
   }),
   component: NovaOSPage,
 });
 
-interface ServicoLinha { nome_servico: string; tempo_estimado: number; valor_unitario: number; quantidade: number; subtotal: number; fator_complexidade: number }
-interface PecaLinha { nome_peca: string; quantidade: number; valor_unitario: number; subtotal: number }
+interface Linha {
+  key: string; tipo: "servico" | "peca"; servico_id: string | null; peca_id: string | null; codigo: string | null;
+  nome: string; quantidade: number; valor_unitario: number; tempo_estimado: number; fator: number;
+}
+const chave = () => Math.random().toString(36).slice(2);
+const PRIORIDADES = [{ id: "baixa", nome: "Baixa" }, { id: "normal", nome: "Normal" }, { id: "urgente", nome: "Urgente" }] as const;
+/** data/hora local para o <input type="datetime-local"> */
+const localDT = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 function NovaOSPage() {
   const navigate = useNavigate();
-  const [clienteId, setClienteId] = useState("");
-  const [veiculoId, setVeiculoId] = useState("");
-  const [observacoes, setObservacoes] = useState("");
-  const [salvando, setSalvando] = useState(false);
-  const [clienteOpen, setClienteOpen] = useState(false);
-  const [veiculoOpen, setVeiculoOpen] = useState(false);
-  const [servicos, setServicos] = useState<ServicoLinha[]>([]);
-  const [pecas, setPecas] = useState<PecaLinha[]>([]);
-  const { valorHoraBase } = useConfigOficina();
-
-  const clientes = useQuery({
-    queryKey: ["clientes-select"],
-    queryFn: async () => {
-      const data = await fetchAll((de, ate) =>
-        supabase.from("clientes").select("id,nome,cpf_cnpj").eq("ativo", true).order("nome").order("id").range(de, ate),
-      );
-      return data as unknown as Array<{ id: string; nome: string; cpf_cnpj: string | null }>;
-    },
-  });
-
-  const veiculos = useQuery({
-    queryKey: ["veiculos-cliente", clienteId],
-    enabled: !!clienteId,
-    queryFn: async () => {
-      const { data } = await supabase.from("veiculos").select("id,placa,marca,modelo,is_diesel_leve").eq("cliente_id", clienteId).eq("ativo", true);
-      return (data ?? []) as unknown as Array<{ id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean }>;
-    },
-  });
+  const busca = Route.useSearch();
+  const { config, valorHoraBase } = useConfigOficina();
+  const [clienteId, setClienteId] = useState<string | null>(busca.cliente ?? null);
+  const [veiculoId, setVeiculoId] = useState<string | null>(busca.veiculo ?? null);
+  const [info, setInfo] = useState<InfoVeiculo>({ veiculo: null, ultimoKm: null, osAberta: null });
+  const [kmEntrada, setKmEntrada] = useState("");
+  const [previsao, setPrevisao] = useState("");
+  const [prioridade, setPrioridade] = useState<"baixa" | "normal" | "urgente">("normal");
+  const [relato, setRelato] = useState("");
+  const [obsInternas, setObsInternas] = useState("");
+  const [linhas, setLinhas] = useState<Linha[]>([]);
+  const [desconto, setDesconto] = useState(0);
+  const [abrirServ, setAbrirServ] = useState(false);
+  const [abrirPeca, setAbrirPeca] = useState(false);
+  const [salvando, setSalvando] = useState<null | "os" | "checklist">(null);
 
   const catalogo = useQuery({
-    queryKey: ["catalogo-select"],
+    queryKey: ["catalogo_servicos", "select"],
     queryFn: async () => {
-      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,valor_venda").eq("ativo", true).order("nome").limit(500);
-      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null }>;
+      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,categoria,valor_venda").eq("ativo", true).order("nome");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; categoria: string | null; valor_venda: number | null }>;
     },
   });
 
+  const isDiesel = Boolean(info.veiculo?.is_diesel_leve);
   const addServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null }) => {
-    const veiculo = (veiculos.data ?? []).find((v) => v.id === veiculoId);
-    const fator = veiculo?.is_diesel_leve ? s.fator_diesel_leve : 1;
-    // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade; senão tempo × valor hora × fator
-    const valor = s.valor_venda != null && s.valor_venda > 0
-      ? s.valor_venda
-      : Number((s.tempo_padrao * valorHoraBase * fator).toFixed(2));
-    setServicos((prev) => [...prev, { nome_servico: s.nome, tempo_estimado: s.tempo_padrao * fator, valor_unitario: valor, quantidade: 1, subtotal: valor, fator_complexidade: fator }]);
+    const fator = isDiesel ? (s.fator_diesel_leve || (config as { fator_diesel_leve?: number } | null)?.fator_diesel_leve || 1) : 1;
+    // FEAT-CATALOGO-001: valor de venda do catálogo tem prioridade; senão tempo × valor hora × fator
+    const valor = s.valor_venda != null && s.valor_venda > 0 ? s.valor_venda : Number((s.tempo_padrao * valorHoraBase * fator).toFixed(2));
+    setLinhas((p) => [...p, { key: chave(), tipo: "servico", servico_id: s.id, peca_id: null, codigo: null, nome: s.nome, quantidade: 1, valor_unitario: valor, tempo_estimado: Number((s.tempo_padrao * fator).toFixed(2)), fator }]);
   };
+  const addServicoAvulso = () => setLinhas((p) => [...p, { key: chave(), tipo: "servico", servico_id: null, peca_id: null, codigo: null, nome: "", quantidade: 1, valor_unitario: 0, tempo_estimado: 0, fator: 1 }]);
+  const addPeca = (pc: { id: string; nome: string; codigo: string | null; valor_venda: number | null }) =>
+    setLinhas((p) => [...p, { key: chave(), tipo: "peca", servico_id: null, peca_id: pc.id, codigo: pc.codigo, nome: pc.nome, quantidade: 1, valor_unitario: pc.valor_venda ?? 0, tempo_estimado: 0, fator: 1 }]);
+  const addPecaAvulsa = () => setLinhas((p) => [...p, { key: chave(), tipo: "peca", servico_id: null, peca_id: null, codigo: null, nome: "", quantidade: 1, valor_unitario: 0, tempo_estimado: 0, fator: 1 }]);
+  const mudar = (k: string, patch: Partial<Linha>) => setLinhas((p) => p.map((l) => (l.key === k ? { ...l, ...patch } : l)));
 
-  const removeServico = (i: number) => setServicos((prev) => prev.filter((_, idx) => idx !== i));
-  const addPeca = () => setPecas((prev) => [...prev, { nome_peca: "", quantidade: 1, valor_unitario: 0, subtotal: 0 }]);
-  const removePeca = (i: number) => setPecas((prev) => prev.filter((_, idx) => idx !== i));
-  const updatePeca = (i: number, field: keyof PecaLinha, value: string | number) =>
-    setPecas((prev) => prev.map((p, idx) => {
-      if (idx !== i) return p;
-      const updated = { ...p, [field]: value } as PecaLinha;
-      updated.subtotal = updated.quantidade * updated.valor_unitario;
-      return updated;
-    }));
+  const totais = useMemo(() => {
+    const mao = linhas.filter((l) => l.tipo === "servico").reduce((s, l) => s + l.valor_unitario * l.quantidade, 0);
+    const pecas = linhas.filter((l) => l.tipo === "peca").reduce((s, l) => s + l.valor_unitario * l.quantidade, 0);
+    const tempo = linhas.reduce((s, l) => s + l.tempo_estimado * l.quantidade, 0);
+    return { mao, pecas, tempo, geral: Math.max(0, mao + pecas - desconto) };
+  }, [linhas, desconto]);
+  // previsão sugerida: tempo estimado em dias úteis de 8 h com folga de 40% (a mesma regra de antes)
+  const previsaoSugerida = useMemo(() => { const d = new Date(); d.setDate(d.getDate() + Math.max(1, Math.ceil((totais.tempo / 8) * 1.4))); d.setHours(17, 0, 0, 0); return localDT(d); }, [totais.tempo]);
+  const kmNum = kmEntrada ? Number(kmEntrada) : null;
+  const kmMenor = kmNum != null && info.ultimoKm != null && info.ultimoKm > 0 && kmNum < info.ultimoKm;
 
-  const totalMO = servicos.reduce((s, i) => s + i.subtotal, 0);
-  const totalPecas = pecas.reduce((s, i) => s + i.subtotal, 0);
-  const tempoTotal = servicos.reduce((s, i) => s + i.tempo_estimado, 0);
-
-  const handleSalvar = async () => {
-    if (!clienteId || !veiculoId) { toast.error("Selecione cliente e veículo."); return; }
-    setSalvando(true);
+  const salvar = async (depois: "os" | "checklist") => {
+    if (!clienteId || !veiculoId) { toast.error("Escolha (ou cadastre) o cliente e o veículo."); return; }
+    if (linhas.some((l) => !l.nome.trim())) { toast.error("Preencha a descrição de todos os itens."); return; }
+    if (linhas.some((l) => l.quantidade <= 0 || l.valor_unitario < 0)) { toast.error("Quantidade e valor precisam ser positivos."); return; }
+    if (kmNum != null && (kmNum < 0 || kmNum > 3_000_000)) { toast.error("KM inválido."); return; }
+    if (desconto > totais.mao + totais.pecas) { toast.error("O desconto é maior que o total."); return; }
+    if (info.osAberta && !window.confirm(`Este veículo já tem a ${info.osAberta.numero} em aberto. Abrir outra OS mesmo assim?`)) return;
+    if (kmMenor && !window.confirm(`O KM informado (${kmNum!.toLocaleString("pt-BR")}) é menor que o último registrado (${info.ultimoKm!.toLocaleString("pt-BR")}). Continuar?`)) return;
+    setSalvando(depois);
     try {
-      const osId = await criarOS({ cliente_id: clienteId, veiculo_id: veiculoId, observacoes, tempo_total_estimado: tempoTotal, servicos, pecas });
-      toast.success("OS criada com sucesso!");
-      navigate({ to: "/os/$id", params: { id: osId } });
+      const { osId, avisos } = await criarOS({
+        cliente_id: clienteId, veiculo_id: veiculoId, observacoes: relato.trim(), observacoes_internas: obsInternas.trim(),
+        km_entrada: kmNum, data_prevista: new Date(previsao || previsaoSugerida).toISOString(), prioridade, desconto,
+        tempo_total_estimado: Number(totais.tempo.toFixed(2)),
+        servicos: linhas.filter((l) => l.tipo === "servico").map((l) => ({
+          servico_id: l.servico_id, nome_servico: l.nome.trim(), tempo_estimado: l.tempo_estimado, valor_unitario: l.valor_unitario,
+          quantidade: l.quantidade, subtotal: Number((l.valor_unitario * l.quantidade).toFixed(2)), fator_complexidade: l.fator,
+        })),
+        pecas: linhas.filter((l) => l.tipo === "peca").map((l) => ({
+          peca_id: l.peca_id, nome_peca: l.nome.trim(), quantidade: l.quantidade, valor_unitario: l.valor_unitario, subtotal: Number((l.valor_unitario * l.quantidade).toFixed(2)),
+        })),
+      });
+      if (avisos.length) toast.warning(`OS criada, mas ${avisos.length} peça(s) não entraram: ${avisos.join(" · ")}`, { duration: 9000 });
+      else toast.success("OS criada!");
+      if (depois === "checklist") void navigate({ to: "/os/$id/checklist", params: { id: osId } });
+      else void navigate({ to: "/os/$id", params: { id: osId } });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao criar OS");
-    } finally {
-      setSalvando(false);
-    }
+      toast.error(e instanceof Error ? e.message : "Erro ao criar a OS");
+    } finally { setSalvando(null); }
   };
-
-  const clienteSelecionado = (clientes.data ?? []).find((c) => c.id === clienteId);
-  const veiculoSelecionado = (veiculos.data ?? []).find((v) => v.id === veiculoId);
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="max-w-4xl space-y-4 pb-24">
       <PageHeader title="Nova OS" breadcrumbs={[{ label: "OS", to: "/os" }, { label: "Nova" }]} />
-      <Card><CardContent className="pt-6 space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label>Cliente *</Label>
-            <Popover open={clienteOpen} onOpenChange={setClienteOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
-                  {clienteSelecionado?.nome ?? "Selecione o cliente"}
-                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" align="start">
-                <Command><CommandInput placeholder="Buscar cliente..." /><CommandList>
-                  <CommandEmpty>Nenhum cliente.</CommandEmpty>
-                  <CommandGroup>{(clientes.data ?? []).map((c) => (
-                    <CommandItem key={c.id} value={`${c.nome} ${c.cpf_cnpj ?? ""}`} onSelect={() => { setClienteId(c.id); setVeiculoId(""); setClienteOpen(false); }}>
-                      <Check className={cn("mr-2 size-4", clienteId === c.id ? "opacity-100" : "opacity-0")} />
-                      {c.nome}
-                    </CommandItem>
-                  ))}</CommandGroup>
-                </CommandList></Command>
+
+      <ClienteVeiculoSeletor clienteId={clienteId} veiculoId={veiculoId} origem="nova_os" onInfo={setInfo}
+        onChange={(c, v) => { setClienteId(c); setVeiculoId(v); }} />
+
+      <Card data-testid="os-entrada">
+        <CardHeader className="pb-2"><CardTitle className="text-base">Entrada do veículo</CardTitle></CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1">
+            <Label htmlFor="os-km">KM de entrada</Label>
+            <Input id="os-km" inputMode="numeric" placeholder={info.ultimoKm ? `último: ${info.ultimoKm.toLocaleString("pt-BR")}` : ""} value={kmEntrada} onChange={(e) => setKmEntrada(onlyDigits(e.target.value).slice(0, 7))} />
+            {kmMenor && <p className="text-[11px] text-amber-400" data-testid="os-km-aviso">Menor que o último registrado ({info.ultimoKm!.toLocaleString("pt-BR")} km). Confira o painel.</p>}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="os-previsao">Previsão de entrega</Label>
+            <Input id="os-previsao" type="datetime-local" value={previsao} onChange={(e) => setPrevisao(e.target.value)} />
+            {!previsao && <button type="button" className="text-[11px] text-primary underline" onClick={() => setPrevisao(previsaoSugerida)}>usar a sugerida ({new Date(previsaoSugerida).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })})</button>}
+          </div>
+          <div className="space-y-1">
+            <Label>Prioridade</Label>
+            <div className="flex gap-1.5" data-testid="os-prioridade">
+              {PRIORIDADES.map((p) => <Button key={p.id} type="button" size="sm" variant={prioridade === p.id ? (p.id === "urgente" ? "destructive" : "default") : "outline"} onClick={() => setPrioridade(p.id)}>{p.nome}</Button>)}
+            </div>
+          </div>
+          <div className="space-y-1 sm:col-span-3">
+            <Label htmlFor="os-relato">O que o cliente pediu / relatou</Label>
+            <Textarea id="os-relato" rows={2} placeholder="Ex.: barulho na suspensão dianteira ao passar em lombada; revisão dos 60 mil" value={relato} onChange={(e) => setRelato(e.target.value)} />
+          </div>
+          <div className="space-y-1 sm:col-span-3">
+            <Label htmlFor="os-internas">Observações internas <span className="text-xs font-normal text-muted-foreground">(só a equipe vê; não saem na impressão para o cliente)</span></Label>
+            <Textarea id="os-internas" rows={2} value={obsInternas} onChange={(e) => setObsInternas(e.target.value)} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="os-itens">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+          <CardTitle className="text-base">Serviços e peças</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            <Popover open={abrirServ} onOpenChange={setAbrirServ}>
+              <PopoverTrigger asChild><Button size="sm" variant="outline" data-testid="os-add-servico"><Wrench className="mr-1 size-4" /> Serviço</Button></PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <Command>
+                  <CommandInput placeholder="Buscar no catálogo…" />
+                  <CommandList>
+                    <CommandEmpty>Nenhum serviço.</CommandEmpty>
+                    <CommandGroup>
+                      <CommandItem value="__avulso__ serviço avulso não cadastrado" onSelect={() => { addServicoAvulso(); setAbrirServ(false); }}>
+                        <Plus className="mr-2 size-4" /> Serviço avulso (não cadastrado)
+                      </CommandItem>
+                      {(catalogo.data ?? []).map((s) => (
+                        <CommandItem key={s.id} value={`${s.nome} ${s.categoria ?? ""}`} onSelect={() => { addServico(s); setAbrirServ(false); }}>
+                          <div><p className="text-sm">{s.nome}</p><p className="text-xs text-muted-foreground">{s.tempo_padrao}h padrão{s.valor_venda ? ` · ${formatCurrency(s.valor_venda)}` : ""}</p></div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <Popover open={abrirPeca} onOpenChange={setAbrirPeca}>
+              <PopoverTrigger asChild><Button size="sm" variant="outline" data-testid="os-add-peca"><Plus className="mr-1 size-4" /> Peça</Button></PopoverTrigger>
+              <PopoverContent className="w-[min(92vw,26rem)] p-0" align="end">
+                <PecaSeletor onAvulsa={() => { addPecaAvulsa(); setAbrirPeca(false); }}
+                  onSelecionar={(pc) => { addPeca({ id: pc.id, nome: pc.nome, codigo: pc.codigo, valor_venda: pc.valor_venda ?? 0 }); setAbrirPeca(false); }} />
               </PopoverContent>
             </Popover>
           </div>
-          <div className="space-y-2">
-            <Label>Veículo *</Label>
-            <Popover open={veiculoOpen} onOpenChange={setVeiculoOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-full justify-between font-normal" disabled={!clienteId}>
-                  {veiculoSelecionado ? `${veiculoSelecionado.placa} · ${veiculoSelecionado.modelo}` : "Selecione o veículo"}
-                  <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0" align="start">
-                <Command><CommandInput placeholder="Buscar veículo..." /><CommandList>
-                  <CommandEmpty>Nenhum veículo.</CommandEmpty>
-                  <CommandGroup>{(veiculos.data ?? []).map((v) => (
-                    <CommandItem key={v.id} value={`${v.placa} ${v.modelo ?? ""}`} onSelect={() => { setVeiculoId(v.id); setVeiculoOpen(false); }}>
-                      <Check className={cn("mr-2 size-4", veiculoId === v.id ? "opacity-100" : "opacity-0")} />
-                      {v.placa} · {v.marca} {v.modelo} {v.is_diesel_leve ? "🚐" : ""}
-                    </CommandItem>
-                  ))}</CommandGroup>
-                </CommandList></Command>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label>Observações</Label>
-          <Textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={2} />
-        </div>
-      </CardContent></Card>
-
-      <Card><CardContent className="pt-6 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-medium">Serviços</h3>
-          <Popover><PopoverTrigger asChild>
-            <Button size="sm" variant="outline"><Plus className="mr-1 size-3" /> Adicionar</Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72 p-0" align="end">
-            <Command><CommandInput placeholder="Buscar serviço..." /><CommandList>
-              <CommandEmpty>Nenhum serviço.</CommandEmpty>
-              <CommandGroup>{(catalogo.data ?? []).map((s) => (
-                <CommandItem key={s.id} value={s.nome} onSelect={() => addServico({ id: s.id, nome: s.nome, tempo_padrao: s.tempo_padrao, fator_diesel_leve: s.fator_diesel_leve, valor_venda: s.valor_venda })}>
-                  {s.nome} ({s.tempo_padrao}h)
-                </CommandItem>
-              ))}</CommandGroup>
-            </CommandList></Command>
-          </PopoverContent></Popover>
-        </div>
-        {servicos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum serviço adicionado.</p>}
-        {servicos.map((s, i) => (
-          <div key={i} className="flex items-center justify-between text-sm border rounded-lg p-2">
-            <div><p className="font-medium">{s.nome_servico}</p><p className="text-xs text-muted-foreground">{s.tempo_estimado}h</p></div>
-            <div className="flex items-center gap-2">
-              <span>{s.subtotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
-              <Button size="icon" variant="ghost" onClick={() => removeServico(i)}><Trash2 className="size-3" /></Button>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {linhas.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">Nenhum item ainda. Dá para abrir a OS sem itens e incluir depois do diagnóstico.</p>}
+          {linhas.map((l) => (
+            <div key={l.key} className="grid gap-2 rounded-lg border p-2 sm:grid-cols-[1fr_80px_120px_110px_36px] sm:items-end" data-testid="os-linha">
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">
+                  {l.tipo === "servico" ? (l.servico_id ? `Serviço${l.tempo_estimado ? ` · ${l.tempo_estimado}h` : ""}` : "Serviço avulso") : l.peca_id ? `Peça do estoque${l.codigo ? ` · ${l.codigo}` : ""} (dá baixa)` : "Peça avulsa (não baixa estoque)"}
+                </Label>
+                <Input value={l.nome} placeholder={l.tipo === "servico" ? "Descrição do serviço" : "Descrição da peça"} onChange={(e) => mudar(l.key, { nome: e.target.value })} />
+              </div>
+              <div className="space-y-1"><Label className="text-xs text-muted-foreground">Qtd</Label>
+                <Input type="number" min={0.01} step="any" value={l.quantidade} onChange={(e) => mudar(l.key, { quantidade: Number(e.target.value) || 0 })} /></div>
+              <div className="space-y-1"><Label className="text-xs text-muted-foreground">Valor unit.</Label>
+                <Input type="number" min={0} step="0.01" value={l.valor_unitario} onChange={(e) => mudar(l.key, { valor_unitario: Number(e.target.value) || 0 })} /></div>
+              <p className="text-sm sm:pb-2">{formatCurrency(l.valor_unitario * l.quantidade)}</p>
+              <Button size="icon" variant="ghost" aria-label="Tirar item" onClick={() => setLinhas((p) => p.filter((x) => x.key !== l.key))}><Trash2 className="size-4 text-destructive" /></Button>
             </div>
-          </div>
-        ))}
-      </CardContent></Card>
+          ))}
+        </CardContent>
+      </Card>
 
-      <Card><CardContent className="pt-6 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-medium">Peças</h3>
-          <Button size="sm" variant="outline" onClick={addPeca}><Plus className="mr-1 size-3" /> Adicionar</Button>
-        </div>
-        {pecas.map((p, i) => (
-          <div key={i} className="grid grid-cols-4 gap-2 items-end">
-            <div className="col-span-2 space-y-1"><Label className="text-xs">Nome</Label><Input value={p.nome_peca} onChange={(e) => updatePeca(i, "nome_peca", e.target.value)} placeholder="Nome da peça" /></div>
-            <div className="space-y-1"><Label className="text-xs">Qtd</Label><Input type="number" min={1} value={p.quantidade} onChange={(e) => updatePeca(i, "quantidade", Number(e.target.value))} /></div>
-            <div className="flex gap-1 items-end">
-              <div className="flex-1 space-y-1"><Label className="text-xs">Valor</Label><Input type="number" min={0} step={0.01} value={p.valor_unitario} onChange={(e) => updatePeca(i, "valor_unitario", Number(e.target.value))} /></div>
-              <Button size="icon" variant="ghost" onClick={() => removePeca(i)}><Trash2 className="size-3" /></Button>
-            </div>
-          </div>
-        ))}
-      </CardContent></Card>
+      {/* FEAT-OS-KIT-001: peças que costumam acompanhar os serviços escolhidos */}
+      <KitSugerido
+        servicos={linhas.filter((l) => l.tipo === "servico").map((l) => ({ servico_id: l.servico_id, nome: l.nome }))}
+        veiculoId={veiculoId}
+        pecasJaIncluidas={linhas.filter((l) => l.peca_id).map((l) => l.peca_id!)}
+        onAdicionar={(itens) => {
+          setLinhas((p) => [...p, ...itens.map((pc) => ({ key: chave(), tipo: "peca" as const, servico_id: null, peca_id: pc.peca_id, codigo: pc.codigo, nome: pc.nome, quantidade: pc.quantidade, valor_unitario: pc.valor_venda, tempo_estimado: 0, fator: 1 }))]);
+          toast.success(`${itens.length} peça(s) incluída(s).`);
+        }}
+      />
 
-      <Card><CardContent className="p-4 flex items-center justify-between flex-wrap gap-4">
-        <div className="flex gap-6 text-sm">
-          <div><p className="text-muted-foreground">Mão de Obra</p><p className="font-semibold">{totalMO.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p></div>
-          <div><p className="text-muted-foreground">Peças</p><p className="font-semibold">{totalPecas.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p></div>
-          <div><p className="text-muted-foreground">Total</p><p className="font-semibold text-primary">{(totalMO + totalPecas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p></div>
-          <div><p className="text-muted-foreground">Tempo</p><p className="font-semibold">{tempoTotal.toFixed(1)}h</p></div>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate({ to: "/os" })}>Cancelar</Button>
-          <Button onClick={handleSalvar} disabled={salvando}>{salvando ? "Salvando..." : "Criar OS"}</Button>
-        </div>
-      </CardContent></Card>
+      <Card className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 lg:bottom-2" data-testid="os-totais">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
+          <div className="flex flex-wrap items-end gap-4 text-sm">
+            <div><p className="text-xs text-muted-foreground">Mão de obra</p><p className="font-semibold">{formatCurrency(totais.mao)}</p></div>
+            <div><p className="text-xs text-muted-foreground">Peças</p><p className="font-semibold">{formatCurrency(totais.pecas)}</p></div>
+            <div className="w-28"><Label htmlFor="os-desc" className="text-xs text-muted-foreground">Desconto (R$)</Label>
+              <Input id="os-desc" className="h-8" type="number" min={0} step="0.01" value={desconto} onChange={(e) => setDesconto(Math.max(0, Number(e.target.value) || 0))} /></div>
+            <div><p className="text-xs text-muted-foreground">Total</p><p className="text-lg font-semibold text-primary" data-testid="os-total">{formatCurrency(totais.geral)}</p></div>
+            <div><p className="text-xs text-muted-foreground">Tempo</p><p className="font-semibold">{totais.tempo.toFixed(1)}h</p></div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => void navigate({ to: "/os" })}>Cancelar</Button>
+            <Button variant="outline" onClick={() => void salvar("checklist")} disabled={!!salvando} data-testid="os-criar-checklist">
+              {salvando === "checklist" ? <Loader2 className="mr-1 size-4 animate-spin" /> : <ClipboardCheck className="mr-1 size-4" />} Criar e fazer checklist
+            </Button>
+            <Button onClick={() => void salvar("os")} disabled={!!salvando} data-testid="os-criar">{salvando === "os" && <Loader2 className="mr-1 size-4 animate-spin" />} Criar OS</Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
