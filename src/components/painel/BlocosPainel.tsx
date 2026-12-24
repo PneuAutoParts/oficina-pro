@@ -109,8 +109,8 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
       <Linha rotulo="Hoje" valor={<><span className="text-emerald-400">+{moeda(d.entradas_hoje)}</span> <span className="text-red-400">−{moeda(d.saidas_hoje)}</span></>} />
       {Number(d.caixa) < 0 && <p className="mt-1 flex items-center gap-1 text-[11px] text-amber-300"><AlertTriangle className="size-3" />Gaveta negativa: confira saídas lançadas como dinheiro.</p>}
     </Bloco>) },
-  receber: { render: (d, t) => <Bloco titulo={t} link="/financeiro/receber" testid="receber"><Contas d={d} tipo="receber" /></Bloco> },
-  pagar: { render: (d, t) => <Bloco titulo={t} link="/financeiro/pagar" testid="pagar"><Contas d={d} tipo="pagar" /></Bloco> },
+  receber: { render: (d, t) => <Bloco titulo={t} link="/financeiro/contas-receber" testid="receber"><Contas d={d} tipo="receber" /></Bloco> },
+  pagar: { render: (d, t) => <Bloco titulo={t} link="/financeiro/contas-pagar" testid="pagar"><Contas d={d} tipo="pagar" /></Bloco> },
   fluxo: { largura: 2, render: (d: D[], t) => (
     <Bloco titulo={t} link="/relatorios/financeiro" linkTexto="Detalhar" testid="fluxo">
       {!d.length ? <Vazio>Sem previsão.</Vazio> : (

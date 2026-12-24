@@ -13,7 +13,7 @@ export interface NFe {
   emitente: { cnpj: string; razao_social: string; nome_fantasia: string | null; ie: string | null; uf: string | null; municipio: string | null; telefone: string | null };
   destinatario: { cnpj: string | null; nome: string | null };
   itens: ItemNFe[]; duplicatas: Duplicata[];
-  totais: { vProd: number; vFrete: number; vSeg: number; vDesc: number; vIPI: number; vST: number; vOutro: number; vICMS: number; vNF: number };
+  totais: { vProd: number; vFrete: number; vSeg: number; vDesc: number; vIPI: number; vST: number; vOutro: number; vICMS: number; vNF: number; vFCPST: number; vII: number; vIPIDevol: number; vICMSDeson: number };
   checagens: Checagem[];
 }
 
@@ -102,11 +102,13 @@ export function lerNFe(xml: string, cnpjEmpresa?: string | null): NFe {
   const totais = {
     vProd: num(q(tot, "vProd")), vFrete: num(q(tot, "vFrete")), vSeg: num(q(tot, "vSeg")), vDesc: num(q(tot, "vDesc")), vIPI: num(q(tot, "vIPI")),
     vST: num(q(tot, "vST")), vOutro: num(q(tot, "vOutro")), vICMS: num(q(tot, "vICMS")), vNF: num(q(tot, "vNF")),
+    // também entram no vNF (layout 4.00): FCP-ST, imposto de importação, IPI devolvido; o ICMS desonerado sai
+    vFCPST: num(q(tot, "vFCPST")), vII: num(q(tot, "vII")), vIPIDevol: num(q(tot, "vIPIDevol")), vICMSDeson: num(q(tot, "vICMSDeson")),
   };
   const somaItens = r2(itens.reduce((s, i) => s + i.valor_total, 0));
   if (Math.abs(somaItens - totais.vProd) > 0.02) add("erro", `Soma dos itens (${somaItens.toFixed(2)}) diferente do total de produtos (${totais.vProd.toFixed(2)}).`);
-  const esperado = r2(totais.vProd + totais.vFrete + totais.vSeg + totais.vOutro + totais.vIPI + totais.vST - totais.vDesc);
-  if (Math.abs(esperado - totais.vNF) > 0.05) add("erro", `O total da nota (${totais.vNF.toFixed(2)}) não fecha com produtos + frete + IPI + ST − desconto (${esperado.toFixed(2)}).`);
+  const esperado = r2(totais.vProd + totais.vFrete + totais.vSeg + totais.vOutro + totais.vIPI + totais.vST + totais.vFCPST + totais.vII + totais.vIPIDevol - totais.vDesc - totais.vICMSDeson);
+  if (Math.abs(esperado - totais.vNF) > 0.05) add("erro", `O total da nota (${totais.vNF.toFixed(2)}) não fecha com produtos + frete + seguro + outras + IPI + ST + FCP-ST + II − desconto − ICMS desonerado (${esperado.toFixed(2)}).`);
   else add("ok", "Totais da nota conferem.");
   for (const it of itens) if (Math.abs(r2(it.quantidade * it.valor_unitario) - it.valor_total) > 0.05) add("aviso", `Item ${it.n}: quantidade × valor unitário diferente do valor do item.`);
 

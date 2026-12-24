@@ -72,7 +72,8 @@ function ConciliacaoPage() {
   const ler = async (f: File) => {
     try {
       const ext = lerExtrato(f.name, await f.text());
-      if (!ext.linhas.length) { toast.error("Nenhum lançamento encontrado no arquivo. Use o OFX do banco ou um CSV com Data, Descrição e Valor."); return; }
+      if (!ext.linhas.length) { toast.error(`Nenhum lançamento encontrado no arquivo${ext.ignoradas ? ` (${ext.ignoradas} linha(s) com data ou valor que não deu para ler)` : ""}. Use o OFX do banco ou um CSV com Data, Descrição e Valor.`); return; }
+      if (ext.ignoradas) toast.warning(`${ext.ignoradas} linha(s) do arquivo foram puladas porque a data ou o valor não pôde ser lido. Confira no extrato do banco.`, { duration: 9000 });
       setPrevia({ ...ext, arquivo: f.name });
     } catch (e) { toast.error(e instanceof Error ? e.message : "Arquivo inválido"); }
   };

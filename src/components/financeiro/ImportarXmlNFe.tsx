@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { dataBR } from "@/lib/csv";
@@ -23,6 +24,8 @@ interface Ligacao { peca_id: string | null; nome: string | null; origem: string 
 export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { config } = useConfigOficina();
+  const { perfil } = useAuth();
+  const filial = (perfil as { filial_id?: string | null } | null)?.filial_id ?? null; // a nota é gravada na filial atual
   const fiscal = useFiscalConfig();
   const [chaveBusca, setChaveBusca] = useState("");
   const [nota, setNota] = useState<NFe | null>(null);
@@ -43,17 +46,17 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
       const cnpjEmpresa = fx?.cnpj ?? (((config as { cnpj?: string | null } | null)?.cnpj ?? "").replace(/\D/g, "") || null);
       const n = lerNFe(texto, cnpjEmpresa);
       setXml(texto); setNota(n);
-      setVencimento(n.duplicatas[0]?.vencimento ?? (() => { const d = new Date(`${n.emissao}T12:00:00`); d.setDate(d.getDate() + 30); return d.toLocaleDateString("sv-SE"); })());
+      setVencimento(n.duplicatas.find((d) => d.vencimento)?.vencimento || (() => { const d = new Date(`${n.emissao}T12:00:00`); d.setDate(d.getDate() + 30); return d.toLocaleDateString("sv-SE"); })());
       // já importada?
-      const { data: dup } = await supabase.from("entrada_notas").select("numero_nf,created_at").eq("chave", n.chave).eq("ativo", true).maybeSingle();
+      const { data: dup } = await supabase.from("entrada_notas").select("numero_nf,created_at").eq("chave", n.chave).eq("ativo", true).eq("filial_id", filial!).maybeSingle();
       if (dup) setJaImportada(`Esta NF-e já foi importada em ${new Date((dup as { created_at: string }).created_at).toLocaleDateString("pt-BR")}.`);
       // sugestão de peça por item: vínculo lembrado → código de barras → referência do fabricante → código interno
-      const { data: forn } = await supabase.from("fornecedores").select("id").eq("cnpj", n.emitente.cnpj).maybeSingle();
+      const { data: forn } = await supabase.from("fornecedores").select("id").eq("cnpj", n.emitente.cnpj).eq("filial_id", filial!).maybeSingle();
       const vinc = forn ? (await supabase.from("nfe_vinculos").select("codigo_fornecedor,peca_id, pecas(nome)").eq("fornecedor_id", (forn as { id: string }).id)).data ?? [] : [];
       const codigos = [...new Set(n.itens.flatMap((i) => [i.codigo, i.ean ?? ""]).filter(Boolean))];
       const { data: pecas } = codigos.length
-        ? await supabase.from("pecas").select("id,nome,codigo,codigo_barras,referencia_fabricante").eq("ativo", true)
-            .or([`codigo.in.(${codigos.map((c) => `"${c.replace(/"/g, "")}"`).join(",")})`, `codigo_barras.in.(${codigos.map((c) => `"${c.replace(/"/g, "")}"`).join(",")})`, `referencia_fabricante.in.(${codigos.map((c) => `"${c.replace(/"/g, "")}"`).join(",")})`].join(","))
+        ? await supabase.from("pecas").select("id,nome,codigo,codigo_barras,referencia_fabricante").eq("ativo", true).or(`filial_id.eq.${filial},filial_id.is.null`)
+            .or([`codigo.in.(${codigos.map((c) => `"${c.replace(/["\\]/g, "")}"`).join(",")})`, `codigo_barras.in.(${codigos.map((c) => `"${c.replace(/["\\]/g, "")}"`).join(",")})`, `referencia_fabricante.in.(${codigos.map((c) => `"${c.replace(/["\\]/g, "")}"`).join(",")})`].join(","))
         : { data: [] };
       const lista = (pecas ?? []) as Array<{ id: string; nome: string; codigo: string; codigo_barras: string | null; referencia_fabricante: string | null }>;
       setLigacoes(n.itens.map((it) => {
@@ -79,7 +82,7 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
         emitente: nota.emitente, totais: nota.totais, xml,
         itens: nota.itens.map((it, i) => ({ ...it, peca_id: ligacoes[i]?.peca_id ?? null, lembrar: ligacoes[i]?.lembrar ?? true })),
         // se as duplicatas não somam o total, usa uma conta só com o vencimento informado
-        duplicatas: Math.abs(nota.duplicatas.reduce((s, d) => s + d.valor, 0) - nota.totais.vNF) <= 0.05 ? nota.duplicatas : [],
+        duplicatas: dupsOk ? nota.duplicatas : [],
         vencimento_padrao: vencimento,
       } as never });
       if (error) throw new Error(error.message);
@@ -90,7 +93,10 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao importar"); } finally { setGravando(false); }
   };
 
-  const bloqueada = !nota || temErro(nota) || !!jaImportada;
+  // duplicatas só viram parcelas se somam o total E todas têm vencimento (dVenc é opcional no XML)
+  const dupsOk = !!nota && nota.duplicatas.length > 0 && nota.duplicatas.every((d) => !!d.vencimento)
+    && Math.abs(nota.duplicatas.reduce((s, d) => s + d.valor, 0) - nota.totais.vNF) <= 0.05;
+  const bloqueada = !nota || temErro(nota) || !!jaImportada || (!dupsOk && !vencimento) || !filial;
   const ligados = ligacoes.filter((l) => l.peca_id).length;
 
   return (
@@ -164,7 +170,7 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
               </div>
             </div>
 
-            {nota.duplicatas.length > 0 && Math.abs(nota.duplicatas.reduce((s, d) => s + d.valor, 0) - nota.totais.vNF) <= 0.05 ? (
+            {dupsOk ? (
               <p className="text-xs text-muted-foreground" data-testid="xml-duplicatas">Contas a pagar: {nota.duplicatas.map((d) => `${d.numero} vence ${dataBR(d.vencimento)} ${moeda(d.valor)}`).join(" · ")}</p>
             ) : (
               <label className="flex items-center gap-2 text-sm">Vencimento da conta a pagar: <Input type="date" className="h-8 w-44" value={vencimento} onChange={(e) => setVencimento(e.target.value)} /></label>
