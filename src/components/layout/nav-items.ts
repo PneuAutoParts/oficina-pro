@@ -92,6 +92,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Financeiro", to: "/relatorios/financeiro" },
       { label: "Produtividade", to: "/relatorios/produtividade" },
       { label: "Comissões", to: "/comissoes" },
+      { label: "Comissões: como funciona", to: "/comissoes/manual" },
       { label: "Estoque (grupo/área/marca)", to: "/relatorios/estoque" },
     ],
   },

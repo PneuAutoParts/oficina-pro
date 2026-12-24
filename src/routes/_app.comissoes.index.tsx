@@ -16,7 +16,7 @@ import { formatCurrency } from "@/lib/format";
 import { podeAcessar } from "@/lib/permissoes";
 import { supabase } from "@/lib/supabase";
 
-export const Route = createFileRoute("/_app/comissoes")({
+export const Route = createFileRoute("/_app/comissoes/")({
   head: () => ({ meta: [{ title: "Comissões | OficinaCalc Pro" }, { name: "description", content: "Comissões por colaborador e por OS." }] }),
   component: ComissoesPage,
 });
@@ -64,7 +64,7 @@ function ComissoesPage() {
   const aPagar = validas.filter((c) => c.status === "pendente").reduce((s, c) => s + c.valor, 0);
 
   const mudarMes = (delta: number) => { const d = new Date(`${mes}T12:00:00`); d.setMonth(d.getMonth() + delta); setMes(mesISO(d)); setAberto(null); setMarcados(new Set()); };
-  const rotuloMes = new Date(`${mes}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const rotuloMes = ((t) => t.charAt(0).toUpperCase() + t.slice(1))(new Date(`${mes}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
 
   const pagar = async (ids: string[]) => {
     if (!ids.length) return;
@@ -95,10 +95,11 @@ function ComissoesPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1" data-testid="com-mes">
           <Button size="icon" variant="outline" aria-label="Mês anterior" onClick={() => mudarMes(-1)}><ChevronLeft className="size-4" /></Button>
-          <span className="w-40 text-center font-medium capitalize">{rotuloMes}</span>
+          <span className="w-44 text-center font-medium">{rotuloMes}</span>
           <Button size="icon" variant="outline" aria-label="Próximo mês" onClick={() => mudarMes(1)}><ChevronRight className="size-4" /></Button>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" asChild><Link to="/comissoes/manual">Como funciona</Link></Button>
           {podeAcessar("/configuracoes/comissoes", role) && <Button variant="outline" asChild><Link to="/configuracoes/comissoes">Regras e equipe</Link></Button>}
           <Button variant="outline" onClick={exportar} disabled={!linhas.length}><Download className="mr-1 size-4" /> CSV</Button>
         </div>
@@ -136,7 +137,7 @@ function ComissoesPage() {
                       {gestao && <Checkbox disabled={c.status !== "pendente"} checked={marcados.has(c.id)} onCheckedChange={(v) => setMarcados((s) => { const n = new Set(s); if (v) n.add(c.id); else n.delete(c.id); return n; })} />}
                       <Link to="/os/$id" params={{ id: c.os_id }} className="w-24 text-primary underline">{c.ordens_servico?.numero ?? "OS"}</Link>
                       <span className="min-w-0 flex-1 truncate">{c.descricao}</span>
-                      <span className="text-xs text-muted-foreground">{PAPEL[c.papel] ?? c.papel} · {formatCurrency(c.base)} × {c.percentual}%{c.rateio < 100 ? ` × ${c.rateio}%` : ""}</span>
+                      <span className="text-xs text-muted-foreground">{PAPEL[c.papel] ?? c.papel} · {formatCurrency(c.base)} × {c.percentual.toLocaleString("pt-BR")}%{c.rateio < 100 ? ` × ${c.rateio.toLocaleString("pt-BR")}%` : ""}</span>
                       <span className={`w-24 text-right font-medium ${c.valor < 0 ? "text-destructive" : ""}`}>{formatCurrency(c.valor)}</span>
                       <span className={`rounded px-1.5 py-0.5 text-[11px] ${STATUS[c.status]?.cls ?? ""}`}>{STATUS[c.status]?.rotulo ?? c.status}</span>
                     </div>

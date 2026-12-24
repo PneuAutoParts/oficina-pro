@@ -93,7 +93,7 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
                     {atuais.length === 2 && editavel ? (
                       <Input key={`${r.colaborador_id}-${r.rateio}`} aria-label="Rateio %" className="h-6 w-12 px-1 text-xs" type="number" min={1} max={99} defaultValue={r.rateio}
                         onBlur={(e) => { const v = Number(e.target.value); if (v !== r.rateio) mudarRateio(it, r.colaborador_id, v); }} />
-                    ) : atuais.length > 1 ? <Badge variant="outline" className="px-1 text-[10px]">{r.rateio}%</Badge> : null}
+                    ) : atuais.length > 1 ? <Badge variant="outline" className="px-1 text-[10px]">{r.rateio.toLocaleString("pt-BR")}%</Badge> : null}
                     {atuais.length === 2 && editavel && <span className="text-xs">%</span>}
                     {editavel && <button type="button" aria-label="Tirar" onClick={() => tirar(it, r.colaborador_id)}><X className="size-3.5 text-muted-foreground" /></button>}
                   </span>

@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAtendimentoRouteImport } from './routes/_app.atendimento'
-import { Route as AppComissoesRouteImport } from './routes/_app.comissoes'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
@@ -21,6 +20,8 @@ import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pec
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
 import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
+import { Route as AppComissoesIndexRouteImport } from './routes/_app.comissoes.index'
+import { Route as AppComissoesManualRouteImport } from './routes/_app.comissoes.manual'
 import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.configuracoes.checklist'
 import { Route as AppConfiguracoesComissoesRouteImport } from './routes/_app.configuracoes.comissoes'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
@@ -97,11 +98,6 @@ const AppAtendimentoRoute = AppAtendimentoRouteImport.update({
   path: '/atendimento',
   getParentRoute: () => AppRoute,
 } as any)
-const AppComissoesRoute = AppComissoesRouteImport.update({
-  id: '/comissoes',
-  path: '/comissoes',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -135,6 +131,16 @@ const AppClientesIndexRoute = AppClientesIndexRouteImport.update({
 const AppClientesNovoRoute = AppClientesNovoRouteImport.update({
   id: '/clientes/novo',
   path: '/clientes/novo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComissoesIndexRoute = AppComissoesIndexRouteImport.update({
+  id: '/comissoes/',
+  path: '/comissoes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComissoesManualRoute = AppComissoesManualRouteImport.update({
+  id: '/comissoes/manual',
+  path: '/comissoes/manual',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesChecklistRoute =
@@ -438,13 +444,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/atendimento': typeof AppAtendimentoRoute
-  '/comissoes': typeof AppComissoesRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
+  '/comissoes/manual': typeof AppComissoesManualRoute
   '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -491,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes/': typeof AppClientesIndexRoute
+  '/comissoes/': typeof AppComissoesIndexRoute
   '/marketing/': typeof AppMarketingIndexRoute
   '/orcamentos/': typeof AppOrcamentosIndexRoute
   '/os/': typeof AppOsIndexRoute
@@ -507,13 +514,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/atendimento': typeof AppAtendimentoRoute
-  '/comissoes': typeof AppComissoesRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
+  '/comissoes/manual': typeof AppComissoesManualRoute
   '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -560,6 +567,7 @@ export interface FileRoutesByTo {
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes': typeof AppClientesIndexRoute
+  '/comissoes': typeof AppComissoesIndexRoute
   '/marketing': typeof AppMarketingIndexRoute
   '/orcamentos': typeof AppOrcamentosIndexRoute
   '/os': typeof AppOsIndexRoute
@@ -578,13 +586,13 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/atendimento': typeof AppAtendimentoRoute
-  '/_app/comissoes': typeof AppComissoesRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
+  '/_app/comissoes/manual': typeof AppComissoesManualRoute
   '/_app/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/_app/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -631,6 +639,7 @@ export interface FileRoutesById {
   '/_app/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
   '/_app/clientes/': typeof AppClientesIndexRoute
+  '/_app/comissoes/': typeof AppComissoesIndexRoute
   '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
   '/_app/os/': typeof AppOsIndexRoute
@@ -649,13 +658,13 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/atendimento'
-    | '/comissoes'
     | '/dashboard'
     | '/onboarding'
     | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
+    | '/comissoes/manual'
     | '/configuracoes/checklist'
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
@@ -702,6 +711,7 @@ export interface FileRouteTypes {
     | '/relatorios/veiculos'
     | '/veiculos/novo'
     | '/clientes/'
+    | '/comissoes/'
     | '/marketing/'
     | '/orcamentos/'
     | '/os/'
@@ -718,13 +728,13 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/atendimento'
-    | '/comissoes'
     | '/dashboard'
     | '/onboarding'
     | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
+    | '/comissoes/manual'
     | '/configuracoes/checklist'
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
@@ -771,6 +781,7 @@ export interface FileRouteTypes {
     | '/relatorios/veiculos'
     | '/veiculos/novo'
     | '/clientes'
+    | '/comissoes'
     | '/marketing'
     | '/orcamentos'
     | '/os'
@@ -788,13 +799,13 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/atendimento'
-    | '/_app/comissoes'
     | '/_app/dashboard'
     | '/_app/onboarding'
     | '/avaliacao/$token'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
     | '/_app/clientes/novo'
+    | '/_app/comissoes/manual'
     | '/_app/configuracoes/checklist'
     | '/_app/configuracoes/comissoes'
     | '/_app/configuracoes/custos'
@@ -841,6 +852,7 @@ export interface FileRouteTypes {
     | '/_app/relatorios/veiculos'
     | '/_app/veiculos/novo'
     | '/_app/clientes/'
+    | '/_app/comissoes/'
     | '/_app/marketing/'
     | '/_app/orcamentos/'
     | '/_app/os/'
@@ -891,13 +903,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentoRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/comissoes': {
-      id: '/_app/comissoes'
-      path: '/comissoes'
-      fullPath: '/comissoes'
-      preLoaderRoute: typeof AppComissoesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -945,6 +950,20 @@ declare module '@tanstack/react-router' {
       path: '/clientes/novo'
       fullPath: '/clientes/novo'
       preLoaderRoute: typeof AppClientesNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/comissoes/': {
+      id: '/_app/comissoes/'
+      path: '/comissoes'
+      fullPath: '/comissoes/'
+      preLoaderRoute: typeof AppComissoesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/comissoes/manual': {
+      id: '/_app/comissoes/manual'
+      path: '/comissoes/manual'
+      fullPath: '/comissoes/manual'
+      preLoaderRoute: typeof AppComissoesManualRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/checklist': {
@@ -1344,12 +1363,12 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAtendimentoRoute: typeof AppAtendimentoRoute
-  AppComissoesRoute: typeof AppComissoesRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppCatalogoPecasRoute: typeof AppCatalogoPecasRoute
   AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
   AppClientesNovoRoute: typeof AppClientesNovoRoute
+  AppComissoesManualRoute: typeof AppComissoesManualRoute
   AppConfiguracoesChecklistRoute: typeof AppConfiguracoesChecklistRoute
   AppConfiguracoesComissoesRoute: typeof AppConfiguracoesComissoesRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
@@ -1396,6 +1415,7 @@ interface AppRouteChildren {
   AppRelatoriosVeiculosRoute: typeof AppRelatoriosVeiculosRoute
   AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
   AppClientesIndexRoute: typeof AppClientesIndexRoute
+  AppComissoesIndexRoute: typeof AppComissoesIndexRoute
   AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
   AppOsIndexRoute: typeof AppOsIndexRoute
@@ -1411,12 +1431,12 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAtendimentoRoute: AppAtendimentoRoute,
-  AppComissoesRoute: AppComissoesRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppCatalogoPecasRoute: AppCatalogoPecasRoute,
   AppCatalogoServicosRoute: AppCatalogoServicosRoute,
   AppClientesNovoRoute: AppClientesNovoRoute,
+  AppComissoesManualRoute: AppComissoesManualRoute,
   AppConfiguracoesChecklistRoute: AppConfiguracoesChecklistRoute,
   AppConfiguracoesComissoesRoute: AppConfiguracoesComissoesRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
@@ -1463,6 +1483,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRelatoriosVeiculosRoute: AppRelatoriosVeiculosRoute,
   AppVeiculosNovoRoute: AppVeiculosNovoRoute,
   AppClientesIndexRoute: AppClientesIndexRoute,
+  AppComissoesIndexRoute: AppComissoesIndexRoute,
   AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
   AppOsIndexRoute: AppOsIndexRoute,

@@ -175,9 +175,9 @@ function LinhaColaborador({ c, usuarios, ligados, individual }: {
           <option value="">— sem login —</option>
           {usuarios.filter((u) => u.user_id === c.user_id || !ligados.has(u.user_id)).map((u) => <option key={u.user_id} value={u.user_id}>{u.email}</option>)}
         </select></div>
-      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% MO</Label><Input inputMode="decimal" placeholder="empresa" value={f.mo} onChange={(e) => setF({ ...f, mo: e.target.value })} /></div>
-      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% peças</Label><Input inputMode="decimal" placeholder="empresa" value={f.pc} onChange={(e) => setF({ ...f, pc: e.target.value })} /></div>
-      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% consult.</Label><Input inputMode="decimal" placeholder="empresa" value={f.cs} onChange={(e) => setF({ ...f, cs: e.target.value })} /></div>
+      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% MO</Label><Input inputMode="decimal" placeholder="—" title="Vazio = usa o % da empresa" value={f.mo} onChange={(e) => setF({ ...f, mo: e.target.value })} /></div>
+      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% peças</Label><Input inputMode="decimal" placeholder="—" title="Vazio = usa o % da empresa" value={f.pc} onChange={(e) => setF({ ...f, pc: e.target.value })} /></div>
+      <div className="space-y-1"><Label className="text-xs text-muted-foreground">% consult.</Label><Input inputMode="decimal" placeholder="—" title="Vazio = usa o % da empresa" value={f.cs} onChange={(e) => setF({ ...f, cs: e.target.value })} /></div>
       <label className="flex items-center gap-1.5 pb-2 text-xs"><Switch checked={f.ativo} onCheckedChange={(v) => setF({ ...f, ativo: v })} />{f.ativo ? "Ativo" : <Badge variant="outline">Inativo</Badge>}</label>
       <Button size="sm" variant="outline" onClick={() => void salvar()} disabled={salvando}>{salvando && <Loader2 className="mr-1 size-4 animate-spin" />}Salvar</Button>
     </div>
