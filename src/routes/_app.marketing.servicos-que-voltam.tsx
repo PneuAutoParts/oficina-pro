@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import {
-  confianca, desativarGrupo, ignorarServico, prazoDesalinhado, prazoSugerido, salvarGrupo, useGruposServico, useIgnorados, useInteligencia,
+  confianca, desativarGrupo, ignorarServico, kmSugerido, prazoDesalinhado, prazoSugerido, salvarGrupo, useGruposServico, useIgnorados, useInteligencia,
   useInvalidarGrupos, useSugestoesGrupo, voltarAConsiderar, type GrupoServico, type LinhaInteligencia,
 } from "@/hooks/useServicoGrupos";
 import { formatCurrency } from "@/lib/format";
@@ -60,7 +60,7 @@ function ServicosQueVoltamPage() {
   };
   const criarRegra = (l: LinhaInteligencia) => {
     const sug = prazoSugerido(l);
-    void navigate({ to: "/marketing/retorno", search: { novo: "servico", grupo: l.grupo_id ?? undefined, servico: l.servico_id ?? undefined, dias: sug ?? undefined, nome: l.nome.slice(0, 80) } });
+    void navigate({ to: "/marketing/retorno", search: { novo: "servico", grupo: l.grupo_id ?? undefined, servico: l.servico_id ?? undefined, dias: sug ?? undefined, km: kmSugerido(l) ?? undefined, nome: l.nome.slice(0, 80) } });
   };
   const ajustarRegra = (l: LinhaInteligencia, dias: number) => {
     void navigate({ to: "/marketing/retorno", search: { editar: l.regra_id ?? undefined, dias } });
@@ -117,6 +117,7 @@ function ServicosQueVoltamPage() {
                     <p className="text-xs text-muted-foreground">
                       {l.execucoes.toLocaleString("pt-BR")} vezes · {l.veiculos.toLocaleString("pt-BR")} veículos · {l.pct_repetem.toLocaleString("pt-BR")}% repetiram
                       {l.mediana != null && <> · volta em ~<b className="text-foreground">{l.mediana} dias</b> (a maioria entre {l.p25} e {l.p75})</>}
+                      {l.km_mediana != null && l.km_amostras >= 10 && <> · ~<b className="text-foreground">{Number(l.km_mediana).toLocaleString("pt-BR")} km</b> entre uma vez e outra</>}
                       {" "}· {l.amostras} repetições observadas · ticket médio {formatCurrency(l.ticket_medio)}
                     </p>
                     {l.generico && <p className="mt-0.5 text-xs text-amber-300">Parece um serviço genérico: ele distorce a análise. Ignore se não for um serviço que se repete.</p>}
@@ -132,10 +133,10 @@ function ServicosQueVoltamPage() {
                           <AlertTriangle className="size-3.5" /> Regra em {l.regra_dias} dias; o histórico indica ~{desal}
                           {ehGestao && <Button size="sm" variant="outline" className="ml-1 h-7" onClick={() => ajustarRegra(l, desal)}>Ajustar</Button>}
                         </span>
-                      ) : <span className="text-xs text-emerald-300">Regra ativa · {l.regra_dias} dias</span>
+                      ) : <span className="text-xs text-emerald-300">Regra ativa · {l.regra_km ? `${l.regra_km.toLocaleString("pt-BR")} km ou ${l.regra_dias} dias` : `${l.regra_dias} dias`}</span>
                     ) : ehGestao && !l.generico ? (
                       <Button size="sm" variant={sug ? "default" : "outline"} onClick={() => criarRegra(l)} data-testid="sv-criar-regra">
-                        <Plus className="mr-1 size-3.5" /> Criar regra{sug ? ` (${sug} dias)` : ""}
+                        <Plus className="mr-1 size-3.5" /> Criar regra{sug ? ` (${kmSugerido(l) ? `${kmSugerido(l)!.toLocaleString("pt-BR")} km ou ` : ""}${sug} dias)` : ""}
                       </Button>
                     ) : null}
                     {ehGestao && !l.grupo_id && l.servico_id && (

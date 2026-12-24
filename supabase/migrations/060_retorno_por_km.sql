@@ -1,0 +1,196 @@
+-- FEAT-MKT-004 — lembrete de retorno por QUILOMETRAGEM de cada veículo (cada veículo roda num ritmo).
+-- Regra por serviço ganha km_intervalo (ex.: óleo a cada 10.000 km). O ritmo (km/dia) de cada veículo é estimado pelas OS
+-- anteriores (km de entrada); o km de hoje é estimado e o veículo entra na fila quando rodou o intervalo desde o serviço.
+-- O prazo em dias continua valendo como LIMITE máximo e para veículos sem histórico de km.
+-- km rodado desde o serviço = ritmo × dias (não usa o km digitado na OS do serviço).
+-- Robusto a km digitado errado: descarta trechos em que o km "voltou" e trechos com mais de 600 km/dia; usa a mediana dos
+-- últimos 5 trechos (pesa o uso recente). Aditiva: coluna anulável; funções recriadas (mudou o retorno → drop + create).
+
+alter table public.marketing_regras add column if not exists km_intervalo int;
+do $$ begin
+  alter table public.marketing_regras add constraint marketing_regras_km_intervalo_chk check (km_intervalo is null or km_intervalo between 500 and 200000);
+exception when duplicate_object then null; end $$;
+
+-- busca do ritmo por veículo (km anotado)
+create index if not exists ordens_servico_veiculo_km_idx on public.ordens_servico (veiculo_id, data_abertura)
+  where km_entrada > 0 and status <> 'cancelada';
+
+-- ritmo de rodagem de UM veículo (interno: usado pelas funções definer; sem grant ao app)
+create or replace function public.veiculo_ritmo_km(p_filial uuid, p_veiculo uuid)
+returns table (km_dia numeric, km_ref int, d_ref date, trechos int)
+language sql stable security definer set search_path = public as $$
+  with p as (
+    select o.data_abertura::date d, max(o.km_entrada) km from public.ordens_servico o
+     where o.veiculo_id = p_veiculo and (o.filial_id = p_filial or o.filial_id is null) and o.status <> 'cancelada'
+       and o.km_entrada > 0 and o.data_abertura > now() - interval '36 months'
+     group by 1
+  ), pares as (
+    select d, km, lag(d) over w d0, lag(km) over w k0 from p window w as (order by d)
+  ), taxas as (
+    select d, km, (km - k0)::numeric / (d - d0) taxa, row_number() over (order by d desc) rn
+      from pares where d0 is not null and d - d0 >= 7 and km >= k0 and (km - k0)::numeric / (d - d0) <= 600
+  )
+  select percentile_cont(0.5) within group (order by t.taxa)::numeric,
+         (select t2.km from taxas t2 order by t2.d desc limit 1),
+         (select t2.d from taxas t2 order by t2.d desc limit 1),
+         count(*)::int
+    from taxas t where t.rn <= 5
+  having count(*) >= 1 and percentile_cont(0.5) within group (order by t.taxa) > 0;
+$$;
+revoke all on function public.veiculo_ritmo_km(uuid, uuid) from public, anon, authenticated;
+
+drop function if exists public.marketing_candidatos(uuid, int);
+create or replace function public.marketing_candidatos(p_regra uuid, p_limite int default 300)
+returns table (cliente_id uuid, cliente text, tipo_pessoa text, telefone text, veiculo_id uuid, placa text, veiculo text,
+               referencia_id uuid, referencia_em timestamptz, detalhe text, valor numeric, dias int,
+               km_ritmo_mes int, km_estimado int, km_rodados int)
+language plpgsql stable security definer set search_path = public as $$
+declare r public.marketing_regras%rowtype; v_fil uuid[] := public.get_filiais_permitidas(); v_tz text;
+begin
+  if public.get_user_role() <> all (array['super_admin', 'gerencial', 'gestor', 'atendente']) then raise exception 'sem permissão'; end if;
+  select * into r from public.marketing_regras where id = p_regra and deleted_at is null and filial_id = any (v_fil);
+  if not found then return; end if;
+  v_tz := public.fuso_da_filial(r.filial_id);
+
+  if r.tipo = 'servico' then
+    return query
+    with feitas as (
+      select o.veiculo_id, o.id os_id, o.data_abertura, s.servico_id, nullif(o.km_entrada, 0) km_os
+        from public.os_servicos s join public.ordens_servico o on o.id = s.os_id
+       where (o.filial_id = r.filial_id or o.filial_id is null)
+         and s.servico_id = any (coalesce((select array_agg(gi.servico_id) from public.servico_grupo_itens gi join public.servico_grupos sg on sg.id = gi.grupo_id and sg.deleted_at is null where gi.grupo_id = r.grupo_id), r.servico_ids, array[r.servico_id]))
+         and o.status <> 'cancelada' and coalesce(s.status, '') <> 'cancelado' and o.veiculo_id is not null
+    ), ult as (
+      select distinct on (f.veiculo_id) f.veiculo_id, f.os_id, f.data_abertura, f.servico_id, f.km_os from feitas f order by f.veiculo_id, f.data_abertura desc
+    ), est as (
+      select u.*, rk.km_dia,
+             case when rk.km_dia is not null then round(rk.km_ref + rk.km_dia * (current_date - rk.d_ref))::int end km_est,
+             -- km rodado desde o serviço = ritmo do veículo × dias (não depende do km digitado naquela OS, que pode estar errado)
+             -- só dentro do prazo máximo: além dele o veículo entra pelos dias e a estimativa de km de um período longo não é confiável
+             case when rk.km_dia is not null and u.data_abertura >= now() - make_interval(days => r.dias)
+                  then round(rk.km_dia * (current_date - u.data_abertura::date))::int end km_rod
+        from ult u left join lateral (select * from public.veiculo_ritmo_km(r.filial_id, u.veiculo_id) where r.km_intervalo is not null) rk on true
+    )
+    select c.id, c.nome, c.tipo_pessoa, coalesce(c.telefone, c.telefone2), v.id, v.placa, btrim(concat_ws(' ', v.marca, v.modelo)),
+           e.os_id, e.data_abertura, (select cs.nome from public.catalogo_servicos cs where cs.id = e.servico_id), null::numeric,
+           (current_date - (e.data_abertura at time zone v_tz)::date)::int,
+           round(e.km_dia * 30)::int, e.km_est, e.km_rod
+      from est e join public.veiculos v on v.id = e.veiculo_id join public.clientes c on c.id = v.cliente_id
+     where coalesce(v.ativo, true)
+       and (
+         -- por km: veículo com ritmo conhecido → chama quando rodou o intervalo desde o serviço
+         (r.km_intervalo is not null and e.km_rod is not null and e.km_rod >= r.km_intervalo and e.data_abertura < now() - interval '15 days')
+         -- por dias: limite máximo (e regra sem km, ou veículo sem histórico de km)
+         or e.data_abertura < now() - make_interval(days => r.dias))
+       and not exists (select 1 from public.marketing_envios en where en.regra_id = r.id and en.cliente_id = c.id
+                         and coalesce(en.veiculo_id, v.id) = v.id and en.created_at > now() - make_interval(days => r.repetir_dias))
+     order by case when r.km_intervalo is not null and e.km_rod is not null then e.km_rod::numeric / r.km_intervalo end desc nulls last, e.data_abertura desc
+     limit greatest(1, least(coalesce(p_limite, 300), 2000));
+
+  elsif r.tipo = 'recusado' then
+    return query
+    select distinct on (i.id) c.id, c.nome, c.tipo_pessoa, coalesce(c.telefone, c.telefone2), v.id, v.placa, btrim(concat_ws(' ', v.marca, v.modelo)),
+           i.id, i.decidido_em, i.nome_servico, i.subtotal::numeric, (current_date - (i.decidido_em at time zone v_tz)::date)::int,
+           null::int, null::int, null::int
+      from public.orcamento_itens i
+      join public.orcamentos o on o.id = i.orcamento_id
+      join public.clientes c on c.id = o.cliente_id
+      left join public.veiculos v on v.id = o.veiculo_id
+     where (o.filial_id = r.filial_id or o.filial_id is null) and i.decisao = 'recusado' and i.decidido_em is not null
+       and i.decidido_em < now() - make_interval(days => r.dias)
+       and i.decidido_em > now() - make_interval(days => r.dias + 365)
+       and not exists (select 1 from public.ordens_servico os2 where os2.status <> 'cancelada' and os2.created_at > i.decidido_em
+                         and (os2.veiculo_id = o.veiculo_id or (o.veiculo_id is null and os2.cliente_id = c.id)))
+       and not exists (select 1 from public.marketing_envios e where e.regra_id = r.id and e.cliente_id = c.id
+                         and e.created_at > now() - make_interval(days => r.repetir_dias))
+     order by i.id, i.decidido_em desc
+     limit greatest(1, least(coalesce(p_limite, 300), 2000));
+
+  else -- inativo
+    return query
+    with ult as (
+      select distinct on (o.cliente_id) o.cliente_id, o.id os_id, o.data_abertura, o.veiculo_id
+        from public.ordens_servico o
+       where (o.filial_id = r.filial_id or o.filial_id is null) and o.status <> 'cancelada' and o.cliente_id is not null
+       order by o.cliente_id, o.data_abertura desc
+    )
+    select c.id, c.nome, c.tipo_pessoa, coalesce(c.telefone, c.telefone2), v.id, v.placa, btrim(concat_ws(' ', v.marca, v.modelo)),
+           u.os_id, u.data_abertura, null::text, null::numeric, (current_date - (u.data_abertura at time zone v_tz)::date)::int,
+           null::int, null::int, null::int
+      from ult u join public.clientes c on c.id = u.cliente_id left join public.veiculos v on v.id = u.veiculo_id
+     where u.data_abertura < now() - make_interval(days => r.dias)
+       and not exists (select 1 from public.marketing_envios e where e.regra_id = r.id and e.cliente_id = c.id
+                         and e.created_at > now() - make_interval(days => r.repetir_dias))
+     order by u.data_abertura desc
+     limit greatest(1, least(coalesce(p_limite, 300), 2000));
+  end if;
+end $$;
+
+revoke all on function public.marketing_candidatos(uuid, int) from public, anon;
+grant execute on function public.marketing_candidatos(uuid, int) to authenticated;
+
+drop function if exists public.servico_inteligencia(int, int);
+create or replace function public.servico_inteligencia(p_meses int default 24, p_limite int default 40)
+returns table (chave text, grupo_id uuid, servico_id uuid, nome text, variacoes int, execucoes bigint, veiculos bigint,
+               veiculos_repetem bigint, pct_repetem numeric, p25 numeric, mediana numeric, p75 numeric, amostras bigint,
+               vencidos_agora bigint, ticket_medio numeric, regra_id uuid, regra_dias int, generico boolean,
+               km_mediana numeric, km_amostras bigint, regra_km int)
+language plpgsql stable security definer set search_path = public as $$
+declare v_fil uuid[] := public.get_filiais_permitidas(); v_f uuid;
+begin
+  if public.get_user_role() <> all (array['super_admin', 'gerencial', 'gestor', 'atendente']) then raise exception 'sem permissão'; end if;
+  v_f := v_fil[1];
+  return query
+  with feitos as materialized (
+    select coalesce('g:' || gi.grupo_id::text, 's:' || s.servico_id::text) k, gi.grupo_id gid, s.servico_id sid,
+           o.veiculo_id, o.data_abertura::date d, s.subtotal, nullif(o.km_entrada, 0) km
+      from public.os_servicos s
+      join public.ordens_servico o on o.id = s.os_id
+      left join public.servico_grupo_itens gi on gi.servico_id = s.servico_id and gi.filial_id = v_f
+             and exists (select 1 from public.servico_grupos sg0 where sg0.id = gi.grupo_id and sg0.deleted_at is null)
+     where (o.filial_id = v_f or o.filial_id is null) and s.servico_id is not null and o.veiculo_id is not null
+       and o.status <> 'cancelada' and coalesce(s.status, '') <> 'cancelado'
+       and upper(coalesce(o.tipo_atendimento, '')) !~ '(GARANTIA|RETORNO)'
+       and o.data_abertura >= now() - make_interval(months => greatest(3, least(coalesce(p_meses, 24), 120)))
+       and not exists (select 1 from public.servico_inteligencia_ignorar ig where ig.filial_id = v_f and ig.servico_id = s.servico_id)
+  ), dia as (
+    select k, veiculo_id, d, max(km) km from feitos group by k, veiculo_id, d
+  ), gaps as (
+    select k, veiculo_id, d - lag(d) over w gap, km - lag(km) over w kmgap from dia window w as (partition by k, veiculo_id order by d)
+  ), ult as (
+    select k, veiculo_id, max(d) ultima from dia group by k, veiculo_id
+  ), base as (
+    select f.k, max(f.gid::text)::uuid gid, case when max(f.gid::text) is null then max(f.sid::text)::uuid end sid,
+           count(distinct f.sid) nvar, count(*) exec, count(distinct f.veiculo_id) veic, avg(f.subtotal) ticket
+      from feitos f group by f.k
+  ), est as (
+    select g.k, count(distinct g.veiculo_id) rep, count(*) amo,
+           percentile_cont(0.25) within group (order by g.gap) p25, percentile_cont(0.5) within group (order by g.gap) med,
+           percentile_cont(0.75) within group (order by g.gap) p75,
+           percentile_cont(0.5) within group (order by g.kmgap) filter (where g.kmgap between 500 and 100000) kmmed,
+           count(*) filter (where g.kmgap between 500 and 100000) kmamo
+      from gaps g where g.gap >= 15 group by g.k
+  )
+  select b.k, b.gid, b.sid,
+         coalesce((select sg.nome from public.servico_grupos sg where sg.id = b.gid), (select cs.nome from public.catalogo_servicos cs where cs.id = b.sid)),
+         b.nvar::int, b.exec, b.veic, coalesce(e.rep, 0), round(100.0 * coalesce(e.rep, 0) / nullif(b.veic, 0), 1),
+         round(e.p25::numeric), round(e.med::numeric), round(e.p75::numeric), coalesce(e.amo, 0),
+         (select count(*) from ult u where u.k = b.k and e.med is not null and u.ultima < current_date - e.med::int),
+         round(b.ticket, 2),
+         r.id, r.dias,
+         (b.gid is null and exists (select 1 from public.catalogo_servicos cs where cs.id = b.sid
+            and lower(translate(cs.nome, 'ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç', 'AAAAEEIOOOUCaaaaeeiooouc')) ~ '(diversos|geral|outros|mao de obra|avulso)')),
+         round(e.kmmed::numeric), coalesce(e.kmamo, 0), r.km_intervalo
+    from base b
+    left join est e on e.k = b.k
+    left join lateral (
+      select mr.id, mr.dias, mr.km_intervalo from public.marketing_regras mr
+       where mr.filial_id = v_f and mr.deleted_at is null and mr.tipo = 'servico'
+         and ((b.gid is not null and mr.grupo_id = b.gid)
+           or (b.gid is null and mr.grupo_id is null and b.sid = any (coalesce(mr.servico_ids, array[mr.servico_id]))))
+       order by mr.ativo desc, mr.created_at limit 1) r on true
+   order by b.exec desc
+   limit greatest(1, least(coalesce(p_limite, 40), 200));
+end $$;
+revoke all on function public.servico_inteligencia(int, int) from public, anon;
+grant execute on function public.servico_inteligencia(int, int) to authenticated;

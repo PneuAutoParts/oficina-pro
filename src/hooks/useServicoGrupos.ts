@@ -8,6 +8,8 @@ export interface LinhaInteligencia {
   chave: string; grupo_id: string | null; servico_id: string | null; nome: string; variacoes: number; execucoes: number; veiculos: number;
   veiculos_repetem: number; pct_repetem: number; p25: number | null; mediana: number | null; p75: number | null; amostras: number;
   vencidos_agora: number; ticket_medio: number; regra_id: string | null; regra_dias: number | null; generico: boolean;
+  /** km típico entre uma vez e outra (mediana), quantas repetições com km anotado, e o intervalo em km da regra existente */
+  km_mediana: number | null; km_amostras: number; regra_km: number | null;
 }
 export interface SugestaoGrupo { palavra: string; servicos: Array<{ id: string; nome: string; usos: number }>; usos: number }
 
@@ -24,6 +26,12 @@ export function confianca(amostras: number): { nivel: "alta" | "media" | "baixa"
 export function prazoSugerido(l: Pick<LinhaInteligencia, "mediana" | "amostras">): number | null {
   if (l.mediana == null || l.amostras < AMOSTRAS_MIN_SUGESTAO) return null;
   return Math.max(15, Math.round(Number(l.mediana) / 5) * 5);
+}
+
+/** intervalo em km sugerido (mediana arredondada de 500 em 500); nulo sem repetições suficientes com km anotado */
+export function kmSugerido(l: Pick<LinhaInteligencia, "km_mediana" | "km_amostras">): number | null {
+  if (l.km_mediana == null || l.km_amostras < AMOSTRAS_MIN_SUGESTAO) return null;
+  return Math.max(500, Math.round(Number(l.km_mediana) / 500) * 500);
 }
 
 /** a regra existente está com prazo muito diferente do que o histórico mostra? (> 25% e > 20 dias) */
@@ -61,6 +69,7 @@ export function useInteligencia(meses: number) {
         ...l, execucoes: Number(l.execucoes), veiculos: Number(l.veiculos), veiculos_repetem: Number(l.veiculos_repetem),
         pct_repetem: Number(l.pct_repetem ?? 0), p25: n(l.p25), mediana: n(l.mediana), p75: n(l.p75), amostras: Number(l.amostras),
         vencidos_agora: Number(l.vencidos_agora), ticket_medio: Number(l.ticket_medio ?? 0),
+        km_mediana: n(l.km_mediana), km_amostras: Number(l.km_amostras ?? 0), regra_km: n(l.regra_km),
       }));
     },
   });

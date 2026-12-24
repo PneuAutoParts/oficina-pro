@@ -155,6 +155,8 @@ export const VARIAVEIS_RETORNO = [
   { v: "{placa}", d: "placa" },
   { v: "{servico}", d: "serviço do catálogo ou item recusado" },
   { v: "{grupo}", d: "nome do grupo de serviço da regra (ex.: alinhamento)" },
+  { v: "{km_rodados}", d: "km rodados desde o serviço (regra por km; estimado pelo ritmo do veículo)" },
+  { v: "{km_estimado}", d: "km estimado do veículo hoje (regra por km)" },
   { v: "{dias}", d: "dias desde a última vez" },
   { v: "{data}", d: "data da última vez" },
   { v: "{oficina}", d: "nome da oficina" },
@@ -162,7 +164,7 @@ export const VARIAVEIS_RETORNO = [
 
 export function montarMensagemRetorno(modelo: string, d: {
   nome?: string | null | undefined; tipo?: string | null | undefined; saudacao?: Saudacao | undefined; veiculo?: string | null | undefined;
-  placa?: string | null | undefined; servico?: string | null | undefined; grupo?: string | null | undefined; dias?: number | null | undefined; data?: string | null | undefined; oficina?: string | null | undefined;
+  placa?: string | null | undefined; servico?: string | null | undefined; grupo?: string | null | undefined; kmRodados?: number | null | undefined; kmEstimado?: number | null | undefined; dias?: number | null | undefined; data?: string | null | undefined; oficina?: string | null | undefined;
 }) {
   const cfg = d.saudacao ?? SAUDACAO_PADRAO;
   const saud = nomeSaudacao(d.nome, d.tipo, cfg);
@@ -174,6 +176,8 @@ export function montarMensagemRetorno(modelo: string, d: {
     .replaceAll("{placa}", d.placa ?? "")
     .replaceAll("{servico}", d.servico ? (cfg.iniciais ? d.servico.toLocaleLowerCase("pt-BR") : d.servico) : "serviço")
     .replaceAll("{grupo}", (d.grupo ?? d.servico ?? "serviço").toLocaleLowerCase("pt-BR"))
+    .replaceAll("{km_rodados}", d.kmRodados != null ? `${(Math.round(d.kmRodados / 100) * 100).toLocaleString("pt-BR")} km` : "")
+    .replaceAll("{km_estimado}", d.kmEstimado != null ? `${(Math.round(d.kmEstimado / 100) * 100).toLocaleString("pt-BR")} km` : "")
     .replaceAll("{dias}", d.dias != null ? String(d.dias) : "")
     .replaceAll("{data}", d.data ? new Date(d.data).toLocaleDateString("pt-BR") : "")
     .replaceAll("{oficina}", d.oficina ?? "oficina")

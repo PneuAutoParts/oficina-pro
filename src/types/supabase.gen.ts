@@ -1867,6 +1867,7 @@ export type Database = {
           filial_id: string
           grupo_id: string | null
           id: string
+          km_intervalo: number | null
           mensagem: string
           nome: string
           repetir_dias: number
@@ -1883,6 +1884,7 @@ export type Database = {
           filial_id: string
           grupo_id?: string | null
           id?: string
+          km_intervalo?: number | null
           mensagem: string
           nome: string
           repetir_dias?: number
@@ -1898,6 +1900,7 @@ export type Database = {
           filial_id?: string
           grupo_id?: string | null
           id?: string
+          km_intervalo?: number | null
           mensagem?: string
           nome?: string
           repetir_dias?: number
@@ -4858,6 +4861,9 @@ export type Database = {
           cliente_id: string
           detalhe: string
           dias: number
+          km_estimado: number
+          km_ritmo_mes: number
+          km_rodados: number
           placa: string
           referencia_em: string
           referencia_id: string
@@ -4999,6 +5005,8 @@ export type Database = {
           execucoes: number
           generico: boolean
           grupo_id: string
+          km_amostras: number
+          km_mediana: number
           mediana: number
           nome: string
           p25: number
@@ -5006,6 +5014,7 @@ export type Database = {
           pct_repetem: number
           regra_dias: number
           regra_id: string
+          regra_km: number
           servico_id: string
           ticket_medio: number
           variacoes: number
@@ -5056,6 +5065,15 @@ export type Database = {
       tel_local: { Args: { p: string; p_ddi: string }; Returns: string }
       ultimo_fornecedor_peca: { Args: { p_peca_id: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
+      veiculo_ritmo_km: {
+        Args: { p_filial: string; p_veiculo: string }
+        Returns: {
+          d_ref: string
+          km_dia: number
+          km_ref: number
+          trechos: number
+        }[]
+      }
       verificar_reaprovacao: {
         Args: { p_os_id: string; p_valor_novo: number }
         Returns: {
