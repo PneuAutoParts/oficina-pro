@@ -73,6 +73,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Pesquisas de satisfação", to: "/marketing/pesquisas" },
       { label: "Satisfação (NPS e CES)", to: "/marketing/satisfacao" },
+      { label: "Retorno de clientes", to: "/marketing/retorno" },
       { label: "Como funciona", to: "/marketing/como-funciona" },
     ],
   },

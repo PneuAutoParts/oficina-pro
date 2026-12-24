@@ -1,0 +1,223 @@
+// FEAT-MKT-002 — Marketing > Retorno de clientes: regras por empresa (revisão por serviço, orçamento recusado, cliente inativo),
+// fila de quem contatar agora (um por vez pelo WhatsApp), descartar, e resultado (quantos voltaram em até 60 dias e quanto geraram).
+import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, MessageCircle, Pencil, Plus, X } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/context/AuthContext";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import {
+  registrarEnvio, removerRegra, salvarRegra, useCandidatos, useContagemCandidatos, useInvalidarRetorno, useRegrasRetorno, useResultadosRetorno,
+  type Candidato, type RegraRetorno,
+} from "@/hooks/useRetorno";
+import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
+import { formatCurrency } from "@/lib/format";
+import { TIPOS_RETORNO, VARIAVEIS_RETORNO, dataNoFuso, fusoEmpresa, lerMarketingConfig, montarMensagemRetorno, type TipoRetorno } from "@/lib/marketing";
+import { supabase } from "@/lib/supabase";
+
+export const Route = createFileRoute("/_app/marketing/retorno")({ component: RetornoPage });
+
+const GESTAO = ["super_admin", "gerencial", "gestor"];
+type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
+
+function RetornoPage() {
+  const { role } = useAuth();
+  const ehGestao = GESTAO.includes(role ?? "");
+  const { config } = useConfigOficina();
+  const ddi = ddiEmpresa(config);
+  const saudacao = lerMarketingConfig(config?.marketing_config).pesquisa.saudacao;
+  const fuso = fusoEmpresa(config);
+  const { data: regras = [] } = useRegrasRetorno();
+  const { data: contagem = {} } = useContagemCandidatos(regras);
+  const invalidar = useInvalidarRetorno();
+  const ativas = regras.filter((r) => r.ativo);
+  const [selId, setSelId] = useState<string | null>(null);
+  const sel = ativas.find((r) => r.id === selId) ?? ativas[0] ?? null;
+  const { data: candidatos = [], isLoading } = useCandidatos(sel?.id ?? null);
+  const [soTel, setSoTel] = useState(true);
+  const lista = useMemo(() => candidatos.filter((c) => !soTel || !!telefoneWhatsapp(c.telefone, ddi)), [candidatos, soTel, ddi]);
+  const [edicao, setEdicao] = useState<Edicao | null>(null);
+  const [ini, setIni] = useState(dataNoFuso(new Date(Date.now() - 89 * 86400000), fuso));
+  const [fim, setFim] = useState(dataNoFuso(new Date(), fuso));
+  const { data: resultados = [] } = useResultadosRetorno(ini, fim);
+  const servicos = useQuery({
+    queryKey: ["catalogo-servicos-retorno"],
+    enabled: !!edicao && edicao.tipo === "servico",
+    queryFn: async () => {
+      const { data } = await supabase.from("catalogo_servicos").select("id,nome").eq("ativo", true).order("nome").limit(2000);
+      return (data ?? []) as Array<{ id: string; nome: string }>;
+    },
+  });
+  const [filtroServ, setFiltroServ] = useState("");
+
+  const msg = (r: RegraRetorno, c: Candidato) => montarMensagemRetorno(r.mensagem, {
+    nome: c.cliente, tipo: c.tipo_pessoa, saudacao, veiculo: c.veiculo, placa: c.placa,
+    servico: c.detalhe, dias: c.dias, data: c.referencia_em, oficina: config?.nome_oficina,
+  });
+  const agir = async (c: Candidato, acao: "enviado" | "descartado") => {
+    if (!sel || !config?.filial_id) return;
+    if (acao === "enviado") {
+      const tel = telefoneWhatsapp(c.telefone, ddi);
+      window.open(`https://wa.me/${tel ?? ""}?text=${encodeURIComponent(msg(sel, c))}`, "_blank", "noopener");
+      if (!tel) toast.info("Cliente sem celular válido: escolha o contato no WhatsApp.");
+    }
+    try { await registrarEnvio(config.filial_id, sel.id, c, acao); await invalidar(); }
+    catch (e) { toast.error((e as Error).message); }
+  };
+  const salvar = async () => {
+    if (!edicao || !config?.filial_id) return;
+    if (!edicao.nome.trim()) { toast.error("Dê um nome à regra."); return; }
+    if (edicao.tipo === "servico" && !edicao.servico_id) { toast.error("Escolha o serviço do catálogo."); return; }
+    if (edicao.mensagem.trim().length < 10) { toast.error("Escreva a mensagem."); return; }
+    try { await salvarRegra(config.filial_id, edicao); toast.success("Regra salva."); setEdicao(null); await invalidar(); }
+    catch (e) { toast.error((e as Error).message); }
+  };
+  const novo = (t: TipoRetorno) => {
+    const m = TIPOS_RETORNO.find((x) => x.id === t)!;
+    setEdicao({ tipo: t, nome: m.nome, servico_id: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
+    setFiltroServ("");
+  };
+  const exemplo = edicao ? montarMensagemRetorno(edicao.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23",
+    servico: edicao.tipo === "servico" ? (servicos.data?.find((s) => s.id === edicao.servico_id)?.nome ?? "serviço") : "Troca de pastilhas", dias: edicao.dias, data: new Date(Date.now() - edicao.dias * 86400000).toISOString(), oficina: config?.nome_oficina }) : "";
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title="Retorno de clientes" description="Quem chamar agora: revisão vencida, orçamento recusado e clientes sumidos. Envio um por vez pelo WhatsApp e resultado de quem voltou."
+        action={<Button asChild variant="outline"><Link to="/marketing/como-funciona"><BookOpen className="mr-1 size-4" /> Como funciona</Link></Button>} />
+
+      {/* regras */}
+      <div className="flex flex-wrap items-center gap-2" data-testid="rt-regras">
+        {ativas.map((r) => (
+          <Button key={r.id} size="sm" variant={sel?.id === r.id ? "default" : "outline"} onClick={() => setSelId(r.id)} data-testid="rt-regra">
+            {r.nome} <span className="ml-1.5 rounded-full bg-background/20 px-1.5 text-[11px]">{contagem[r.id] ?? "…"}</span>
+          </Button>
+        ))}
+        {ativas.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma regra ativa.{ehGestao ? " Crie a primeira abaixo." : " A gestão cria as regras."}</p>}
+      </div>
+
+      {ehGestao && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-base">Regras da oficina</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {TIPOS_RETORNO.map((t) => <Button key={t.id} size="sm" variant="outline" onClick={() => novo(t.id)} data-testid={`rt-novo-${t.id}`}><Plus className="mr-1 size-3.5" /> {t.nome}</Button>)}
+            </div>
+            {regras.length > 0 && (
+              <div className="divide-y rounded-md border text-sm">
+                {regras.map((r) => (
+                  <div key={r.id} className="flex flex-wrap items-center gap-2 p-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{r.nome}{!r.ativo && <span className="ml-2 text-xs text-muted-foreground">(desativada)</span>}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}` : ""} · depois de {r.dias} dias · não repete por {r.repetir_dias} dias
+                      </p>
+                    </div>
+                    <Button size="sm" variant="ghost" onClick={() => setEdicao({ ...r })} aria-label="Editar regra"><Pencil className="size-4" /></Button>
+                    <Button size="sm" variant="ghost" aria-label="Remover regra" onClick={async () => { if (window.confirm(`Remover a regra "${r.nome}"? O histórico de envios fica guardado.`)) { await removerRegra(r.id); await invalidar(); } }}><X className="size-4" /></Button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {edicao && (
+              <div className="space-y-3 rounded-md border border-primary/40 p-3" data-testid="rt-edicao">
+                <p className="text-sm font-medium">{edicao.id ? "Editar regra" : "Nova regra"} · {TIPOS_RETORNO.find((t) => t.id === edicao.tipo)?.nome}</p>
+                <p className="text-xs text-muted-foreground">{TIPOS_RETORNO.find((t) => t.id === edicao.tipo)?.explica}</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="space-y-1 sm:col-span-3"><Label htmlFor="rt-nome">Nome</Label><Input id="rt-nome" maxLength={80} value={edicao.nome} onChange={(e) => setEdicao({ ...edicao, nome: e.target.value })} /></div>
+                  {edicao.tipo === "servico" && (
+                    <div className="space-y-1 sm:col-span-3">
+                      <Label htmlFor="rt-serv-busca">Serviço do catálogo</Label>
+                      <Input id="rt-serv-busca" placeholder="Buscar serviço (ex.: óleo)" value={filtroServ} onChange={(e) => setFiltroServ(e.target.value)} />
+                      <select aria-label="Serviço" size={5} className="w-full rounded-md border bg-background p-1 text-sm" value={edicao.servico_id ?? ""} data-testid="rt-servico"
+                        onChange={(e) => { const s = servicos.data?.find((x) => x.id === e.target.value); setEdicao({ ...edicao, servico_id: e.target.value, nome: edicao.id ? edicao.nome : `Revisão: ${s?.nome ?? ""}`.slice(0, 80) }); }}>
+                        {(servicos.data ?? []).filter((s) => !filtroServ || s.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(filtroServ.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())).slice(0, 200)
+                          .map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  <div className="space-y-1"><Label htmlFor="rt-dias">{edicao.tipo === "inativo" ? "Sem OS há (dias)" : edicao.tipo === "recusado" ? "Recusado há (dias)" : "Repetir a cada (dias)"}</Label>
+                    <Input id="rt-dias" type="number" min={1} max={3650} value={edicao.dias} onChange={(e) => setEdicao({ ...edicao, dias: Math.min(3650, Math.max(1, Number(e.target.value) || 1)) })} /></div>
+                  <div className="space-y-1"><Label htmlFor="rt-rep">Não chamar de novo por (dias)</Label>
+                    <Input id="rt-rep" type="number" min={1} max={3650} value={edicao.repetir_dias} onChange={(e) => setEdicao({ ...edicao, repetir_dias: Math.min(3650, Math.max(1, Number(e.target.value) || 1)) })} /></div>
+                  <label className="flex items-end gap-2 pb-2 text-sm"><Switch checked={edicao.ativo} onCheckedChange={(v) => setEdicao({ ...edicao, ativo: v })} /> Ativa</label>
+                  <div className="space-y-1 sm:col-span-3">
+                    <Label htmlFor="rt-msg">Mensagem</Label>
+                    <Textarea id="rt-msg" rows={3} maxLength={800} value={edicao.mensagem} onChange={(e) => setEdicao({ ...edicao, mensagem: e.target.value })} />
+                    <p className="text-[11px] text-muted-foreground">Variáveis: {VARIAVEIS_RETORNO.map((v) => v.v).join(" · ")}</p>
+                    <p className="rounded-md bg-emerald-900/30 p-2 text-sm" data-testid="rt-previa">{exemplo}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2"><Button onClick={salvar} data-testid="rt-salvar">Salvar regra</Button><Button variant="ghost" onClick={() => setEdicao(null)}>Cancelar</Button></div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* fila */}
+      {sel && (
+        <Card>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+            <CardTitle className="text-base">{sel.nome}: chamar agora</CardTitle>
+            <label className="flex items-center gap-2 text-sm"><Switch checked={soTel} onCheckedChange={setSoTel} /> Só com celular</label>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y rounded-md border" data-testid="rt-lista">
+              {isLoading && <p className="p-3 text-sm text-muted-foreground">Carregando…</p>}
+              {!isLoading && lista.length === 0 && <p className="p-3 text-sm text-muted-foreground">Ninguém para chamar nesta regra agora.</p>}
+              {lista.slice(0, 200).map((c) => (
+                <div key={`${c.cliente_id}-${c.referencia_id}`} className="flex flex-wrap items-center gap-2 p-2.5 text-sm" data-testid="rt-item">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{c.cliente} <span className="font-normal text-muted-foreground">· {c.placa ?? ""} {c.veiculo ?? ""}</span></p>
+                    <p className="text-xs text-muted-foreground">
+                      {c.detalhe ? `${c.detalhe} · ` : ""}{c.valor ? `${formatCurrency(c.valor)} · ` : ""}há {c.dias} dias ({c.referencia_em ? new Date(c.referencia_em).toLocaleDateString("pt-BR") : "—"})
+                    </p>
+                  </div>
+                  <Button size="sm" onClick={() => agir(c, "enviado")} data-testid="rt-enviar"><MessageCircle className="mr-1 size-4" /> Enviar no WhatsApp</Button>
+                  <Button size="sm" variant="ghost" onClick={() => agir(c, "descartado")} title="Tirar da lista (não chamar agora)">Descartar</Button>
+                </div>
+              ))}
+            </div>
+            {lista.length > 200 && <p className="mt-1 text-xs text-muted-foreground">Mostrando 200 de {lista.length}. Conforme envia, os próximos aparecem.</p>}
+            <p className="mt-2 text-xs text-muted-foreground">Quem foi chamado ou descartado sai da lista e só volta depois de {sel.repetir_dias} dias, se ainda não tiver voltado à oficina.</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* resultados */}
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-2 pb-2">
+          <CardTitle className="text-base">Resultado (cliente voltou em até 60 dias)</CardTitle>
+          <div className="flex items-end gap-2">
+            <div className="space-y-1"><Label htmlFor="rt-ini" className="text-xs">Enviados de</Label><Input id="rt-ini" type="date" className="h-8 w-36" value={ini} max={fim} onChange={(e) => setIni(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="rt-fim" className="text-xs">até</Label><Input id="rt-fim" type="date" className="h-8 w-36" value={fim} min={ini} onChange={(e) => setFim(e.target.value)} /></div>
+          </div>
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="rt-resultados">
+            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-1">Regra</th><th className="py-1 text-right">Enviados</th><th className="py-1 text-right">Voltaram</th><th className="py-1 text-right">Taxa de retorno</th><th className="py-1 text-right">Receita das OS</th><th className="py-1 text-right">Descartados</th></tr></thead>
+            <tbody>
+              {resultados.map((r) => (
+                <tr key={r.regra_id} className="border-b border-border/50">
+                  <td className="py-1">{r.regra}</td><td className="py-1 text-right">{r.enviados}</td><td className="py-1 text-right">{r.voltaram}</td>
+                  <td className="py-1 text-right">{r.enviados ? `${Math.round((r.voltaram / r.enviados) * 100)}%` : "—"}</td>
+                  <td className="py-1 text-right">{formatCurrency(r.receita)}</td><td className="py-1 text-right">{r.descartados}</td>
+                </tr>
+              ))}
+              {resultados.length === 0 && <tr><td colSpan={6} className="py-3 text-center text-muted-foreground">Nenhum envio no período.</td></tr>}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-muted-foreground">“Voltaram”: o cliente abriu uma OS em até 60 dias depois do envio (qualquer serviço). “Receita”: total da primeira OS depois do envio.</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

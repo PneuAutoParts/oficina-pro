@@ -129,3 +129,51 @@ export function fusoEmpresa(cfg: { fuso_horario?: unknown } | null | undefined):
 }
 /** data (AAAA-MM-DD) no fuso da empresa */
 export const dataNoFuso = (d: Date, fuso: string) => d.toLocaleDateString("sv-SE", { timeZone: fuso });
+
+// ---------- FEAT-MKT-002: ações de retorno ----------
+export type TipoRetorno = "servico" | "recusado" | "inativo";
+export const TIPOS_RETORNO: Array<{ id: TipoRetorno; nome: string; explica: string; dias: number; repetir: number; mensagem: string }> = [
+  {
+    id: "servico", nome: "Revisão por serviço", dias: 180, repetir: 90,
+    explica: "O veículo fez um serviço do catálogo há X dias e não voltou para repetir (ex.: troca de óleo a cada 180 dias).",
+    mensagem: "Olá, {nome}! Aqui é da {oficina}. Já faz {dias} dias da última {servico} do seu {veiculo} ({placa}). Que tal agendar a próxima?",
+  },
+  {
+    id: "recusado", nome: "Orçamento recusado", dias: 15, repetir: 90,
+    explica: "Item recusado no orçamento há X dias, sem OS do veículo depois.",
+    mensagem: "Olá, {nome}! Aqui é da {oficina}. No último orçamento do seu {veiculo} ficou pendente: {servico}. Quer aproveitar para resolver agora?",
+  },
+  {
+    id: "inativo", nome: "Cliente inativo", dias: 365, repetir: 180,
+    explica: "Cliente sem nenhuma OS há X dias.",
+    mensagem: "Olá, {nome}! Aqui é da {oficina}. Faz um tempo que não vemos o seu {veiculo} por aqui. Que tal uma revisão?",
+  },
+];
+export const VARIAVEIS_RETORNO = [
+  { v: "{nome}", d: "como chamar o cliente (Configurações > Marketing)" },
+  { v: "{veiculo}", d: "marca e modelo" },
+  { v: "{placa}", d: "placa" },
+  { v: "{servico}", d: "serviço do catálogo ou item recusado" },
+  { v: "{dias}", d: "dias desde a última vez" },
+  { v: "{data}", d: "data da última vez" },
+  { v: "{oficina}", d: "nome da oficina" },
+];
+
+export function montarMensagemRetorno(modelo: string, d: {
+  nome?: string | null | undefined; tipo?: string | null | undefined; saudacao?: Saudacao | undefined; veiculo?: string | null | undefined;
+  placa?: string | null | undefined; servico?: string | null | undefined; dias?: number | null | undefined; data?: string | null | undefined; oficina?: string | null | undefined;
+}) {
+  const cfg = d.saudacao ?? SAUDACAO_PADRAO;
+  const saud = nomeSaudacao(d.nome, d.tipo, cfg);
+  const cap = (t: string) => (cfg.iniciais ? iniciais(t) : t);
+  return modelo
+    .replace(/,\s*\{nome\}/g, saud ? ", {nome}" : "")
+    .replaceAll("{nome}", saud)
+    .replaceAll("{veiculo}", d.veiculo?.trim() ? cap(d.veiculo.trim()) : "veículo")
+    .replaceAll("{placa}", d.placa ?? "")
+    .replaceAll("{servico}", d.servico ? (cfg.iniciais ? d.servico.toLocaleLowerCase("pt-BR") : d.servico) : "serviço")
+    .replaceAll("{dias}", d.dias != null ? String(d.dias) : "")
+    .replaceAll("{data}", d.data ? new Date(d.data).toLocaleDateString("pt-BR") : "")
+    .replaceAll("{oficina}", d.oficina ?? "oficina")
+    .replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").trim();
+}

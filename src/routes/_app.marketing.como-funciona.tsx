@@ -18,7 +18,7 @@ function Secao({ n, titulo, children }: { n: number; titulo: string; children: R
 function ManualPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-10" data-testid="manual">
-      <PageHeader title="Como funciona a pesquisa de satisfação" description="Manual de NPS, CES e das notas por aspecto: o que cada um mede, como calcular, como ler e o que fazer." />
+      <PageHeader title="Como funciona o marketing" description="Manual da pesquisa de satisfação (NPS, CES, notas por aspecto) e das ações de retorno de clientes." />
 
       <Secao n={1} titulo="O caminho da pesquisa">
         <ol className="list-decimal space-y-1 pl-5">
@@ -93,6 +93,19 @@ function ManualPage() {
           <li>Respeite quem pedir para não receber mensagens.</li>
           <li>Reveja as métricas todo mês com a equipe: o que melhorou, o que piorou, quais comentários se repetem.</li>
         </ul>
+      </Secao>
+
+      <Secao n={9} titulo="Retorno de clientes (Marketing > Retorno de clientes)">
+        <p>Lista quem chamar agora para voltar à oficina. Cada empresa cria as suas <b>regras</b> (a gestão); o atendente envia.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><b>Revisão por serviço</b> — escolha um serviço do catálogo e o intervalo. Ex.: troca de óleo a cada 180 dias: aparecem os veículos cuja última troca foi há mais de 180 dias e que não voltaram para fazer de novo.</li>
+          <li><b>Orçamento recusado</b> — itens recusados pelo cliente há mais de X dias, sem nenhuma OS do veículo depois (considera até 1 ano).</li>
+          <li><b>Cliente inativo</b> — clientes sem nenhuma OS há mais de X dias.</li>
+        </ul>
+        <p><b>Como usar:</b> escolha a regra → “Enviar no WhatsApp” abre a conversa com a mensagem pronta (variáveis {"{nome}"}, {"{veiculo}"}, {"{placa}"}, {"{servico}"}, {"{dias}"}, {"{data}"}, {"{oficina}"}). “Descartar” tira da lista sem enviar. Quem foi chamado ou descartado só volta à lista depois do prazo “não chamar de novo por” da regra.</p>
+        <p><b>Resultado:</b> para cada regra, quantos foram chamados, quantos <b>voltaram</b> (abriram uma OS em até 60 dias depois do envio, de qualquer serviço), a <b>taxa de retorno</b> e a <b>receita</b> da primeira OS depois do envio.</p>
+        <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> 40 chamados na regra de troca de óleo, 9 voltaram → taxa de retorno de 22,5%; se essas 9 OS somaram R$ 5.400, a regra trouxe R$ 5.400 em 60 dias.</p>
+        <p><b>Dicas:</b> mensagens curtas e com o nome do veículo; chame em lotes pequenos ao longo do dia; comece pelas regras com mais clientes; acompanhe a taxa de retorno de cada regra e ajuste o texto e o intervalo das que trazem pouco retorno.</p>
       </Secao>
     </div>
   );

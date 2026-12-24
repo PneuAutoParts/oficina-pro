@@ -43,6 +43,7 @@ import { Route as AppFinanceiroEntradaNotasRouteImport } from './routes/_app.fin
 import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.financeiro.notas-fiscais'
 import { Route as AppMarketingComoFuncionaRouteImport } from './routes/_app.marketing.como-funciona'
 import { Route as AppMarketingPesquisasRouteImport } from './routes/_app.marketing.pesquisas'
+import { Route as AppMarketingRetornoRouteImport } from './routes/_app.marketing.retorno'
 import { Route as AppMarketingSatisfacaoRouteImport } from './routes/_app.marketing.satisfacao'
 import { Route as AppOrcamentosIndexRouteImport } from './routes/_app.orcamentos.index'
 import { Route as AppOrcamentosIdRouteImport } from './routes/_app.orcamentos.$id'
@@ -250,6 +251,11 @@ const AppMarketingPesquisasRoute = AppMarketingPesquisasRouteImport.update({
   path: '/marketing/pesquisas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMarketingRetornoRoute = AppMarketingRetornoRouteImport.update({
+  id: '/marketing/retorno',
+  path: '/marketing/retorno',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMarketingSatisfacaoRoute = AppMarketingSatisfacaoRouteImport.update({
   id: '/marketing/satisfacao',
   path: '/marketing/satisfacao',
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/marketing/retorno': typeof AppMarketingRetornoRoute
   '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -484,6 +491,7 @@ export interface FileRoutesByTo {
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/marketing/retorno': typeof AppMarketingRetornoRoute
   '/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -548,6 +556,7 @@ export interface FileRoutesById {
   '/_app/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
   '/_app/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/_app/marketing/pesquisas': typeof AppMarketingPesquisasRoute
+  '/_app/marketing/retorno': typeof AppMarketingRetornoRoute
   '/_app/marketing/satisfacao': typeof AppMarketingSatisfacaoRoute
   '/_app/orcamentos/$id': typeof AppOrcamentosIdRoute
   '/_app/orcamentos/novo': typeof AppOrcamentosNovoRoute
@@ -612,6 +621,7 @@ export interface FileRouteTypes {
     | '/financeiro/notas-fiscais'
     | '/marketing/como-funciona'
     | '/marketing/pesquisas'
+    | '/marketing/retorno'
     | '/marketing/satisfacao'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
@@ -674,6 +684,7 @@ export interface FileRouteTypes {
     | '/financeiro/notas-fiscais'
     | '/marketing/como-funciona'
     | '/marketing/pesquisas'
+    | '/marketing/retorno'
     | '/marketing/satisfacao'
     | '/orcamentos/$id'
     | '/orcamentos/novo'
@@ -737,6 +748,7 @@ export interface FileRouteTypes {
     | '/_app/financeiro/notas-fiscais'
     | '/_app/marketing/como-funciona'
     | '/_app/marketing/pesquisas'
+    | '/_app/marketing/retorno'
     | '/_app/marketing/satisfacao'
     | '/_app/orcamentos/$id'
     | '/_app/orcamentos/novo'
@@ -1014,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMarketingPesquisasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/marketing/retorno': {
+      id: '/_app/marketing/retorno'
+      path: '/marketing/retorno'
+      fullPath: '/marketing/retorno'
+      preLoaderRoute: typeof AppMarketingRetornoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/marketing/satisfacao': {
       id: '/_app/marketing/satisfacao'
       path: '/marketing/satisfacao'
@@ -1236,6 +1255,7 @@ interface AppRouteChildren {
   AppFinanceiroNotasFiscaisRoute: typeof AppFinanceiroNotasFiscaisRoute
   AppMarketingComoFuncionaRoute: typeof AppMarketingComoFuncionaRoute
   AppMarketingPesquisasRoute: typeof AppMarketingPesquisasRoute
+  AppMarketingRetornoRoute: typeof AppMarketingRetornoRoute
   AppMarketingSatisfacaoRoute: typeof AppMarketingSatisfacaoRoute
   AppOrcamentosIdRoute: typeof AppOrcamentosIdRoute
   AppOrcamentosNovoRoute: typeof AppOrcamentosNovoRoute
@@ -1296,6 +1316,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroNotasFiscaisRoute: AppFinanceiroNotasFiscaisRoute,
   AppMarketingComoFuncionaRoute: AppMarketingComoFuncionaRoute,
   AppMarketingPesquisasRoute: AppMarketingPesquisasRoute,
+  AppMarketingRetornoRoute: AppMarketingRetornoRoute,
   AppMarketingSatisfacaoRoute: AppMarketingSatisfacaoRoute,
   AppOrcamentosIdRoute: AppOrcamentosIdRoute,
   AppOrcamentosNovoRoute: AppOrcamentosNovoRoute,

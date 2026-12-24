@@ -618,6 +618,7 @@ export type Database = {
           created_at: string | null
           custos_fixos: Json | null
           custos_variaveis: Json | null
+          ddi_padrao: string | null
           dias_uteis: number | null
           eficiencia_percentual: number | null
           email: string | null
@@ -635,6 +636,7 @@ export type Database = {
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
           filial_id: string | null
+          fuso_horario: string | null
           horas_dia: number | null
           id: string
           impressao_config: Json | null
@@ -665,6 +667,7 @@ export type Database = {
           created_at?: string | null
           custos_fixos?: Json | null
           custos_variaveis?: Json | null
+          ddi_padrao?: string | null
           dias_uteis?: number | null
           eficiencia_percentual?: number | null
           email?: string | null
@@ -682,6 +685,7 @@ export type Database = {
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
           filial_id?: string | null
+          fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
           impressao_config?: Json | null
@@ -711,6 +715,7 @@ export type Database = {
           created_at?: string | null
           custos_fixos?: Json | null
           custos_variaveis?: Json | null
+          ddi_padrao?: string | null
           dias_uteis?: number | null
           eficiencia_percentual?: number | null
           email?: string | null
@@ -728,6 +733,7 @@ export type Database = {
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
           filial_id?: string | null
+          fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
           impressao_config?: Json | null
@@ -1785,6 +1791,130 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      marketing_envios: {
+        Row: {
+          acao: string
+          cliente_id: string
+          created_at: string
+          filial_id: string
+          id: string
+          referencia_id: string | null
+          regra_id: string
+          usuario_id: string | null
+          veiculo_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          cliente_id: string
+          created_at?: string
+          filial_id: string
+          id?: string
+          referencia_id?: string | null
+          regra_id: string
+          usuario_id?: string | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          acao?: string
+          cliente_id?: string
+          created_at?: string
+          filial_id?: string
+          id?: string
+          referencia_id?: string | null
+          regra_id?: string
+          usuario_id?: string | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_envios_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_envios_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_envios_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_regras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_envios_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_regras: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          deleted_at: string | null
+          dias: number
+          filial_id: string
+          id: string
+          mensagem: string
+          nome: string
+          repetir_dias: number
+          servico_id: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          dias: number
+          filial_id: string
+          id?: string
+          mensagem: string
+          nome: string
+          repetir_dias?: number
+          servico_id?: string | null
+          tipo: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          dias?: number
+          filial_id?: string
+          id?: string
+          mensagem?: string
+          nome?: string
+          repetir_dias?: number
+          servico_id?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_regras_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_regras_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       movimentacoes_caixa: {
         Row: {
@@ -4366,6 +4496,7 @@ export type Database = {
         }
         Returns: string
       }
+      ddi_da_filial: { Args: { p_filial: string }; Returns: string }
       definir_minimo_pecas: {
         Args: { p_minimo: number; p_pecas: string[] }
         Returns: number
@@ -4438,6 +4569,7 @@ export type Database = {
           valor_custo: number
         }[]
       }
+      fuso_da_filial: { Args: { p_filial: string }; Returns: string }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
       gerar_codigo_servico: {
         Args: Record<PropertyKey, never>
@@ -4595,7 +4727,48 @@ export type Database = {
           user_id: string
         }[]
       }
+      marketing_candidatos: {
+        Args: { p_limite?: number; p_regra: string }
+        Returns: {
+          cliente: string
+          cliente_id: string
+          detalhe: string
+          dias: number
+          placa: string
+          referencia_em: string
+          referencia_id: string
+          telefone: string
+          tipo_pessoa: string
+          valor: number
+          veiculo: string
+          veiculo_id: string
+        }[]
+      }
       marketing_pesquisa_cfg: { Args: { p_filial: string }; Returns: Json }
+      marketing_resultados_retorno: {
+        Args: { p_fim: string; p_inicio: string; p_janela_dias?: number }
+        Returns: {
+          descartados: number
+          enviados: number
+          receita: number
+          regra: string
+          regra_id: string
+          tipo: string
+          voltaram: number
+        }[]
+      }
+      nome_saudacao:
+        | { Args: { p_nome: string; p_tipo: string }; Returns: string }
+        | {
+            Args: {
+              p_detectar: boolean
+              p_iniciais: boolean
+              p_modo: string
+              p_nome: string
+              p_tipo: string
+            }
+            Returns: string
+          }
       normalizar_codigo_peca: { Args: { p: string }; Returns: string }
       normalize_search: { Args: { txt: string }; Returns: string }
       orcamento_aplicar_na_os: {
@@ -4725,6 +4898,7 @@ export type Database = {
       }
       sugestao_compra_gerar: { Args: { p_titulo?: string }; Returns: string }
       tel_br: { Args: { p: string }; Returns: string }
+      tel_local: { Args: { p: string; p_ddi: string }; Returns: string }
       ultimo_fornecedor_peca: { Args: { p_peca_id: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
       verificar_reaprovacao: {
