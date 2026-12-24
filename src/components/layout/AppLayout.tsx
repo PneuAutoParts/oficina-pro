@@ -12,9 +12,11 @@ import { NAV_ITEMS } from "./nav-items";
 
 function resolveTitle(pathname: string) {
   for (const item of NAV_ITEMS) {
-    for (const child of item.children ?? []) {
-      if (pathname.startsWith(child.to)) return `${item.label} · ${child.label}`;
-    }
+    // o filho mais específico (ex.: /marketing/clientes-novos antes do painel /marketing)
+    const child = (item.children ?? [])
+      .filter((c) => pathname === c.to || pathname.startsWith(`${c.to}/`) || (c.to.split("/").length > 2 && pathname.startsWith(c.to)))
+      .sort((a, b) => b.to.length - a.to.length)[0];
+    if (child) return `${item.label} · ${child.label}`;
     if (pathname === item.to || pathname.startsWith(`${item.to}/`)) return item.label;
   }
   return "OficinaCalc Pro";
