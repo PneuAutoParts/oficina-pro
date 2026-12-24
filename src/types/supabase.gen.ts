@@ -606,6 +606,236 @@ export type Database = {
           },
         ]
       }
+      colaborador_comissao: {
+        Row: {
+          colaborador_id: string
+          filial_id: string
+          pct_consultor: number | null
+          pct_mao_obra: number | null
+          pct_pecas: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          colaborador_id: string
+          filial_id: string
+          pct_consultor?: number | null
+          pct_mao_obra?: number | null
+          pct_pecas?: number | null
+          updated_at?: string
+        }
+        Update: {
+          colaborador_id?: string
+          filial_id?: string
+          pct_consultor?: number | null
+          pct_mao_obra?: number | null
+          pct_pecas?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "colaborador_comissao_colaborador_id_fkey"
+            columns: ["colaborador_id"]
+            isOneToOne: true
+            referencedRelation: "colaboradores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "colaborador_comissao_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      colaboradores: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          deleted_at: string | null
+          filial_id: string
+          funcao: string
+          id: string
+          nome: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          filial_id: string
+          funcao?: string
+          id?: string
+          nome: string
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          filial_id?: string
+          funcao?: string
+          id?: string
+          nome?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "colaboradores_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comissao_regras: {
+        Row: {
+          base_consultor: string
+          base_pecas: string
+          desconto_rateado: boolean
+          filial_id: string
+          pct_consultor: number
+          pct_mao_obra: number
+          pct_pecas: number
+          updated_at: string
+          usar_timer: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          base_consultor?: string
+          base_pecas?: string
+          desconto_rateado?: boolean
+          filial_id: string
+          pct_consultor?: number
+          pct_mao_obra?: number
+          pct_pecas?: number
+          updated_at?: string
+          usar_timer?: boolean
+        }
+        Update: {
+          base_consultor?: string
+          base_pecas?: string
+          desconto_rateado?: boolean
+          filial_id?: string
+          pct_consultor?: number
+          pct_mao_obra?: number
+          pct_pecas?: number
+          updated_at?: string
+          usar_timer?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissao_regras_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: true
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comissoes: {
+        Row: {
+          base: number
+          colaborador_id: string
+          competencia: string
+          created_at: string
+          descricao: string
+          estorno_de: string | null
+          filial_id: string
+          id: string
+          item_id: string | null
+          item_tipo: string
+          os_id: string
+          paga_em: string | null
+          paga_por: string | null
+          papel: string
+          percentual: number
+          rateio: number
+          status: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          base: number
+          colaborador_id: string
+          competencia: string
+          created_at?: string
+          descricao: string
+          estorno_de?: string | null
+          filial_id: string
+          id?: string
+          item_id?: string | null
+          item_tipo: string
+          os_id: string
+          paga_em?: string | null
+          paga_por?: string | null
+          papel: string
+          percentual: number
+          rateio: number
+          status?: string
+          valor: number
+        }
+        Update: {
+          base?: number
+          colaborador_id?: string
+          competencia?: string
+          created_at?: string
+          descricao?: string
+          estorno_de?: string | null
+          filial_id?: string
+          id?: string
+          item_id?: string | null
+          item_tipo?: string
+          os_id?: string
+          paga_em?: string | null
+          paga_por?: string | null
+          papel?: string
+          percentual?: number
+          rateio?: number
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissoes_colaborador_id_fkey"
+            columns: ["colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_estorno_de_fkey"
+            columns: ["estorno_de"]
+            isOneToOne: false
+            referencedRelation: "comissoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       config_oficina: {
         Row: {
           absenteismo_percentual: number | null
@@ -3082,6 +3312,72 @@ export type Database = {
           },
         ]
       }
+      os_responsaveis: {
+        Row: {
+          colaborador_id: string
+          created_at: string
+          filial_id: string
+          id: string
+          item_id: string | null
+          item_tipo: string
+          os_id: string
+          papel: string
+          rateio: number
+        }
+        ComputedFields: never
+        Insert: {
+          colaborador_id: string
+          created_at?: string
+          filial_id: string
+          id?: string
+          item_id?: string | null
+          item_tipo: string
+          os_id: string
+          papel: string
+          rateio?: number
+        }
+        Update: {
+          colaborador_id?: string
+          created_at?: string
+          filial_id?: string
+          id?: string
+          item_id?: string | null
+          item_tipo?: string
+          os_id?: string
+          papel?: string
+          rateio?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_responsaveis_colaborador_id_fkey"
+            columns: ["colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_responsaveis_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_responsaveis_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_responsaveis_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       os_servicos: {
         Row: {
           codigo_origem: string | null
@@ -4633,6 +4929,17 @@ export type Database = {
         }[]
       }
       cliente_resumo: { Args: { p_cliente: string }; Returns: Json }
+      comissao_estornar: { Args: { p_os: string }; Returns: number }
+      comissao_gerar: { Args: { p_os: string }; Returns: number }
+      comissao_marcar_pagas: { Args: { p_ids: string[] }; Returns: number }
+      comissao_usuarios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          role: string
+          user_id: string
+        }[]
+      }
       consumo_mensal_peca: {
         Args: { p_data_ref?: string; p_peca_id: string }
         Returns: number

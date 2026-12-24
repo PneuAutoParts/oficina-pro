@@ -26,6 +26,7 @@ import { supabase } from "@/lib/supabase";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
+import { ResponsaveisOS } from "@/components/os/ResponsaveisOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { KitSugerido } from "@/components/os/KitSugerido";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
@@ -611,6 +612,8 @@ function OSDetalhePage() {
 
       {/* FEAT-OS-ENTRADA-001: KM, previsão, urgência e relato do cliente */}
       {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
+      {/* FEAT-COM-001: consultor, mecânicos de cada serviço e quem vendeu cada peça (rateio) — base da comissão */}
+      {os.origem !== "historico" && <ResponsaveisOS osId={os.id} status={os.status} servicos={servicos} pecas={pecas} />}
       {/* FEAT-OS-CHECKLIST-001: vistoria na chegada (combustível, avarias, fotos, ciência do cliente) */}
       {os.origem !== "historico" && <ChecklistDaOS osId={os.id} podePreencher={!["faturada", "cancelada"].includes(os.status)} />}
       {/* FEAT-MKT-001: pesquisa de satisfação pós-serviço */}

@@ -18,6 +18,7 @@ const GESTAO: UserRole[] = ["super_admin", "gerencial", "gestor"];
 // Prefixo de rota → papéis que podem abrir. O primeiro prefixo que casar vale.
 const ACESSO: Array<[string, UserRole[]]> = [
   ["/dashboard", [...GESTAO, "financeiro"]],
+  ["/comissoes", [...GESTAO, "atendente", "mecanico", "financeiro"]], // FEAT-COM-001: gestão vê todas; os demais, só as próprias (RLS)
   ["/atendimento", [...GESTAO, "atendente", "mecanico"]],
   // abrir OS (entrada rápida / nova): o banco só deixa gestão e atendente inserir
   ["/os/entrada", [...GESTAO, "atendente"]],
@@ -45,6 +46,7 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/configuracoes/checklist", GESTAO], // FEAT-OS-CHECKLIST-001: modelo do checklist de entrada
   ["/configuracoes/marketing", GESTAO], // FEAT-MKT-001: links e pesquisa (RLS config_update)
   ["/configuracoes/whatsapp", GESTAO], // FEAT-CRM-001: conexão WAHA (chaves: só super_admin/gerencial, conferido no banco)
+  ["/configuracoes/comissoes", GESTAO], // FEAT-COM-001: regras de comissão e equipe
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],
 ];
