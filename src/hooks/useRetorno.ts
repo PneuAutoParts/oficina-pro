@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { TipoRetorno } from "@/lib/marketing";
 
 export interface RegraRetorno {
-  id: string; tipo: TipoRetorno; nome: string; servico_id: string | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean;
+  id: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean;
   catalogo_servicos?: { nome: string } | null;
 }
 export interface Candidato {
@@ -17,7 +17,7 @@ export function useRegrasRetorno() {
   return useQuery({
     queryKey: ["retorno", "regras"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("marketing_regras").select("id,tipo,nome,servico_id,dias,repetir_dias,mensagem,ativo,catalogo_servicos(nome)")
+      const { data, error } = await supabase.from("marketing_regras").select("id,tipo,nome,servico_id,servico_ids,dias,repetir_dias,mensagem,ativo,catalogo_servicos(nome)")
         .is("deleted_at", null).order("created_at");
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as RegraRetorno[];
@@ -78,7 +78,8 @@ export async function registrarEnvio(filialId: string, regraId: string, c: Candi
 }
 
 export async function salvarRegra(filialId: string, r: Omit<RegraRetorno, "id" | "catalogo_servicos"> & { id?: string }) {
-  const corpo = { tipo: r.tipo, nome: r.nome.trim(), servico_id: r.tipo === "servico" ? r.servico_id : null, dias: r.dias, repetir_dias: r.repetir_dias, mensagem: r.mensagem.trim(), ativo: r.ativo };
+  const ids = r.tipo === "servico" ? (r.servico_ids?.length ? r.servico_ids : r.servico_id ? [r.servico_id] : []) : [];
+  const corpo = { tipo: r.tipo, nome: r.nome.trim(), servico_id: ids[0] ?? null, servico_ids: ids.length ? ids : null, dias: r.dias, repetir_dias: r.repetir_dias, mensagem: r.mensagem.trim(), ativo: r.ativo };
   const q = r.id ? supabase.from("marketing_regras").update(corpo).eq("id", r.id) : supabase.from("marketing_regras").insert({ ...corpo, filial_id: filialId });
   const { error } = await q;
   if (error) throw new Error(error.message);

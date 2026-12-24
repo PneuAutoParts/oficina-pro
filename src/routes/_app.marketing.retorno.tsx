@@ -26,7 +26,7 @@ import { supabase } from "@/lib/supabase";
 export const Route = createFileRoute("/_app/marketing/retorno")({ component: RetornoPage });
 
 const GESTAO = ["super_admin", "gerencial", "gestor"];
-type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
+type Edicao = { id?: string; tipo: TipoRetorno; nome: string; servico_id: string | null; servico_ids: string[] | null; dias: number; repetir_dias: number; mensagem: string; ativo: boolean };
 
 function RetornoPage() {
   const { role } = useAuth();
@@ -50,7 +50,7 @@ function RetornoPage() {
   const { data: resultados = [] } = useResultadosRetorno(ini, fim);
   const servicos = useQuery({
     queryKey: ["catalogo-servicos-retorno"],
-    enabled: !!edicao && edicao.tipo === "servico",
+    enabled: (!!edicao && edicao.tipo === "servico") || regras.some((r) => (r.servico_ids?.length ?? 0) > 1),
     queryFn: async () => {
       const { data } = await supabase.from("catalogo_servicos").select("id,nome").eq("ativo", true).order("nome").limit(2000);
       return (data ?? []) as Array<{ id: string; nome: string }>;
@@ -75,18 +75,18 @@ function RetornoPage() {
   const salvar = async () => {
     if (!edicao || !config?.filial_id) return;
     if (!edicao.nome.trim()) { toast.error("Dê um nome à regra."); return; }
-    if (edicao.tipo === "servico" && !edicao.servico_id) { toast.error("Escolha o serviço do catálogo."); return; }
+    if (edicao.tipo === "servico" && !(edicao.servico_ids?.length)) { toast.error("Marque ao menos um serviço do catálogo."); return; }
     if (edicao.mensagem.trim().length < 10) { toast.error("Escreva a mensagem."); return; }
     try { await salvarRegra(config.filial_id, edicao); toast.success("Regra salva."); setEdicao(null); await invalidar(); }
     catch (e) { toast.error((e as Error).message); }
   };
   const novo = (t: TipoRetorno) => {
     const m = TIPOS_RETORNO.find((x) => x.id === t)!;
-    setEdicao({ tipo: t, nome: m.nome, servico_id: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
+    setEdicao({ tipo: t, nome: m.nome, servico_id: null, servico_ids: null, dias: m.dias, repetir_dias: m.repetir, mensagem: m.mensagem, ativo: true });
     setFiltroServ("");
   };
   const exemplo = edicao ? montarMensagemRetorno(edicao.mensagem, { nome: "MARIA APARECIDA SILVA", saudacao, veiculo: "FIAT DUCATO", placa: "ABC1D23",
-    servico: edicao.tipo === "servico" ? (servicos.data?.find((s) => s.id === edicao.servico_id)?.nome ?? "serviço") : "Troca de pastilhas", dias: edicao.dias, data: new Date(Date.now() - edicao.dias * 86400000).toISOString(), oficina: config?.nome_oficina }) : "";
+    servico: edicao.tipo === "servico" ? (servicos.data?.find((s) => s.id === edicao.servico_ids?.[0])?.nome ?? "serviço") : "Troca de pastilhas", dias: edicao.dias, data: new Date(Date.now() - edicao.dias * 86400000).toISOString(), oficina: config?.nome_oficina }) : "";
 
   return (
     <div className="space-y-4">
@@ -117,10 +117,10 @@ function RetornoPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{r.nome}{!r.ativo && <span className="ml-2 text-xs text-muted-foreground">(desativada)</span>}</p>
                       <p className="text-xs text-muted-foreground">
-                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}` : ""} · depois de {r.dias} dias · não repete por {r.repetir_dias} dias
+                        {TIPOS_RETORNO.find((t) => t.id === r.tipo)?.nome}{r.catalogo_servicos?.nome ? ` · ${r.catalogo_servicos.nome}${(r.servico_ids?.length ?? 1) > 1 ? ` + ${(r.servico_ids?.length ?? 1) - 1} variação(ões)` : ""}` : ""} · depois de {r.dias} dias · não repete por {r.repetir_dias} dias
                       </p>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => setEdicao({ ...r })} aria-label="Editar regra"><Pencil className="size-4" /></Button>
+                    <Button size="sm" variant="ghost" onClick={() => setEdicao({ ...r, servico_ids: r.servico_ids ?? (r.servico_id ? [r.servico_id] : null) })} aria-label="Editar regra"><Pencil className="size-4" /></Button>
                     <Button size="sm" variant="ghost" aria-label="Remover regra" onClick={async () => { if (window.confirm(`Remover a regra "${r.nome}"? O histórico de envios fica guardado.`)) { await removerRegra(r.id); await invalidar(); } }}><X className="size-4" /></Button>
                   </div>
                 ))}
@@ -134,13 +134,35 @@ function RetornoPage() {
                   <div className="space-y-1 sm:col-span-3"><Label htmlFor="rt-nome">Nome</Label><Input id="rt-nome" maxLength={80} value={edicao.nome} onChange={(e) => setEdicao({ ...edicao, nome: e.target.value })} /></div>
                   {edicao.tipo === "servico" && (
                     <div className="space-y-1 sm:col-span-3">
-                      <Label htmlFor="rt-serv-busca">Serviço do catálogo</Label>
+                      <Label htmlFor="rt-serv-busca">Serviços do catálogo</Label>
                       <Input id="rt-serv-busca" placeholder="Buscar serviço (ex.: óleo)" value={filtroServ} onChange={(e) => setFiltroServ(e.target.value)} />
-                      <select aria-label="Serviço" size={5} className="w-full rounded-md border bg-background p-1 text-sm" value={edicao.servico_id ?? ""} data-testid="rt-servico"
-                        onChange={(e) => { const s = servicos.data?.find((x) => x.id === e.target.value); setEdicao({ ...edicao, servico_id: e.target.value, nome: edicao.id ? edicao.nome : `Revisão: ${s?.nome ?? ""}`.slice(0, 80) }); }}>
+                      {(edicao.servico_ids?.length ?? 0) > 0 && (
+                        <div className="flex flex-wrap gap-1" data-testid="rt-servicos-escolhidos">
+                          {edicao.servico_ids!.map((id) => (
+                            <span key={id} className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs">
+                              {servicos.data?.find((x) => x.id === id)?.nome ?? "…"}
+                              <button type="button" aria-label="Tirar serviço" onClick={() => setEdicao({ ...edicao, servico_ids: edicao.servico_ids!.filter((x) => x !== id) })}><X className="size-3" /></button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="max-h-44 overflow-y-auto rounded-md border p-1" data-testid="rt-servico">
                         {(servicos.data ?? []).filter((s) => !filtroServ || s.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(filtroServ.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())).slice(0, 200)
-                          .map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                      </select>
+                          .map((s) => {
+                            const marcado = edicao.servico_ids?.includes(s.id) ?? false;
+                            return (
+                              <label key={s.id} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-muted">
+                                <input type="checkbox" checked={marcado} onChange={() => {
+                                  const atual = edicao.servico_ids ?? [];
+                                  const ids = marcado ? atual.filter((x) => x !== s.id) : [...atual, s.id].slice(0, 50);
+                                  setEdicao({ ...edicao, servico_ids: ids, nome: edicao.id || atual.length ? edicao.nome : `Revisão: ${s.nome}`.slice(0, 80) });
+                                }} />
+                                {s.nome}
+                              </label>
+                            );
+                          })}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">Marque todas as variações do mesmo serviço no catálogo (ex.: alinhamento de utilitário, de passeio, de van).</p>
                     </div>
                   )}
                   <div className="space-y-1"><Label htmlFor="rt-dias">{edicao.tipo === "inativo" ? "Sem OS há (dias)" : edicao.tipo === "recusado" ? "Recusado há (dias)" : "Repetir a cada (dias)"}</Label>

@@ -1870,6 +1870,7 @@ export type Database = {
           nome: string
           repetir_dias: number
           servico_id: string | null
+          servico_ids: string[] | null
           tipo: string
         }
         ComputedFields: never
@@ -1884,6 +1885,7 @@ export type Database = {
           nome: string
           repetir_dias?: number
           servico_id?: string | null
+          servico_ids?: string[] | null
           tipo: string
         }
         Update: {
@@ -1897,6 +1899,7 @@ export type Database = {
           nome?: string
           repetir_dias?: number
           servico_id?: string | null
+          servico_ids?: string[] | null
           tipo?: string
         }
         Relationships: [
