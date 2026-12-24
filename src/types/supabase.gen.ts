@@ -650,6 +650,7 @@ export type Database = {
           telefone: string | null
           tenant_id: string | null
           updated_at: string | null
+          whatsapp_config: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -695,6 +696,7 @@ export type Database = {
           telefone?: string | null
           tenant_id?: string | null
           updated_at?: string | null
+          whatsapp_config?: Json | null
         }
         Update: {
           absenteismo_percentual?: number | null
@@ -739,6 +741,7 @@ export type Database = {
           telefone?: string | null
           tenant_id?: string | null
           updated_at?: string | null
+          whatsapp_config?: Json | null
         }
         Relationships: [
           {
@@ -3780,6 +3783,198 @@ export type Database = {
           },
         ]
       }
+      whatsapp_contatos: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          enviadas: number
+          filial_id: string
+          id: string
+          ja_era_cliente: boolean
+          nao_lidas: number
+          nome_whatsapp: string | null
+          origem: string
+          origem_detalhe: string | null
+          origem_id: string | null
+          origem_por: string
+          primeira_mensagem: string | null
+          primeira_resposta_em: string | null
+          primeiro_contato_em: string
+          recebidas: number
+          telefone: string | null
+          ultimo_contato_em: string
+          updated_at: string
+          wa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          enviadas?: number
+          filial_id: string
+          id?: string
+          ja_era_cliente?: boolean
+          nao_lidas?: number
+          nome_whatsapp?: string | null
+          origem?: string
+          origem_detalhe?: string | null
+          origem_id?: string | null
+          origem_por?: string
+          primeira_mensagem?: string | null
+          primeira_resposta_em?: string | null
+          primeiro_contato_em: string
+          recebidas?: number
+          telefone?: string | null
+          ultimo_contato_em: string
+          updated_at?: string
+          wa_id: string
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          enviadas?: number
+          filial_id?: string
+          id?: string
+          ja_era_cliente?: boolean
+          nao_lidas?: number
+          nome_whatsapp?: string | null
+          origem?: string
+          origem_detalhe?: string | null
+          origem_id?: string | null
+          origem_por?: string
+          primeira_mensagem?: string | null
+          primeira_resposta_em?: string | null
+          primeiro_contato_em?: string
+          recebidas?: number
+          telefone?: string | null
+          ultimo_contato_em?: string
+          updated_at?: string
+          wa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_contatos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_contatos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_contatos_origem_id_fkey"
+            columns: ["origem_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_origens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_mensagens: {
+        Row: {
+          ack: number | null
+          contato_id: string
+          created_at: string
+          direcao: string
+          enviada_em: string
+          filial_id: string
+          id: string
+          tem_midia: boolean
+          texto: string | null
+          tipo: string
+          waha_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ack?: number | null
+          contato_id: string
+          created_at?: string
+          direcao: string
+          enviada_em: string
+          filial_id: string
+          id?: string
+          tem_midia?: boolean
+          texto?: string | null
+          tipo?: string
+          waha_id: string
+        }
+        Update: {
+          ack?: number | null
+          contato_id?: string
+          created_at?: string
+          direcao?: string
+          enviada_em?: string
+          filial_id?: string
+          id?: string
+          tem_midia?: boolean
+          texto?: string | null
+          tipo?: string
+          waha_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_mensagens_contato_id_fkey"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_contatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_mensagens_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_origens: {
+        Row: {
+          ativo: boolean
+          codigo: string | null
+          created_at: string
+          deleted_at: string | null
+          filial_id: string
+          id: string
+          mensagem: string | null
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          codigo?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          filial_id: string
+          id?: string
+          mensagem?: string | null
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          codigo?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          filial_id?: string
+          id?: string
+          mensagem?: string | null
+          nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_origens_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       alertas_vencimento: {
@@ -4389,6 +4584,7 @@ export type Database = {
         Returns: string
       }
       sugestao_compra_gerar: { Args: { p_titulo?: string }; Returns: string }
+      tel_br: { Args: { p: string }; Returns: string }
       ultimo_fornecedor_peca: { Args: { p_peca_id: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
       verificar_reaprovacao: {
@@ -4399,6 +4595,56 @@ export type Database = {
           precisa_reaprovacao: boolean
           valor_original: number
         }[]
+      }
+      whatsapp_classificar_origem: {
+        Args: {
+          p_anuncio: string
+          p_cliente: string
+          p_filial: string
+          p_texto: string
+        }
+        Returns: {
+          origem: string
+          origem_detalhe: string
+          origem_id: string
+        }[]
+      }
+      whatsapp_definir_segredo: {
+        Args: { p_tipo: string; p_valor: string }
+        Returns: undefined
+      }
+      whatsapp_ler_segredo: {
+        Args: { p_filial: string; p_tipo: string }
+        Returns: string
+      }
+      whatsapp_metricas_origem: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: {
+          com_os: number
+          contatos: number
+          novos: number
+          origem: string
+          origem_id: string
+          origem_nome: string
+          resposta_media_min: number
+          viraram_cliente: number
+        }[]
+      }
+      whatsapp_registrar_mensagem: {
+        Args: {
+          p_anuncio: string
+          p_direcao: string
+          p_enviada_em: string
+          p_filial: string
+          p_nome: string
+          p_telefone: string
+          p_tem_midia: boolean
+          p_texto: string
+          p_tipo: string
+          p_wa_id: string
+          p_waha_id: string
+        }
+        Returns: Json
       }
     }
     Enums: {

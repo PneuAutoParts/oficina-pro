@@ -58,6 +58,15 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    label: "CRM",
+    to: "/crm/conversas",
+    icon: "💬",
+    children: [
+      { label: "Conversas (WhatsApp)", to: "/crm/conversas" },
+      { label: "Origem dos contatos", to: "/crm/origens" },
+    ],
+  },
+  {
     label: "Relatórios",
     to: "/relatorios/os",
     icon: "📊",
@@ -82,6 +91,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
       { label: "Checklist de entrada", to: "/configuracoes/checklist" },
+      { label: "WhatsApp (WAHA)", to: "/configuracoes/whatsapp" },
     ],
   },
 ];

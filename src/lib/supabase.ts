@@ -13,4 +13,6 @@ const supabaseAnonKey =
     : FALLBACK_KEY;
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+/** endereço do projeto (ex.: para montar a URL de Edge Functions como o webhook do WhatsApp) */
+export const SUPABASE_URL = supabaseUrl;
 export const isSupabaseConfigured = true;
