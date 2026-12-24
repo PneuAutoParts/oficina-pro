@@ -1415,13 +1415,17 @@ export type Database = {
           created_at: string | null
           data_fechado: string | null
           data_fechamento: string
+          data_reaberto: string | null
+          detalhe: Json | null
           diferenca_caixa: number | null
           entradas_os: number | null
           entradas_outros: number | null
           fechado_por: string | null
           filial_id: string | null
           id: string
+          motivo_reabertura: string | null
           observacoes: string | null
+          reaberto_por: string | null
           saidas_despesas: number | null
           saidas_fornecedores: number | null
           saidas_impostos: number | null
@@ -1439,13 +1443,17 @@ export type Database = {
           created_at?: string | null
           data_fechado?: string | null
           data_fechamento: string
+          data_reaberto?: string | null
+          detalhe?: Json | null
           diferenca_caixa?: never
           entradas_os?: number | null
           entradas_outros?: number | null
           fechado_por?: string | null
           filial_id?: string | null
           id?: string
+          motivo_reabertura?: string | null
           observacoes?: string | null
+          reaberto_por?: string | null
           saidas_despesas?: number | null
           saidas_fornecedores?: number | null
           saidas_impostos?: number | null
@@ -1462,13 +1470,17 @@ export type Database = {
           created_at?: string | null
           data_fechado?: string | null
           data_fechamento?: string
+          data_reaberto?: string | null
+          detalhe?: Json | null
           diferenca_caixa?: never
           entradas_os?: number | null
           entradas_outros?: number | null
           fechado_por?: string | null
           filial_id?: string | null
           id?: string
+          motivo_reabertura?: string | null
           observacoes?: string | null
+          reaberto_por?: string | null
           saidas_despesas?: number | null
           saidas_fornecedores?: number | null
           saidas_impostos?: number | null
@@ -4932,6 +4944,19 @@ export type Database = {
           peca_id: string
         }[]
       }
+      caixa_dia_esta_fechado: {
+        Args: { p_filial: string; p_quando: string }
+        Returns: boolean
+      }
+      caixa_fechar: {
+        Args: { p_contado: number; p_data: string; p_obs?: string }
+        Returns: Json
+      }
+      caixa_reabrir: {
+        Args: { p_data: string; p_motivo: string }
+        Returns: undefined
+      }
+      caixa_resumo: { Args: { p_data: string }; Returns: Json }
       calcular_custo_hora_tecnica: {
         Args: Record<PropertyKey, never>
         Returns: {
