@@ -1,6 +1,7 @@
 // FEAT-MKT-001 — manual da pesquisa de satisfação: fluxo, NPS, CES, notas por aspecto, taxa de resposta,
 // tratamento das notas baixas, Google e boas práticas. Texto mantido igual ao do Notion (FEAT-MKT-001).
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -18,6 +19,7 @@ function Secao({ n, titulo, children, id }: { n: number; titulo: string; childre
 function ManualPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-10" data-testid="manual">
+      <MarketingNav />
       <PageHeader title="Como funciona o marketing" description="Manual da pesquisa de satisfação (NPS, CES, notas por aspecto), das ações de retorno de clientes e da análise de serviços que voltam." />
 
       <Secao n={1} titulo="O caminho da pesquisa">
@@ -121,6 +123,18 @@ function ManualPage() {
         <p><b>Lembrete por quilometragem:</b> cada veículo roda num ritmo (uma van de entrega pode rodar 5 vezes mais que um carro de passeio). Na regra por serviço, ligue “Lembrar pela quilometragem de cada veículo” e informe o intervalo em km (ex.: óleo a cada 10.000 km). O sistema calcula quanto cada veículo roda por mês com o km de entrada anotado nas OS anteriores e chama quando ele rodou o intervalo desde o serviço (km rodado = ritmo × dias). O prazo em dias vira o limite máximo e vale para quem não tem histórico de km. Km digitado errado é descartado (km que “volta” ou mais de 600 km por dia), e o ritmo usa as últimas OS, para acompanhar mudança de uso. Quanto mais OS com km anotado, melhor a estimativa.</p>
         <p className="rounded-md bg-muted/50 p-2"><b>Exemplo:</b> regra de óleo “10.000 km ou no máximo 180 dias”. Van que roda 4.500 km/mês entra na fila com ~70 dias; carro que roda 1.000 km/mês entra pelo limite de 180 dias.</p>
         <p><b>Cuidados:</b> o prazo só é sugerido com 30 repetições ou mais (selo “confiança alta”). Repetições com menos de 15 dias contam como retrabalho e ficam de fora, assim como OS canceladas, de garantia e de retorno. Com pouco histórico, serviços de ciclo longo (embreagem, correia) aparecem com prazo <b>menor</b> que o real: use o bom senso e a recomendação do fabricante. Empresa nova, sem histórico, usa as regras manuais.</p>
+      </Secao>
+
+      <Secao n={11} titulo="Painel, clientes novos e campanha de cliente novo" id="clientes-novos">
+        <p>O marketing fica num lugar só. As abas no topo de cada tela levam ao <b>Painel</b>, a <b>Clientes novos</b>, a <b>Campanhas e retorno</b>, a <b>Serviços que voltam</b>, às <b>Pesquisas</b> e às <b>Avaliações</b>. Uma tela alimenta a outra: quem chega vira campanha, a campanha mede quem voltou, e a avaliação mostra como foi o atendimento.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><b>Painel</b> — os números principais de cada área e os <b>próximos passos</b> (ex.: “crie a campanha de cliente novo”, “há avaliações negativas para tratar”, “cadastre o link do Google”).</li>
+          <li><b>Clientes novos</b> — quem fez a primeira visita no ano ou no mês escolhido, quantos voltaram, a receita e quanto dela veio de quem voltou. Os cliques rápidos <b>1 mês+, 3 meses+ e 6 meses+</b> mostram quem não voltou há esse tempo (por padrão, só quem veio uma vez). Cada cliente mostra o primeiro serviço, o último contato das campanhas e a última nota NPS.</li>
+          <li><b>WhatsApp e exportação</b> — envie um por vez pelo WhatsApp ou exporte a lista em CSV, para o Excel, com nome, celular no formato do WhatsApp e a <b>mensagem pronta</b> de cada cliente. Ao escolher uma campanha de cliente novo, a mensagem é a dela e os exportados podem ser registrados como enviados: assim o resultado aparece em Campanhas e retorno.</li>
+          <li><b>Campanha “Cliente novo que não voltou”</b> — cliente que veio UMA vez (primeira visita nos últimos 12 meses) e não voltou há X dias. Pode ser só pessoa física ou só empresas (frota). O botão “Criar campanha com este filtro” já abre a campanha com o prazo e o público escolhidos.</li>
+        </ul>
+        <p className="rounded-md bg-muted/50 p-2"><b>Abordagem sugerida:</b> <b>1 mês</b> — boas-vindas, mostre tudo o que a oficina faz, sem oferta. <b>3 meses</b> — ofereça uma checagem rápida (freios, suspensão, óleo). <b>6 meses ou mais</b> — reconquista, “sentimos sua falta”, com um motivo concreto. <b>Empresas</b> — proposta de manutenção preventiva da frota.</p>
+        <p><b>Atenção:</b> “cliente novo” é a primeira OS registrada no sistema. Quem já era cliente antes do início do histórico aparece como novo na primeira OS registrada.</p>
       </Secao>
     </div>
   );

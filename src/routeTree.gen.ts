@@ -41,6 +41,8 @@ import { Route as AppFinanceiroContasReceberRouteImport } from './routes/_app.fi
 import { Route as AppFinanceiroDreRouteImport } from './routes/_app.financeiro.dre'
 import { Route as AppFinanceiroEntradaNotasRouteImport } from './routes/_app.financeiro.entrada-notas'
 import { Route as AppFinanceiroNotasFiscaisRouteImport } from './routes/_app.financeiro.notas-fiscais'
+import { Route as AppMarketingIndexRouteImport } from './routes/_app.marketing.index'
+import { Route as AppMarketingClientesNovosRouteImport } from './routes/_app.marketing.clientes-novos'
 import { Route as AppMarketingComoFuncionaRouteImport } from './routes/_app.marketing.como-funciona'
 import { Route as AppMarketingPesquisasRouteImport } from './routes/_app.marketing.pesquisas'
 import { Route as AppMarketingRetornoRouteImport } from './routes/_app.marketing.retorno'
@@ -241,6 +243,17 @@ const AppFinanceiroNotasFiscaisRoute =
     path: '/financeiro/notas-fiscais',
     getParentRoute: () => AppRoute,
   } as any)
+const AppMarketingIndexRoute = AppMarketingIndexRouteImport.update({
+  id: '/marketing/',
+  path: '/marketing/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingClientesNovosRoute =
+  AppMarketingClientesNovosRouteImport.update({
+    id: '/marketing/clientes-novos',
+    path: '/marketing/clientes-novos',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMarketingComoFuncionaRoute =
   AppMarketingComoFuncionaRouteImport.update({
     id: '/marketing/como-funciona',
@@ -433,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/financeiro/dre': typeof AppFinanceiroDreRoute
   '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/marketing/clientes-novos': typeof AppMarketingClientesNovosRoute
   '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/marketing/retorno': typeof AppMarketingRetornoRoute
@@ -455,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes/': typeof AppClientesIndexRoute
+  '/marketing/': typeof AppMarketingIndexRoute
   '/orcamentos/': typeof AppOrcamentosIndexRoute
   '/os/': typeof AppOsIndexRoute
   '/veiculos/': typeof AppVeiculosIndexRoute
@@ -497,6 +512,7 @@ export interface FileRoutesByTo {
   '/financeiro/dre': typeof AppFinanceiroDreRoute
   '/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/marketing/clientes-novos': typeof AppMarketingClientesNovosRoute
   '/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/marketing/retorno': typeof AppMarketingRetornoRoute
@@ -519,6 +535,7 @@ export interface FileRoutesByTo {
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes': typeof AppClientesIndexRoute
+  '/marketing': typeof AppMarketingIndexRoute
   '/orcamentos': typeof AppOrcamentosIndexRoute
   '/os': typeof AppOsIndexRoute
   '/veiculos': typeof AppVeiculosIndexRoute
@@ -563,6 +580,7 @@ export interface FileRoutesById {
   '/_app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/_app/financeiro/entrada-notas': typeof AppFinanceiroEntradaNotasRoute
   '/_app/financeiro/notas-fiscais': typeof AppFinanceiroNotasFiscaisRoute
+  '/_app/marketing/clientes-novos': typeof AppMarketingClientesNovosRoute
   '/_app/marketing/como-funciona': typeof AppMarketingComoFuncionaRoute
   '/_app/marketing/pesquisas': typeof AppMarketingPesquisasRoute
   '/_app/marketing/retorno': typeof AppMarketingRetornoRoute
@@ -585,6 +603,7 @@ export interface FileRoutesById {
   '/_app/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
   '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
   '/_app/clientes/': typeof AppClientesIndexRoute
+  '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
   '/_app/os/': typeof AppOsIndexRoute
   '/_app/veiculos/': typeof AppVeiculosIndexRoute
@@ -629,6 +648,7 @@ export interface FileRouteTypes {
     | '/financeiro/dre'
     | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
+    | '/marketing/clientes-novos'
     | '/marketing/como-funciona'
     | '/marketing/pesquisas'
     | '/marketing/retorno'
@@ -651,6 +671,7 @@ export interface FileRouteTypes {
     | '/relatorios/veiculos'
     | '/veiculos/novo'
     | '/clientes/'
+    | '/marketing/'
     | '/orcamentos/'
     | '/os/'
     | '/veiculos/'
@@ -693,6 +714,7 @@ export interface FileRouteTypes {
     | '/financeiro/dre'
     | '/financeiro/entrada-notas'
     | '/financeiro/notas-fiscais'
+    | '/marketing/clientes-novos'
     | '/marketing/como-funciona'
     | '/marketing/pesquisas'
     | '/marketing/retorno'
@@ -715,6 +737,7 @@ export interface FileRouteTypes {
     | '/relatorios/veiculos'
     | '/veiculos/novo'
     | '/clientes'
+    | '/marketing'
     | '/orcamentos'
     | '/os'
     | '/veiculos'
@@ -758,6 +781,7 @@ export interface FileRouteTypes {
     | '/_app/financeiro/dre'
     | '/_app/financeiro/entrada-notas'
     | '/_app/financeiro/notas-fiscais'
+    | '/_app/marketing/clientes-novos'
     | '/_app/marketing/como-funciona'
     | '/_app/marketing/pesquisas'
     | '/_app/marketing/retorno'
@@ -780,6 +804,7 @@ export interface FileRouteTypes {
     | '/_app/relatorios/veiculos'
     | '/_app/veiculos/novo'
     | '/_app/clientes/'
+    | '/_app/marketing/'
     | '/_app/orcamentos/'
     | '/_app/os/'
     | '/_app/veiculos/'
@@ -1023,6 +1048,20 @@ declare module '@tanstack/react-router' {
       path: '/financeiro/notas-fiscais'
       fullPath: '/financeiro/notas-fiscais'
       preLoaderRoute: typeof AppFinanceiroNotasFiscaisRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/': {
+      id: '/_app/marketing/'
+      path: '/marketing'
+      fullPath: '/marketing/'
+      preLoaderRoute: typeof AppMarketingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/clientes-novos': {
+      id: '/_app/marketing/clientes-novos'
+      path: '/marketing/clientes-novos'
+      fullPath: '/marketing/clientes-novos'
+      preLoaderRoute: typeof AppMarketingClientesNovosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/marketing/como-funciona': {
@@ -1273,6 +1312,7 @@ interface AppRouteChildren {
   AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
   AppFinanceiroEntradaNotasRoute: typeof AppFinanceiroEntradaNotasRoute
   AppFinanceiroNotasFiscaisRoute: typeof AppFinanceiroNotasFiscaisRoute
+  AppMarketingClientesNovosRoute: typeof AppMarketingClientesNovosRoute
   AppMarketingComoFuncionaRoute: typeof AppMarketingComoFuncionaRoute
   AppMarketingPesquisasRoute: typeof AppMarketingPesquisasRoute
   AppMarketingRetornoRoute: typeof AppMarketingRetornoRoute
@@ -1295,6 +1335,7 @@ interface AppRouteChildren {
   AppRelatoriosVeiculosRoute: typeof AppRelatoriosVeiculosRoute
   AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
   AppClientesIndexRoute: typeof AppClientesIndexRoute
+  AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
   AppOsIndexRoute: typeof AppOsIndexRoute
   AppVeiculosIndexRoute: typeof AppVeiculosIndexRoute
@@ -1335,6 +1376,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroDreRoute: AppFinanceiroDreRoute,
   AppFinanceiroEntradaNotasRoute: AppFinanceiroEntradaNotasRoute,
   AppFinanceiroNotasFiscaisRoute: AppFinanceiroNotasFiscaisRoute,
+  AppMarketingClientesNovosRoute: AppMarketingClientesNovosRoute,
   AppMarketingComoFuncionaRoute: AppMarketingComoFuncionaRoute,
   AppMarketingPesquisasRoute: AppMarketingPesquisasRoute,
   AppMarketingRetornoRoute: AppMarketingRetornoRoute,
@@ -1357,6 +1399,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRelatoriosVeiculosRoute: AppRelatoriosVeiculosRoute,
   AppVeiculosNovoRoute: AppVeiculosNovoRoute,
   AppClientesIndexRoute: AppClientesIndexRoute,
+  AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
   AppOsIndexRoute: AppOsIndexRoute,
   AppVeiculosIndexRoute: AppVeiculosIndexRoute,

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Copy, MessageCircle, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ function PesquisasPage() {
 
   return (
     <div className="space-y-4">
+      <MarketingNav />
       <PageHeader title="Pesquisas de satisfação" description="Depois do serviço, envie a pesquisa ao cliente. As respostas viram as métricas de NPS e CES." />
       <div className="flex flex-wrap gap-2">
         {abas.map((a) => (

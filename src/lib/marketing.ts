@@ -131,7 +131,9 @@ export function fusoEmpresa(cfg: { fuso_horario?: unknown } | null | undefined):
 export const dataNoFuso = (d: Date, fuso: string) => d.toLocaleDateString("sv-SE", { timeZone: fuso });
 
 // ---------- FEAT-MKT-002: ações de retorno ----------
-export type TipoRetorno = "servico" | "recusado" | "inativo";
+export type TipoRetorno = "servico" | "recusado" | "inativo" | "novo";
+/** público da campanha: nulo = todos; pf = pessoa física; pj = empresa */
+export type PublicoCampanha = "pf" | "pj" | null;
 export const TIPOS_RETORNO: Array<{ id: TipoRetorno; nome: string; explica: string; dias: number; repetir: number; mensagem: string }> = [
   {
     id: "servico", nome: "Revisão por serviço", dias: 180, repetir: 90,
@@ -142,6 +144,11 @@ export const TIPOS_RETORNO: Array<{ id: TipoRetorno; nome: string; explica: stri
     id: "recusado", nome: "Orçamento recusado", dias: 15, repetir: 90,
     explica: "Item recusado no orçamento há X dias, sem OS do veículo depois.",
     mensagem: "Olá, {nome}! Aqui é da {oficina}. No último orçamento do seu {veiculo} ficou pendente: {servico}. Quer aproveitar para resolver agora?",
+  },
+  {
+    id: "novo", nome: "Cliente novo que não voltou", dias: 90, repetir: 120,
+    explica: "Cliente que veio UMA vez (primeira visita nos últimos 12 meses) e não voltou há X dias. Use 30, 90 e 180 dias para boas-vindas, revisão e reconquista.",
+    mensagem: "Olá, {nome}! Aqui é da {oficina}. Obrigado por ter escolhido a gente para o seu {veiculo}. Cuidamos também de freios, suspensão, motor e revisão completa. Quer agendar uma avaliação sem compromisso?",
   },
   {
     id: "inativo", nome: "Cliente inativo", dias: 365, repetir: 180,

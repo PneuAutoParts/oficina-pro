@@ -6,6 +6,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, BookOpen, EyeOff, Layers, Pencil, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,6 +79,7 @@ function ServicosQueVoltamPage() {
 
   return (
     <div className="space-y-4">
+      <MarketingNav />
       <PageHeader title="Serviços que voltam" description="De quanto em quanto tempo os veículos repetem cada serviço, quem já passou do prazo e quais regras de retorno criar. Calculado com o histórico da sua oficina."
         action={<Button asChild variant="outline"><Link to="/marketing/como-funciona" hash="servicos-que-voltam"><BookOpen className="mr-1 size-4" /> Como funciona</Link></Button>} />
 

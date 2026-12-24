@@ -1870,6 +1870,7 @@ export type Database = {
           km_intervalo: number | null
           mensagem: string
           nome: string
+          publico: string | null
           repetir_dias: number
           servico_id: string | null
           servico_ids: string[] | null
@@ -1887,6 +1888,7 @@ export type Database = {
           km_intervalo?: number | null
           mensagem: string
           nome: string
+          publico?: string | null
           repetir_dias?: number
           servico_id?: string | null
           servico_ids?: string[] | null
@@ -1903,6 +1905,7 @@ export type Database = {
           km_intervalo?: number | null
           mensagem?: string
           nome?: string
+          publico?: string | null
           repetir_dias?: number
           servico_id?: string | null
           servico_ids?: string[] | null
@@ -4872,6 +4875,26 @@ export type Database = {
           valor: number
           veiculo: string
           veiculo_id: string
+        }[]
+      }
+      marketing_clientes_novos: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: {
+          cliente_id: string
+          dias_sem_voltar: number
+          email: string
+          gasto: number
+          nome: string
+          nps: number
+          placa: string
+          primeira_visita: string
+          primeiro_servico: string
+          telefone: string
+          tipo_pessoa: string
+          ultima_visita: string
+          ultimo_contato: string
+          veiculo: string
+          visitas: number
         }[]
       }
       marketing_pesquisa_cfg: { Args: { p_filial: string }; Returns: Json }
