@@ -1,87 +1,102 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, Clock, CheckCircle, Package, Truck, Car, ArrowRight, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
-import { supabase } from "@/lib/supabase";
+// Painel de Atendimento.
+// FEAT-ATEND-002 (pedido do dono 2026-12-24): filtros e ordenação em todas as colunas, status pelos STATUS CADASTRADOS
+// (Configurações → Status e pátio), "Prontas para faturar/entregar", mecânico responsável na fila e atalhos.
+// Correção: a fila mostrava serviços de OS já concluídas/faturadas (não filtrava o status da OS) e cortava em 20.
+import { useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ArrowRight, Car, CheckCircle, ClipboardList, Clock, FilePlus2, LayoutGrid, Receipt, RefreshCw, Search, Truck, Wallet } from "lucide-react";
+import { CabecalhoColuna, FiltroFaixa, FiltroOpcoes, FiltroTexto, normalizar, ordenar, type Ordem } from "@/components/shared/ColunaTabela";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useColaboradores } from "@/hooks/useComissoes";
+import { statusEfetivo, useStatusConfig, type StatusConfig } from "@/hooks/useStatusConfig";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/_app/atendimento")({
   head: () => ({ meta: [{ title: "Atendimento | OficinaCalc Pro" }] }),
   component: AtendimentoPage,
 });
 
-const STATUS_COR: Record<string, string> = {
-  aberta: "bg-slate-500", em_execucao: "bg-blue-500",
-  aguardando_peca: "bg-amber-500", aguardando_aprovacao: "bg-orange-500", concluida: "bg-emerald-500",
-};
-const STATUS_LABEL: Record<string, string> = {
-  aberta: "Aberta", em_execucao: "Em Execução",
-  aguardando_peca: "Aguard. Peça", aguardando_aprovacao: "Aguard. Aprovação", concluida: "Concluída",
-};
+const moeda = (v: number | null | undefined) => Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const FASES_ABERTAS = ["aberta", "em_execucao", "aguardando_peca", "aguardando_aprovacao"];
+const SEM = "__sem__";
 
-const moeda = (v: number | null) => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+interface OSLinha {
+  id: string; numero: string; status: string; status_config_id: string | null; total_geral: number | null; tempo_total_estimado: number | null;
+  data_abertura: string | null; data_prevista: string | null; prioridade: string | null;
+  clientes: { nome: string } | null; veiculos: { placa: string | null; modelo: string | null; is_diesel_leve: boolean | null } | null;
+}
+interface ServLinha {
+  id: string; nome_servico: string; status: string; status_config_id: string | null; tempo_estimado: number | null; os_id: string;
+  ordens_servico: { numero: string; status: string; clientes: { nome: string } | null } | null;
+}
+
+function BadgeStatus({ st, fallback }: { st: StatusConfig | null; fallback: string }) {
+  return <Badge className="text-xs text-white" style={{ background: st?.cor ?? "#64748b" }}>{st?.nome ?? fallback}</Badge>;
+}
 
 function AtendimentoPage() {
   const navigate = useNavigate();
+  const configs = useStatusConfig();
+  const { lista: colaboradores } = useColaboradores();
 
   // FIX BUG-ATEND-001: usar refetch direto do hook em vez de invalidateQueries
   const { data, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["atendimento-dia"],
+    queryKey: ["atendimento"],
     queryFn: async () => {
       const hoje = new Date();
       const inicioDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).toISOString();
       const fimDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 23, 59, 59).toISOString();
+      const hojeLocal = hoje.toLocaleDateString("sv-SE");
 
-      const [abertas, concluidas, atrasadas, servicos, vencendoHoje] = await Promise.all([
-        supabase
-          .from("ordens_servico")
-          .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)")
-          .in("status", ["aberta", "em_execucao", "aguardando_peca", "aguardando_aprovacao"])
-          .order("data_abertura", { ascending: true }),
-
-        supabase
-          .from("ordens_servico")
-          .select("id, numero, total_geral, clientes(nome)")
-          .eq("status", "concluida")
-          .gte("data_conclusao", inicioDia)
-          .lte("data_conclusao", fimDia),
-
-        supabase
-          .from("ordens_servico")
-          .select("id, numero, data_prevista, clientes(nome), veiculos(placa,modelo)")
-          .lt("data_prevista", new Date().toISOString())
-          .not("status", "in", "(concluida,faturada,cancelada)"),
-
-        supabase
-          .from("os_servicos")
-          .select("id, nome_servico, status, tempo_estimado, os_id, ordens_servico(numero, status, clientes(nome))")
+      const [abertas, prontas, concluidas, servicos, vencendoHoje] = await Promise.all([
+        supabase.from("ordens_servico")
+          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade, clientes(nome), veiculos(placa,modelo,is_diesel_leve)")
+          .in("status", FASES_ABERTAS).order("data_abertura", { ascending: true }).limit(500),
+        supabase.from("ordens_servico")
+          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade,data_conclusao, clientes(nome), veiculos(placa,modelo,is_diesel_leve)")
+          .eq("status", "concluida").order("data_conclusao", { ascending: true }).limit(200),
+        supabase.from("ordens_servico").select("id, numero, total_geral, clientes(nome)")
+          .eq("status", "concluida").gte("data_conclusao", inicioDia).lte("data_conclusao", fimDia),
+        // só serviços de OS ainda abertas (antes vinham também de OS concluídas/faturadas)
+        supabase.from("os_servicos")
+          .select("id, nome_servico, status, status_config_id, tempo_estimado, os_id, ordens_servico!inner(numero, status, clientes(nome))")
           .in("status", ["pendente", "em_execucao", "pausado"])
-          .order("ordem", { ascending: true })
-          .limit(20),
-
-        supabase
-          .from("contas_receber")
-          .select("id, numero_documento, valor_saldo, clientes(nome)")
-          .eq("data_vencimento", hoje.toISOString().slice(0, 10))
-          .not("status", "in", "(pago,cancelado)"),
+          .in("ordens_servico.status", FASES_ABERTAS)
+          .order("ordem", { ascending: true }).limit(500),
+        supabase.from("contas_receber").select("id, numero_documento, valor_saldo, clientes(nome)")
+          .eq("data_vencimento", hojeLocal).not("status", "in", "(pago,cancelado)"),
       ]);
-
+      const osIds = (abertas.data ?? []).map((o) => o.id);
+      const resp = osIds.length
+        ? await supabase.from("os_responsaveis").select("item_id, item_tipo, papel, colaborador_id").in("os_id", osIds).in("papel", ["mecanico", "consultor"])
+        : { data: [] as Array<{ item_id: string | null; item_tipo: string; papel: string; colaborador_id: string }> };
       return {
-        abertas: abertas.data ?? [],
+        abertas: (abertas.data ?? []) as unknown as OSLinha[],
+        prontas: (prontas.data ?? []) as unknown as Array<OSLinha & { data_conclusao: string | null }>,
         concluidas: concluidas.data ?? [],
-        atrasadas: atrasadas.data ?? [],
-        servicos: servicos.data ?? [],
+        servicos: (servicos.data ?? []) as unknown as ServLinha[],
         vencendoHoje: vencendoHoje.data ?? [],
+        responsaveis: (resp.data ?? []) as Array<{ item_id: string | null; item_tipo: string; papel: string; colaborador_id: string }>,
       };
     },
     refetchInterval: 60000,
   });
 
+  const nomeColab = useMemo(() => new Map(colaboradores.map((c) => [c.id, c.nome])), [colaboradores]);
+  const mecanicosDo = (servicoId: string) => (data?.responsaveis ?? []).filter((r) => r.item_tipo === "servico" && r.item_id === servicoId && r.papel === "mecanico").map((r) => r.colaborador_id);
+  const statusOS = (o: OSLinha) => statusEfetivo(configs.data, "os", o.status, o.status_config_id);
+  const statusServ = (s: ServLinha) => statusEfetivo(configs.data, "servico", s.status, s.status_config_id);
+  const agora = Date.now();
+  const atrasada = (o: OSLinha) => !!o.data_prevista && new Date(o.data_prevista).getTime() < agora;
+
   if (isLoading) return <LoadingSkeleton />;
   const d = data!;
+  const atrasadas = d.abertas.filter(atrasada);
 
   return (
     <div className="space-y-6">
@@ -90,7 +105,6 @@ function AtendimentoPage() {
         description={`${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
         breadcrumbs={[{ label: "Atendimento" }]}
         action={
-          // FIX BUG-ATEND-001: chama refetch() direto
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`mr-2 size-3 ${isFetching ? "animate-spin" : ""}`} />
             {isFetching ? "Atualizando..." : "Atualizar"}
@@ -98,172 +112,212 @@ function AtendimentoPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* atalhos do balcão */}
+      <div className="flex flex-wrap gap-2" data-testid="atend-atalhos">
+        <Button asChild size="sm"><Link to="/os/entrada"><Search className="mr-1 size-4" /> Entrada pela placa</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link to="/os/nova"><ClipboardList className="mr-1 size-4" /> Nova OS</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link to="/orcamentos/novo"><FilePlus2 className="mr-1 size-4" /> Novo orçamento</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link to="/os/kanban"><LayoutGrid className="mr-1 size-4" /> Pátio</Link></Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          { label: "OS em Aberto", value: d.abertas.length, color: "text-blue-400", icon: Clock },
-          { label: "Concluídas Hoje", value: d.concluidas.length, color: "text-emerald-400", icon: CheckCircle },
-          { label: "Atrasadas", value: d.atrasadas.length, color: "text-red-400", icon: AlertTriangle },
-          { label: "Vence Hoje", value: d.vencendoHoje.length, color: "text-amber-400", icon: Package },
+          { label: "OS em aberto", value: d.abertas.length, color: "text-blue-400", icon: Clock },
+          { label: "Prontas p/ faturar", value: d.prontas.length, color: "text-violet-400", icon: Receipt },
+          { label: "Concluídas hoje", value: d.concluidas.length, color: "text-emerald-400", icon: CheckCircle },
+          { label: "Atrasadas", value: atrasadas.length, color: "text-red-400", icon: AlertTriangle },
+          { label: "A receber hoje", value: d.vencendoHoje.length, color: "text-amber-400", icon: Wallet },
         ].map((c) => (
           <Card key={c.label} className={c.value > 0 && c.color === "text-red-400" ? "border-red-500/30" : ""}>
-            <CardContent className="p-4 flex items-center gap-3">
-              <c.icon className={`size-7 ${c.color} shrink-0`} />
-              <div>
-                <p className="text-xs text-muted-foreground">{c.label}</p>
-                <p className={`text-2xl font-bold ${c.color}`}>{c.value}</p>
-              </div>
+            <CardContent className="flex items-center gap-3 p-4">
+              <c.icon className={`size-7 shrink-0 ${c.color}`} />
+              <div><p className="text-xs text-muted-foreground">{c.label}</p><p className={`text-2xl font-bold ${c.color}`}>{c.value}</p></div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {d.atrasadas.length > 0 && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 space-y-2">
-          <p className="text-sm font-semibold text-red-400 flex items-center gap-2">
-            <AlertTriangle className="size-4" /> {d.atrasadas.length} OS atrasada(s)
-          </p>
-          <div className="space-y-1">
-            {d.atrasadas.map((os) => (
-              <div key={os.id} className="flex items-center justify-between text-sm">
-                <span className="text-red-300">{os.numero} — {os.clientes?.nome}</span>
-                <Button size="sm" variant="ghost" className="text-red-400 h-6 text-xs"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}>
-                  Ver OS <ArrowRight className="ml-1 size-3" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {d.vencendoHoje.length > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
-          <p className="text-sm font-semibold text-amber-400 flex items-center gap-2">
-            <Clock className="size-4" /> {d.vencendoHoje.length} título(s) vencendo hoje
-          </p>
-          <div className="space-y-1">
-            {d.vencendoHoje.map((t) => (
-              <div key={t.id} className="flex items-center justify-between text-sm">
-                <span className="text-amber-300">
-                  {t.clientes?.nome} — {moeda(t.valor_saldo)}
-                </span>
-                <Button size="sm" variant="ghost" className="text-amber-400 h-6 text-xs"
-                  onClick={() => navigate({ to: "/financeiro/contas-receber" })}>
-                  Receber <ArrowRight className="ml-1 size-3" />
-                </Button>
-              </div>
-            ))}
-          </div>
+        <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-400"><Clock className="size-4" /> {d.vencendoHoje.length} título(s) vencendo hoje</p>
+          {d.vencendoHoje.map((t) => (
+            <div key={t.id} className="flex items-center justify-between text-sm">
+              <span className="text-amber-300">{(t.clientes as { nome?: string } | null)?.nome} — {moeda(t.valor_saldo)}</span>
+              <Button size="sm" variant="ghost" className="h-6 text-xs text-amber-400" onClick={() => navigate({ to: "/financeiro/contas-receber" })}>Receber <ArrowRight className="ml-1 size-3" /></Button>
+            </div>
+          ))}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm flex items-center justify-between">
-              <span>OS em Andamento ({d.abertas.length})</span>
-              <Button variant="ghost" size="sm" className="text-xs" onClick={() => navigate({ to: "/os" })}>
-                Ver Kanban <ArrowRight className="ml-1 size-3" />
-              </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="divide-y divide-border">
-            {d.abertas.length === 0 && (
-              <p className="text-sm text-muted-foreground py-4 text-center">Nenhuma OS em aberto.</p>
-            )}
-            {d.abertas.map((os) => {
-              const v = os.veiculos;
-              return (
-                <div key={os.id}
-                  className="py-3 flex items-center justify-between cursor-pointer hover:bg-muted/30 -mx-2 px-2 rounded transition-colors"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">{os.numero}</span>
-                      <Badge className={`${STATUS_COR[os.status ?? ""] ?? "bg-slate-500"} text-white text-xs`}>
-                        {STATUS_LABEL[os.status ?? ""] ?? os.status}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {os.clientes?.nome}
-                    </p>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      {v?.is_diesel_leve ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}
-                      {v?.placa} · {v?.modelo}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-sm">{moeda(os.total_geral)}</p>
-                    <p className="text-xs text-muted-foreground">{os.tempo_total_estimado?.toFixed(1)}h est.</p>
-                  </div>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
+      <TabelaOS titulo="OS em andamento" testid="atend-os" linhas={d.abertas} configs={configs.data ?? []} statusOS={statusOS} atrasada={atrasada}
+        fases={FASES_ABERTAS} acao={<Button variant="ghost" size="sm" className="text-xs" onClick={() => navigate({ to: "/os/kanban" })}>Ver pátio <ArrowRight className="ml-1 size-3" /></Button>}
+        onAbrir={(id) => navigate({ to: "/os/$id", params: { id } })} />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Fila de Serviços ({d.servicos.length})</CardTitle>
-          </CardHeader>
-          <CardContent className="divide-y divide-border">
-            {d.servicos.length === 0 && (
-              <p className="text-sm text-muted-foreground py-4 text-center">Nenhum serviço pendente.</p>
-            )}
-            {d.servicos.map((s) => {
-              const os = s.ordens_servico;
-              const statusServico = s.status ?? "";
-              return (
-                <div key={s.id}
-                  className="py-3 flex items-center justify-between cursor-pointer hover:bg-muted/30 -mx-2 px-2 rounded transition-colors"
-                  onClick={() => navigate({ to: "/os/$id", params: { id: s.os_id } })}>
-                  <div>
-                    <p className="font-medium text-sm">{s.nome_servico}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {os?.clientes?.nome} · {os?.numero}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{s.tempo_estimado?.toFixed(1)}h</span>
-                    <Badge variant="outline" className={`text-xs ${
-                      statusServico === "em_execucao" ? "text-blue-400 border-blue-400" :
-                      statusServico === "pausado" ? "text-amber-400 border-amber-400" : "text-muted-foreground"
-                    }`}>
-                      {statusServico === "em_execucao" ? "Em execução" :
-                       statusServico === "pausado" ? "Pausado" : "Pendente"}
-                    </Badge>
-                  </div>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      </div>
+      <TabelaOS titulo="Prontas para faturar / entregar" testid="atend-prontas" linhas={d.prontas} configs={configs.data ?? []} statusOS={statusOS} atrasada={() => false}
+        fases={["concluida"]} vazio="Nenhuma OS concluída esperando faturamento." onAbrir={(id) => navigate({ to: "/os/$id", params: { id } })} />
+
+      <TabelaServicos linhas={d.servicos} configs={configs.data ?? []} statusServ={statusServ} mecanicosDo={mecanicosDo} nomeColab={nomeColab}
+        onAbrir={(id) => navigate({ to: "/os/$id", params: { id } })} />
 
       {d.concluidas.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle className="text-sm flex items-center gap-2">
-              <CheckCircle className="size-4 text-emerald-400" />
-              Concluídas Hoje ({d.concluidas.length}) — {moeda(
-                d.concluidas.reduce((s, c) => s + Number(c.total_geral ?? 0), 0)
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {d.concluidas.map((os) => (
-                <button key={os.id}
-                  onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}
-                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-sm hover:bg-emerald-500/20 transition-colors text-left">
-                  <span className="font-medium text-emerald-400">{os.numero}</span>
-                  <span className="text-muted-foreground ml-2">{os.clientes?.nome}</span>
-                </button>
-              ))}
-            </div>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CheckCircle className="size-4 text-emerald-400" /> Concluídas hoje ({d.concluidas.length}) — {moeda(d.concluidas.reduce((s, c) => s + Number(c.total_geral ?? 0), 0))}</CardTitle></CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {d.concluidas.map((os) => (
+              <button key={os.id} onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}
+                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-left text-sm transition-colors hover:bg-emerald-500/20">
+                <span className="font-medium text-emerald-400">{os.numero}</span><span className="ml-2 text-muted-foreground">{(os.clientes as { nome?: string } | null)?.nome}</span>
+              </button>
+            ))}
           </CardContent>
         </Card>
       )}
     </div>
+  );
+}
+
+type CampoOS = "numero" | "cliente" | "veiculo" | "status" | "previsao" | "total" | "tempo";
+
+function TabelaOS({ titulo, linhas, configs, statusOS, atrasada, fases, onAbrir, acao, vazio = "Nenhuma OS.", testid }: {
+  titulo: string; linhas: OSLinha[]; configs: StatusConfig[]; statusOS: (o: OSLinha) => StatusConfig | null; atrasada: (o: OSLinha) => boolean;
+  fases: string[]; onAbrir: (id: string) => void; acao?: React.ReactNode; vazio?: string; testid: string;
+}) {
+  const [ordem, setOrdem] = useState<Ordem<CampoOS> | null>(null);
+  const [f, setF] = useState({ numero: "", cliente: "", veiculo: "", status: [] as string[], de: "", ate: "", tmin: "", tmax: "", soAtrasadas: false });
+  const opcoesStatus = configs.filter((c) => c.tipo === "os" && c.ativo && fases.includes(c.fase)).map((c) => ({ id: c.id, nome: c.nome, cor: c.cor }));
+  const filtradas = useMemo(() => {
+    const r = linhas.filter((o) => {
+      const st = statusOS(o);
+      if (f.numero && !normalizar(o.numero).includes(normalizar(f.numero))) return false;
+      if (f.cliente && !normalizar(o.clientes?.nome).includes(normalizar(f.cliente))) return false;
+      if (f.veiculo && !normalizar(`${o.veiculos?.placa} ${o.veiculos?.modelo}`).includes(normalizar(f.veiculo))) return false;
+      if (f.status.length && !(st && f.status.includes(st.id))) return false;
+      const prev = o.data_prevista ? new Date(o.data_prevista).toLocaleDateString("sv-SE") : "";
+      if (f.de && (!prev || prev < f.de)) return false;
+      if (f.ate && (!prev || prev > f.ate)) return false;
+      const t = Number(o.total_geral ?? 0);
+      if (f.tmin && t < Number(f.tmin)) return false;
+      if (f.tmax && t > Number(f.tmax)) return false;
+      if (f.soAtrasadas && !atrasada(o)) return false;
+      return true;
+    });
+    return ordenar(r, ordem, (o, c) => c === "numero" ? o.numero : c === "cliente" ? o.clientes?.nome : c === "veiculo" ? o.veiculos?.placa
+      : c === "status" ? (statusOS(o)?.ordem ?? 0) * 1000 + fases.indexOf(o.status) : c === "previsao" ? (o.data_prevista ? new Date(o.data_prevista).getTime() : null)
+      : c === "total" ? Number(o.total_geral ?? 0) : Number(o.tempo_total_estimado ?? 0));
+  }, [linhas, f, ordem, configs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ativos = [f.numero, f.cliente, f.veiculo, f.status.length, f.de || f.ate, f.tmin || f.tmax, f.soAtrasadas].filter(Boolean).length;
+  const H = (p: { rotulo: string; campo: CampoOS; filtro?: React.ReactNode; ativo?: boolean; direita?: boolean }) => (
+    <th className={`px-2 py-2 ${p.direita ? "text-right" : "text-left"}`}>
+      <CabecalhoColuna rotulo={p.rotulo} campo={p.campo} ordem={ordem} onOrdenar={setOrdem} filtro={p.filtro} filtroAtivo={p.ativo} alinhar={p.direita ? "right" : "left"} testid={`${testid}-col-${p.campo}`} />
+    </th>
+  );
+  return (
+    <Card data-testid={testid}>
+      <CardHeader className="pb-2">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span>{titulo} ({filtradas.length}{filtradas.length !== linhas.length ? ` de ${linhas.length}` : ""})</span>
+          <span className="flex items-center gap-2">
+            {fases.length > 1 && <Button size="sm" variant={f.soAtrasadas ? "destructive" : "outline"} className="h-7 text-xs" onClick={() => setF({ ...f, soAtrasadas: !f.soAtrasadas })} data-testid={`${testid}-atrasadas`}><AlertTriangle className="mr-1 size-3" /> Só atrasadas</Button>}
+            {ativos > 0 && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setF({ numero: "", cliente: "", veiculo: "", status: [], de: "", ate: "", tmin: "", tmax: "", soAtrasadas: false })}>Limpar filtros ({ativos})</Button>}
+            {acao}
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="overflow-x-auto p-0">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="border-b bg-muted/30">
+            <tr>
+              <H rotulo="Nº" campo="numero" ativo={!!f.numero} filtro={<FiltroTexto valor={f.numero} onChange={(v) => setF({ ...f, numero: v })} placeholder="Nº da OS" />} />
+              <H rotulo="Cliente" campo="cliente" ativo={!!f.cliente} filtro={<FiltroTexto valor={f.cliente} onChange={(v) => setF({ ...f, cliente: v })} placeholder="Nome do cliente" />} />
+              <H rotulo="Veículo" campo="veiculo" ativo={!!f.veiculo} filtro={<FiltroTexto valor={f.veiculo} onChange={(v) => setF({ ...f, veiculo: v })} placeholder="Placa ou modelo" />} />
+              <H rotulo="Status" campo="status" ativo={f.status.length > 0} filtro={<FiltroOpcoes opcoes={opcoesStatus} valor={f.status} onChange={(v) => setF({ ...f, status: v })} />} />
+              <H rotulo="Previsão" campo="previsao" ativo={!!(f.de || f.ate)} filtro={<FiltroFaixa tipo="date" de={f.de} ate={f.ate} onChange={(de, ate) => setF({ ...f, de, ate })} />} />
+              <H rotulo="Total" campo="total" direita ativo={!!(f.tmin || f.tmax)} filtro={<FiltroFaixa tipo="number" de={f.tmin} ate={f.tmax} onChange={(a, b) => setF({ ...f, tmin: a, tmax: b })} />} />
+              <H rotulo="Tempo" campo="tempo" direita />
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {filtradas.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-muted-foreground">{linhas.length ? "Nenhuma OS com esses filtros." : vazio}</td></tr>}
+            {filtradas.map((o) => (
+              <tr key={o.id} className="cursor-pointer hover:bg-muted/30" onClick={() => onAbrir(o.id)} data-testid={`${testid}-linha`}>
+                <td className="px-3 py-2 font-medium">{o.numero}{o.prioridade === "urgente" && <Badge variant="destructive" className="ml-1 px-1 text-[10px]">Urgente</Badge>}</td>
+                <td className="px-3 py-2">{o.clientes?.nome ?? "—"}</td>
+                <td className="px-3 py-2"><span className="flex items-center gap-1 text-xs">{o.veiculos?.is_diesel_leve ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}{o.veiculos?.placa} · {o.veiculos?.modelo}</span></td>
+                <td className="px-3 py-2"><BadgeStatus st={statusOS(o)} fallback={o.status} /></td>
+                <td className={`px-3 py-2 text-xs ${atrasada(o) ? "font-semibold text-red-400" : "text-muted-foreground"}`}>{o.data_prevista ? new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}{atrasada(o) && " · atrasada"}</td>
+                <td className="px-3 py-2 text-right font-semibold">{moeda(o.total_geral)}</td>
+                <td className="px-3 py-2 text-right text-xs text-muted-foreground">{Number(o.tempo_total_estimado ?? 0).toFixed(1)}h</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
+  );
+}
+
+type CampoServ = "servico" | "os" | "mecanico" | "tempo" | "status";
+
+function TabelaServicos({ linhas, configs, statusServ, mecanicosDo, nomeColab, onAbrir }: {
+  linhas: ServLinha[]; configs: StatusConfig[]; statusServ: (s: ServLinha) => StatusConfig | null; mecanicosDo: (id: string) => string[];
+  nomeColab: Map<string, string>; onAbrir: (osId: string) => void;
+}) {
+  const [ordem, setOrdem] = useState<Ordem<CampoServ> | null>(null);
+  const [f, setF] = useState({ servico: "", os: "", mec: [] as string[], status: [] as string[] });
+  const opcoesStatus = configs.filter((c) => c.tipo === "servico" && c.ativo && ["pendente", "em_execucao", "pausado"].includes(c.fase)).map((c) => ({ id: c.id, nome: c.nome, cor: c.cor }));
+  const nomesMec = (s: ServLinha) => mecanicosDo(s.id).map((id) => nomeColab.get(id) ?? "?");
+  const opcoesMec = [{ id: SEM, nome: "Sem mecânico" }, ...[...new Set(linhas.flatMap((s) => mecanicosDo(s.id)))].map((id) => ({ id, nome: nomeColab.get(id) ?? "?" })).sort((a, b) => a.nome.localeCompare(b.nome))];
+  const filtradas = useMemo(() => {
+    const r = linhas.filter((s) => {
+      const st = statusServ(s); const mecs = mecanicosDo(s.id);
+      if (f.servico && !normalizar(s.nome_servico).includes(normalizar(f.servico))) return false;
+      if (f.os && !normalizar(`${s.ordens_servico?.numero} ${s.ordens_servico?.clientes?.nome}`).includes(normalizar(f.os))) return false;
+      if (f.mec.length && !(f.mec.includes(SEM) && !mecs.length) && !mecs.some((m) => f.mec.includes(m))) return false;
+      if (f.status.length && !(st && f.status.includes(st.id))) return false;
+      return true;
+    });
+    return ordenar(r, ordem, (s, c) => c === "servico" ? s.nome_servico : c === "os" ? s.ordens_servico?.numero : c === "mecanico" ? nomesMec(s).join(", ")
+      : c === "tempo" ? Number(s.tempo_estimado ?? 0) : (statusServ(s)?.ordem ?? 0));
+  }, [linhas, f, ordem, configs, nomeColab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ativos = [f.servico, f.os, f.mec.length, f.status.length].filter(Boolean).length;
+  const H = (p: { rotulo: string; campo: CampoServ; filtro?: React.ReactNode; ativo?: boolean; direita?: boolean }) => (
+    <th className={`px-2 py-2 ${p.direita ? "text-right" : "text-left"}`}>
+      <CabecalhoColuna rotulo={p.rotulo} campo={p.campo} ordem={ordem} onOrdenar={setOrdem} filtro={p.filtro} filtroAtivo={p.ativo} alinhar={p.direita ? "right" : "left"} testid={`atend-fila-col-${p.campo}`} />
+    </th>
+  );
+  return (
+    <Card data-testid="atend-fila">
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center justify-between text-sm">
+          <span>Fila de serviços ({filtradas.length}{filtradas.length !== linhas.length ? ` de ${linhas.length}` : ""})</span>
+          {ativos > 0 && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setF({ servico: "", os: "", mec: [], status: [] })}>Limpar filtros ({ativos})</Button>}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="overflow-x-auto p-0">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead className="border-b bg-muted/30">
+            <tr>
+              <H rotulo="Serviço" campo="servico" ativo={!!f.servico} filtro={<FiltroTexto valor={f.servico} onChange={(v) => setF({ ...f, servico: v })} placeholder="Nome do serviço" />} />
+              <H rotulo="OS · Cliente" campo="os" ativo={!!f.os} filtro={<FiltroTexto valor={f.os} onChange={(v) => setF({ ...f, os: v })} placeholder="Nº da OS ou cliente" />} />
+              <H rotulo="Mecânico" campo="mecanico" ativo={f.mec.length > 0} filtro={<FiltroOpcoes opcoes={opcoesMec} valor={f.mec} onChange={(v) => setF({ ...f, mec: v })} />} />
+              <H rotulo="Tempo" campo="tempo" direita />
+              <H rotulo="Status" campo="status" ativo={f.status.length > 0} filtro={<FiltroOpcoes opcoes={opcoesStatus} valor={f.status} onChange={(v) => setF({ ...f, status: v })} />} />
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {filtradas.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">{linhas.length ? "Nenhum serviço com esses filtros." : "Nenhum serviço pendente."}</td></tr>}
+            {filtradas.map((s) => (
+              <tr key={s.id} className="cursor-pointer hover:bg-muted/30" onClick={() => onAbrir(s.os_id)} data-testid="atend-fila-linha">
+                <td className="px-3 py-2 font-medium">{s.nome_servico}</td>
+                <td className="px-3 py-2 text-xs text-muted-foreground">{s.ordens_servico?.numero} · {s.ordens_servico?.clientes?.nome}</td>
+                <td className="px-3 py-2 text-xs">{nomesMec(s).join(", ") || <span className="text-muted-foreground">—</span>}</td>
+                <td className="px-3 py-2 text-right text-xs text-muted-foreground">{Number(s.tempo_estimado ?? 0).toFixed(1)}h</td>
+                <td className="px-3 py-2"><BadgeStatus st={statusServ(s)} fallback={s.status} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
   );
 }
