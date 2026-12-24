@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { TrendingUp, AlertTriangle, Clock, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { TrendingUp, AlertTriangle, Clock, CheckCircle, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { NovoTituloReceber } from "@/components/financeiro/NovoTituloReceber";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -133,6 +134,7 @@ function ContasReceberPage() {
   const [busca, setBusca] = useState("");
   const [page, setPage] = useState(0);
   const [baixando, setBaixando] = useState<ContaReceber | null>(null);
+  const [novoTitulo, setNovoTitulo] = useState(false);
 
   const { data: saldo } = useSaldoReceber();
   const { data, isLoading } = useContasReceber({ status, busca, page });
@@ -150,7 +152,9 @@ function ContasReceberPage() {
         title="Contas a Receber"
         description="Títulos e recebíveis da oficina"
         breadcrumbs={[{ label: "Financeiro" }, { label: "Contas a Receber" }]}
+        action={<Button onClick={() => setNovoTitulo(true)} data-testid="cr-novo"><Plus className="mr-1 size-4" /> Novo título</Button>}
       />
+      {novoTitulo && <NovoTituloReceber onClose={() => setNovoTitulo(false)} />}
 
       {/* Cards de saldo */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

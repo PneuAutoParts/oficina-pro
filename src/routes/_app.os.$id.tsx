@@ -18,7 +18,7 @@ import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { TimerButton } from "@/components/os/TimerButton";
 import { STATUS_COLOR, STATUS_LABEL } from "@/components/os/OSCard";
 import {
-  useOrdem, useAtualizarStatusOS, faturarOS,
+  useOrdem, useAtualizarStatusOS,
   usePecasEstoque, adicionarPecaOS, cadastrarPecaEAdicionarOS, removerPecaOS,
 } from "@/hooks/useOrdens";
 import type { OSStatus, PecaEstoque } from "@/hooks/useOrdens";
@@ -26,6 +26,7 @@ import { supabase } from "@/lib/supabase";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DadosEntradaOS } from "@/components/os/DadosEntradaOS";
+import { ModalFaturar } from "@/components/os/ModalFaturar";
 import { ResponsaveisOS } from "@/components/os/ResponsaveisOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { KitSugerido } from "@/components/os/KitSugerido";
@@ -431,17 +432,8 @@ function OSDetalhePage() {
   const podeOrcar = podeAcessar("/orcamentos", role);
   const proximosBotoes = PROXIMOS_STATUS[os.status] ?? [];
 
-  const handleFaturar = async () => {
-    setFaturando(true);
-    try {
-      await faturarOS(id, os);
-      await atualizarStatus.mutateAsync({ id, status: "faturada" });
-      qc.invalidateQueries({ queryKey: ["ordem", id] });
-      toast.success("OS faturada! Título gerado em Contas a Receber.");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao faturar");
-    } finally { setFaturando(false); }
-  };
+  // F5: abre a janela de faturamento (forma de pagamento, parcelas, recebido agora) — os_faturar no banco
+  const handleFaturar = async () => { setFaturando(true); };
 
   const handleMudarStatus = async (status: OSStatus) => {
     if (status === "faturada") { await handleFaturar(); return; }
@@ -553,10 +545,10 @@ function OSDetalhePage() {
                 variant={btn.status === "cancelada" ? "destructive" : btn.status === "faturada" ? "default" : "outline"}
                 className={btn.status === "faturada" ? "bg-emerald-600 hover:bg-emerald-700" : ""}
                 onClick={() => handleMudarStatus(btn.status)}
-                disabled={atualizarStatus.isPending || faturando}
+                disabled={atualizarStatus.isPending}
               >
                 {btn.status === "faturada" && <DollarSign className="mr-2 size-4" />}
-                {faturando && btn.status === "faturada" ? "Faturando..." : btn.label}
+                {btn.label}
               </Button>
             ))}
           </div>
@@ -610,6 +602,11 @@ function OSDetalhePage() {
         ))}
       </div>
 
+      {faturando && (
+        <ModalFaturar os={{ id: os.id, numero: os.numero, total_geral: Number(os.total_geral ?? 0), clientes: os.clientes ?? null }}
+          onClose={() => setFaturando(false)}
+          onFaturada={() => { setFaturando(false); void qc.invalidateQueries({ queryKey: ["ordem", id] }); void qc.invalidateQueries({ queryKey: ["contas-receber"] }); }} />
+      )}
       {/* FEAT-OS-ENTRADA-001: KM, previsão, urgência e relato do cliente */}
       {os.origem !== "historico" && <DadosEntradaOS os={os} podeEditar={podeEditar} />}
       {/* FEAT-COM-001: consultor, mecânicos de cada serviço e quem vendeu cada peça (rateio) — base da comissão */}

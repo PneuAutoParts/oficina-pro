@@ -5087,18 +5087,26 @@ export type Database = {
         Returns: string
       }
       gerar_dre: {
-        Args: { p_data_fim: string; p_data_inicio: string }
+        Args: { p_data_fim: string; p_data_inicio: string; p_regime?: string }
         Returns: {
           custo_mao_obra: number
           custo_pecas: number
           deducoes: number
+          descontos: number
+          despesas_categorias: Json
           despesas_operacionais: number
+          impostos: number
           lucro_bruto: number
           lucro_liquido: number
           margem_bruta: number
           margem_liquida: number
+          qtd_os: number
           receita_bruta: number
           receita_liquida: number
+          receita_pecas: number
+          receita_servicos: number
+          regime: string
+          ticket_medio: number
         }[]
       }
       gerar_numero_complemento: {
@@ -5320,6 +5328,10 @@ export type Database = {
         }
         Returns: string
       }
+      os_faturar: {
+        Args: { p_obs?: string; p_os: string; p_parcelas: Json }
+        Returns: Json
+      }
       os_remover_peca: { Args: { p_os_peca_id: string }; Returns: undefined }
       pecas_montar_busca_texto: {
         Args: {
@@ -5360,6 +5372,15 @@ export type Database = {
         Returns: string
       }
       proximo_numero_os: { Args: Record<PropertyKey, never>; Returns: string }
+      receber_criar_titulo: {
+        Args: {
+          p_cliente: string
+          p_descricao: string
+          p_obs?: string
+          p_parcelas: Json
+        }
+        Returns: Json
+      }
       registrar_alteracao_os: {
         Args: {
           p_dados_anterior?: Json
