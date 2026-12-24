@@ -1410,6 +1410,128 @@ export type Database = {
           },
         ]
       }
+      extrato_lancamentos: {
+        Row: {
+          chave: string
+          conciliado_em: string | null
+          conciliado_por: string | null
+          conta: string
+          created_at: string
+          data: string
+          descricao: string
+          extrato_id: string
+          filial_id: string
+          id: string
+          motivo: string | null
+          movimentacao_id: string | null
+          status: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave: string
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conta: string
+          created_at?: string
+          data: string
+          descricao: string
+          extrato_id: string
+          filial_id: string
+          id?: string
+          motivo?: string | null
+          movimentacao_id?: string | null
+          status?: string
+          valor: number
+        }
+        Update: {
+          chave?: string
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conta?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          extrato_id?: string
+          filial_id?: string
+          id?: string
+          motivo?: string | null
+          movimentacao_id?: string | null
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_lancamentos_extrato_id_fkey"
+            columns: ["extrato_id"]
+            isOneToOne: false
+            referencedRelation: "extratos_bancarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_lancamentos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_lancamentos_movimentacao_id_fkey"
+            columns: ["movimentacao_id"]
+            isOneToOne: false
+            referencedRelation: "movimentacoes_caixa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extratos_bancarios: {
+        Row: {
+          arquivo: string | null
+          banco: string | null
+          conta: string
+          created_at: string
+          filial_id: string
+          id: string
+          importado_por: string | null
+          periodo_ate: string | null
+          periodo_de: string | null
+          saldo_final: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo?: string | null
+          banco?: string | null
+          conta: string
+          created_at?: string
+          filial_id: string
+          id?: string
+          importado_por?: string | null
+          periodo_ate?: string | null
+          periodo_de?: string | null
+          saldo_final?: number | null
+        }
+        Update: {
+          arquivo?: string | null
+          banco?: string | null
+          conta?: string
+          created_at?: string
+          filial_id?: string
+          id?: string
+          importado_por?: string | null
+          periodo_ate?: string | null
+          periodo_de?: string | null
+          saldo_final?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extratos_bancarios_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fechamento_caixa: {
         Row: {
           created_at: string | null
@@ -5006,6 +5128,48 @@ export type Database = {
           email: string
           role: string
           user_id: string
+        }[]
+      }
+      conciliacao_automatica: { Args: { p_extrato: string }; Returns: number }
+      conciliacao_conciliar: {
+        Args: { p_lancamento: string; p_movimentacao: string }
+        Returns: undefined
+      }
+      conciliacao_criar_lancamento: {
+        Args: {
+          p_categoria: string
+          p_descricao?: string
+          p_lancamento: string
+        }
+        Returns: string
+      }
+      conciliacao_desfazer: {
+        Args: { p_lancamento: string }
+        Returns: undefined
+      }
+      conciliacao_ignorar: {
+        Args: { p_lancamento: string; p_motivo: string }
+        Returns: undefined
+      }
+      conciliacao_importar: {
+        Args: {
+          p_arquivo: string
+          p_banco: string
+          p_conta: string
+          p_linhas: Json
+          p_saldo_final?: number
+        }
+        Returns: Json
+      }
+      conciliacao_sugestoes: {
+        Args: { p_extrato: string }
+        Returns: {
+          data_mov: string
+          descricao_mov: string
+          dias: number
+          lancamento_id: string
+          movimentacao_id: string
+          qtd_candidatos: number
         }[]
       }
       consumo_mensal_peca: {

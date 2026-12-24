@@ -54,6 +54,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Entrada de notas", to: "/financeiro/entrada-notas" },
       { label: "Caixa", to: "/financeiro/caixa" },
       { label: "Fechamento de caixa", to: "/financeiro/fechamento" },
+      { label: "Conciliação bancária", to: "/financeiro/conciliacao" },
       { label: "Notas fiscais", to: "/financeiro/notas-fiscais" },
       { label: "DRE", to: "/financeiro/dre" },
     ],

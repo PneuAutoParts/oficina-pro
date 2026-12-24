@@ -40,6 +40,7 @@ import { Route as AppEstoqueEtiquetasRouteImport } from './routes/_app.estoque.e
 import { Route as AppEstoqueGruposSemAreaRouteImport } from './routes/_app.estoque.grupos-sem-area'
 import { Route as AppEstoqueInteligenciaRouteImport } from './routes/_app.estoque.inteligencia'
 import { Route as AppFinanceiroCaixaRouteImport } from './routes/_app.financeiro.caixa'
+import { Route as AppFinanceiroConciliacaoRouteImport } from './routes/_app.financeiro.conciliacao'
 import { Route as AppFinanceiroContasPagarRouteImport } from './routes/_app.financeiro.contas-pagar'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/_app.financeiro.contas-receber'
 import { Route as AppFinanceiroDreRouteImport } from './routes/_app.financeiro.dre'
@@ -240,6 +241,12 @@ const AppFinanceiroCaixaRoute = AppFinanceiroCaixaRouteImport.update({
   path: '/financeiro/caixa',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroConciliacaoRoute =
+  AppFinanceiroConciliacaoRouteImport.update({
+    id: '/financeiro/conciliacao',
+    path: '/financeiro/conciliacao',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppFinanceiroContasPagarRoute =
   AppFinanceiroContasPagarRouteImport.update({
     id: '/financeiro/contas-pagar',
@@ -475,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/financeiro/conciliacao': typeof AppFinanceiroConciliacaoRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/financeiro/dre': typeof AppFinanceiroDreRoute
@@ -546,6 +554,7 @@ export interface FileRoutesByTo {
   '/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/financeiro/conciliacao': typeof AppFinanceiroConciliacaoRoute
   '/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/financeiro/dre': typeof AppFinanceiroDreRoute
@@ -619,6 +628,7 @@ export interface FileRoutesById {
   '/_app/estoque/grupos-sem-area': typeof AppEstoqueGruposSemAreaRoute
   '/_app/estoque/inteligencia': typeof AppEstoqueInteligenciaRoute
   '/_app/financeiro/caixa': typeof AppFinanceiroCaixaRoute
+  '/_app/financeiro/conciliacao': typeof AppFinanceiroConciliacaoRoute
   '/_app/financeiro/contas-pagar': typeof AppFinanceiroContasPagarRoute
   '/_app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/_app/financeiro/dre': typeof AppFinanceiroDreRoute
@@ -692,6 +702,7 @@ export interface FileRouteTypes {
     | '/estoque/grupos-sem-area'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
+    | '/financeiro/conciliacao'
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/dre'
@@ -763,6 +774,7 @@ export interface FileRouteTypes {
     | '/estoque/grupos-sem-area'
     | '/estoque/inteligencia'
     | '/financeiro/caixa'
+    | '/financeiro/conciliacao'
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/dre'
@@ -835,6 +847,7 @@ export interface FileRouteTypes {
     | '/_app/estoque/grupos-sem-area'
     | '/_app/estoque/inteligencia'
     | '/_app/financeiro/caixa'
+    | '/_app/financeiro/conciliacao'
     | '/_app/financeiro/contas-pagar'
     | '/_app/financeiro/contas-receber'
     | '/_app/financeiro/dre'
@@ -1102,6 +1115,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro/caixa'
       fullPath: '/financeiro/caixa'
       preLoaderRoute: typeof AppFinanceiroCaixaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro/conciliacao': {
+      id: '/_app/financeiro/conciliacao'
+      path: '/financeiro/conciliacao'
+      fullPath: '/financeiro/conciliacao'
+      preLoaderRoute: typeof AppFinanceiroConciliacaoRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/financeiro/contas-pagar': {
@@ -1406,6 +1426,7 @@ interface AppRouteChildren {
   AppEstoqueGruposSemAreaRoute: typeof AppEstoqueGruposSemAreaRoute
   AppEstoqueInteligenciaRoute: typeof AppEstoqueInteligenciaRoute
   AppFinanceiroCaixaRoute: typeof AppFinanceiroCaixaRoute
+  AppFinanceiroConciliacaoRoute: typeof AppFinanceiroConciliacaoRoute
   AppFinanceiroContasPagarRoute: typeof AppFinanceiroContasPagarRoute
   AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
   AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
@@ -1475,6 +1496,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueGruposSemAreaRoute: AppEstoqueGruposSemAreaRoute,
   AppEstoqueInteligenciaRoute: AppEstoqueInteligenciaRoute,
   AppFinanceiroCaixaRoute: AppFinanceiroCaixaRoute,
+  AppFinanceiroConciliacaoRoute: AppFinanceiroConciliacaoRoute,
   AppFinanceiroContasPagarRoute: AppFinanceiroContasPagarRoute,
   AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
   AppFinanceiroDreRoute: AppFinanceiroDreRoute,
