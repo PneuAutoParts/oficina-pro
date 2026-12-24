@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { Upload } from "lucide-react";
+import { BotaoExportar } from "@/components/financeiro/BotaoExportar";
+import { ImportarContas } from "@/components/financeiro/ImportarContas";
+import { exportarContasPagar } from "@/lib/exportFinanceiro";
 import { createFileRoute } from "@tanstack/react-router";
 import { TrendingDown, AlertTriangle, Plus, CheckCircle, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -258,6 +262,7 @@ function ContasPagarPage() {
   const [page, setPage] = useState(0);
   const [modalNova, setModalNova] = useState(false);
   const [baixando, setBaixando] = useState<ContaPagar | null>(null);
+  const [importar, setImportar] = useState(false);
 
   const { data: saldo } = useSaldoPagar();
   const { data, isLoading } = useContasPagar({ status, categoria, busca, page });
@@ -275,11 +280,16 @@ function ContasPagarPage() {
         description="Despesas e compromissos financeiros"
         breadcrumbs={[{ label: "Financeiro" }, { label: "Contas a Pagar" }]}
         action={
-          <Button onClick={() => setModalNova(true)}>
-            <Plus className="mr-2 size-4" /> Nova Conta
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <BotaoExportar testid="cp-exportar" exportar={() => exportarContasPagar({ status, categoria, busca })} />
+            <Button variant="outline" onClick={() => setImportar(true)} data-testid="cp-importar"><Upload className="mr-1 size-4" /> Importar</Button>
+            <Button onClick={() => setModalNova(true)}>
+              <Plus className="mr-2 size-4" /> Nova Conta
+            </Button>
+          </div>
         }
       />
+      {importar && <ImportarContas tipo="pagar" onClose={() => setImportar(false)} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>

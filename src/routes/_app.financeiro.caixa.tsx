@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { BotaoExportar } from "@/components/financeiro/BotaoExportar";
+import { exportarCaixa } from "@/lib/exportFinanceiro";
 import { createFileRoute } from "@tanstack/react-router";
 import { Wallet, Building2, Smartphone, Plus, ChevronLeft, ChevronRight, ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -167,9 +169,12 @@ function CaixaPage() {
         description="Extrato de movimentações financeiras"
         breadcrumbs={[{ label: "Financeiro" }, { label: "Caixa" }]}
         action={
-          <Button onClick={() => setModalNova(true)}>
-            <Plus className="mr-2 size-4" /> Nova Movimentação
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <BotaoExportar testid="cx-exportar" exportar={() => exportarCaixa({ origem, tipo, dataInicio, dataFim })} />
+            <Button onClick={() => setModalNova(true)}>
+              <Plus className="mr-2 size-4" /> Nova Movimentação
+            </Button>
+          </div>
         }
       />
 

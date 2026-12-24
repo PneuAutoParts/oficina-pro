@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { Upload } from "lucide-react";
+import { BotaoExportar } from "@/components/financeiro/BotaoExportar";
+import { ImportarContas } from "@/components/financeiro/ImportarContas";
+import { exportarContasReceber } from "@/lib/exportFinanceiro";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TrendingUp, AlertTriangle, Clock, CheckCircle, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { NovoTituloReceber } from "@/components/financeiro/NovoTituloReceber";
@@ -135,6 +139,7 @@ function ContasReceberPage() {
   const [page, setPage] = useState(0);
   const [baixando, setBaixando] = useState<ContaReceber | null>(null);
   const [novoTitulo, setNovoTitulo] = useState(false);
+  const [importar, setImportar] = useState(false);
 
   const { data: saldo } = useSaldoReceber();
   const { data, isLoading } = useContasReceber({ status, busca, page });
@@ -152,8 +157,13 @@ function ContasReceberPage() {
         title="Contas a Receber"
         description="Títulos e recebíveis da oficina"
         breadcrumbs={[{ label: "Financeiro" }, { label: "Contas a Receber" }]}
-        action={<Button onClick={() => setNovoTitulo(true)} data-testid="cr-novo"><Plus className="mr-1 size-4" /> Novo título</Button>}
+        action={<div className="flex flex-wrap gap-2">
+          <BotaoExportar testid="cr-exportar" exportar={() => exportarContasReceber({ status, busca })} />
+          <Button variant="outline" onClick={() => setImportar(true)} data-testid="cr-importar"><Upload className="mr-1 size-4" /> Importar</Button>
+          <Button onClick={() => setNovoTitulo(true)} data-testid="cr-novo"><Plus className="mr-1 size-4" /> Novo título</Button>
+        </div>}
       />
+      {importar && <ImportarContas tipo="receber" onClose={() => setImportar(false)} />}
       {novoTitulo && <NovoTituloReceber onClose={() => setNovoTitulo(false)} />}
 
       {/* Cards de saldo */}

@@ -1,4 +1,6 @@
 // FEAT-NF-001 — Entrada de Notas de Autopeças
+import { BotaoExportar } from "@/components/financeiro/BotaoExportar";
+import { exportarEntradaNotas } from "@/lib/exportFinanceiro";
 // Cada nota lançada gera uma Conta a Pagar vinculada (categoria "fornecedor").
 // A baixa continua sendo feita em Financeiro > Contas a Pagar.
 import { useEffect, useState } from "react";
@@ -286,9 +288,12 @@ function EntradaNotasPage() {
         description="Notas e cupons de autopeças. Cada nota gera uma conta a pagar."
         breadcrumbs={[{ label: "Financeiro" }, { label: "Entrada de notas" }]}
         action={
-          <Button onClick={() => setForm(FORM_VAZIO())}>
-            <Plus className="mr-2 size-4" /> Lançar nota
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <BotaoExportar testid="nf-exportar" exportar={() => exportarEntradaNotas({ mostrarCanceladas })} />
+            <Button onClick={() => setForm(FORM_VAZIO())}>
+              <Plus className="mr-2 size-4" /> Lançar nota
+            </Button>
+          </div>
         }
       />
 

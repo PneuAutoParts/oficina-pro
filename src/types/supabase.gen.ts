@@ -5105,6 +5105,31 @@ export type Database = {
         }
         Returns: Json
       }
+      financeiro_fluxo_previsto: {
+        Args: { p_semanas?: number }
+        Returns: {
+          a_pagar: number
+          a_receber: number
+          atrasado: boolean
+          saldo_projetado: number
+          semana_fim: string
+          semana_inicio: string
+        }[]
+      }
+      financeiro_mensal: {
+        Args: { p_ate: string; p_de: string }
+        Returns: {
+          custo_pecas: number
+          descontos: number
+          despesas: number
+          faturado: number
+          mes: string
+          pago: number
+          qtd_os: number
+          recebido: number
+          resultado: number
+        }[]
+      }
       fuso_da_filial: { Args: { p_filial: string }; Returns: string }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
       gerar_codigo_servico: {
