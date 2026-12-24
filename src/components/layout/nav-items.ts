@@ -6,7 +6,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", to: "/dashboard", icon: "🏠" },
+  { label: "Painel", to: "/dashboard", icon: "🏠" },
   { label: "Atendimento", to: "/atendimento", icon: "📋" },
   {
     label: "OS",
@@ -113,6 +113,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Checklist de entrada", to: "/configuracoes/checklist" },
       { label: "Marketing", to: "/configuracoes/marketing" },
       { label: "WhatsApp", to: "/configuracoes/whatsapp" },
+      { label: "Painel (por perfil)", to: "/configuracoes/painel" },
       { label: "Fiscal (NF-e e certificado)", to: "/configuracoes/fiscal" },
     ],
   },

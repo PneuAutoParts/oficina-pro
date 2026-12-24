@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { podeAcessar } from "@/lib/permissoes";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
+  { label: "Painel", icon: LayoutDashboard, to: "/dashboard" },
   { label: "OS", icon: ClipboardList, to: "/os" },
   { label: "Clientes", icon: Users, to: "/clientes" },
   { label: "Catálogo", icon: Wrench, to: "/catalogo/servicos" },

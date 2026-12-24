@@ -30,6 +30,7 @@ import { Route as AppConfiguracoesFiscalRouteImport } from './routes/_app.config
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
 import { Route as AppConfiguracoesMarketingRouteImport } from './routes/_app.configuracoes.marketing'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
+import { Route as AppConfiguracoesPainelRouteImport } from './routes/_app.configuracoes.painel'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
 import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
 import { Route as AppConfiguracoesWhatsappRouteImport } from './routes/_app.configuracoes.whatsapp'
@@ -188,6 +189,11 @@ const AppConfiguracoesMarketingRoute =
 const AppConfiguracoesOficinaRoute = AppConfiguracoesOficinaRouteImport.update({
   id: '/configuracoes/oficina',
   path: '/configuracoes/oficina',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesPainelRoute = AppConfiguracoesPainelRouteImport.update({
+  id: '/configuracoes/painel',
+  path: '/configuracoes/painel',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesPrecificacaoRoute =
@@ -478,6 +484,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
@@ -551,6 +558,7 @@ export interface FileRoutesByTo {
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
@@ -626,6 +634,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/_app/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
+  '/_app/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
   '/_app/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
@@ -701,6 +710,7 @@ export interface FileRouteTypes {
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
+    | '/configuracoes/painel'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
     | '/configuracoes/whatsapp'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
+    | '/configuracoes/painel'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
     | '/configuracoes/whatsapp'
@@ -848,6 +859,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/impressao'
     | '/_app/configuracoes/marketing'
     | '/_app/configuracoes/oficina'
+    | '/_app/configuracoes/painel'
     | '/_app/configuracoes/precificacao'
     | '/_app/configuracoes/status'
     | '/_app/configuracoes/whatsapp'
@@ -1057,6 +1069,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/oficina'
       fullPath: '/configuracoes/oficina'
       preLoaderRoute: typeof AppConfiguracoesOficinaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/painel': {
+      id: '/_app/configuracoes/painel'
+      path: '/configuracoes/painel'
+      fullPath: '/configuracoes/painel'
+      preLoaderRoute: typeof AppConfiguracoesPainelRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/precificacao': {
@@ -1435,6 +1454,7 @@ interface AppRouteChildren {
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
   AppConfiguracoesMarketingRoute: typeof AppConfiguracoesMarketingRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
+  AppConfiguracoesPainelRoute: typeof AppConfiguracoesPainelRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
   AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
   AppConfiguracoesWhatsappRoute: typeof AppConfiguracoesWhatsappRoute
@@ -1506,6 +1526,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
   AppConfiguracoesMarketingRoute: AppConfiguracoesMarketingRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
+  AppConfiguracoesPainelRoute: AppConfiguracoesPainelRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
   AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,
   AppConfiguracoesWhatsappRoute: AppConfiguracoesWhatsappRoute,
