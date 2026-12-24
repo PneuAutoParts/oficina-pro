@@ -51,25 +51,15 @@ const SELECT =
  * data de abertura original) nem com registros excluídos.
  */
 export async function proximoNumero(
-  tabela: "orcamentos" | "ordens_servico" | "contas_receber",
-  prefixo: string,
+  tabela: "orcamentos" | "ordens_servico" | "contas_receber" | "contas_pagar",
+  _prefixo?: string,
 ) {
-  const ano = new Date().getFullYear();
-  const base = `${prefixo}-${ano}-`;
-  const coluna = tabela === "contas_receber" ? "numero_documento" : "numero";
-  const { data, error } = await supabase
-    .from(tabela)
-    .select(coluna)
-    .like(coluna, `${base}%`)
-    .order(coluna, { ascending: false })
-    .limit(50);
+  // F3: número gerado no banco, por empresa e sem repetir (antes: max + 1 no navegador, que repetia
+  // com duas pessoas ao mesmo tempo e não enxergava os números de outras empresas)
+  const tipo = tabela === "orcamentos" ? "OR" : tabela === "ordens_servico" ? "OS" : tabela === "contas_receber" ? "CR" : "CP";
+  const { data, error } = await supabase.rpc("proximo_numero_doc", { p_tipo: tipo });
   if (error) throw new Error(error.message);
-  let max = 0;
-  for (const r of (data ?? []) as unknown as Array<Record<string, string | null>>) {
-    const n = parseInt(String(r[coluna] ?? "").slice(base.length), 10);
-    if (Number.isFinite(n) && n > max) max = n;
-  }
-  return `${base}${String(max + 1).padStart(4, "0")}`;
+  return data as unknown as string;
 }
 
 /** FEAT-LISTAS-001: filtros por coluna e ordenação da lista de orçamentos */

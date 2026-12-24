@@ -693,6 +693,7 @@ export type Database = {
       }
       comissao_regras: {
         Row: {
+          ativo: boolean
           base_consultor: string
           base_pecas: string
           desconto_rateado: boolean
@@ -701,10 +702,14 @@ export type Database = {
           pct_mao_obra: number
           pct_pecas: number
           updated_at: string
+          usar_consultor: boolean
+          usar_mao_obra: boolean
+          usar_pecas: boolean
           usar_timer: boolean
         }
         ComputedFields: never
         Insert: {
+          ativo?: boolean
           base_consultor?: string
           base_pecas?: string
           desconto_rateado?: boolean
@@ -713,9 +718,13 @@ export type Database = {
           pct_mao_obra?: number
           pct_pecas?: number
           updated_at?: string
+          usar_consultor?: boolean
+          usar_mao_obra?: boolean
+          usar_pecas?: boolean
           usar_timer?: boolean
         }
         Update: {
+          ativo?: boolean
           base_consultor?: string
           base_pecas?: string
           desconto_rateado?: boolean
@@ -724,6 +733,9 @@ export type Database = {
           pct_mao_obra?: number
           pct_pecas?: number
           updated_at?: string
+          usar_consultor?: boolean
+          usar_mao_obra?: boolean
+          usar_pecas?: boolean
           usar_timer?: boolean
         }
         Relationships: [
@@ -2409,6 +2421,36 @@ export type Database = {
             columns: ["os_id"]
             isOneToOne: false
             referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      numeracao_documentos: {
+        Row: {
+          ano: number
+          filial_id: string
+          tipo: string
+          ultimo: number
+        }
+        ComputedFields: never
+        Insert: {
+          ano: number
+          filial_id: string
+          tipo: string
+          ultimo?: number
+        }
+        Update: {
+          ano?: number
+          filial_id?: string
+          tipo?: string
+          ultimo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "numeracao_documentos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
             referencedColumns: ["id"]
           },
         ]
@@ -4930,6 +4972,7 @@ export type Database = {
       }
       cliente_resumo: { Args: { p_cliente: string }; Returns: Json }
       comissao_estornar: { Args: { p_os: string }; Returns: number }
+      comissao_fechar_centavos: { Args: { p_os: string }; Returns: undefined }
       comissao_gerar: { Args: { p_os: string }; Returns: number }
       comissao_marcar_pagas: { Args: { p_ids: string[] }; Returns: number }
       comissao_usuarios: {
@@ -5025,6 +5068,17 @@ export type Database = {
           saldo: number
           valor_custo: number
         }[]
+      }
+      financeiro_baixar: {
+        Args: {
+          p_data?: string
+          p_forma: string
+          p_id: string
+          p_obs?: string
+          p_tipo: string
+          p_valor: number
+        }
+        Returns: Json
       }
       fuso_da_filial: { Args: { p_filial: string }; Returns: string }
       gerar_codigo_peca: { Args: Record<PropertyKey, never>; Returns: string }
@@ -5300,6 +5354,10 @@ export type Database = {
           p_token: string
         }
         Returns: Json
+      }
+      proximo_numero_doc: {
+        Args: { p_filial?: string; p_tipo: string }
+        Returns: string
       }
       proximo_numero_os: { Args: Record<PropertyKey, never>; Returns: string }
       registrar_alteracao_os: {

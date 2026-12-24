@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
+import { proximoNumero } from "@/hooks/useOrcamentos";
 import {
   useContasPagar, useSaldoPagar, useCriarContaPagar, useBaixarPagar,
   CATEGORIAS_PAGAR,
@@ -74,7 +75,7 @@ function ModalNovaConta({ onClose }: { onClose: () => void }) {
 
   const handleSalvar = async () => {
     if (!form.descricao || !form.favorecido || form.valor_original <= 0) return;
-    await criar.mutateAsync(form);
+    await criar.mutateAsync({ ...form, numero_documento: await proximoNumero("contas_pagar") });
     onClose();
   };
 

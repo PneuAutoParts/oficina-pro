@@ -179,29 +179,12 @@ export function useBaixarReceber() {
       observacoes?: string;
       valorOriginal: number;
     }) => {
-      const status: StatusReceber =
-        params.valorPago >= params.valorOriginal ? "pago" : "parcial";
-      const { error } = await supabase
-        .from("contas_receber")
-        .update({
-          valor_pago: params.valorPago,
-          forma_pagamento: params.formaPagamento,
-          data_pagamento: params.dataPagamento,
-          status,
-          observacoes: params.observacoes ?? null,
-        } as never)
-        .eq("id", params.id);
+      // F3: baixa no banco (financeiro_baixar): soma parciais, origem pela forma, descrição com nº, OS e cliente
+      const { error } = await supabase.rpc("financeiro_baixar", {
+        p_tipo: "receber", p_id: params.id, p_valor: params.valorPago, p_forma: params.formaPagamento,
+        p_data: params.dataPagamento, ...(params.observacoes ? { p_obs: params.observacoes } : {}),
+      });
       if (error) throw new Error(error.message);
-      await supabase.from("movimentacoes_caixa").insert({
-        tipo: "entrada",
-        categoria: "servicos",
-        descricao: `Recebimento — ${params.id}`,
-        valor: params.valorPago,
-        origem: params.formaPagamento === "pix" ? "pix" :
-          params.formaPagamento === "transferencia" ? "banco" : "caixa",
-        conta_receber_id: params.id,
-        data_movimentacao: new Date().toISOString(),
-      } as never);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["contas-receber"] });
@@ -310,32 +293,13 @@ export function useBaixarPagar() {
       favorecido: string;
       valorOriginal: number;
     }) => {
-      const status: StatusPagar =
-        params.valorPago >= params.valorOriginal ? "pago" : "parcial";
-      const { error } = await supabase
-        .from("contas_pagar")
-        .update({ valor_pago: params.valorPago, forma_pagamento: params.formaPagamento, data_pagamento: params.dataPagamento, status } as never)
-        .eq("id", params.id);
+      // F3: baixa no banco (financeiro_baixar): soma parciais, origem pela forma, recorrente gera a próxima
+      // a partir do VENCIMENTO e uma vez só
+      const { data, error } = await supabase.rpc("financeiro_baixar", {
+        p_tipo: "pagar", p_id: params.id, p_valor: params.valorPago, p_forma: params.formaPagamento, p_data: params.dataPagamento,
+      });
       if (error) throw new Error(error.message);
-      await supabase.from("movimentacoes_caixa").insert({
-        tipo: "saida", categoria: params.categoria, descricao: params.descricao,
-        valor: params.valorPago, origem: "caixa", conta_pagar_id: params.id,
-        data_movimentacao: new Date().toISOString(),
-      } as never);
-      if (params.recorrente && params.periodicidade && status === "pago") {
-        const proxVenc = new Date(params.dataPagamento);
-        const meses: Record<string, number> = { mensal: 1, bimestral: 2, trimestral: 3, semestral: 6, anual: 12 };
-        proxVenc.setMonth(proxVenc.getMonth() + (meses[params.periodicidade] ?? 1));
-        await supabase.from("contas_pagar").insert({
-          numero_documento: `AUTO-${Date.now()}`, descricao: params.descricao,
-          categoria: params.categoria, favorecido: params.favorecido,
-          valor_original: params.valorOriginal, valor_pago: 0, valor_desconto: 0,
-          valor_juros: 0, valor_multa: 0,
-          data_vencimento: proxVenc.toISOString().slice(0, 10),
-          status: "pendente", recorrente: true, periodicidade: params.periodicidade,
-        } as never);
-        toast.info("Próxima parcela gerada automaticamente.");
-      }
+      if ((data as { proxima?: string | null } | null)?.proxima) toast.info("Próxima conta da recorrência gerada.");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["contas-pagar"] });
