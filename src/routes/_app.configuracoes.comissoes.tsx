@@ -32,6 +32,16 @@ function Opcoes<T extends string>({ valor, opcoes, onChange, testid }: { valor: 
   );
 }
 
+function TipoComissao({ titulo, quem, ligado, onLigado, children, testid }: { titulo: string; quem: string; ligado: boolean; onLigado: (v: boolean) => void; children: React.ReactNode; testid: string }) {
+  return (
+    <div className={`space-y-2 rounded-lg border p-3 ${ligado ? "" : "opacity-60"}`} data-testid={testid}>
+      <label className="flex items-center gap-2 font-medium"><Switch checked={ligado} onCheckedChange={onLigado} /> {titulo}</label>
+      <p className="text-[11px] text-muted-foreground">Para: {quem}</p>
+      {ligado && <div className="space-y-1.5">{children}</div>}
+    </div>
+  );
+}
+
 function ConfigComissoesPage() {
   const qc = useQueryClient();
   const regra = useRegraComissao();
@@ -68,7 +78,7 @@ function ConfigComissoesPage() {
         : await supabase.from("comissao_regras").insert({ ...payload, filial_id: filial } as never);
       if (error) throw new Error(error.message);
       await qc.invalidateQueries({ queryKey: ["comissao_regras"] });
-      toast.success("Regras salvas. Valem para as OS faturadas daqui em diante.");
+      toast.success(r.ativo ? "Salvo. Vale para as OS faturadas daqui em diante." : "Salvo. Comissão desligada: nada será lançado.");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao salvar"); } finally { setSalvando(false); }
   };
 
@@ -86,29 +96,35 @@ function ConfigComissoesPage() {
   const ligados = new Set(lista.map((c) => c.user_id).filter(Boolean));
   return (
     <div className="max-w-4xl space-y-4">
-      <PageHeader title="Comissões e equipe" breadcrumbs={[{ label: "Configurações", to: "/configuracoes/oficina" }, { label: "Comissões" }]} />
+      <PageHeader title="Comissões e equipe" description="Cada empresa cadastra a própria equipe e decide se usa comissão, e de quê." breadcrumbs={[{ label: "Configurações", to: "/configuracoes/oficina" }, { label: "Comissões" }]} />
 
       <Card data-testid="com-regras">
-        <CardHeader className="pb-2"><CardTitle className="text-base">Regras da empresa</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-base">Comissão desta empresa</CardTitle></CardHeader>
         <CardContent className="space-y-4 text-sm">
-          <p className="text-muted-foreground">A comissão é lançada quando a OS é <b>faturada</b>. Se a OS for reaberta ou cancelada, ela é estornada (e, se já tinha sido paga, entra um desconto para o próximo acerto). OS do histórico importado não geram comissão.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1"><Label htmlFor="com-mo">Mecânico: % da mão de obra</Label><Input id="com-mo" inputMode="decimal" value={r.pct_mao_obra} onChange={(e) => setR({ ...r, pct_mao_obra: pct(e.target.value) })} /></div>
-            <div className="space-y-1"><Label htmlFor="com-pc">Vendedor: % das peças</Label><Input id="com-pc" inputMode="decimal" value={r.pct_pecas} onChange={(e) => setR({ ...r, pct_pecas: pct(e.target.value) })} /></div>
-            <div className="space-y-1"><Label htmlFor="com-cs">Consultor: % da OS</Label><Input id="com-cs" inputMode="decimal" value={r.pct_consultor} onChange={(e) => setR({ ...r, pct_consultor: pct(e.target.value) })} /></div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1"><Label>Comissão das peças sobre</Label>
-              <Opcoes valor={r.base_pecas} onChange={(v) => setR({ ...r, base_pecas: v })} testid="com-base-pecas" opcoes={[{ id: "venda", nome: "Valor de venda" }, { id: "margem", nome: "Margem (venda − custo)" }]} />
-              {r.base_pecas === "margem" && <p className="text-[11px] text-muted-foreground">Peça avulsa não tem custo e fica de fora.</p>}
+          <label className="flex items-center gap-3 rounded-lg border p-3" data-testid="com-ativo">
+            <Switch checked={r.ativo} onCheckedChange={(v) => setR({ ...r, ativo: v })} />
+            <span><b>Usar comissão</b><span className="block text-xs text-muted-foreground">{r.ativo ? "Ligada: a comissão é lançada quando a OS é faturada." : "Desligada: nenhuma comissão é lançada. Os responsáveis da OS continuam servindo para registrar quem executou cada serviço."}</span></span>
+          </label>
+          {r.ativo && (<>
+            <p className="text-muted-foreground">Ligue só os tipos que a sua oficina paga. Se a OS for reaberta ou cancelada, a comissão é estornada (se já tinha sido paga, entra um desconto no próximo acerto). OS do histórico importado não geram comissão.</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <TipoComissao testid="com-tipo-mo" titulo="Por serviço (mão de obra)" quem="mecânico de cada serviço" ligado={r.usar_mao_obra} onLigado={(v) => setR({ ...r, usar_mao_obra: v })}>
+                <Label htmlFor="com-mo" className="text-xs">% da mão de obra</Label><Input id="com-mo" inputMode="decimal" value={r.pct_mao_obra} onChange={(e) => setR({ ...r, pct_mao_obra: pct(e.target.value) })} />
+                <label className="flex items-center gap-2 text-xs"><Switch checked={r.usar_timer} onCheckedChange={(v) => setR({ ...r, usar_timer: v })} /> Sem mecânico escolhido: vai para quem marcou o tempo</label>
+              </TipoComissao>
+              <TipoComissao testid="com-tipo-pc" titulo="Por peças" quem="quem vendeu cada peça" ligado={r.usar_pecas} onLigado={(v) => setR({ ...r, usar_pecas: v })}>
+                <Label htmlFor="com-pc" className="text-xs">% das peças</Label><Input id="com-pc" inputMode="decimal" value={r.pct_pecas} onChange={(e) => setR({ ...r, pct_pecas: pct(e.target.value) })} />
+                <Opcoes valor={r.base_pecas} onChange={(v) => setR({ ...r, base_pecas: v })} testid="com-base-pecas" opcoes={[{ id: "venda", nome: "Sobre a venda" }, { id: "margem", nome: "Sobre a margem" }]} />
+                {r.base_pecas === "margem" && <p className="text-[11px] text-muted-foreground">Margem = venda − custo. Peça avulsa não tem custo e fica de fora.</p>}
+              </TipoComissao>
+              <TipoComissao testid="com-tipo-cs" titulo="Consultor" quem="consultor(es) da OS" ligado={r.usar_consultor} onLigado={(v) => setR({ ...r, usar_consultor: v })}>
+                <Label htmlFor="com-cs" className="text-xs">% da OS</Label><Input id="com-cs" inputMode="decimal" value={r.pct_consultor} onChange={(e) => setR({ ...r, pct_consultor: pct(e.target.value) })} />
+                <Opcoes valor={r.base_consultor} onChange={(v) => setR({ ...r, base_consultor: v })} testid="com-base-consultor" opcoes={[{ id: "total", nome: "Total" }, { id: "mao_obra", nome: "Mão de obra" }, { id: "pecas", nome: "Peças" }]} />
+              </TipoComissao>
             </div>
-            <div className="space-y-1"><Label>Consultor ganha sobre</Label>
-              <Opcoes valor={r.base_consultor} onChange={(v) => setR({ ...r, base_consultor: v })} testid="com-base-consultor" opcoes={[{ id: "total", nome: "Total da OS" }, { id: "mao_obra", nome: "Mão de obra" }, { id: "pecas", nome: "Peças" }]} />
-            </div>
-          </div>
-          <label className="flex items-center gap-2"><Switch checked={r.desconto_rateado} onCheckedChange={(v) => setR({ ...r, desconto_rateado: v })} /> Descontar o desconto da OS antes de calcular (proporcional em cada item)</label>
-          <label className="flex items-center gap-2"><Switch checked={r.usar_timer} onCheckedChange={(v) => setR({ ...r, usar_timer: v })} /> Serviço sem mecânico escolhido: a comissão vai para quem marcou o tempo</label>
-          <div className="flex justify-end"><Button onClick={() => void salvarRegra()} disabled={salvando} data-testid="com-salvar-regras">{salvando ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Save className="mr-1 size-4" />} Salvar regras</Button></div>
+            <label className="flex items-center gap-2"><Switch checked={r.desconto_rateado} onCheckedChange={(v) => setR({ ...r, desconto_rateado: v })} /> Descontar o desconto da OS antes de calcular (proporcional em cada item)</label>
+          </>)}
+          <div className="flex justify-end"><Button onClick={() => void salvarRegra()} disabled={salvando} data-testid="com-salvar-regras">{salvando ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Save className="mr-1 size-4" />} Salvar</Button></div>
         </CardContent>
       </Card>
 

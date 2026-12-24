@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
-import { rateioIgual, salvarResponsaveis, useColaboradores, useResponsaveisOS, type Colaborador, type PapelResp } from "@/hooks/useComissoes";
+import { BuscarPessoa } from "@/components/shared/BuscarPessoa";
+import { rateioIgual, salvarResponsaveis, useColaboradores, useRegraComissao, useResponsaveisOS, type FuncaoColaborador, type PapelResp } from "@/hooks/useComissoes";
 import { podeAcessar } from "@/lib/permissoes";
 
 interface Props {
@@ -22,7 +23,8 @@ const PAPEL: Record<PapelResp, string> = { consultor: "Consultor", mecanico: "Me
 
 export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
   const { role } = useAuth();
-  const { lista: colaboradores, ativos } = useColaboradores();
+  const { lista: colaboradores } = useColaboradores();
+  const comissaoLigada = !!useRegraComissao().data?.ativo;
   const resp = useResponsaveisOS(osId);
   const [salvando, setSalvando] = useState<string | null>(null);
   const editavel = !["faturada", "cancelada"].includes(status) && !!role && ["super_admin", "gerencial", "gestor", "atendente"].includes(role);
@@ -64,7 +66,7 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
     return (
       <Card data-testid="os-responsaveis">
         <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-          <span className="flex items-center gap-2"><Users className="size-4" /> Responsáveis e comissão: nenhum colaborador cadastrado.</span>
+          <span className="flex items-center gap-2"><Users className="size-4" /> Responsáveis: ninguém cadastrado na equipe desta empresa.</span>
           {podeAcessar("/configuracoes/comissoes", role) && <Link to="/configuracoes/comissoes" className="text-primary underline">Cadastrar a equipe</Link>}
         </CardContent>
       </Card>
@@ -73,13 +75,12 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
 
   return (
     <Card data-testid="os-responsaveis">
-      <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Users className="size-4" /> Responsáveis (comissão)</CardTitle></CardHeader>
+      <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Users className="size-4" /> Responsáveis{comissaoLigada ? " (comissão)" : ""}</CardTitle></CardHeader>
       <CardContent className="space-y-1.5 text-sm">
         {!editavel && <p className="text-xs text-muted-foreground">{["faturada", "cancelada"].includes(status) ? "OS fechada: os responsáveis não mudam mais." : "Só a gestão e o atendimento escolhem os responsáveis."}</p>}
         {itens.map((it) => {
           const atuais = doItem(it);
           const k = chave(it);
-          const opcoes = ativos.filter((c) => !atuais.some((r) => r.colaborador_id === c.id)).sort(ordem(it.papel));
           return (
             <div key={k} className="flex flex-wrap items-center gap-2 border-b py-1.5 last:border-0" data-testid="resp-item">
               <div className="min-w-0 flex-1 basis-48">
@@ -98,12 +99,9 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
                     {editavel && <button type="button" aria-label="Tirar" onClick={() => tirar(it, r.colaborador_id)}><X className="size-3.5 text-muted-foreground" /></button>}
                   </span>
                 ))}
-                {editavel && opcoes.length > 0 && (
-                  <select aria-label={`Incluir ${PAPEL[it.papel].toLowerCase()}`} className="h-7 rounded-md border bg-background px-1 text-xs" value="" data-testid="resp-incluir"
-                    onChange={(e) => e.target.value && incluir(it, e.target.value)}>
-                    <option value="">{atuais.length ? "+ dividir com…" : "+ escolher…"}</option>
-                    {opcoes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-                  </select>
+                {editavel && (
+                  <BuscarPessoa tamanho="xs" testid="resp-incluir" rotulo={atuais.length ? "Dividir com" : "Buscar"} excluir={atuais.map((r) => r.colaborador_id)}
+                    preferir={PREFERIR[it.papel]} onEscolher={(id) => incluir(it, id)} />
                 )}
                 {salvando === k && <Loader2 className="size-3.5 animate-spin" />}
                 {!editavel && !atuais.length && <span className="text-xs text-muted-foreground">—</span>}
@@ -111,14 +109,11 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
             </div>
           );
         })}
-        {editavel && <p className="pt-1 text-[11px] text-muted-foreground"><Plus className="inline size-3" /> Com 2 pessoas, ajuste a divisão (ex.: 70 e 30). Com 3 ou mais, divide igual.</p>}
+        {editavel && <p className="pt-1 text-[11px] text-muted-foreground"><Plus className="inline size-3" /> Opcional: deixe sem ninguém se não quiser registrar. Com 2 pessoas, ajuste a divisão (ex.: 70 e 30); com 3 ou mais, divide igual.</p>}
       </CardContent>
     </Card>
   );
 }
 
-/** quem tem a função do papel aparece primeiro na lista */
-function ordem(papel: PapelResp) {
-  const pref = papel === "mecanico" ? ["mecanico"] : papel === "consultor" ? ["consultor", "gerente"] : ["vendedor", "consultor"];
-  return (a: Colaborador, b: Colaborador) => (pref.includes(a.funcao) ? 0 : 1) - (pref.includes(b.funcao) ? 0 : 1) || a.nome.localeCompare(b.nome);
-}
+/** quem tem a função do papel aparece primeiro na busca */
+const PREFERIR: Record<PapelResp, FuncaoColaborador[]> = { mecanico: ["mecanico"], consultor: ["consultor", "gerente"], vendedor: ["vendedor", "consultor"] };

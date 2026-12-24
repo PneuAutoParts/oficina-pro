@@ -31,48 +31,51 @@ function ManualComissoesPage() {
       </CardContent></Card>
 
       <Card><CardContent className="space-y-1 p-4 text-sm">
-        <p><b>Resumo:</b> em cada OS você diz <b>quem fez</b> cada serviço (um ou mais mecânicos), <b>quem vendeu</b> as peças e <b>quem atendeu</b> (consultor). Quando a OS é <b>faturada</b>, o sistema calcula a comissão de cada um pelas regras da sua oficina.</p>
-        <p className="text-muted-foreground">Os exemplos usam 10% sobre a mão de obra. Cada oficina define os próprios percentuais.</p>
+        <p><b>Resumo:</b> cada empresa cadastra a <b>própria equipe</b> e decide <b>se usa comissão</b> e <b>de quê</b> (serviço, peças, consultor). Em cada OS você busca e escolhe, se quiser, <b>quem fez</b> cada serviço, <b>quem vendeu</b> as peças e <b>quem atendeu</b>; nada vem pré-escolhido e pode ficar sem ninguém. Com a comissão ligada, ela é calculada quando a OS é <b>faturada</b>.</p>
+        <p className="text-muted-foreground">Os exemplos usam 10% só por serviço e a equipe de teste (Lucas, João e Gabriel). Cada oficina define os próprios.</p>
       </CardContent></Card>
 
       <Secao n={1} titulo="Regras e equipe (uma vez só)" id="config">
         <p>Em <Link to="/configuracoes/comissoes" className="text-primary underline">Configurações → Comissões e equipe</Link> (só a gestão).</p>
-        <FiguraManual src="/manual/com-01-regras-equipe.jpg" alt="Tela de regras de comissão e cadastro da equipe" titulo="Regras da empresa e equipe" itens={[
-          "Percentuais da oficina: mecânico sobre a mão de obra, vendedor sobre as peças e consultor sobre a OS. Deixe 0 em quem não ganha comissão.",
-          "Peças: comissão sobre o valor de venda ou só sobre a margem (venda menos custo). Peça avulsa não tem custo e fica de fora na margem.",
-          "Consultor: sobre o total da OS, só a mão de obra ou só as peças.",
-          "Salve. As regras valem para as OS faturadas a partir daí; as já faturadas não mudam.",
-          "Cadastre cada pessoa: nome, função e, se ela usa o sistema, o login (assim ela vê as próprias comissões).",
-          "Na lista dá para mudar a função, ligar o login, dar um % diferente só para essa pessoa (vazio = usa o da oficina) e desativar quem saiu (o histórico fica).",
+        <FiguraManual src="/manual/com-01-regras-equipe.jpg" alt="Tela de comissão da empresa e cadastro da equipe" titulo="Comissão da empresa e equipe" itens={[
+          "Usar comissão: liga ou desliga para a empresa inteira. Começa desligada. Desligada, nada é lançado, mas dá para continuar registrando quem executou cada serviço.",
+          "Por serviço (mão de obra): ligue se paga o mecânico. Informe o % e se, quando ninguém for escolhido, vai para quem marcou o tempo.",
+          "Por peças: ligue se paga quem vende. Escolha o % e se é sobre a venda ou só a margem (venda − custo).",
+          "Consultor: ligue se paga quem atende. Escolha o % e se é sobre o total, a mão de obra ou as peças.",
+          "Salve. Vale para as OS faturadas a partir daí; as já faturadas não mudam.",
+          "Equipe da sua empresa: cadastre nome, função e, se a pessoa usa o sistema, o login (assim ela vê as próprias comissões).",
+          "Na lista dá para mudar a função, ligar o login, dar um % diferente só para essa pessoa (vazio = usa o da empresa) e desativar quem saiu (o histórico fica).",
         ]} />
-        <p className="text-muted-foreground">As chaves embaixo das regras: descontar o desconto da OS antes de calcular (proporcional em cada item) e, quando ninguém for escolhido num serviço, dar a comissão a quem marcou o tempo dele.</p>
+        <p className="text-muted-foreground">A chave "descontar o desconto da OS" abate o desconto proporcionalmente em cada item antes do cálculo.</p>
       </Secao>
 
       <Secao n={2} titulo="Na abertura da OS" id="nova">
-        <p>Na <Link to="/os/nova" className="text-primary underline">Nova OS</Link> aparece o quadro "Responsáveis" (quando há equipe cadastrada).</p>
-        <FiguraManual src="/manual/com-02-nova-os.jpg" alt="Quadro de responsáveis na Nova OS" titulo="Responsáveis já na abertura" itens={[
-          "Consultor: já vem quem está logado (se estiver cadastrado na equipe). Pode trocar ou deixar sem.",
-          "Mecânicos: toque em um ou mais. Eles entram em todos os serviços, com a mão de obra dividida igual.",
-          "Peças vendidas por: quem ganha a comissão das peças desta OS.",
+        <p>Na <Link to="/os/nova" className="text-primary underline">Nova OS</Link>, quadro "Responsáveis". É opcional: tudo começa em "Ninguém".</p>
+        <FiguraManual src="/manual/com-02-nova-os.jpg" alt="Quadro de responsáveis na Nova OS com a busca aberta" titulo="Escolher pela busca" itens={[
+          "Consultor: toque em Buscar e escolha quem atendeu, ou deixe Ninguém.",
+          "Mecânico(s): cada um escolhido aparece com um X para tirar; Adicionar inclui mais um. Eles entram em todos os serviços, com a mão de obra dividida igual.",
+          "A busca mostra só a equipe da sua empresa; digite parte do nome. Quem já foi escolhido não aparece de novo.",
+          "Peças vendidas por: quem vendeu as peças desta OS (opcional).",
         ]} />
         <p className="text-muted-foreground">Não precisa decidir tudo na entrada: dá para ajustar item a item na página da OS até ela ser faturada.</p>
       </Secao>
 
       <Secao n={3} titulo="Dividir entre mecânicos (item a item)" id="os">
         <p>Na página da OS, quadro <b>Responsáveis (comissão)</b>.</p>
-        <FiguraManual src="/manual/com-03-responsaveis-os.jpg" alt="Responsáveis de cada serviço na OS com rateio" titulo="Quem fez cada serviço e a divisão" itens={[
-          "OS inteira: o consultor (pode ter mais de um, dividindo).",
-          "Cada serviço mostra os mecânicos responsáveis.",
-          "Com 2 pessoas, digite a parte de uma (ex.: 60) e a outra fica com o resto (40).",
-          "Com 3 ou mais, a divisão é igual (33,34% / 33,33% / 33,33%). O centavo que sobra vai para a primeira pessoa.",
-          "\"+ dividir com…\" inclui mais alguém no serviço; o X tira.",
+        <FiguraManual src="/manual/com-03-responsaveis-os.jpg" alt="Responsáveis de cada serviço na OS com rateio e busca" titulo="Quem fez cada serviço e a divisão" itens={[
+          "OS inteira: o consultor. Buscar para escolher; pode ficar sem ninguém.",
+          "Cada serviço mostra quem executou.",
+          "Com 2 pessoas, digite a parte de uma (ex.: 70) e a outra fica com o resto (30).",
+          "O X tira a pessoa do serviço. Com 3 ou mais, divide igual (33,34% / 33,33% / 33,33%) e o centavo que sobra vai para a primeira.",
+          "\"Dividir com\" abre a busca para incluir mais alguém naquele serviço.",
         ]} />
-        <p>Exemplo do teste: troca de óleo dividida Lucas 60% / João 40%, alinhamento só do Lucas, pastilhas divididas entre João, Lucas e Gabriel.</p>
+        <p>Exemplo do teste: troca de óleo dividida Lucas 70% / João 30%, alinhamento só do Gabriel.</p>
         <p className="text-muted-foreground">Depois que a OS é faturada (ou cancelada), os responsáveis ficam travados. Só a gestão e o atendimento escolhem responsáveis; o mecânico só vê.</p>
       </Secao>
 
       <Secao n={4} titulo="Quando a comissão entra" id="quando">
         <ul className="list-disc space-y-1 pl-5">
+          <li>Só se a empresa estiver com <b>Usar comissão</b> ligado, e só dos tipos ligados.</li>
           <li><b>Ao faturar a OS</b> o sistema lança a comissão de cada pessoa, item por item: valor do item × % × parte do rateio.</li>
           <li>Se a OS tiver desconto (e a chave estiver ligada), o desconto é abatido proporcionalmente antes do cálculo.</li>
           <li><b>OS reaberta ou cancelada:</b> as comissões a pagar são estornadas. Se alguma já tinha sido paga, entra um lançamento negativo, descontado no próximo acerto. Ao faturar de novo, ela é recalculada.</li>
@@ -95,8 +98,9 @@ function ManualComissoesPage() {
       <Secao n={6} titulo="Dúvidas comuns" id="duvidas">
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Mudei o % e a OS antiga não mudou.</b> Correto: a comissão fica com a regra do dia em que a OS foi faturada.</li>
-          <li><b>A comissão não apareceu.</b> Confira se a OS foi faturada, se o serviço tem responsável (ou alguém marcou o tempo) e se o % daquela função não está 0.</li>
-          <li><b>O mecânico não aparece para escolher.</b> Ele precisa estar cadastrado e ativo em Comissões e equipe.</li>
+          <li><b>A comissão não apareceu.</b> Confira se "Usar comissão" e o tipo (serviço, peças ou consultor) estão ligados, se a OS foi faturada, se o item tem responsável e se o % não está 0.</li>
+          <li><b>O mecânico não aparece na busca.</b> Ele precisa estar cadastrado e ativo na equipe da sua empresa (Configurações → Comissões e equipe).</li>
+          <li><b>Não quero comissão, só registrar quem fez.</b> Deixe "Usar comissão" desligado e escolha os responsáveis normalmente.</li>
           <li><b>O sistema paga o funcionário?</b> Não: ele calcula e registra. Marcar como paga só controla o acerto. Comissão habitual entra na remuneração (DSR, férias, 13º): confira com o contador.</li>
         </ul>
       </Secao>

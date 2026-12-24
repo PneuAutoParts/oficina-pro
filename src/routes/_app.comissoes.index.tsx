@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/context/AuthContext";
-import { useColaboradores, type Comissao } from "@/hooks/useComissoes";
+import { useColaboradores, useRegraComissao, type Comissao } from "@/hooks/useComissoes";
 import { formatCurrency } from "@/lib/format";
 import { podeAcessar } from "@/lib/permissoes";
 import { supabase } from "@/lib/supabase";
@@ -34,6 +34,7 @@ function ComissoesPage() {
   const { role } = useAuth();
   const gestao = !!role && ["super_admin", "gerencial", "gestor"].includes(role);
   const { lista: colaboradores } = useColaboradores();
+  const regra = useRegraComissao();
   const [mes, setMes] = useState(() => mesISO(new Date()));
   const [aberto, setAberto] = useState<string | null>(null);
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
@@ -105,6 +106,12 @@ function ComissoesPage() {
         </div>
       </div>
 
+      {gestao && regra.isSuccess && !regra.data?.ativo && (
+        <Card data-testid="com-desligada"><CardContent className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+          <span>A comissão está <b>desligada</b> nesta empresa: nenhuma OS faturada gera comissão.</span>
+          <Button size="sm" asChild><Link to="/configuracoes/comissoes">Configurar</Link></Button>
+        </CardContent></Card>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Comissões do mês</p><p className="text-lg font-semibold" data-testid="com-total">{formatCurrency(total)}</p></CardContent></Card>
         <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">A pagar</p><p className="text-lg font-semibold text-amber-300">{formatCurrency(aPagar)}</p></CardContent></Card>

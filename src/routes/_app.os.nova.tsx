@@ -4,7 +4,7 @@
 //  - entrada: KM (avisa se for menor que o último), previsão de entrega, prioridade, relato do cliente e observações internas;
 //  - serviços do catálogo ou avulsos e peças do estoque (com baixa) ou avulsas, com quantidade e valor editáveis;
 //  - peças que costumam acompanhar os serviços (kit sugerido), desconto e "Criar e fazer o checklist de entrada".
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, Loader2, Plus, Trash2, Wrench } from "lucide-react";
@@ -20,7 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { rateioIgual, salvarResponsaveis, useColaboradores } from "@/hooks/useComissoes";
+import { EscolherPessoas } from "@/components/shared/BuscarPessoa";
+import { rateioIgual, salvarResponsaveis, useRegraComissao } from "@/hooks/useComissoes";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { criarOS } from "@/hooks/useOrdens";
 import { formatCurrency } from "@/lib/format";
@@ -69,12 +70,12 @@ function NovaOSPage() {
   const [abrirServ, setAbrirServ] = useState(false);
   const [abrirPeca, setAbrirPeca] = useState(false);
   const [salvando, setSalvando] = useState<null | "os" | "checklist">(null);
-  // FEAT-COM-001: responsáveis já na abertura (padrão: quem está logado é o consultor e vendeu as peças)
-  const equipe = useColaboradores();
-  const [consultor, setConsultor] = useState("");
-  const [vendedor, setVendedor] = useState("");
+  // FEAT-COM-001: responsáveis (opcionais, nada pré-escolhido): busca na equipe DA EMPRESA; vazio = ninguém
+  const regraCom = useRegraComissao();
+  const comissaoLigada = !!regraCom.data?.ativo;
+  const [consultores, setConsultores] = useState<string[]>([]);
+  const [vendedores, setVendedores] = useState<string[]>([]);
   const [mecanicos, setMecanicos] = useState<string[]>([]);
-  useEffect(() => { if (equipe.eu && !consultor) { setConsultor(equipe.eu.id); setVendedor(equipe.eu.id); } }, [equipe.eu]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const catalogo = useQuery({
     queryKey: ["catalogo_servicos", "select"],
@@ -110,15 +111,15 @@ function NovaOSPage() {
   const kmMenor = kmNum != null && info.ultimoKm != null && info.ultimoKm > 0 && kmNum < info.ultimoKm;
 
   const gravarResponsaveis = async (osId: string) => {
-    if (consultor) await salvarResponsaveis(osId, "os", null, "consultor", [{ colaborador_id: consultor, rateio: 100 }]);
-    if (!mecanicos.length && !vendedor) return;
+    const dividir = (ids: string[]) => { const r = rateioIgual(ids.length); return ids.map((c, i) => ({ colaborador_id: c, rateio: r[i]! })); };
+    if (consultores.length) await salvarResponsaveis(osId, "os", null, "consultor", dividir(consultores));
+    if (!mecanicos.length && !vendedores.length) return;
     const [{ data: sv }, { data: pc }] = await Promise.all([
       supabase.from("os_servicos").select("id").eq("os_id", osId),
       supabase.from("os_pecas").select("id").eq("os_id", osId),
     ]);
-    const r = rateioIgual(mecanicos.length);
-    for (const s of mecanicos.length ? sv ?? [] : []) await salvarResponsaveis(osId, "servico", s.id, "mecanico", mecanicos.map((m, i) => ({ colaborador_id: m, rateio: r[i]! })));
-    for (const p of vendedor ? pc ?? [] : []) await salvarResponsaveis(osId, "peca", p.id, "vendedor", [{ colaborador_id: vendedor, rateio: 100 }]);
+    for (const s of mecanicos.length ? sv ?? [] : []) await salvarResponsaveis(osId, "servico", s.id, "mecanico", dividir(mecanicos));
+    for (const p of vendedores.length ? pc ?? [] : []) await salvarResponsaveis(osId, "peca", p.id, "vendedor", dividir(vendedores));
   };
 
   const salvar = async (depois: "os" | "checklist") => {
@@ -191,38 +192,18 @@ function NovaOSPage() {
         </CardContent>
       </Card>
 
-      {equipe.ativos.length > 0 && (
-        <Card data-testid="os-resp-nova">
-          <CardHeader className="pb-2"><CardTitle className="text-base">Responsáveis <span className="text-xs font-normal text-muted-foreground">(comissão; dá para ajustar item a item na OS)</span></CardTitle></CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1">
-              <Label htmlFor="os-consultor">Consultor</Label>
-              <select id="os-consultor" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={consultor} onChange={(e) => setConsultor(e.target.value)}>
-                <option value="">— ninguém —</option>
-                {equipe.ativos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <Label>Mecânico(s) dos serviços</Label>
-              <div className="flex flex-wrap gap-1.5" data-testid="os-mecanicos">
-                {equipe.ativos.filter((c) => c.funcao === "mecanico" || mecanicos.includes(c.id)).map((c) => (
-                  <Button key={c.id} type="button" size="sm" variant={mecanicos.includes(c.id) ? "default" : "outline"}
-                    onClick={() => setMecanicos((m) => (m.includes(c.id) ? m.filter((x) => x !== c.id) : [...m, c.id]))}>{c.nome}</Button>
-                ))}
-                {!equipe.ativos.some((c) => c.funcao === "mecanico") && <span className="text-xs text-muted-foreground">Nenhum mecânico cadastrado.</span>}
-              </div>
-              {mecanicos.length > 1 && <p className="text-[11px] text-muted-foreground">Mão de obra dividida igual entre {mecanicos.length}.</p>}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="os-vendedor">Peças vendidas por</Label>
-              <select id="os-vendedor" className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
-                <option value="">— ninguém —</option>
-                {equipe.ativos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-              </select>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <Card data-testid="os-resp-nova">
+        <CardHeader className="pb-2"><CardTitle className="text-base">Responsáveis <span className="text-xs font-normal text-muted-foreground">(opcional{comissaoLigada ? "; base da comissão" : ""}; dá para mudar item a item na OS)</span></CardTitle></CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1"><Label>Consultor</Label><EscolherPessoas valor={consultores} onChange={setConsultores} testid="os-consultor" preferir={["consultor", "gerente"]} /></div>
+          <div className="space-y-1">
+            <Label>Mecânico(s) dos serviços</Label>
+            <EscolherPessoas valor={mecanicos} onChange={setMecanicos} testid="os-mecanicos" preferir={["mecanico"]} />
+            {mecanicos.length > 1 && <p className="text-[11px] text-muted-foreground">Mão de obra dividida igual entre {mecanicos.length} (ajuste na OS).</p>}
+          </div>
+          <div className="space-y-1"><Label>Peças vendidas por</Label><EscolherPessoas valor={vendedores} onChange={setVendedores} testid="os-vendedor" preferir={["vendedor", "consultor"]} /></div>
+        </CardContent>
+      </Card>
 
       <Card data-testid="os-itens">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">

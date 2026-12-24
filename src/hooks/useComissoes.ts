@@ -11,11 +11,13 @@ export const FUNCOES: Array<{ id: FuncaoColaborador; nome: string }> = [
 ];
 export interface Colaborador { id: string; nome: string; funcao: FuncaoColaborador; user_id: string | null; ativo: boolean }
 export interface RegraComissao {
+  /** a empresa usa comissão? (desligada: os responsáveis continuam registrando quem executou) */
+  ativo: boolean; usar_mao_obra: boolean; usar_pecas: boolean; usar_consultor: boolean;
   pct_mao_obra: number; pct_pecas: number; pct_consultor: number;
   base_pecas: "venda" | "margem"; base_consultor: "total" | "mao_obra" | "pecas";
   desconto_rateado: boolean; usar_timer: boolean;
 }
-export const REGRA_PADRAO: RegraComissao = { pct_mao_obra: 0, pct_pecas: 0, pct_consultor: 0, base_pecas: "venda", base_consultor: "total", desconto_rateado: true, usar_timer: true };
+export const REGRA_PADRAO: RegraComissao = { ativo: false, usar_mao_obra: true, usar_pecas: true, usar_consultor: true, pct_mao_obra: 0, pct_pecas: 0, pct_consultor: 0, base_pecas: "venda", base_consultor: "total", desconto_rateado: true, usar_timer: true };
 export type PapelResp = "consultor" | "mecanico" | "vendedor";
 export interface Responsavel { id: string; item_tipo: "os" | "servico" | "peca"; item_id: string | null; papel: PapelResp; colaborador_id: string; rateio: number }
 export interface Comissao {
