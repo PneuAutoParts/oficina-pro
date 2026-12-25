@@ -2,6 +2,7 @@
 // Monta os dados do documento a partir da OS e busca o que a tela não carrega (dados completos do cliente/veículo,
 // códigos das peças). Layout e campos seguem Configurações > Impressão.
 import { useQuery } from "@tanstack/react-query";
+import { logoOficina } from "@/lib/logoOficina";
 import { DocumentoImpresso } from "@/components/impressao/DocumentoImpresso";
 import { lerImpressaoConfig, type DadosDocumento } from "@/lib/impressao";
 import { supabase } from "@/lib/supabase";
@@ -34,7 +35,7 @@ export function ImpressaoOS({ os, servicos, pecas, oficina }: { os: OSRow; servi
     tipo: "os", numero: os.numero, emissao: new Date().toISOString(),
     abertura: os.data_abertura, previsao: os.data_prevista, conclusao: os.data_conclusao,
     status: os.status, prioridade: os.prioridade ?? null, relato: os.observacoes, observacoes: null,
-    oficina: { nome: oficina?.nome_oficina ?? "Oficina", cnpj: oficina?.cnpj ?? null, endereco: oficina?.endereco ?? null, telefone: oficina?.telefone ?? null, email: oficina?.email ?? null, logo: oficina?.logo_url ?? null },
+    oficina: { nome: oficina?.nome_oficina ?? "Oficina", cnpj: oficina?.cnpj ?? null, endereco: oficina?.endereco ?? null, telefone: oficina?.telefone ?? null, email: oficina?.email ?? null, logo: logoOficina(oficina as never) },
     cliente: c ? { nome: c.nome, documento: c.cpf_cnpj, telefone: c.telefone, email: c.email, endereco } : os.clientes ? { nome: os.clientes.nome, telefone: os.clientes.telefone } : null,
     veiculo: v ? { placa: v.placa, marca: v.marca, modelo: v.modelo, ano: v.ano, cor: v.cor, km: os.km_entrada ?? v.quilometragem, chassi: v.chassi, diesel: v.is_diesel_leve }
       : os.veiculos ? { placa: os.veiculos.placa, marca: os.veiculos.marca, modelo: os.veiculos.modelo, km: os.km_entrada ?? null, diesel: os.veiculos.is_diesel_leve } : null,

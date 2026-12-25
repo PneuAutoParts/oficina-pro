@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BadgePercent, Bell, Calculator, Building2, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Coins, FileText, Layers, LayoutDashboard,
+  BadgePercent, Bell, Calculator, Image as ImageIcon, Building2, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Coins, FileText, Layers, LayoutDashboard,
   MessageCircle, Package, Printer, Receipt, Repeat, Search, ShieldCheck, Star, Tag, Timer, Truck, UserCog, Users, Wrench, type LucideIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -18,6 +18,7 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { usePainelConfig } from "@/hooks/usePainel";
 import { formatCurrency } from "@/lib/format";
+import { logoOficina } from "@/lib/logoOficina";
 import { podeAcessar } from "@/lib/permissoes";
 import { supabase } from "@/lib/supabase";
 
@@ -49,15 +50,17 @@ function CentralConfiguracoes() {
   const wa = (c["whatsapp_config"] ?? {}) as Record<string, unknown>;
   const waOk = Boolean(wa["meta_phone_number_id"] || wa["waha_url"] || wa["url"] || wa["sessao"] || wa["provedor"]);
   const dadosOk = Boolean(c["nome_oficina"] && c["cnpj"] && c["telefone"]);
-  const logoOk = Boolean(c["logo_url"]);
+  const logoOk = Boolean(logoOficina(config as never));
   const fx = fiscal.data;
   const certDias = fx?.cert_valido_ate ? Math.floor((new Date(fx.cert_valido_ate).getTime() - Date.now()) / 86_400_000) : null;
   const sit = (ok: boolean, sim: string, nao: string): Situacao => ({ texto: ok ? sim : nao, tom: ok ? "ok" : "pendente" });
 
   const grupos: Grupo[] = [
     { titulo: "A oficina", descricao: "Quem é a oficina, dados fiscais e o que cada perfil vê ao entrar.", itens: [
-      { to: "/configuracoes/oficina", titulo: "Dados da oficina", descricao: "Nome, CNPJ, endereço, telefone e logotipo usados nos documentos.", icone: Building2, palavras: "empresa cadastro logo endereço cnpj",
-        situacao: config ? sit(dadosOk, logoOk ? "completo" : "falta o logo", "falta CNPJ ou telefone") : null },
+      { to: "/configuracoes/oficina", titulo: "Dados da oficina", descricao: "Nome, CNPJ, endereço e telefone usados nos documentos.", icone: Building2, palavras: "empresa cadastro logo endereço cnpj",
+        situacao: config ? sit(dadosOk, "completo", "falta CNPJ ou telefone") : null },
+      { to: "/configuracoes/identidade", titulo: "Logo e identidade", descricao: "O logo da oficina, usado no menu, na OS, no orçamento, nas etiquetas e nas notas.", icone: ImageIcon, palavras: "logo logotipo marca imagem identidade visual",
+        situacao: config ? sit(logoOk, "logo cadastrado", "sem logo") : null },
       { to: "/configuracoes/fiscal", titulo: "Fiscal e certificado digital", descricao: "CNPJ e UF para conferir as NF-e importadas e o certificado A1.", icone: ShieldCheck, palavras: "nfe nota fiscal sefaz certificado a1 xml",
         situacao: fiscal.isLoading ? null : !fx?.cnpj ? { texto: "CNPJ fiscal não informado", tom: "pendente" }
           : certDias == null ? { texto: "sem certificado (XML funciona)", tom: "neutro" } : certDias < 30 ? { texto: `certificado vence em ${certDias} dia(s)`, tom: "pendente" } : { texto: "certificado válido", tom: "ok" } },
@@ -110,7 +113,7 @@ function CentralConfiguracoes() {
   // primeiros passos (quem administra): o que dá para conferir de verdade
   const passos = administra ? [
     { feito: dadosOk, texto: "Dados da oficina (CNPJ e telefone)", to: "/configuracoes/oficina" },
-    { feito: logoOk, texto: "Logotipo para os documentos", to: "/configuracoes/oficina" },
+    { feito: logoOk, texto: "Logotipo da oficina", to: "/configuracoes/identidade" },
     { feito: (usuarios.data ?? 0) > 1, texto: "Criar o acesso da equipe", to: "/configuracoes/usuarios" },
     { feito: Boolean(fx?.cnpj), texto: "CNPJ fiscal (conferir NF-e importadas)", to: "/configuracoes/fiscal" },
     { feito: waOk, texto: "Conectar o WhatsApp", to: "/configuracoes/whatsapp" },

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { logoOficina } from "@/lib/logoOficina";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRightLeft, Check, Loader2, Package, Plus, Printer, Trash2, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
@@ -347,7 +348,7 @@ function OrcamentoDetalhe() {
         <DocumentoImpresso cfg={lerImpressaoConfig(config?.impressao_config)} d={{
           tipo: "orcamento", numero: orcamento.numero, emissao: orcamento.created_at, validade: orcamento.data_validade ?? null,
           observacoes: orcamento.observacoes,
-          oficina: { nome: config?.nome_oficina ?? "Oficina", cnpj: config?.cnpj ?? null, endereco: config?.endereco ?? null, telefone: config?.telefone ?? null, email: config?.email ?? null, logo: config?.logo_url ?? null },
+          oficina: { nome: config?.nome_oficina ?? "Oficina", cnpj: config?.cnpj ?? null, endereco: config?.endereco ?? null, telefone: config?.telefone ?? null, email: config?.email ?? null, logo: logoOficina(config as never) },
           cliente: orcamento.clientes ? { nome: orcamento.clientes.nome, documento: orcamento.clientes.cpf_cnpj, telefone: orcamento.clientes.telefone } : null,
           veiculo: orcamento.veiculos ? { placa: orcamento.veiculos.placa, marca: orcamento.veiculos.marca, modelo: orcamento.veiculos.modelo, diesel: orcamento.veiculos.is_diesel_leve } : null,
           servicos: itens.filter((i) => i.tipo !== "peca").map((i) => ({ descricao: i.nome_servico, quantidade: Number(i.quantidade ?? 1), unitario: Number(i.valor_unitario ?? 0), subtotal: Number(i.subtotal ?? 0), tempo: i.tempo_estimado })),
@@ -821,8 +822,8 @@ function ImpressaoOrcamento({
     <div className="hidden bg-white font-sans text-black print:block" data-testid="impressao-orcamento-simples">
       <header className="mb-4 flex items-start justify-between gap-4 border-b-2 border-neutral-800 pb-3">
         <div className="flex items-start gap-3">
-          {oficina?.logo_url && (
-            <img src={oficina.logo_url} alt="" className="h-14 w-auto object-contain" />
+          {logoOficina(oficina as never) && (
+            <img src={logoOficina(oficina as never)!} alt="" className="h-14 w-auto object-contain" />
           )}
           <div className="text-[11px] leading-snug">
             <p className="text-base font-bold">{oficina?.nome_oficina ?? "Oficina"}</p>

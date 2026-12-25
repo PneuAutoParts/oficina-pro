@@ -1,6 +1,7 @@
 // FEAT-OS-CHECKLIST-001 — preenchimento do checklist de entrada da OS (pensado para o celular, na chegada do veículo).
 // Modelo: config_oficina.checklist_modelo (congelado no checklist na primeira gravação). Banco: os_checklists + bucket os-checklist (migration 047).
 import { useEffect, useMemo, useRef, useState } from "react";
+import { logoOficina } from "@/lib/logoOficina";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Camera, CheckCircle2, Loader2, Printer, RotateCcw, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -144,7 +145,7 @@ function ChecklistEntradaPage() {
   return (
     <>
       <ChecklistImpresso d={{
-        oficina: { nome: config?.nome_oficina ?? "Oficina", telefone: config?.telefone ?? null, logo: config?.logo_url ?? null },
+        oficina: { nome: config?.nome_oficina ?? "Oficina", telefone: config?.telefone ?? null, logo: logoOficina(config as never) },
         numero: os.numero, placa, veiculo, cliente: os.clientes?.nome ?? null, m: modelo, r, fotos, urls,
         cienciaNome, assinatura, concluidoEm: checklist?.concluido_em ?? null,
       }} />

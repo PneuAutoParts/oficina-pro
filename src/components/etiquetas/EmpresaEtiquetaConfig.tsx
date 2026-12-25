@@ -20,16 +20,16 @@ const COLUNA_LOGO: Record<FormatoLogo, "etiqueta_logo_quadrado" | "etiqueta_logo
   retangular: "etiqueta_logo_retangular",
 };
 
-function SlotLogo({ formato, logo, podeEditar, ativo }: { formato: FormatoLogo; logo: string | null; podeEditar: boolean; ativo: boolean }) {
+export function SlotLogo({ formato, logo, podeEditar, ativo, titulo: tituloFixo, coluna }: { formato: FormatoLogo; logo: string | null; podeEditar: boolean; ativo: boolean; titulo?: string; coluna?: "logo_nota_fiscal" }) {
   const { update } = useConfigOficina();
   const input = useRef<HTMLInputElement>(null);
   const [salvando, setSalvando] = useState(false);
-  const titulo = formato === "quadrado" ? "Logo quadrado (1:1)" : "Logo retangular (3:1)";
+  const titulo = tituloFixo ?? (formato === "quadrado" ? "Logo quadrado (1:1)" : "Logo retangular (3:1)"); // CFG-LOGO-001: reutilizado em Logo e identidade
 
   const gravar = async (valor: string | null) => {
     setSalvando(true);
     try {
-      await update({ [COLUNA_LOGO[formato]]: valor });
+      await update({ [coluna ?? COLUNA_LOGO[formato]]: valor });
       toast.success(valor ? `${titulo} salvo.` : `${titulo} removido.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível salvar o logo.");
