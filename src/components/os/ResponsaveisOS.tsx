@@ -55,6 +55,18 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
     const r = rateioIgual(ids.length);
     void gravar(it, ids.map((c, i) => ({ colaborador_id: c, rateio: r[i]! })));
   };
+  // OS-ACESSO-001: mesma equipe (e divisão) em todos os serviços, para quem põe 2 ou 3 mecânicos no carro inteiro
+  const copiarParaTodos = async (it: Item) => {
+    const pessoas = doItem(it).map((r) => ({ colaborador_id: r.colaborador_id, rateio: r.rateio }));
+    const outros = itens.filter((x) => x.tipo === "servico" && x.id !== it.id);
+    setSalvando(chave(it));
+    try {
+      for (const o of outros) await salvarResponsaveis(osId, "servico", o.id, "mecanico", pessoas);
+      await resp.recarregar();
+      toast.success(`Mesmos mecânicos em ${outros.length + 1} serviço(s).`);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setSalvando(null); }
+  };
   const mudarRateio = (it: Item, colaborador_id: string, valor: number) => {
     const atuais = doItem(it);
     if (atuais.length !== 2) return;
@@ -102,6 +114,11 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
                 {editavel && (
                   <BuscarPessoa tamanho="xs" testid="resp-incluir" rotulo={atuais.length ? "Dividir com" : "Buscar"} excluir={atuais.map((r) => r.colaborador_id)}
                     preferir={PREFERIR[it.papel]} onEscolher={(id) => incluir(it, id)} />
+                )}
+                {editavel && it.tipo === "servico" && atuais.length > 0 && servicos.length > 1 && (
+                  <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void copiarParaTodos(it)} data-testid="resp-copiar-todos">
+                    Usar em todos os serviços
+                  </Button>
                 )}
                 {salvando === k && <Loader2 className="size-3.5 animate-spin" />}
                 {!editavel && !atuais.length && <span className="text-xs text-muted-foreground">—</span>}

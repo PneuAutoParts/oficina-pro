@@ -132,8 +132,9 @@ export function useOrdem(id: string) {
     queryKey: ["ordem", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("ordens_servico").select(OS_SELECT).eq("id", id).single();
+        .from("ordens_servico").select(OS_SELECT).eq("id", id).maybeSingle();
       if (error) throw new Error(error.message);
+      if (!data) return null; // OS-ACESSO-001: não existe ou sem acesso → a página explica (sem ficar carregando)
       const { data: servicos } = await supabase
         .from("os_servicos").select("*").eq("os_id", id).order("ordem");
       const { data: pecas } = await supabase

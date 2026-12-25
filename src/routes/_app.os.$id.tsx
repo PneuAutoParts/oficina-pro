@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { TimerButton } from "@/components/os/TimerButton";
 import { TempoRapido, semTempo } from "@/components/os/TempoRapido";
+import { SemAcessoOS } from "@/components/os/SemAcessoOS";
 import { STATUS_COLOR, STATUS_LABEL } from "@/components/os/OSCard";
 import {
   useOrdem, useAtualizarStatusOS,
@@ -427,7 +428,7 @@ function OSDetalhePage() {
   });
 
   if (isLoading) return <LoadingSkeleton />;
-  if (!data) return <div className="text-center py-20 text-muted-foreground">OS não encontrada.</div>;
+  if (!data) return <SemAcessoOS id={id} />; // OS-ACESSO-001
 
   const { os, servicos, pecas } = data;
   const podeEditar = PODE_ADICIONAR.includes(os.status);

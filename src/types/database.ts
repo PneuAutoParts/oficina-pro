@@ -83,6 +83,7 @@ export interface ConfigOficina {
   fator_injecao_diesel: number;
   fatores_tipo?: Record<string, number> | null; // VEI-TIPO-001: ajuste de preço por tipo de veículo
   fatores_complexidade?: Record<string, number> | null; // PRECO-001
+  mecanico_ve_todas_os?: boolean; // OS-ACESSO-001
   modo_preco_fixo?: "todos" | "carro" | null; // PRECO-001
   limite_reaprovacao_percentual: number;
   condicoes_pagamento: CondicaoPagamento[];
