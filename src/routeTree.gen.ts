@@ -27,6 +27,7 @@ import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo
 import { Route as AppComissoesIndexRouteImport } from './routes/_app.comissoes.index'
 import { Route as AppComissoesManualRouteImport } from './routes/_app.comissoes.manual'
 import { Route as AppConfiguracoesIndexRouteImport } from './routes/_app.configuracoes.index'
+import { Route as AppConfiguracoesAssinaturaRouteImport } from './routes/_app.configuracoes.assinatura'
 import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.configuracoes.checklist'
 import { Route as AppConfiguracoesComissoesRouteImport } from './routes/_app.configuracoes.comissoes'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
@@ -181,6 +182,12 @@ const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
   path: '/configuracoes/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesAssinaturaRoute =
+  AppConfiguracoesAssinaturaRouteImport.update({
+    id: '/configuracoes/assinatura',
+    path: '/configuracoes/assinatura',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppConfiguracoesChecklistRoute =
   AppConfiguracoesChecklistRouteImport.update({
     id: '/configuracoes/checklist',
@@ -538,6 +545,7 @@ export interface FileRoutesByFullPath {
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
   '/comissoes/manual': typeof AppComissoesManualRoute
+  '/configuracoes/assinatura': typeof AppConfiguracoesAssinaturaRoute
   '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -621,6 +629,7 @@ export interface FileRoutesByTo {
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
   '/comissoes/manual': typeof AppComissoesManualRoute
+  '/configuracoes/assinatura': typeof AppConfiguracoesAssinaturaRoute
   '/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -706,6 +715,7 @@ export interface FileRoutesById {
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
   '/_app/comissoes/manual': typeof AppComissoesManualRoute
+  '/_app/configuracoes/assinatura': typeof AppConfiguracoesAssinaturaRoute
   '/_app/configuracoes/checklist': typeof AppConfiguracoesChecklistRoute
   '/_app/configuracoes/comissoes': typeof AppConfiguracoesComissoesRoute
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
@@ -791,6 +801,7 @@ export interface FileRouteTypes {
     | '/catalogo/servicos'
     | '/clientes/novo'
     | '/comissoes/manual'
+    | '/configuracoes/assinatura'
     | '/configuracoes/checklist'
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
@@ -874,6 +885,7 @@ export interface FileRouteTypes {
     | '/catalogo/servicos'
     | '/clientes/novo'
     | '/comissoes/manual'
+    | '/configuracoes/assinatura'
     | '/configuracoes/checklist'
     | '/configuracoes/comissoes'
     | '/configuracoes/custos'
@@ -958,6 +970,7 @@ export interface FileRouteTypes {
     | '/_app/catalogo/servicos'
     | '/_app/clientes/novo'
     | '/_app/comissoes/manual'
+    | '/_app/configuracoes/assinatura'
     | '/_app/configuracoes/checklist'
     | '/_app/configuracoes/comissoes'
     | '/_app/configuracoes/custos'
@@ -1163,6 +1176,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes'
       fullPath: '/configuracoes/'
       preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/assinatura': {
+      id: '/_app/configuracoes/assinatura'
+      path: '/configuracoes/assinatura'
+      fullPath: '/configuracoes/assinatura'
+      preLoaderRoute: typeof AppConfiguracoesAssinaturaRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/checklist': {
@@ -1625,6 +1645,7 @@ interface AppRouteChildren {
   AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
   AppClientesNovoRoute: typeof AppClientesNovoRoute
   AppComissoesManualRoute: typeof AppComissoesManualRoute
+  AppConfiguracoesAssinaturaRoute: typeof AppConfiguracoesAssinaturaRoute
   AppConfiguracoesChecklistRoute: typeof AppConfiguracoesChecklistRoute
   AppConfiguracoesComissoesRoute: typeof AppConfiguracoesComissoesRoute
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
@@ -1703,6 +1724,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCatalogoServicosRoute: AppCatalogoServicosRoute,
   AppClientesNovoRoute: AppClientesNovoRoute,
   AppComissoesManualRoute: AppComissoesManualRoute,
+  AppConfiguracoesAssinaturaRoute: AppConfiguracoesAssinaturaRoute,
   AppConfiguracoesChecklistRoute: AppConfiguracoesChecklistRoute,
   AppConfiguracoesComissoesRoute: AppConfiguracoesComissoesRoute,
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,

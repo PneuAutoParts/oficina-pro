@@ -104,6 +104,7 @@ function CentralConfiguracoes() {
     { to: "/financeiro/notas-fiscais", titulo: "Notas fiscais", descricao: "Gerar as notas da OS (serviço e peças), conferir o que falta e ver o espelho.", icone: Receipt, palavras: "nfse nfe nota fiscal emissao espelho danfe" },
     { to: "/configuracoes/fiscal", titulo: "Dados de emissão", descricao: "Regime, inscrições, município, serviço (LC 116), ISS, CFOP e provedor.", icone: FileText, palavras: "regime inscricao municipal estadual iss cfop csosn provedor emissao" },
     { to: "/configuracoes/integracoes", titulo: "Integrações", descricao: "O que está conectado e o que falta contratar: notas, placa, CPF/CNPJ, WhatsApp.", icone: Wrench, palavras: "api integracao placa cpf cnpj provedor chave" },
+    { to: "/configuracoes/assinatura", titulo: "Meu plano", descricao: "Plano da oficina, limites, usuários em uso e pedido de troca de plano.", icone: Receipt, palavras: "plano assinatura mensalidade limite usuarios upgrade" },
   ] });
   if (souPlataforma.data) grupos.push({ titulo: "Plataforma", descricao: "Só para quem administra o sistema.", itens: [
     { to: "/plataforma", titulo: "Oficinas cadastradas", descricao: "Cadastrar uma nova oficina e gerar senha do administrador de uma oficina (ex.: demonstração).", icone: Wrench, palavras: "empresa nova oficina tenant demo" },

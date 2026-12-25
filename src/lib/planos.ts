@@ -110,3 +110,39 @@ export const incluiNoPlano = (minimo: PlanoId, plano: PlanoId) => ORDEM.indexOf(
 export const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 /** preço por mês no anual, arredondado para baixo */
 export const mensalNoAnual = (p: Plano) => Math.floor(p.mensal * (1 - DESCONTO_ANUAL));
+
+// ── PLANO-GATE-001: telas por plano ─────────────────────────────────────────────────────────────────
+// Prefixo de rota → plano mínimo. O mais específico vale (ordem: do mais longo ao mais curto).
+// O que não está aqui é do plano Oficina (todas as oficinas). O banco também bloqueia a gravação dos
+// módulos pagos (gatilho plano_exige, migration 084); aqui decide o menu, o cadeado e a tela de aviso.
+const ROTA_PLANO: Array<[string, PlanoId]> = [
+  ["/financeiro/notas-fiscais", "fiscal"],
+  ["/configuracoes/fiscal", "fiscal"],
+  ["/catalogo/pecas", "gestao"],
+  ["/estoque", "gestao"],
+  ["/financeiro", "gestao"],
+  ["/comissoes", "gestao"],
+  ["/configuracoes/comissoes", "gestao"],
+  ["/configuracoes/painel", "gestao"],
+  ["/relatorios", "gestao"],
+  ["/crm", "completo"],
+  ["/marketing", "completo"],
+  ["/configuracoes/whatsapp", "completo"],
+  ["/configuracoes/marketing", "completo"],
+];
+
+export const nivelPlano = (p: PlanoId) => ORDEM.indexOf(p) + 1;
+export const nomePlano = (p: PlanoId) => PLANOS.find((x) => x.id === p)?.nome ?? p;
+
+/** plano mínimo para abrir a rota (null = todas as oficinas) */
+export function planoMinimoDaRota(pathname: string): PlanoId | null {
+  const regra = [...ROTA_PLANO].sort((a, b) => b[0].length - a[0].length)
+    .find(([prefixo]) => pathname === prefixo || pathname.startsWith(`${prefixo}/`));
+  return regra ? regra[1] : null;
+}
+
+/** o plano atual libera a rota? (sem plano carregado ainda = libera, para não piscar cadeado) */
+export function planoLiberaRota(pathname: string, plano: PlanoId | null | undefined): boolean {
+  const minimo = planoMinimoDaRota(pathname);
+  return !minimo || !plano || incluiNoPlano(minimo, plano);
+}

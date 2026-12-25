@@ -9,13 +9,16 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { podeAcessar, rotaInicial } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "./nav-items";
+import { usePlano } from "@/hooks/usePlano";
+import { planoMinimoDaRota } from "@/lib/planos";
+import { PlanoBloqueado } from "@/components/plano/PlanoBloqueado";
 
 // CFG-HUB-001/002: telas de configuração que não estão no menu (ficam na Central) mostram o próprio nome no topo
 const TITULOS_CONFIG: Record<string, string> = {
   "/configuracoes": "Central de configurações", "/configuracoes/custos": "Custos", "/configuracoes/equipe": "Horas produtivas",
   "/configuracoes/precificacao": "Precificação", "/configuracoes/hora-tecnica": "Hora técnica", "/configuracoes/usuarios": "Usuários e permissões",
   "/configuracoes/comissoes": "Equipe e comissões", "/configuracoes/checklist": "Checklist de entrada", "/configuracoes/marketing": "Links e pesquisa",
-  "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado", "/configuracoes/identidade": "Logo e identidade", "/configuracoes/integracoes": "Integrações",
+  "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado", "/configuracoes/identidade": "Logo e identidade", "/configuracoes/integracoes": "Integrações", "/configuracoes/assinatura": "Meu plano",
 };
 
 function resolveTitle(pathname: string) {
@@ -38,6 +41,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { session, loading, role, perfil, user, logout } = useAuth();
   const navigate = useNavigate();
   const { config, isLoading: configLoading, error: configError } = useConfigOficina();
+  const { plano, libera } = usePlano(); // PLANO-GATE-001
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login", replace: true });
@@ -108,7 +112,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           />
         </div>
         <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">
-          {permitido ? children : (
+          {permitido && !libera(pathname) ? <PlanoBloqueado minimo={planoMinimoDaRota(pathname)!} atual={plano} /> : permitido ? children : (
             <div className="mx-auto mt-16 max-w-md space-y-3 rounded-xl border border-border bg-card p-6 text-center">
               <p className="text-lg font-semibold">Sem permissão</p>
               <p className="text-sm text-muted-foreground">Seu perfil não tem acesso a esta tela.</p>

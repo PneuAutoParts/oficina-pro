@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
+import { ORDEM, nomePlano, type PlanoId } from "@/lib/planos";
 
 export const Route = createFileRoute("/_app/plataforma")({
   head: () => ({ meta: [{ title: "Plataforma | OficinaCalc Pro" }] }),
@@ -91,6 +92,7 @@ function PlataformaPage() {
                   <td className="text-right"><Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void novaSenha(e)} data-testid="pl-nova-senha">Nova senha do administrador</Button></td></tr>))}</tbody></table>)}
         </CardContent>
       </Card>
+      <PlanosOficinas />
       <ContatosSite />
     </div>
   );
@@ -138,6 +140,59 @@ function ContatosSite() {
               </tbody>
             </table>
           </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// PLANO-GATE-001 — plano de cada oficina (só o administrador da plataforma; o banco confere em plataforma_definir_plano)
+type Assin = { empresa_id: string; empresa: string; ativo: boolean; plano: PlanoId | null; periodo: string | null; status: string | null;
+  proximo_vencimento: string | null; limite_usuarios: number | null; usuarios_ativos: number; observacao: string | null;
+  historico: Array<{ de: string | null; para: string; status: string; em: string }> };
+// chamada pelo próprio cliente (guardar supabase.rpc numa variável perde o "this" e a chamada falha)
+const rpcLivre = (fn: string, a?: Record<string, unknown>) => (supabase.rpc as unknown as (f: string, x?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)(fn, a);
+function PlanosOficinas() {
+  const qc = useQueryClient();
+  const { data = [], isLoading } = useQuery({ queryKey: ["plataforma_assinaturas"], queryFn: async () => {
+    const { data, error } = await rpcLivre("plataforma_assinaturas"); if (error) throw new Error(error.message); return (data ?? []) as Assin[]; } });
+  const [edit, setEdit] = useState<Record<string, { plano: PlanoId; periodo: string; status: string; venc: string; obs: string }>>({});
+  const [salvando, setSalvando] = useState<string | null>(null);
+  const valor = (a: Assin) => edit[a.empresa_id] ?? { plano: a.plano ?? "completo", periodo: a.periodo ?? "mensal", status: a.status ?? "teste", venc: a.proximo_vencimento ?? "", obs: a.observacao ?? "" };
+  const mudar = (a: Assin, k: string, v: string) => setEdit((x) => ({ ...x, [a.empresa_id]: { ...valor(a), [k]: v } }));
+  const salvar = async (a: Assin) => {
+    const v = valor(a); setSalvando(a.empresa_id);
+    const { error } = await rpcLivre("plataforma_definir_plano", { p_empresa: a.empresa_id, p_plano: v.plano, p_periodo: v.periodo, p_status: v.status, p_proximo_vencimento: v.venc || null, p_observacao: v.obs || null });
+    setSalvando(null);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`${a.empresa}: plano ${nomePlano(v.plano)} salvo.`);
+    setEdit((x) => { const n = { ...x }; delete n[a.empresa_id]; return n; });
+    void qc.invalidateQueries({ queryKey: ["plataforma_assinaturas"] }); void qc.invalidateQueries({ queryKey: ["meu_plano"] });
+  };
+  const sel = "h-8 rounded-md border border-input bg-background px-2 text-xs";
+  return (
+    <Card data-testid="pl-planos">
+      <CardHeader className="pb-2"><CardTitle className="text-base">Planos das oficinas</CardTitle>
+        <p className="text-xs text-muted-foreground">O plano define as telas liberadas e o limite de usuários. Oficina nova começa no Completo em teste. Toda troca fica no histórico.</p></CardHeader>
+      <CardContent className="overflow-x-auto text-sm">
+        {isLoading ? <Loader2 className="size-4 animate-spin" /> : (
+          <table className="w-full min-w-[820px] text-left text-xs">
+            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Cobrança</th><th className="pr-2">Situação</th><th className="pr-2">Vencimento</th><th className="pr-2">Usuários</th><th className="pr-2">Observação</th><th /></tr></thead>
+            <tbody>
+              {data.map((a) => { const v = valor(a); const mudou = !!edit[a.empresa_id]; return (
+                <tr key={a.empresa_id} className="border-t align-top" data-testid={`pl-plano-${a.empresa_id}`}>
+                  <td className="py-2 pr-2"><b>{a.empresa}</b>{a.historico[0] && <span className="block text-[11px] text-muted-foreground">última troca: {a.historico[0].de ? `${nomePlano(a.historico[0].de as PlanoId)} → ` : ""}{nomePlano(a.historico[0].para as PlanoId)} em {new Date(a.historico[0].em).toLocaleDateString("pt-BR")}</span>}</td>
+                  <td className="py-2 pr-2"><select className={sel} value={v.plano} onChange={(e) => mudar(a, "plano", e.target.value)} data-testid="pl-sel-plano">{ORDEM.map((p) => <option key={p} value={p}>{nomePlano(p)}</option>)}</select></td>
+                  <td className="py-2 pr-2"><select className={sel} value={v.periodo} onChange={(e) => mudar(a, "periodo", e.target.value)}><option value="mensal">Mensal</option><option value="anual">Anual</option></select></td>
+                  <td className="py-2 pr-2"><select className={sel} value={v.status} onChange={(e) => mudar(a, "status", e.target.value)}><option value="teste">Em teste</option><option value="ativa">Ativa</option><option value="atrasada">Atrasada</option><option value="cancelada">Cancelada</option></select></td>
+                  <td className="py-2 pr-2"><Input type="date" className="h-8 w-36 text-xs" value={v.venc} onChange={(e) => mudar(a, "venc", e.target.value)} /></td>
+                  <td className="py-2 pr-2 whitespace-nowrap">{a.usuarios_ativos} {a.limite_usuarios ? `de ${a.limite_usuarios}` : "(ilimitado)"}{a.limite_usuarios && a.usuarios_ativos > a.limite_usuarios && <span className="block text-amber-500">acima do limite</span>}</td>
+                  <td className="py-2 pr-2"><Input className="h-8 w-40 text-xs" maxLength={500} value={v.obs} onChange={(e) => mudar(a, "obs", e.target.value)} placeholder="opcional" /></td>
+                  <td className="py-2"><Button size="sm" disabled={!mudou || salvando === a.empresa_id} onClick={() => void salvar(a)} data-testid="pl-salvar-plano">{salvando === a.empresa_id ? <Loader2 className="size-3.5 animate-spin" /> : "Salvar"}</Button></td>
+                </tr>
+              ); })}
+            </tbody>
+          </table>
         )}
       </CardContent>
     </Card>

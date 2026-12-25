@@ -110,6 +110,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Usuários e permissões", to: "/configuracoes/usuarios" },
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
+      { label: "Meu plano", to: "/configuracoes/assinatura" },
       { label: "Plataforma (oficinas)", to: "/plataforma" },
     ],
   },

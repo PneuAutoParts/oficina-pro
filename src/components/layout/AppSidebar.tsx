@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Lock } from "lucide-react";
+import { usePlano } from "@/hooks/usePlano";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
 import { useAuth } from "@/context/AuthContext";
@@ -19,6 +20,8 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   // MT-001: "Plataforma" só para quem administra a plataforma (o servidor confere de novo)
   const souAdmin = useQuery({ queryKey: ["sou_admin_plataforma"], enabled: role === "super_admin", staleTime: 10 * 60_000,
     queryFn: async () => Boolean((await supabase.rpc("sou_admin_plataforma" as never)).data) });
+  const { libera } = usePlano(); // PLANO-GATE-001: fora do plano aparece com cadeado (abre o aviso do plano)
+  const cadeado = (to: string) => (libera(to) ? null : <Lock className="ml-auto size-3.5 shrink-0 text-amber-500/80" aria-label="fora do plano" data-testid="menu-cadeado" />);
   const pode = (to: string) => podeAcessar(to, role) && (to !== "/plataforma" || souAdmin.data === true);
   // INF-001: só mostra o que o papel do usuário pode abrir
   const itens = NAV_ITEMS.flatMap((item) => {
@@ -68,6 +71,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
               >
                 <span aria-hidden>{item.icon}</span>
                 {item.label}
+                {cadeado(item.to)}
               </Link>
             );
           }
@@ -96,11 +100,12 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                       to={child.to}
                       onClick={onNavigate}
                       className={cn(
-                        "block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+                        "flex items-center rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
                         pathname === child.to && "bg-primary/15 text-primary",
                       )}
                     >
                       {child.label}
+                      {cadeado(child.to)}
                     </Link>
                   ))}
                 </div>
