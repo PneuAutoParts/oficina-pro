@@ -156,6 +156,58 @@ export type Database = {
           },
         ]
       }
+      catalogo_precos_historico: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          desfeito_em: string | null
+          filial_id: string
+          id: string
+          lote: string
+          servico_id: string
+          valor_anterior: number | null
+          valor_novo: number
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          desfeito_em?: string | null
+          filial_id: string
+          id?: string
+          lote: string
+          servico_id: string
+          valor_anterior?: number | null
+          valor_novo: number
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          desfeito_em?: string | null
+          filial_id?: string
+          id?: string
+          lote?: string
+          servico_id?: string
+          valor_anterior?: number | null
+          valor_novo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_precos_historico_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalogo_precos_historico_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalogo_servicos: {
         Row: {
           ativo: boolean | null
@@ -170,6 +222,7 @@ export type Database = {
           id: string
           nome: string
           origem: string | null
+          tempo_origem: string | null
           tempo_padrao: number
           updated_at: string | null
           valor_venda: number | null
@@ -188,6 +241,7 @@ export type Database = {
           id?: string
           nome: string
           origem?: string | null
+          tempo_origem?: string | null
           tempo_padrao: number
           updated_at?: string | null
           valor_venda?: number | null
@@ -205,6 +259,7 @@ export type Database = {
           id?: string
           nome?: string
           origem?: string | null
+          tempo_origem?: string | null
           tempo_padrao?: number
           updated_at?: string | null
           valor_venda?: number | null
@@ -215,6 +270,64 @@ export type Database = {
             columns: ["filial_id"]
             isOneToOne: false
             referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalogo_tempos_historico: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          desfeito_em: string | null
+          filial_id: string
+          id: string
+          lote: string
+          origem_anterior: string | null
+          origem_nova: string
+          servico_id: string
+          tempo_anterior: number | null
+          tempo_novo: number
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          desfeito_em?: string | null
+          filial_id: string
+          id?: string
+          lote: string
+          origem_anterior?: string | null
+          origem_nova: string
+          servico_id: string
+          tempo_anterior?: number | null
+          tempo_novo: number
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          desfeito_em?: string | null
+          filial_id?: string
+          id?: string
+          lote?: string
+          origem_anterior?: string | null
+          origem_nova?: string
+          servico_id?: string
+          tempo_anterior?: number | null
+          tempo_novo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_tempos_historico_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalogo_tempos_historico_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_servicos"
             referencedColumns: ["id"]
           },
         ]
@@ -571,6 +684,7 @@ export type Database = {
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
+          fatores_complexidade: Json | null
           fatores_tipo: Json | null
           filial_id: string
           fuso_horario: string | null
@@ -583,6 +697,7 @@ export type Database = {
           logo_url: string | null
           margem_lucro: number | null
           marketing_config: Json | null
+          modo_preco_fixo: string
           municipio: string | null
           nome_oficina: string | null
           num_mecanicos: number | null
@@ -623,6 +738,7 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
+          fatores_complexidade?: Json | null
           fatores_tipo?: Json | null
           filial_id: string
           fuso_horario?: string | null
@@ -635,6 +751,7 @@ export type Database = {
           logo_url?: string | null
           margem_lucro?: number | null
           marketing_config?: Json | null
+          modo_preco_fixo?: string
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
@@ -674,6 +791,7 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
+          fatores_complexidade?: Json | null
           fatores_tipo?: Json | null
           filial_id?: string
           fuso_horario?: string | null
@@ -686,6 +804,7 @@ export type Database = {
           logo_url?: string | null
           margem_lucro?: number | null
           marketing_config?: Json | null
+          modo_preco_fixo?: string
           municipio?: string | null
           nome_oficina?: string | null
           num_mecanicos?: number | null
@@ -3499,6 +3618,7 @@ export type Database = {
           tempo_acumulado_segundos: number | null
           tempo_estimado: number
           tempo_real: number | null
+          tempo_real_origem: string | null
           timer_iniciado_em: string | null
           timer_pausado_em: string | null
           updated_at: string | null
@@ -3525,6 +3645,7 @@ export type Database = {
           tempo_acumulado_segundos?: number | null
           tempo_estimado: number
           tempo_real?: number | null
+          tempo_real_origem?: string | null
           timer_iniciado_em?: string | null
           timer_pausado_em?: string | null
           updated_at?: string | null
@@ -3550,6 +3671,7 @@ export type Database = {
           tempo_acumulado_segundos?: number | null
           tempo_estimado?: number
           tempo_real?: number | null
+          tempo_real_origem?: string | null
           timer_iniciado_em?: string | null
           timer_pausado_em?: string | null
           updated_at?: string | null
@@ -4861,6 +4983,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      aplicar_precos_sugeridos: { Args: { p_itens: Json }; Returns: Json }
+      aplicar_tempos_sugeridos: { Args: { p_itens: Json }; Returns: Json }
       buscar_os: {
         Args: {
           p_area_peca?: string
@@ -5099,6 +5223,8 @@ export type Database = {
         Args: { p_minimo: number; p_pecas: string[] }
         Returns: number
       }
+      desfazer_precos_sugeridos: { Args: { p_lote: string }; Returns: Json }
+      desfazer_tempos_sugeridos: { Args: { p_lote: string }; Returns: Json }
       entrada_buscar_placa: { Args: { p_placa: string }; Returns: Json }
       entrada_nota_estoque: {
         Args: { p_estornar?: boolean; p_nota_id: string }
@@ -5716,6 +5842,17 @@ export type Database = {
           palavra: string
           servicos: Json
           usos: number
+        }[]
+      }
+      servicos_estatisticas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          n_preco: number
+          n_real: number
+          preco_mediano: number
+          servico_id: string
+          tempo_real_mediano: number
+          tipo_veiculo: string
         }[]
       }
       site_lead_registrar: {

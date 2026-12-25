@@ -23,6 +23,8 @@ import { NumericInput } from "@/components/layout/NumericInput";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useAuth } from "@/context/AuthContext";
 import { AplicarPrecoSugerido, type ServicoParaPreco } from "@/components/catalogo/AplicarPrecoSugerido";
+import { AplicarTempoSugerido, type ServicoParaTempo } from "@/components/catalogo/AplicarTempoSugerido";
+import { ORIGEM_TEMPO, tempoSugerido, useServicosEstatisticas } from "@/lib/tempoServico";
 import { CATEGORIAS_SERVICO, CATEGORIA_SERVICO_CLASS, COMPLEXIDADES, titleCase } from "@/lib/placa";
 import type { CatalogoServico } from "@/types/database";
 
@@ -57,13 +59,14 @@ function ServicosPage() {
   const fatoresOficina = (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo ?? null; // VEI-TIPO-001
   const cfgPreco = config as ConfigPreco | null; // PRECO-001
   const { role } = useAuth();
+  const estat = useServicosEstatisticas(); // TEMPO-001
   const podeAjustarPreco = role === "super_admin" || role === "gerencial" || role === "gestor"; // PRECO-002: mesma regra de quem edita o catálogo
   // PRECO-001: comparação de todo o catálogo (cobrado × sugerido pelo custo), para o resumo
   const resumoPrecos = useQuery({
     queryKey: ["catalogo_precos_resumo", valorHora, cfgPreco?.fatores_complexidade, fatoresOficina],
     enabled: valorHora > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,codigo,tempo_padrao,complexidade,valor_venda,fatores_tipo").eq("ativo", true).limit(5000);
+      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,codigo,tempo_padrao,tempo_origem,complexidade,valor_venda,fatores_tipo").eq("ativo", true).limit(5000);
       if (error) throw new Error(error.message);
       let abaixo = 0, acima = 0, ok = 0, semFixo = 0, semTempo = 0;
       for (const sv of data ?? []) {
@@ -113,6 +116,10 @@ function ServicosPage() {
         descricao: editing.descricao ?? null,
         categoria: editing.categoria ?? null,
         tempo_padrao: Number(editing.tempo_padrao ?? 0),
+        // TEMPO-001: tempo mudado à mão vira 'informado'; sem mudança mantém a origem
+        // TEMPO-001: só vira 'informado' se a pessoa mexeu no tempo; senão mantém a origem (o 1 h padrão do formulário não conta)
+        tempo_origem: !(Number(editing.tempo_padrao ?? 0) > 0) ? null
+          : (editing as { _tempoTocado?: boolean })._tempoTocado ? "informado" : (editing.tempo_origem ?? null),
         complexidade: editing.complexidade ?? null,
         fator_diesel_leve: Number(editing.fatores_tipo?.["van"] ?? editing.fator_diesel_leve ?? fatorPadrao),
         // VEI-TIPO-001: ajuste próprio por tipo (só os preenchidos; vazio = usa o da oficina)
@@ -132,6 +139,7 @@ function ServicosPage() {
       }
       setEditing(null);
       await queryClient.invalidateQueries({ queryKey: ["catalogo_servicos"] });
+      void queryClient.invalidateQueries({ queryKey: ["catalogo_precos_resumo"] }); // as janelas de sugestão leem daqui
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao salvar serviço.");
     } finally {
@@ -206,10 +214,16 @@ function ServicosPage() {
           <div className="rounded-xl border border-border p-3"><p className="text-xs text-muted-foreground">Sem preço fixo (usam o sugerido)</p><p className="text-2xl font-semibold">{resumoPrecos.data.semFixo}</p></div>
           {resumoPrecos.data.semTempo > 0 && (
             <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300 sm:col-span-4" data-testid="aviso-sem-tempo">
-              {resumoPrecos.data.semTempo} serviço(s) estão sem o tempo padrão. Sem o tempo não dá para calcular o preço sugerido nem comparar: edite o serviço e informe quanto tempo ele leva.
+              {resumoPrecos.data.semTempo} serviço(s) estão sem o tempo padrão. Sem o tempo não dá para calcular o preço sugerido nem comparar.
+              {" "}Use "Aplicar o tempo sugerido" para preencher pelo que a oficina já fez, ou edite o serviço e informe o tempo.
             </p>
           )}
-          {podeAjustarPreco && <AplicarPrecoSugerido servicos={resumoPrecos.data.servicos} valorHora={valorHora} cfg={cfgPreco} />}
+          {podeAjustarPreco && (
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-4">
+              <AplicarTempoSugerido servicos={resumoPrecos.data.servicos as unknown as ServicoParaTempo[]} estat={estat.data} valorHora={valorHora} cfg={cfgPreco} />
+              <AplicarPrecoSugerido servicos={resumoPrecos.data.servicos} valorHora={valorHora} cfg={cfgPreco} />
+            </div>
+          )}
           <p className="text-[11px] text-muted-foreground sm:col-span-4">Sugerido = tempo × valor da hora da sua oficina ({formatCurrency(valorHora)}) × complexidade, para carro. Os ajustes ficam em Configurações → Precificação. Passe o mouse no preço para ver por tipo de veículo.</p>
         </div>
       )}
@@ -256,7 +270,11 @@ function ServicosPage() {
                     </Badge>
                   ) : "—"}
                 </TableCell>
-                <TableCell>{servico.tempo_padrao}h</TableCell>
+                <TableCell data-testid="tempo-celula">{(() => { // TEMPO-001: tempo + origem; sem tempo → sugestão
+                  if (Number(servico.tempo_padrao) > 0) return <>{servico.tempo_padrao}h{servico.tempo_origem && servico.tempo_origem !== "informado" ? <span className="block text-[10px] text-muted-foreground">{ORIGEM_TEMPO[servico.tempo_origem]}</span> : null}</>;
+                  const sug = tempoSugerido(servico, estat.data, valorHora, cfgPreco);
+                  return sug ? <span className="text-xs text-amber-400" title={sug.detalhe}>≈ {sug.horas}h sugerido</span> : <span className="text-xs text-muted-foreground">—</span>;
+                })()}</TableCell>
                 <TableCell>{servico.complexidade ? titleCase(servico.complexidade) : "—"}</TableCell>
                 {(() => { // PRECO-001: cobrado × sugerido (carro); passa o mouse para ver os outros tipos
                   const p = precoServico(servico, "carro", valorHora, cfgPreco);
@@ -338,7 +356,7 @@ function ServicosPage() {
               <Label>Tempo padrão (h)</Label>
               <Input type="number" step="0.25" min="0" value={editing?.tempo_padrao ?? 0}
                 onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, tempo_padrao: Number(e.target.value) }))} />
+                onChange={(e) => setEditing((p) => ({ ...p, tempo_padrao: Number(e.target.value), _tempoTocado: true }) as Values)} />
             </div>
             <div className="space-y-2 sm:col-span-2" data-testid="servico-fatores">
               <Label>Ajuste próprio por tipo de veículo (opcional)</Label>

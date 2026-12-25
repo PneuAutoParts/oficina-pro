@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/context/AuthContext";
 import { formatCurrency } from "@/lib/format";
 import { diferencaPercentual, precoServico, type ConfigPreco } from "@/lib/precoServico";
 
@@ -23,6 +24,8 @@ const arredondar = (v: number, passo: number) => (passo > 0 ? Math.ceil(v / pass
 
 export function AplicarPrecoSugerido({ servicos, valorHora, cfg }: { servicos: ServicoParaPreco[]; valorHora: number; cfg: ConfigPreco | null }) {
   const qc = useQueryClient();
+  const { perfil } = useAuth();
+  const filialId = (perfil as { filial_id?: string | null } | null)?.filial_id ?? null; // desfazer só na filial atual
   const [aberto, setAberto] = useState(false);
   const [limite, setLimite] = useState("10");
   const [passo, setPasso] = useState("1");
@@ -38,10 +41,12 @@ export function AplicarPrecoSugerido({ servicos, valorHora, cfg }: { servicos: S
   const ganho = escolhidas.reduce((t, l) => t + (l.novo - (l.atual ?? 0)), 0);
 
   const ultimo = useQuery({
-    queryKey: ["catalogo_precos_ultimo_lote"],
+    queryKey: ["catalogo_precos_ultimo_lote", filialId],
+    enabled: !!filialId,
     queryFn: async () => {
-      const { data } = await (supabase.from as unknown as (t: string) => ReturnType<typeof supabase.from>)("catalogo_precos_historico")
-        .select("lote,criado_em").is("desfeito_em", null).order("criado_em", { ascending: false }).limit(1);
+      const { data } = await supabase.from("catalogo_precos_historico")
+        .select("lote,criado_em").is("desfeito_em", null).gt("criado_em", new Date(Date.now() - 24 * 3600_000).toISOString())
+        .eq("filial_id", filialId ?? "00000000-0000-0000-0000-000000000000").order("criado_em", { ascending: false }).limit(1);
       return ((data ?? []) as unknown as Array<{ lote: string; criado_em: string }>)[0] ?? null;
     },
   });
@@ -60,24 +65,25 @@ export function AplicarPrecoSugerido({ servicos, valorHora, cfg }: { servicos: S
 
   const aplicar = useMutation({
     mutationFn: async () => {
-      const { data, error } = await rpc("aplicar_precos_sugeridos", { p_itens: escolhidas.map((l) => ({ id: l.s.id, valor: l.novo })) });
+      const { data, error } = await rpc("aplicar_precos_sugeridos", { p_itens: escolhidas.map((l) => ({ id: l.s.id, valor: l.novo, anterior: l.atual ?? 0 })) });
       if (error) throw new Error(error.message);
-      return data as { lote: string; alterados: number };
+      return data as { lote: string; alterados: number; pulados?: number };
     },
     onSuccess: (r) => {
       setAberto(false); atualizar();
+      if (r.pulados) toast.warning(`${r.pulados} serviço(s) foram pulados porque o valor mudou enquanto a lista estava aberta.`);
       toast.success(`Preço sugerido aplicado em ${r.alterados} serviço(s).`, { duration: 15000, action: { label: "Desfazer", onClick: () => desfazer.mutate(r.lote) } });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:col-span-4">
+    <>
       <Button size="sm" onClick={() => { setDesmarcados(new Set()); setAberto(true); }} data-testid="aplicar-sugerido">
         <Wand2 className="mr-2 size-4" /> Aplicar o preço sugerido
       </Button>
       {ultimo.data && (
-        <Button size="sm" variant="ghost" disabled={desfazer.isPending} onClick={() => desfazer.mutate(ultimo.data!.lote)} data-testid="desfazer-sugerido">
+        <Button size="sm" variant="ghost" disabled={desfazer.isPending} onClick={() => { if (window.confirm("Voltar os preços da última aplicação para o valor anterior?")) desfazer.mutate(ultimo.data!.lote); }} data-testid="desfazer-sugerido">
           <Undo2 className="mr-2 size-4" /> Desfazer a última aplicação ({new Date(ultimo.data.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })})
         </Button>
       )}
@@ -130,6 +136,6 @@ export function AplicarPrecoSugerido({ servicos, valorHora, cfg }: { servicos: S
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

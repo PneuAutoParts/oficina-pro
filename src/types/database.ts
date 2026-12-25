@@ -158,6 +158,7 @@ export interface CatalogoServico {
   complexidade: Complexidade | null;
   fator_diesel_leve: number;
   fatores_tipo?: Record<string, number> | null; // VEI-TIPO-001: ajuste próprio do serviço por tipo
+  tempo_origem?: "informado" | "preco" | "real" | null; // TEMPO-001
   valor_venda: number | null; // FEAT-CATALOGO-001 (migration 017)
   ativo: boolean;
   created_at: Timestamp;
