@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Eye, FilePlus2, Loader2, Printer, RefreshCw, Send, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, Eye, FileCode2, FileDown, FilePlus2, Loader2, Printer, RefreshCw, Send, Trash2, XCircle } from "lucide-react";
+import { nfAcao } from "@/lib/nfTransmissao";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { EspelhoNota, imprimirEspelho, type NotaEmissao } from "@/components/fiscal/EspelhoNota";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -44,6 +46,26 @@ function NotasFiscaisPage() {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const espelhoRef = useRef<HTMLDivElement>(null);
   const provedor = (fiscal.data as unknown as { provedor?: string } | null)?.provedor ?? "nenhum";
+  // NF-EMI-002: transmite quando há provedor escolhido e chave no cofre (a simulação não precisa de chave)
+  const fxp = (fiscal.data ?? {}) as unknown as Record<string, string | null>;
+  const podeTransmitir = provedor === "simulado" || (["focus_nfe"].includes(provedor) && !!fxp["provedor_token_em"]);
+  const motivoSemTransmitir = provedor === "nenhum" ? "Escolha o provedor em Configurações → Fiscal" : !["simulado", "focus_nfe"].includes(provedor) ? "Este provedor ainda não está ligado no sistema" : "Cadastre a chave do provedor em Configurações → Fiscal";
+  const [cancelar, setCancelar] = useState<NotaEmissao | null>(null);
+  const [justificativa, setJustificativa] = useState("");
+  const transmissao = async (n: NotaEmissao, acao: "transmitir" | "consultar" | "cancelar", extra: Record<string, unknown> = {}) => {
+    setOcupado(n.id);
+    const r = await nfAcao(acao, { id: n.id, ...extra });
+    setOcupado(null);
+    if (!r.ok) { toast.error(r.erro); await recarregar(); return false; }
+    const st = r.resultado?.status;
+    if (st === "autorizada") toast.success(`Nota ${r.resultado?.numero ?? ""} autorizada.`);
+    else if (st === "rejeitada") toast.error(`Nota rejeitada: ${r.resultado?.mensagem ?? ""}`);
+    else if (st === "cancelada") toast.success("Nota cancelada.");
+    else if (st === "enviando") toast.info("Nota em processamento. Clique em Atualizar daqui a pouco.");
+    else if (r.resultado?.mensagem) toast.info(r.resultado.mensagem);
+    await recarregar();
+    return true;
+  };
 
   const notas = useQuery({
     queryKey: ["nf_emissoes", filial], enabled: !!filial,
@@ -85,6 +107,12 @@ function NotasFiscaisPage() {
       <PageHeader title="Notas fiscais" description="Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). Confira o que falta e veja o espelho antes de transmitir."
         breadcrumbs={[{ label: "Financeiro" }, { label: "Notas fiscais" }]} />
 
+      {provedor === "simulado" && (
+        <Card className="border-sky-500/40" data-testid="nf-aviso-simulado"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
+          <AlertTriangle className="size-4 text-sky-300" /> Modo de simulação: as notas "autorizadas" aqui não têm valor fiscal e nada é enviado à prefeitura nem à SEFAZ.
+          <Link to="/configuracoes/fiscal" className="text-primary underline">Trocar pelo provedor contratado</Link>
+        </CardContent></Card>
+      )}
       {provedor === "nenhum" && (
         <Card className="border-amber-500/40" data-testid="nf-aviso-provedor"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
           <AlertTriangle className="size-4 text-amber-300" /> O provedor de notas ainda não foi contratado: as notas ficam prontas e conferidas, e são transmitidas depois.
@@ -134,10 +162,21 @@ function NotasFiscaisPage() {
                         <Button size="sm" variant="ghost" className="h-7 text-xs text-red-400" disabled={ocupado === n.id}
                           onClick={() => { if (window.confirm("Descartar esta nota? Ela não foi transmitida; dá para gerar de novo pela OS.")) void acao(n.id, "nf_descartar", { p_id: n.id }, "Nota descartada."); }}><Trash2 className="size-3.5" /></Button>
                       </>}
-                      {n.status === "pronta" && <Button size="sm" className="h-7 text-xs" disabled title="Disponível quando o provedor de notas for contratado"><Send className="mr-1 size-3.5" /> Transmitir</Button>}
+                      {n.status === "pronta" && <Button size="sm" className="h-7 text-xs" disabled={!podeTransmitir || erros.length > 0 || ocupado === n.id} title={!podeTransmitir ? motivoSemTransmitir : erros.length ? "Corrija as pendências antes" : "Enviar para a prefeitura / SEFAZ"}
+                        onClick={() => void transmissao(n, "transmitir")} data-testid="nf-transmitir">{ocupado === n.id ? <Loader2 className="mr-1 size-3.5 animate-spin" /> : <Send className="mr-1 size-3.5" />} Transmitir</Button>}
+                      {n.status === "enviando" && <Button size="sm" variant="outline" className="h-7 text-xs" disabled={ocupado === n.id} onClick={() => void transmissao(n, "consultar")} data-testid="nf-consultar"><RefreshCw className="mr-1 size-3.5" /> Atualizar</Button>}
+                      {n.status === "autorizada" && <>
+                        {n.pdf_url && <Button size="sm" variant="ghost" className="h-7 text-xs" asChild><a href={n.pdf_url} target="_blank" rel="noreferrer"><FileDown className="mr-1 size-3.5" /> PDF</a></Button>}
+                        {n.xml_url && <Button size="sm" variant="ghost" className="h-7 text-xs" asChild><a href={n.xml_url} target="_blank" rel="noreferrer"><FileCode2 className="mr-1 size-3.5" /> XML</a></Button>}
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-red-400" disabled={ocupado === n.id} onClick={() => { setJustificativa(""); setCancelar(n); }} data-testid="nf-cancelar"><Ban className="mr-1 size-3.5" /> Cancelar</Button>
+                      </>}
                     </span>
                   </div>
-                  {n.pendencias.length > 0 && (
+                  {(n.numero || n.mensagem) && ["enviando", "autorizada", "rejeitada", "cancelada"].includes(n.status) && (
+                    <p className={`text-xs ${n.status === "rejeitada" ? "text-red-400" : "text-muted-foreground"}`} data-testid="nf-retorno">
+                      {n.numero && <b>Nº {n.numero}{n.serie ? ` · série ${n.serie}` : ""} · </b>}{n.chave && <span className="font-mono">chave {n.chave} · </span>}{n.mensagem}
+                    </p>)}
+                  {n.status !== "autorizada" && n.status !== "cancelada" && n.pendencias.length > 0 && (
                     <ul className="space-y-0.5 pl-1 text-xs">{n.pendencias.map((p, i) => (
                       <li key={i} className={`flex items-start gap-1 ${p.g === "erro" ? "text-red-400" : "text-muted-foreground"}`}>
                         {p.g === "erro" ? <XCircle className="mt-0.5 size-3 shrink-0" /> : <AlertTriangle className="mt-0.5 size-3 shrink-0" />}{p.t}</li>))}</ul>)}
@@ -147,6 +186,21 @@ function NotasFiscaisPage() {
           <p className="pt-3 text-[11px] text-muted-foreground">Corrigiu o cadastro do cliente, o NCM de uma peça ou os dados fiscais? Clique em <b>Refazer</b> para a nota pegar os dados novos.</p>
         </CardContent>
       </Card>
+
+      <Dialog open={!!cancelar} onOpenChange={(o) => !o && setCancelar(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Cancelar nota {cancelar?.numero ?? ""}?</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">O cancelamento é enviado à prefeitura / SEFAZ e não pode ser desfeito. Há prazo legal para cancelar (em geral 24 horas para NF-e; para NFS-e depende da prefeitura).</p>
+          <Textarea value={justificativa} onChange={(e) => setJustificativa(e.target.value)} placeholder="Motivo do cancelamento (mínimo 15 letras)" maxLength={255} data-testid="nf-justificativa" />
+          <p className="text-[11px] text-muted-foreground">{justificativa.trim().length}/255 · mínimo 15</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelar(null)}>Manter nota</Button>
+            <Button variant="destructive" disabled={justificativa.trim().length < 15 || ocupado === cancelar?.id} data-testid="nf-confirmar-cancelar"
+              onClick={() => { if (cancelar) void transmissao(cancelar, "cancelar", { justificativa: justificativa.trim() }).then((ok) => ok && setCancelar(null)); }}>
+              {ocupado === cancelar?.id && <Loader2 className="mr-1 size-4 animate-spin" />} Cancelar nota</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!ver} onOpenChange={(o) => !o && setVer(null)}>
         <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">

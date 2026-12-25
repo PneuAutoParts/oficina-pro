@@ -3,7 +3,9 @@ import { forwardRef } from "react";
 import { formatCurrency } from "@/lib/format";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export interface NotaEmissao { id: string; tipo: "nfse" | "nfe" | "nfce"; status: string; ambiente: string; tomador: any; itens: any[]; totais: any; pendencias: Array<{ g: "erro" | "aviso"; t: string }>; numero: string | null; serie: string | null; created_at: string; os?: { numero: string } | null }
+export interface NotaEmissao { id: string; tipo: "nfse" | "nfe" | "nfce"; status: string; ambiente: string; tomador: any; itens: any[]; totais: any; pendencias: Array<{ g: "erro" | "aviso"; t: string }>; numero: string | null; serie: string | null; created_at: string; os?: { numero: string } | null;
+  // NF-EMI-002: retorno do provedor
+  chave?: string | null; mensagem?: string | null; pdf_url?: string | null; xml_url?: string | null; provedor?: string | null }
 interface Emitente { nome: string; cnpj?: string | null | undefined; endereco?: string | null | undefined; telefone?: string | null | undefined; im?: string | null | undefined; ie?: string | null | undefined; logo?: string | null | undefined }
 
 const doc = (d?: string) => (d ? (d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4")) : "—");

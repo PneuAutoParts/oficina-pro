@@ -27,8 +27,12 @@ function IntegracoesPage() {
 
   const itens: Integracao[] = [
     { icone: FileText, titulo: "Provedor de notas fiscais", para: "Transmitir a nota de serviço (NFS-e, prefeitura) e a nota de peças (NF-e, SEFAZ) e receber o PDF e o XML autorizados.",
-      hoje: "As notas já são geradas da OS, conferidas e mostradas em espelho (Financeiro → Notas fiscais). Falta só transmitir.",
-      situacao: provedor === "nenhum" ? { texto: "a contratar", tom: "pendente" } : { texto: `${nomes[provedor] ?? provedor} escolhido · falta a chave de acesso`, tom: "neutro" },
+      hoje: "As notas são geradas da OS, conferidas e transmitidas pelo provedor (Financeiro → Notas fiscais): número, PDF, XML, consulta e cancelamento. Ligado hoje: Focus NFe e o modo de simulação para teste.",
+      situacao: provedor === "nenhum" ? { texto: "a contratar", tom: "pendente" }
+        : provedor === "simulado" ? { texto: "simulação (teste, sem valor fiscal)", tom: "neutro" }
+        : provedor !== "focus_nfe" ? { texto: `${nomes[provedor] ?? provedor}: ainda não ligado no sistema`, tom: "pendente" }
+        : fx["provedor_token_em"] ? { texto: `Focus NFe ligado (${fx["ambiente"] === "producao" ? "produção" : "homologação"})`, tom: "ok" }
+        : { texto: "Focus NFe escolhido · falta a chave de acesso", tom: "neutro" },
       link: { to: "/configuracoes/fiscal", texto: "Dados de emissão e provedor" } },
     { icone: ShieldCheck, titulo: "Certificado digital A1", para: "Assinar as notas e baixar da SEFAZ as notas emitidas contra o CNPJ da oficina.",
       hoje: "Envio e guarda no cofre já funcionam; validade e CNPJ são conferidos.",

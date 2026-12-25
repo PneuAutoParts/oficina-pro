@@ -2,7 +2,8 @@
 // quando ele for contratado, só falta escolher o provedor e enviar a chave de acesso dele.
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileText, Loader2, Save } from "lucide-react";
+import { FileText, KeyRound, Loader2, Save, Trash2 } from "lucide-react";
+import { nfAcao } from "@/lib/nfTransmissao";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,10 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useFilialAtual } from "@/hooks/useFilialAtual";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
-import { supabase } from "@/lib/supabase";
+import { supabase, SUPABASE_URL } from "@/lib/supabase";
 
 const REGIMES = [["mei", "MEI"], ["simples", "Simples Nacional"], ["presumido", "Lucro Presumido"], ["real", "Lucro Real"]] as const;
-const PROVEDORES = [["nenhum", "Ainda não contratado"], ["focus_nfe", "Focus NFe"], ["nfe_io", "NFE.io"], ["plugnotas", "PlugNotas"], ["outro", "Outro"]] as const;
+const PROVEDORES = [["nenhum", "Ainda não contratado"], ["simulado", "Simulação (teste, sem valor fiscal)"], ["focus_nfe", "Focus NFe"], ["nfe_io", "NFE.io (em breve)"], ["plugnotas", "PlugNotas (em breve)"], ["outro", "Outro"]] as const;
 type Form = Record<"regime_tributario" | "inscricao_estadual" | "inscricao_municipal" | "cnae" | "codigo_municipio" | "nfse_item_lista" | "nfse_codigo_municipal" | "nfse_aliquota_iss" | "nfse_serie" | "nfe_serie" | "nfe_cfop_padrao" | "nfe_csosn_padrao" | "provedor", string> & { nfse_iss_retido: boolean };
 const VAZIO: Form = { regime_tributario: "", inscricao_estadual: "", inscricao_municipal: "", cnae: "", codigo_municipio: "", nfse_item_lista: "14.01", nfse_codigo_municipal: "", nfse_aliquota_iss: "", nfse_serie: "1", nfe_serie: "1", nfe_cfop_padrao: "5102", nfe_csosn_padrao: "102", provedor: "nenhum", nfse_iss_retido: false };
 
@@ -24,6 +25,21 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
   const cfg = useFiscalConfig();
   const [f, setF] = useState<Form>(VAZIO);
   const [salvando, setSalvando] = useState(false);
+  const [chave, setChave] = useState("");
+  const [salvandoChave, setSalvandoChave] = useState(false);
+  const ambiente = String((cfg.data as unknown as Record<string, unknown> | null)?.["ambiente"] ?? "homologacao");
+  const chaveEm = (cfg.data as unknown as Record<string, unknown> | null)?.["provedor_token_em"] as string | null | undefined;
+  // NF-EMI-002: a chave vai direto para o cofre do servidor (nunca fica na tela nem em tabela)
+  const chaveAcao = async (acao: "salvar_chave" | "remover_chave") => {
+    if (acao === "salvar_chave" && chave.trim().length < 8) { toast.error("Cole a chave de acesso (token) que o provedor forneceu."); return; }
+    if (acao === "remover_chave" && !window.confirm("Remover a chave do provedor? As notas param de ser transmitidas até cadastrar outra.")) return;
+    setSalvandoChave(true);
+    const r = await nfAcao(acao, acao === "salvar_chave" ? { chave: chave.trim() } : {});
+    setSalvandoChave(false);
+    if (!r.ok) { toast.error(r.erro); return; }
+    setChave(""); toast.success(acao === "salvar_chave" ? "Chave guardada no cofre." : "Chave removida.");
+    await qc.invalidateQueries({ queryKey: ["fiscal_config"] });
+  };
   useEffect(() => {
     const d = cfg.data as unknown as Record<string, unknown> | null;
     if (!d) return;
@@ -105,8 +121,21 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
               {PROVEDORES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
-          <p className="text-[11px] text-muted-foreground">Quem transmite as notas para a prefeitura e a SEFAZ. A chave de acesso do provedor será guardada no cofre do servidor quando ele for contratado.</p>
+          <p className="text-[11px] text-muted-foreground">Quem transmite as notas para a prefeitura e a SEFAZ.{f.provedor === "simulado" ? " Simulação: testa o fluxo inteiro sem enviar nada e sem valor fiscal (só em homologação)." : ""}</p>
         </div>
+        {f.provedor === "simulado" && ambiente !== "homologacao" && <p className="text-xs text-red-400">A simulação só funciona em homologação. Troque o ambiente acima ou escolha o provedor contratado.</p>}
+        {!["nenhum", "simulado"].includes(f.provedor) && (
+          <div className="space-y-1 rounded-md border border-border/60 p-3" data-testid="em-chave">
+            <Label htmlFor="em-chave-input" className="flex items-center gap-1 text-xs"><KeyRound className="size-3.5" /> Chave de acesso do provedor (token)</Label>
+            <p className="text-[11px] text-muted-foreground">{chaveEm ? `Chave guardada no cofre em ${new Date(chaveEm).toLocaleString("pt-BR")}. Para trocar, cole a nova.` : "Nenhuma chave cadastrada. Cole o token que o provedor forneceu no painel dele."} A chave vai direto para o cofre do servidor e não aparece mais na tela.</p>
+            {podeEditar && <div className="flex flex-wrap gap-2">
+              <Input id="em-chave-input" type="password" autoComplete="off" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="cole a chave aqui" className="max-w-sm" data-testid="em-chave-input" />
+              <Button type="button" variant="outline" disabled={salvandoChave} onClick={() => void chaveAcao("salvar_chave")} data-testid="em-chave-salvar">{salvandoChave ? <Loader2 className="mr-1 size-4 animate-spin" /> : <KeyRound className="mr-1 size-4" />} Guardar chave</Button>
+              {chaveEm && <Button type="button" variant="ghost" className="text-red-400" disabled={salvandoChave} onClick={() => void chaveAcao("remover_chave")}><Trash2 className="mr-1 size-4" /> Remover</Button>}
+            </div>}
+            {f.provedor === "focus_nfe" && <p className="text-[11px] text-muted-foreground">No painel da Focus NFe, cadastre o aviso de notas (webhook) para: <code className="select-all">{`${SUPABASE_URL}/functions/v1/nf-webhook`}</code></p>}
+          </div>
+        )}
         {podeEditar && <div className="flex justify-end"><Button onClick={() => void salvar()} disabled={salvando} data-testid="em-salvar">{salvando ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Save className="mr-1 size-4" />} Salvar dados de emissão</Button></div>}
       </CardContent>
     </Card>
