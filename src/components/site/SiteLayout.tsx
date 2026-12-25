@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, Menu, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { MARCA } from "@/lib/marca";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
@@ -12,7 +13,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-white text-slate-900 antialiased" style={{ colorScheme: "light" }}>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link to="/site" className="flex items-center" aria-label="OficinaCalc Pro — início"><img src="/site/logo.png" alt="OficinaCalc Pro" className="h-10 w-auto" /></Link>
+          <Link to="/site" className="flex items-center" aria-label={`${MARCA.NOME} — início`}><img src="/site/logo.png" alt={MARCA.NOME} className="h-10 w-auto" /></Link>
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
             {links.map(([h, t]) => <a key={h} href={h} className="hover:text-slate-900">{t}</a>)}
             <Link to="/login" className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-800 hover:bg-slate-50">Entrar no sistema</Link>
@@ -30,11 +31,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
-          <div><img src="/site/logo.png" alt="OficinaCalc Pro" className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de linha leve e diesel leve.</p></div>
+          <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de linha leve e diesel leve.</p></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Já é cliente?</p><Link to="/login" className="block hover:text-slate-900">Entrar no sistema</Link></div>
         </div>
-        <p className="pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} OficinaCalc Pro</p>
+        <p className="pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} {MARCA.NOME}</p>
       </footer>
     </div>
   );
@@ -82,7 +83,7 @@ export function FormContato({ origem }: { origem: string }) {
       <button type="submit" disabled={estado === "enviando"} data-testid="site-enviar" className="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto">
         {estado === "enviando" && <Loader2 className="mr-2 size-4 animate-spin" />} Quero uma demonstração
       </button>
-      <p className="text-xs text-slate-500">Usamos seus dados só para falar com você sobre o OficinaCalc Pro.</p>
+      <p className="text-xs text-slate-500">Usamos seus dados só para falar com você sobre o {MARCA.NOME}.</p>
     </form>
   );
 }

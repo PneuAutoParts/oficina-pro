@@ -2,12 +2,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Briefcase, Headset, Laptop, Smartphone, Tablet, Wallet, Wrench } from "lucide-react";
 import { FormContato, SiteLayout } from "@/components/site/SiteLayout";
+import { MARCA, metaEndereco } from "@/lib/marca";
 
-const TITULO = "O app OficinaCalc Pro — no balcão, no pátio e no escritório";
+const TITULO = `O app ${MARCA.NOME} — no balcão, no pátio e no escritório`;
 const DESCRICAO = "O mesmo sistema no computador, no tablet e no celular, sem instalar nada. Cada pessoa da oficina entra com o seu usuário e vê a tela do seu trabalho.";
 
 export const Route = createFileRoute("/site/app")({
-  head: () => ({ meta: [{ title: TITULO }, { name: "description", content: DESCRICAO }, { property: "og:title", content: TITULO }, { property: "og:description", content: DESCRICAO }, { property: "og:image", content: "/site/telas/m-atendimento.jpg" }] }),
+  head: () => ({ meta: [{ title: TITULO }, { name: "description", content: DESCRICAO }, { property: "og:title", content: TITULO }, { property: "og:description", content: DESCRICAO }, { property: "og:image", content: "/site/telas/m-atendimento.jpg" }, ...metaEndereco("/site/app").meta], links: metaEndereco("/site/app").links }),
   component: PaginaApp,
 });
 
@@ -24,7 +25,7 @@ function PaginaApp() {
       <section className="bg-gradient-to-b from-blue-50 to-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.2fr_1fr] md:py-20">
           <div>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl" data-testid="site-app-titulo">O OficinaCalc Pro no balcão, no pátio e no escritório</h1>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl" data-testid="site-app-titulo">O {MARCA.NOME} no balcão, no pátio e no escritório</h1>
             <p className="mt-4 text-lg text-slate-600">{DESCRICAO}</p>
             <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-slate-600">
               <span className="flex items-center gap-2"><Laptop className="size-5 text-blue-600" /> Computador</span>

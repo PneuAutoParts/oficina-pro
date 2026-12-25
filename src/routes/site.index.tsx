@@ -6,8 +6,9 @@ import {
   Tags, ThumbsUp, Users, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
 import { FormContato, SiteLayout } from "@/components/site/SiteLayout";
+import { MARCA, metaEndereco } from "@/lib/marca";
 
-const TITULO = "OficinaCalc Pro — sistema de gestão para oficinas mecânicas";
+const TITULO = `${MARCA.NOME} — sistema de gestão para oficinas mecânicas`;
 const DESCRICAO = "OS pela placa, orçamento aprovado por item, estoque, financeiro, WhatsApp e notas fiscais. O sistema da oficina de linha leve e diesel leve, no computador e no celular.";
 
 export const Route = createFileRoute("/site/")({
@@ -15,8 +16,10 @@ export const Route = createFileRoute("/site/")({
     meta: [
       { title: TITULO }, { name: "description", content: DESCRICAO },
       { property: "og:title", content: TITULO }, { property: "og:description", content: DESCRICAO },
-      { property: "og:image", content: "/site/telas/painel.jpg" }, { property: "og:type", content: "website" },
+      { property: "og:image", content: "/site/telas/patio.jpg" }, { property: "og:type", content: "website" },
+      ...metaEndereco("/site").meta,
     ],
+    links: metaEndereco("/site").links,
   }),
   component: Landing,
 });
@@ -100,7 +103,7 @@ function Landing() {
             </div>
           </div>
           <div className="relative">
-            <img src="/site/telas/patio.jpg" alt="Tela do pátio do OficinaCalc Pro" className="w-full rounded-xl border border-slate-200 shadow-2xl" loading="eager" />
+            <img src="/site/telas/patio.jpg" alt={`Tela do pátio do ${MARCA.NOME}`} className="w-full rounded-xl border border-slate-200 shadow-2xl" loading="eager" />
             <img src="/site/telas/m-entrada-placa.jpg" alt="Entrada pela placa no celular" className="absolute -bottom-6 -left-4 hidden w-28 rounded-2xl border-4 border-slate-900 shadow-xl sm:block md:w-32" />
           </div>
         </div>
