@@ -100,6 +100,11 @@ function CentralConfiguracoes() {
       { to: "/marketing/servicos-que-voltam", titulo: "Grupos de serviço", descricao: "Junte variações do mesmo serviço para medir de quanto em quanto tempo ele volta.", icone: Repeat, palavras: "grupo serviço intervalo volta" },
     ] },
   ];
+  grupos.push({ titulo: "Notas fiscais e integrações", descricao: "Emissão de notas e os serviços de fora (provedor de notas, consulta de placa e de CPF/CNPJ).", itens: [
+    { to: "/financeiro/notas-fiscais", titulo: "Notas fiscais", descricao: "Gerar as notas da OS (serviço e peças), conferir o que falta e ver o espelho.", icone: Receipt, palavras: "nfse nfe nota fiscal emissao espelho danfe" },
+    { to: "/configuracoes/fiscal", titulo: "Dados de emissão", descricao: "Regime, inscrições, município, serviço (LC 116), ISS, CFOP e provedor.", icone: FileText, palavras: "regime inscricao municipal estadual iss cfop csosn provedor emissao" },
+    { to: "/configuracoes/integracoes", titulo: "Integrações", descricao: "O que está conectado e o que falta contratar: notas, placa, CPF/CNPJ, WhatsApp.", icone: Wrench, palavras: "api integracao placa cpf cnpj provedor chave" },
+  ] });
   if (souPlataforma.data) grupos.push({ titulo: "Plataforma", descricao: "Só para quem administra o sistema.", itens: [
     { to: "/plataforma", titulo: "Oficinas cadastradas", descricao: "Cadastrar uma nova oficina e gerar senha do administrador de uma oficina (ex.: demonstração).", icone: Wrench, palavras: "empresa nova oficina tenant demo" },
   ] });

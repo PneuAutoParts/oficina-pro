@@ -1,0 +1,66 @@
+// INT-001 — Configurações → Integrações: serviços de fora que o sistema usa (ou vai usar) e a situação de cada um.
+// Provedor de notas, consulta de placa e consulta de CPF/CNPJ ficam preparados e "a contratar"; as chaves de acesso,
+// quando contratados, vão para o cofre do servidor (Vault), nunca para o navegador.
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Car, FileText, IdCard, MessageCircle, ShieldCheck, type LucideIcon } from "lucide-react";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { useFiscalConfig } from "@/hooks/useFiscalConfig";
+
+export const Route = createFileRoute("/_app/configuracoes/integracoes")({
+  head: () => ({ meta: [{ title: "Integrações | OficinaCalc Pro" }] }),
+  component: IntegracoesPage,
+});
+
+interface Integracao { icone: LucideIcon; titulo: string; para: string; hoje: string; situacao: { texto: string; tom: "ok" | "pendente" | "neutro" }; link?: { to: string; texto: string } }
+
+function IntegracoesPage() {
+  const { config } = useConfigOficina();
+  const fiscal = useFiscalConfig();
+  const fx = (fiscal.data ?? {}) as unknown as Record<string, string | null>;
+  const wa = ((config as unknown as Record<string, unknown> | null)?.["whatsapp_config"] ?? {}) as Record<string, unknown>;
+  const waOk = Boolean(wa["meta_phone_number_id"] || wa["waha_url"] || wa["url"] || wa["sessao"] || wa["provedor"]);
+  const provedor = fx["provedor"] ?? "nenhum";
+  const nomes: Record<string, string> = { focus_nfe: "Focus NFe", nfe_io: "NFE.io", plugnotas: "PlugNotas", outro: "outro provedor" };
+
+  const itens: Integracao[] = [
+    { icone: FileText, titulo: "Provedor de notas fiscais", para: "Transmitir a nota de serviço (NFS-e, prefeitura) e a nota de peças (NF-e, SEFAZ) e receber o PDF e o XML autorizados.",
+      hoje: "As notas já são geradas da OS, conferidas e mostradas em espelho (Financeiro → Notas fiscais). Falta só transmitir.",
+      situacao: provedor === "nenhum" ? { texto: "a contratar", tom: "pendente" } : { texto: `${nomes[provedor] ?? provedor} escolhido · falta a chave de acesso`, tom: "neutro" },
+      link: { to: "/configuracoes/fiscal", texto: "Dados de emissão e provedor" } },
+    { icone: ShieldCheck, titulo: "Certificado digital A1", para: "Assinar as notas e baixar da SEFAZ as notas emitidas contra o CNPJ da oficina.",
+      hoje: "Envio e guarda no cofre já funcionam; validade e CNPJ são conferidos.",
+      situacao: fx["cert_valido_ate"] ? { texto: "certificado enviado", tom: "ok" } : { texto: "não enviado", tom: "pendente" }, link: { to: "/configuracoes/fiscal", texto: "Certificado" } },
+    { icone: Car, titulo: "Consulta de placa", para: "Ao digitar a placa, trazer marca, modelo, ano, cor, combustível e chassi automaticamente.",
+      hoje: "O sistema preenche só a partir de veículos já cadastrados na oficina.", situacao: { texto: "a contratar", tom: "pendente" } },
+    { icone: IdCard, titulo: "Consulta de CPF/CNPJ", para: "Ao digitar o documento do cliente, trazer nome/razão social e endereço (ajuda a deixar a nota fiscal completa).",
+      hoje: "O sistema confere se o CPF/CNPJ é válido e avisa cliente repetido; nome e endereço são digitados.", situacao: { texto: "a contratar", tom: "pendente" } },
+    { icone: MessageCircle, titulo: "WhatsApp", para: "Receber e responder conversas, identificar a origem dos contatos e enviar campanhas.",
+      hoje: "Integração pronta (WAHA ou API oficial da Meta).", situacao: waOk ? { texto: "configurado", tom: "ok" } : { texto: "não conectado", tom: "pendente" }, link: { to: "/configuracoes/whatsapp", texto: "Conectar" } },
+  ];
+
+  return (
+    <div className="max-w-4xl space-y-4">
+      <PageHeader title="Integrações" description="Serviços de fora que o sistema usa. Os que estão “a contratar” já têm o lugar pronto: depois de contratar, é só informar a chave de acesso, que fica guardada no cofre do servidor."
+        breadcrumbs={[{ label: "Configurações" }, { label: "Integrações" }]} />
+      <div className="space-y-3" data-testid="int-lista">
+        {itens.map((i) => (
+          <Card key={i.titulo} data-testid="int-item">
+            <CardContent className="flex gap-3 p-4 text-sm">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><i.icone className="size-4" /></span>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="flex flex-wrap items-center gap-2 font-medium">{i.titulo}
+                  <Badge variant="outline" className={i.situacao.tom === "ok" ? "border-emerald-600/50 text-emerald-400" : i.situacao.tom === "pendente" ? "border-amber-500/50 text-amber-300" : ""}>{i.situacao.texto}</Badge></p>
+                <p className="text-xs text-muted-foreground"><b className="text-foreground">Para quê:</b> {i.para}</p>
+                <p className="text-xs text-muted-foreground"><b className="text-foreground">Hoje:</b> {i.hoje}</p>
+                {i.link && <Link to={i.link.to} className="text-xs text-primary underline">{i.link.texto}</Link>}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

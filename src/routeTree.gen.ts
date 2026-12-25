@@ -32,6 +32,7 @@ import { Route as AppConfiguracoesFiscalRouteImport } from './routes/_app.config
 import { Route as AppConfiguracoesHoraTecnicaRouteImport } from './routes/_app.configuracoes.hora-tecnica'
 import { Route as AppConfiguracoesIdentidadeRouteImport } from './routes/_app.configuracoes.identidade'
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
+import { Route as AppConfiguracoesIntegracoesRouteImport } from './routes/_app.configuracoes.integracoes'
 import { Route as AppConfiguracoesMarketingRouteImport } from './routes/_app.configuracoes.marketing'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPainelRouteImport } from './routes/_app.configuracoes.painel'
@@ -205,6 +206,12 @@ const AppConfiguracoesImpressaoRoute =
   AppConfiguracoesImpressaoRouteImport.update({
     id: '/configuracoes/impressao',
     path: '/configuracoes/impressao',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppConfiguracoesIntegracoesRoute =
+  AppConfiguracoesIntegracoesRouteImport.update({
+    id: '/configuracoes/integracoes',
+    path: '/configuracoes/integracoes',
     getParentRoute: () => AppRoute,
   } as any)
 const AppConfiguracoesMarketingRoute =
@@ -518,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/configuracoes/identidade': typeof AppConfiguracoesIdentidadeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/configuracoes/integracoes': typeof AppConfiguracoesIntegracoesRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
@@ -597,6 +605,7 @@ export interface FileRoutesByTo {
   '/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/configuracoes/identidade': typeof AppConfiguracoesIdentidadeRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/configuracoes/integracoes': typeof AppConfiguracoesIntegracoesRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
@@ -678,6 +687,7 @@ export interface FileRoutesById {
   '/_app/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/_app/configuracoes/identidade': typeof AppConfiguracoesIdentidadeRoute
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
+  '/_app/configuracoes/integracoes': typeof AppConfiguracoesIntegracoesRoute
   '/_app/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/painel': typeof AppConfiguracoesPainelRoute
@@ -759,6 +769,7 @@ export interface FileRouteTypes {
     | '/configuracoes/hora-tecnica'
     | '/configuracoes/identidade'
     | '/configuracoes/impressao'
+    | '/configuracoes/integracoes'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/painel'
@@ -838,6 +849,7 @@ export interface FileRouteTypes {
     | '/configuracoes/hora-tecnica'
     | '/configuracoes/identidade'
     | '/configuracoes/impressao'
+    | '/configuracoes/integracoes'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/painel'
@@ -918,6 +930,7 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/hora-tecnica'
     | '/_app/configuracoes/identidade'
     | '/_app/configuracoes/impressao'
+    | '/_app/configuracoes/integracoes'
     | '/_app/configuracoes/marketing'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/painel'
@@ -1146,6 +1159,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/impressao'
       fullPath: '/configuracoes/impressao'
       preLoaderRoute: typeof AppConfiguracoesImpressaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/integracoes': {
+      id: '/_app/configuracoes/integracoes'
+      path: '/configuracoes/integracoes'
+      fullPath: '/configuracoes/integracoes'
+      preLoaderRoute: typeof AppConfiguracoesIntegracoesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/marketing': {
@@ -1553,6 +1573,7 @@ interface AppRouteChildren {
   AppConfiguracoesHoraTecnicaRoute: typeof AppConfiguracoesHoraTecnicaRoute
   AppConfiguracoesIdentidadeRoute: typeof AppConfiguracoesIdentidadeRoute
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
+  AppConfiguracoesIntegracoesRoute: typeof AppConfiguracoesIntegracoesRoute
   AppConfiguracoesMarketingRoute: typeof AppConfiguracoesMarketingRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPainelRoute: typeof AppConfiguracoesPainelRoute
@@ -1630,6 +1651,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesHoraTecnicaRoute: AppConfiguracoesHoraTecnicaRoute,
   AppConfiguracoesIdentidadeRoute: AppConfiguracoesIdentidadeRoute,
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
+  AppConfiguracoesIntegracoesRoute: AppConfiguracoesIntegracoesRoute,
   AppConfiguracoesMarketingRoute: AppConfiguracoesMarketingRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPainelRoute: AppConfiguracoesPainelRoute,

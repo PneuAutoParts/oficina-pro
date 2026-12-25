@@ -1,14 +1,160 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/shared/PlaceholderPage";
+// NF-EMI-001 — Financeiro → Notas fiscais. Gera as notas a partir da OS (NFS-e da mão de obra e NF-e das peças),
+// mostra o que falta para emitir, o espelho com o logo e a situação. A transmissão chega com o provedor contratado.
+import { useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2, Eye, FilePlus2, Loader2, Printer, RefreshCw, Send, Trash2, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { EspelhoNota, imprimirEspelho, type NotaEmissao } from "@/components/fiscal/EspelhoNota";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { useFilialAtual } from "@/hooks/useFilialAtual";
+import { useFiscalConfig } from "@/hooks/useFiscalConfig";
+import { dataBR } from "@/lib/csv";
+import { formatCurrency } from "@/lib/format";
+import { logoNotaFiscal } from "@/lib/logoOficina";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/_app/financeiro/notas-fiscais")({
-  head: () => ({
-    meta: [
-      { title: "Notas fiscais | OficinaCalc Pro" },
-      { name: "description", content: "Emissão e acompanhamento de NF-e e NFS-e." },
-      { property: "og:title", content: "Notas fiscais | OficinaCalc Pro" },
-      { property: "og:description", content: "Emissão e acompanhamento de NF-e e NFS-e." },
-    ],
-  }),
-  component: () => <PlaceholderPage title="Notas fiscais" description="Emissão e acompanhamento de NF-e e NFS-e." />,
+  head: () => ({ meta: [{ title: "Notas fiscais | OficinaCalc Pro" }] }),
+  component: NotasFiscaisPage,
 });
+
+const STATUS: Record<string, { texto: string; cls: string }> = {
+  rascunho: { texto: "falta informação", cls: "border-amber-500/50 text-amber-300" },
+  pronta: { texto: "pronta para transmitir", cls: "border-sky-500/50 text-sky-300" },
+  enviando: { texto: "transmitindo", cls: "border-sky-500/50 text-sky-300" },
+  autorizada: { texto: "autorizada", cls: "border-emerald-600/50 text-emerald-400" },
+  rejeitada: { texto: "rejeitada", cls: "border-red-500/50 text-red-400" },
+  cancelada: { texto: "cancelada", cls: "text-muted-foreground" },
+};
+const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+const valorNota = (n: NotaEmissao) => Number(n.tipo === "nfse" ? n.totais?.valor_liquido : n.totais?.valor_total) || 0;
+
+function NotasFiscaisPage() {
+  const qc = useQueryClient();
+  const filial = useFilialAtual();
+  const { config } = useConfigOficina();
+  const fiscal = useFiscalConfig();
+  const [ver, setVer] = useState<NotaEmissao | null>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const espelhoRef = useRef<HTMLDivElement>(null);
+  const provedor = (fiscal.data as unknown as { provedor?: string } | null)?.provedor ?? "nenhum";
+
+  const notas = useQuery({
+    queryKey: ["nf_emissoes", filial], enabled: !!filial,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("nf_emissoes").select("*, os:ordens_servico(numero)").eq("filial_id", filial!)
+        .neq("status", "descartada").order("created_at", { ascending: false }).limit(200);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as NotaEmissao[];
+    },
+  });
+  const semNota = useQuery({
+    queryKey: ["os-sem-nota", filial], enabled: !!filial,
+    queryFn: async () => {
+      const [os, nf] = await Promise.all([
+        supabase.from("ordens_servico").select("id,numero,total_geral,data_faturamento,data_conclusao,status, clientes(nome)").eq("filial_id", filial!)
+          .in("status", ["faturada", "concluida"]).order("data_faturamento", { ascending: false, nullsFirst: true }).limit(40),
+        supabase.from("nf_emissoes").select("os_id").eq("filial_id", filial!).not("status", "in", "(descartada,cancelada)"),
+      ]);
+      if (os.error) throw new Error(os.error.message);
+      const com = new Set((nf.data ?? []).map((x) => (x as { os_id: string }).os_id));
+      return ((os.data ?? []) as unknown as Array<{ id: string; numero: string; total_geral: number; data_faturamento: string | null; data_conclusao: string | null; status: string; clientes: { nome: string } | null }>)
+        .filter((o) => !com.has(o.id)).slice(0, 12);
+    },
+  });
+  const recarregar = () => Promise.all([qc.invalidateQueries({ queryKey: ["nf_emissoes"] }), qc.invalidateQueries({ queryKey: ["os-sem-nota"] })]);
+  const acao = async (id: string, fn: string, args: Record<string, unknown>, ok: string) => {
+    setOcupado(id);
+    try { const { error } = await rpc(fn, args); if (error) throw new Error(error.message); toast.success(ok); await recarregar(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Erro"); } finally { setOcupado(null); }
+  };
+  const c = (config ?? {}) as Record<string, string | null>;
+  const fx = (fiscal.data ?? {}) as unknown as Record<string, string | null>;
+  const emitente = { nome: c["nome_oficina"] || "Oficina", cnpj: fx["cnpj"] || c["cnpj"], endereco: c["endereco"], telefone: c["telefone"], im: fx["inscricao_municipal"], ie: fx["inscricao_estadual"], logo: logoNotaFiscal(config as never) };
+  const lista = notas.data ?? [];
+  const resumo = { prontas: lista.filter((n) => n.status === "pronta").length, faltando: lista.filter((n) => n.status === "rascunho").length, autorizadas: lista.filter((n) => n.status === "autorizada").length };
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title="Notas fiscais" description="Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). Confira o que falta e veja o espelho antes de transmitir."
+        breadcrumbs={[{ label: "Financeiro" }, { label: "Notas fiscais" }]} />
+
+      {provedor === "nenhum" && (
+        <Card className="border-amber-500/40" data-testid="nf-aviso-provedor"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
+          <AlertTriangle className="size-4 text-amber-300" /> O provedor de notas ainda não foi contratado: as notas ficam prontas e conferidas, e são transmitidas depois.
+          <Link to="/configuracoes/fiscal" className="text-primary underline">Dados de emissão e provedor</Link>
+        </CardContent></Card>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Prontas para transmitir</p><p className="text-2xl font-semibold text-sky-300">{resumo.prontas}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Faltando informação</p><p className="text-2xl font-semibold text-amber-300">{resumo.faltando}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Autorizadas</p><p className="text-2xl font-semibold text-emerald-400">{resumo.autorizadas}</p></CardContent></Card>
+      </div>
+
+      <Card data-testid="nf-sem-nota">
+        <CardHeader className="pb-2"><CardTitle className="text-sm">OS concluídas ou faturadas sem nota</CardTitle></CardHeader>
+        <CardContent className="text-sm">
+          {semNota.isLoading ? <Loader2 className="size-4 animate-spin" /> : !semNota.data?.length ? <p className="text-xs text-muted-foreground">Todas as OS recentes já têm nota gerada.</p> : (
+            <div className="divide-y">{semNota.data.map((o) => (
+              <div key={o.id} className="flex items-center justify-between gap-2 py-1.5">
+                <span className="min-w-0 truncate"><b>{o.numero}</b> · {o.clientes?.nome ?? "—"} · {formatCurrency(Number(o.total_geral))} <span className="text-xs text-muted-foreground">({o.status === "faturada" ? `faturada ${o.data_faturamento ? dataBR(o.data_faturamento.slice(0, 10)) : ""}` : "concluída"})</span></span>
+                <Button size="sm" variant="outline" className="h-7 text-xs" disabled={ocupado === o.id} data-testid="nf-gerar"
+                  onClick={() => void acao(o.id, "nf_gerar_da_os", { p_os: o.id }, `Notas da ${o.numero} geradas.`)}>
+                  {ocupado === o.id ? <Loader2 className="mr-1 size-3.5 animate-spin" /> : <FilePlus2 className="mr-1 size-3.5" />} Gerar notas</Button>
+              </div>))}</div>)}
+        </CardContent>
+      </Card>
+
+      <Card data-testid="nf-lista">
+        <CardHeader className="pb-2"><CardTitle className="text-sm">Notas geradas</CardTitle></CardHeader>
+        <CardContent className="text-sm">
+          {notas.isLoading ? <Loader2 className="size-4 animate-spin" /> : !lista.length ? <p className="text-xs text-muted-foreground">Nenhuma nota gerada ainda. Use “Gerar notas” numa OS acima.</p> : (
+            <div className="divide-y">{lista.map((n) => {
+              const erros = n.pendencias.filter((p) => p.g === "erro"), st = STATUS[n.status] ?? { texto: n.status, cls: "" };
+              return (
+                <div key={n.id} className="space-y-1 py-2" data-testid="nf-item">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary">{n.tipo === "nfse" ? "NFS-e · serviço" : "NF-e · peças"}</Badge>
+                      <b>{n.os?.numero ?? "—"}</b> · {n.tomador?.nome ?? "—"} · {formatCurrency(valorNota(n))}
+                      <Badge variant="outline" className={st.cls}>{st.texto}</Badge>
+                    </span>
+                    <span className="flex gap-1">
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setVer(n)} data-testid="nf-ver"><Eye className="mr-1 size-3.5" /> Espelho</Button>
+                      {["rascunho", "pronta", "rejeitada"].includes(n.status) && <>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={ocupado === n.id} title="Refaz a partir do cadastro atual (cliente, peças, dados fiscais)"
+                          onClick={() => void acao(n.id, "nf_revalidar", { p_id: n.id }, "Notas refeitas com os dados atuais.")} data-testid="nf-refazer"><RefreshCw className="mr-1 size-3.5" /> Refazer</Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-red-400" disabled={ocupado === n.id}
+                          onClick={() => { if (window.confirm("Descartar esta nota? Ela não foi transmitida; dá para gerar de novo pela OS.")) void acao(n.id, "nf_descartar", { p_id: n.id }, "Nota descartada."); }}><Trash2 className="size-3.5" /></Button>
+                      </>}
+                      {n.status === "pronta" && <Button size="sm" className="h-7 text-xs" disabled title="Disponível quando o provedor de notas for contratado"><Send className="mr-1 size-3.5" /> Transmitir</Button>}
+                    </span>
+                  </div>
+                  {n.pendencias.length > 0 && (
+                    <ul className="space-y-0.5 pl-1 text-xs">{n.pendencias.map((p, i) => (
+                      <li key={i} className={`flex items-start gap-1 ${p.g === "erro" ? "text-red-400" : "text-muted-foreground"}`}>
+                        {p.g === "erro" ? <XCircle className="mt-0.5 size-3 shrink-0" /> : <AlertTriangle className="mt-0.5 size-3 shrink-0" />}{p.t}</li>))}</ul>)}
+                  {!erros.length && n.status === "pronta" && <p className="flex items-center gap-1 text-xs text-emerald-400"><CheckCircle2 className="size-3" /> Dados conferidos.</p>}
+                </div>);
+            })}</div>)}
+          <p className="pt-3 text-[11px] text-muted-foreground">Corrigiu o cadastro do cliente, o NCM de uma peça ou os dados fiscais? Clique em <b>Refazer</b> para a nota pegar os dados novos.</p>
+        </CardContent>
+      </Card>
+
+      <Dialog open={!!ver} onOpenChange={(o) => !o && setVer(null)}>
+        <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
+          <DialogHeader><DialogTitle>Espelho da nota</DialogTitle></DialogHeader>
+          {ver && <EspelhoNota ref={espelhoRef} nota={ver} emitente={emitente} />}
+          <DialogFooter><Button variant="outline" onClick={() => imprimirEspelho(espelhoRef.current)}><Printer className="mr-1 size-4" /> Imprimir espelho</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

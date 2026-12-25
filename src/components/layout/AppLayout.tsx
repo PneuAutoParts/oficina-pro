@@ -15,7 +15,7 @@ const TITULOS_CONFIG: Record<string, string> = {
   "/configuracoes": "Central de configurações", "/configuracoes/custos": "Custos", "/configuracoes/equipe": "Horas produtivas",
   "/configuracoes/precificacao": "Precificação", "/configuracoes/hora-tecnica": "Hora técnica", "/configuracoes/usuarios": "Usuários e permissões",
   "/configuracoes/comissoes": "Equipe e comissões", "/configuracoes/checklist": "Checklist de entrada", "/configuracoes/marketing": "Links e pesquisa",
-  "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado", "/configuracoes/identidade": "Logo e identidade",
+  "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado", "/configuracoes/identidade": "Logo e identidade", "/configuracoes/integracoes": "Integrações",
 };
 
 function resolveTitle(pathname: string) {

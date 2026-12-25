@@ -465,6 +465,7 @@ export type Database = {
           id: string
           impressao_config: Json | null
           limite_reaprovacao_percentual: number | null
+          logo_nota_fiscal: string | null
           logo_url: string | null
           margem_lucro: number | null
           marketing_config: Json | null
@@ -514,6 +515,7 @@ export type Database = {
           id?: string
           impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
+          logo_nota_fiscal?: string | null
           logo_url?: string | null
           margem_lucro?: number | null
           marketing_config?: Json | null
@@ -562,6 +564,7 @@ export type Database = {
           id?: string
           impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
+          logo_nota_fiscal?: string | null
           logo_url?: string | null
           margem_lucro?: number | null
           marketing_config?: Json | null
@@ -1316,8 +1319,22 @@ export type Database = {
           cert_titular: string | null
           cert_valido_ate: string | null
           cert_valido_de: string | null
+          cnae: string | null
           cnpj: string | null
+          codigo_municipio: string | null
           filial_id: string
+          inscricao_estadual: string | null
+          inscricao_municipal: string | null
+          nfe_cfop_padrao: string | null
+          nfe_csosn_padrao: string | null
+          nfe_serie: string | null
+          nfse_aliquota_iss: number | null
+          nfse_codigo_municipal: string | null
+          nfse_iss_retido: boolean
+          nfse_item_lista: string | null
+          nfse_serie: string | null
+          provedor: string
+          regime_tributario: string | null
           uf: string | null
           updated_at: string
         }
@@ -1332,8 +1349,22 @@ export type Database = {
           cert_titular?: string | null
           cert_valido_ate?: string | null
           cert_valido_de?: string | null
+          cnae?: string | null
           cnpj?: string | null
+          codigo_municipio?: string | null
           filial_id: string
+          inscricao_estadual?: string | null
+          inscricao_municipal?: string | null
+          nfe_cfop_padrao?: string | null
+          nfe_csosn_padrao?: string | null
+          nfe_serie?: string | null
+          nfse_aliquota_iss?: number | null
+          nfse_codigo_municipal?: string | null
+          nfse_iss_retido?: boolean
+          nfse_item_lista?: string | null
+          nfse_serie?: string | null
+          provedor?: string
+          regime_tributario?: string | null
           uf?: string | null
           updated_at?: string
         }
@@ -1347,8 +1378,22 @@ export type Database = {
           cert_titular?: string | null
           cert_valido_ate?: string | null
           cert_valido_de?: string | null
+          cnae?: string | null
           cnpj?: string | null
+          codigo_municipio?: string | null
           filial_id?: string
+          inscricao_estadual?: string | null
+          inscricao_municipal?: string | null
+          nfe_cfop_padrao?: string | null
+          nfe_csosn_padrao?: string | null
+          nfe_serie?: string | null
+          nfse_aliquota_iss?: number | null
+          nfse_codigo_municipal?: string | null
+          nfse_iss_retido?: boolean
+          nfse_item_lista?: string | null
+          nfse_serie?: string | null
+          provedor?: string
+          regime_tributario?: string | null
           uf?: string | null
           updated_at?: string
         }
@@ -1883,6 +1928,123 @@ export type Database = {
           },
           {
             foreignKeyName: "movimentacoes_caixa_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "os_completa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nf_emissoes: {
+        Row: {
+          ambiente: string
+          cancelada_em: string | null
+          chave: string | null
+          cliente_id: string | null
+          codigo_verificacao: string | null
+          created_at: string
+          created_by: string | null
+          emitida_em: string | null
+          filial_id: string
+          id: string
+          itens: NonNullable<Json>
+          mensagem: string | null
+          numero: string | null
+          os_id: string | null
+          pdf_url: string | null
+          pendencias: NonNullable<Json>
+          protocolo: string | null
+          provedor: string | null
+          provedor_ref: string | null
+          serie: string | null
+          status: string
+          tipo: string
+          tomador: NonNullable<Json>
+          totais: NonNullable<Json>
+          updated_at: string
+          xml_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ambiente?: string
+          cancelada_em?: string | null
+          chave?: string | null
+          cliente_id?: string | null
+          codigo_verificacao?: string | null
+          created_at?: string
+          created_by?: string | null
+          emitida_em?: string | null
+          filial_id: string
+          id?: string
+          itens?: NonNullable<Json>
+          mensagem?: string | null
+          numero?: string | null
+          os_id?: string | null
+          pdf_url?: string | null
+          pendencias?: NonNullable<Json>
+          protocolo?: string | null
+          provedor?: string | null
+          provedor_ref?: string | null
+          serie?: string | null
+          status?: string
+          tipo: string
+          tomador?: NonNullable<Json>
+          totais?: NonNullable<Json>
+          updated_at?: string
+          xml_url?: string | null
+        }
+        Update: {
+          ambiente?: string
+          cancelada_em?: string | null
+          chave?: string | null
+          cliente_id?: string | null
+          codigo_verificacao?: string | null
+          created_at?: string
+          created_by?: string | null
+          emitida_em?: string | null
+          filial_id?: string
+          id?: string
+          itens?: NonNullable<Json>
+          mensagem?: string | null
+          numero?: string | null
+          os_id?: string | null
+          pdf_url?: string | null
+          pendencias?: NonNullable<Json>
+          protocolo?: string | null
+          provedor?: string | null
+          provedor_ref?: string | null
+          serie?: string | null
+          status?: string
+          tipo?: string
+          tomador?: NonNullable<Json>
+          totais?: NonNullable<Json>
+          updated_at?: string
+          xml_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nf_emissoes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nf_emissoes_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nf_emissoes_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nf_emissoes_os_id_fkey"
             columns: ["os_id"]
             isOneToOne: false
             referencedRelation: "os_completa"
@@ -4904,6 +5066,18 @@ export type Database = {
           voltaram: number
         }[]
       }
+      nf_descartar: { Args: { p_id: string }; Returns: undefined }
+      nf_gerar_da_os: { Args: { p_os: string }; Returns: Json }
+      nf_pendencias: {
+        Args: {
+          p_filial: string
+          p_itens: Json
+          p_tipo: string
+          p_tomador: Json
+        }
+        Returns: Json
+      }
+      nf_revalidar: { Args: { p_id: string }; Returns: Json }
       nfe_importar: { Args: { p: Json }; Returns: Json }
       nome_saudacao:
         | { Args: { p_nome: string; p_tipo: string }; Returns: string }

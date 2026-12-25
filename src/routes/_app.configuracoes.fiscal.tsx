@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EmissaoFiscalCard } from "@/components/fiscal/EmissaoFiscalCard";
 import { useAuth } from "@/context/AuthContext";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { cnpjValido } from "@/lib/nfe";
@@ -26,7 +27,7 @@ const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR R
 const fmtCnpj = (c: string | null | undefined) => (c ?? "").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 function ConfigFiscalPage() {
   const qc = useQueryClient();
-  const { perfil } = useAuth();
+  const { perfil, role } = useAuth();
   const filial = (perfil as { filial_id?: string | null } | null)?.filial_id ?? null;
   const cfg = useFiscalConfig();
   const [cnpj, setCnpj] = useState(""); const [uf, setUf] = useState(""); const [ambiente, setAmbiente] = useState<"homologacao" | "producao">("homologacao");
@@ -92,6 +93,8 @@ function ConfigFiscalPage() {
           <div className="flex justify-end sm:col-span-3"><Button onClick={() => void salvarDados()} disabled={salvando === "dados"} data-testid="fx-salvar">{salvando === "dados" ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Save className="mr-1 size-4" />} Salvar</Button></div>
         </CardContent>
       </Card>
+
+      <EmissaoFiscalCard podeEditar={role === "super_admin" || role === "gerencial"} />
 
       <Card data-testid="fiscal-certificado">
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4" /> Certificado digital A1</CardTitle></CardHeader>
