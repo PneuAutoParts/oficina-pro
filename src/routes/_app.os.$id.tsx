@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { TimerButton } from "@/components/os/TimerButton";
+import { TempoRapido, semTempo } from "@/components/os/TempoRapido";
 import { STATUS_COLOR, STATUS_LABEL } from "@/components/os/OSCard";
 import {
   useOrdem, useAtualizarStatusOS,
@@ -649,6 +650,12 @@ function OSDetalhePage() {
                   <p className="text-xs text-muted-foreground">
                     Est: {s.tempo_estimado}h · {s.valor_unitario.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} × {s.quantidade}
                   </p>
+                  {/* TEMPO-002: serviço concluído sem tempo → um toque opcional (não aparece em OS importada/cancelada) */}
+                  {semTempo(s) && os.origem !== "historico" && os.status !== "cancelada" && (
+                    <div className="mt-2 max-w-md">
+                      <TempoRapido compacto servicoId={s.id} onSalvo={() => { void qc.invalidateQueries({ queryKey: ["servicos_estatisticas"] }); }} />
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <TimerButton  servico={s}  osId={id}  osStatus={os.status}  temOutroAtivo={temOutroAtivo}  onIniciar={() => setServicoAtivoId(s.id)}/>

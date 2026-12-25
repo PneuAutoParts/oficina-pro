@@ -3,6 +3,7 @@
 // previsão (atrasada em vermelho), urgência e andamento dos serviços.
 // Arrastar dentro da mesma fase só troca a etapa; entre fases segue as transições válidas e os efeitos do cronômetro.
 // Faturar continua só pela OS (gera o contas a receber); o pátio não fatura.
+import { PerguntaTempoOS, semTempo } from "@/components/os/TempoRapido";
 import { TipoVeiculoIcone } from "@/components/shared/VeiculoBadge";
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -94,6 +95,7 @@ async function concluirServicosAtivos(osId: string) {
       timer_pausado_em: agora.toISOString(),
       tempo_acumulado_segundos: totalSegundos,
       tempo_real: totalSegundos / 3600,
+      ...(totalSegundos > 0 ? { tempo_real_origem: "cronometro" } : {}), // TEMPO-002
     } as never).eq("id", s.id);
 
     localStorage.removeItem(`timer_os_servico_${s.id}`);
@@ -114,6 +116,8 @@ function PatioPage() {
   const [sobre, setSobre] = useState<string | null>(null);
   const [movendo, setMovendo] = useState(false);
   const arrastado = useRef<OSPatio | null>(null);
+  // TEMPO-002: depois de concluir, pergunta (opcional) quanto tempo levou cada serviço sem tempo
+  const [perguntaTempo, setPerguntaTempo] = useState<{ numero: string; servicos: Array<{ id: string; nome_servico: string }> } | null>(null);
 
   const colunas = useMemo(() => (configs.data ?? [])
     .filter((c) => c.tipo === "os" && c.ativo && FASES_PATIO.includes(c.fase))
@@ -157,6 +161,14 @@ function PatioPage() {
       const { error: e } = await supabase.from("ordens_servico").update(patch as never).eq("id", o.id);
       if (e) throw new Error(e.message);
       toast.success(`${o.numero} → ${destino.nome}`);
+      if (destino.fase === "concluida" && o.status !== "concluida") { // o pátio já não mostra OS importadas
+        // a OS já está concluída e salva; a pergunta é só um extra, e um erro aqui não atrapalha nada
+        try {
+          const { data: sv } = await supabase.from("os_servicos").select("id,nome_servico,status,tempo_real").eq("os_id", o.id);
+          const faltando = ((sv ?? []) as Array<{ id: string; nome_servico: string; status: string; tempo_real: number | null }>).filter(semTempo);
+          if (faltando.length) setPerguntaTempo({ numero: o.numero, servicos: faltando });
+        } catch { /* opcional */ }
+      }
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["patio"] }),
         qc.invalidateQueries({ queryKey: ["ordem", o.id] }),
@@ -237,6 +249,10 @@ function PatioPage() {
           );
         })}
       </div>
+      {perguntaTempo && (
+        <PerguntaTempoOS aberto numero={perguntaTempo.numero} servicos={perguntaTempo.servicos}
+          onFechar={() => { setPerguntaTempo(null); void qc.invalidateQueries({ queryKey: ["servicos_estatisticas"] }); }} />
+      )}
       <p className="text-center text-xs text-muted-foreground">
         Arraste entre colunas (no celular, use “Mover para” no cartão). Faturar é feito na OS, que gera o contas a receber.
         {podeConfigurar && <> Colunas e cores em <Link to="/configuracoes/status" className="underline">Configurações › Status e pátio</Link>.</>}
@@ -281,7 +297,7 @@ function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasa
           )}
         </button>
         {destinos.length > 0 && (
-          <select aria-label={`Mover ${o.numero} para`} className="h-7 w-full rounded-md border border-border bg-background px-1 text-[11px] text-muted-foreground"
+          <select aria-label={`Mover ${o.numero} para`} className="h-11 w-full rounded-md border border-border bg-background px-2 text-sm text-muted-foreground sm:h-7 sm:px-1 sm:text-[11px]"
             value="" onChange={(e) => { const c = etapas.find((x) => x.id === e.target.value); if (c) mover(c); }}>
             <option value="">Mover para…</option>
             {destinos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}

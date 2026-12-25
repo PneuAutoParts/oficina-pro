@@ -90,6 +90,7 @@ export function useTimer(
         timer_iniciado_em: null, // FIX: zera para não reativar o timer no reload
         tempo_acumulado_segundos: segundos,
         tempo_real: tempoReal,
+        ...(segundos > 0 ? { tempo_real_origem: "cronometro" } : {}), // TEMPO-002
         motivo_pausa: motivo,
       } as never)
       .eq("id", servicoId);
@@ -108,6 +109,7 @@ export function useTimer(
         timer_iniciado_em: null, // FIX: zera para garantir que não reativa no reload
         tempo_acumulado_segundos: segundos,
         tempo_real: tempoReal,
+        ...(segundos > 0 ? { tempo_real_origem: "cronometro" } : {}), // TEMPO-002
       } as never)
       .eq("id", servicoId);
     if (error) { toast.error("Erro ao concluir serviço"); return; }
