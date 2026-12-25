@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BadgePercent, Bell, Building2, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Coins, FileText, Layers, LayoutDashboard,
+  BadgePercent, Bell, Calculator, Building2, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Coins, FileText, Layers, LayoutDashboard,
   MessageCircle, Package, Printer, Receipt, Repeat, Search, ShieldCheck, Star, Tag, Timer, Truck, UserCog, Users, Wrench, type LucideIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -17,6 +17,7 @@ import { useRegraComissao } from "@/hooks/useComissoes";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { usePainelConfig } from "@/hooks/usePainel";
+import { formatCurrency } from "@/lib/format";
 import { podeAcessar } from "@/lib/permissoes";
 import { supabase } from "@/lib/supabase";
 
@@ -32,7 +33,7 @@ interface Grupo { titulo: string; descricao: string; itens: Item[] }
 function CentralConfiguracoes() {
   const { role } = useAuth();
   const [busca, setBusca] = useState("");
-  const { config } = useConfigOficina();
+  const { config, precificacao } = useConfigOficina();
   const fiscal = useFiscalConfig();
   const regra = useRegraComissao();
   const painel = usePainelConfig();
@@ -64,14 +65,16 @@ function CentralConfiguracoes() {
         situacao: painel.data ? { texto: Object.keys(painel.data.porPapel).length ? "personalizado" : "usando o padrão", tom: "neutro" } : null },
     ] },
     { titulo: "Pessoas e acessos", descricao: "Quem entra no sistema e quem executa os serviços.", itens: [
-      { to: "/configuracoes/equipe", titulo: "Usuários e permissões", descricao: "Criar acessos, definir o perfil de cada um e gerar senha temporária. (Fica no fim da tela Equipe.)", icone: UserCog, palavras: "login acesso senha perfil usuario",
+      { to: "/configuracoes/usuarios", titulo: "Usuários e permissões", descricao: "Criar acessos, definir o perfil de cada um, ativar/desativar e gerar senha temporária.", icone: UserCog, palavras: "login acesso senha perfil usuario",
         situacao: usuarios.data != null ? { texto: `${usuarios.data} usuário(s) ativo(s)`, tom: usuarios.data > 1 ? "ok" : "pendente" } : null },
       { to: "/configuracoes/comissoes", titulo: "Equipe e comissões", descricao: "Mecânicos, consultores e vendedores, e se a oficina paga comissão (e de quê).", icone: BadgePercent, palavras: "mecanico comissao consultor vendedor executor",
         situacao: regra.isLoading ? null : { texto: regra.data?.ativo ? "comissão ligada" : "comissão desligada", tom: "neutro" } },
     ] },
-    { titulo: "Custo da hora e preços", descricao: "Siga na ordem: os custos e as horas dão o custo da hora técnica; a precificação define o preço de venda.", itens: [
+    { titulo: "Custo da hora e preços", descricao: "Use o assistente (os 3 passos numa tela, com o resultado sempre à vista) ou abra cada passo separado.", itens: [
+      { to: "/configuracoes/hora-tecnica", titulo: "Assistente da hora técnica", descricao: "Custos → horas produtivas → precificação, com custo e preço da hora sempre visíveis.", icone: Calculator, palavras: "hora tecnica custo preço assistente passo a passo",
+        situacao: precificacao ? { texto: `custo ${formatCurrency(precificacao.custo_hora)} · venda ${formatCurrency(precificacao.valor_venda_base)}`, tom: "neutro" } : null },
       { to: "/configuracoes/custos", titulo: "1. Custos da oficina", descricao: "Custos fixos (aluguel, energia, salários…) e variáveis.", icone: Coins, palavras: "aluguel energia despesa custo fixo variavel" },
-      { to: "/configuracoes/equipe", titulo: "2. Horas produtivas", descricao: "Nº de mecânicos, dias úteis, horas por dia e eficiência. (Início da tela Equipe.)", icone: Clock, palavras: "horas eficiencia dias uteis mecanicos produtividade" },
+      { to: "/configuracoes/equipe", titulo: "2. Horas produtivas", descricao: "Nº de mecânicos, dias úteis, horas por dia e eficiência.", icone: Clock, palavras: "horas eficiencia dias uteis mecanicos produtividade" },
       { to: "/configuracoes/precificacao", titulo: "3. Precificação", descricao: "Margem de lucro, fatores por linha de veículo e limite de reaprovação.", icone: Receipt, palavras: "margem preço fator markup valor hora" },
     ] },
     { titulo: "Ordens de serviço", descricao: "Como a OS anda pelo pátio, o que se confere na chegada e como sai impressa.", itens: [
@@ -108,7 +111,7 @@ function CentralConfiguracoes() {
   const passos = administra ? [
     { feito: dadosOk, texto: "Dados da oficina (CNPJ e telefone)", to: "/configuracoes/oficina" },
     { feito: logoOk, texto: "Logotipo para os documentos", to: "/configuracoes/oficina" },
-    { feito: (usuarios.data ?? 0) > 1, texto: "Criar o acesso da equipe", to: "/configuracoes/equipe" },
+    { feito: (usuarios.data ?? 0) > 1, texto: "Criar o acesso da equipe", to: "/configuracoes/usuarios" },
     { feito: Boolean(fx?.cnpj), texto: "CNPJ fiscal (conferir NF-e importadas)", to: "/configuracoes/fiscal" },
     { feito: waOk, texto: "Conectar o WhatsApp", to: "/configuracoes/whatsapp" },
   ] : [];

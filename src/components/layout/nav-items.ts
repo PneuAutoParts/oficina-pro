@@ -106,7 +106,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Central de configurações", to: "/configuracoes" },
       { label: "Dados da oficina", to: "/configuracoes/oficina" },
-      { label: "Usuários e equipe", to: "/configuracoes/equipe" },
+      { label: "Usuários e permissões", to: "/configuracoes/usuarios" },
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
       { label: "Plataforma (oficinas)", to: "/plataforma" },

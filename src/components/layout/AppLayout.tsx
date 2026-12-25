@@ -10,7 +10,17 @@ import { podeAcessar, rotaInicial } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "./nav-items";
 
+// CFG-HUB-001/002: telas de configuração que não estão no menu (ficam na Central) mostram o próprio nome no topo
+const TITULOS_CONFIG: Record<string, string> = {
+  "/configuracoes": "Central de configurações", "/configuracoes/custos": "Custos", "/configuracoes/equipe": "Horas produtivas",
+  "/configuracoes/precificacao": "Precificação", "/configuracoes/hora-tecnica": "Hora técnica", "/configuracoes/usuarios": "Usuários e permissões",
+  "/configuracoes/comissoes": "Equipe e comissões", "/configuracoes/checklist": "Checklist de entrada", "/configuracoes/marketing": "Links e pesquisa",
+  "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado",
+};
+
 function resolveTitle(pathname: string) {
+  const cfg = TITULOS_CONFIG[pathname.replace(/\/$/, "") || "/"];
+  if (cfg) return `Configurações · ${cfg}`;
   for (const item of NAV_ITEMS) {
     // o filho mais específico (ex.: /marketing/clientes-novos antes do painel /marketing)
     const child = (item.children ?? [])

@@ -42,7 +42,7 @@ const DEFAULTS: PrecoState = {
   limite_reaprovacao_percentual: 20,
 };
 
-function ConfiguracoesPrecificacaoPage() {
+export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?: boolean } = {}) { // CFG-HUB-002: também usada no assistente da hora técnica
   const { config, precificacao, isLoading, update } = useConfigOficina();
   const [form, setForm] = useState<PrecoState>(DEFAULTS);
   const [saving, setSaving] = useState(false);
@@ -83,7 +83,7 @@ function ConfiguracoesPrecificacaoPage() {
       <PageHeader
         title="Precificação"
         description="Margem de lucro, fatores por linha e limite de reaprovação."
-        breadcrumbs={[{ label: "Configurações" }, { label: "Precificação" }]}
+        breadcrumbs={embutido ? undefined : [{ label: "Configurações" }, { label: "Precificação" }]}
         action={
           <Button onClick={handleSave} disabled={saving}>
             {saving && <Loader2 className="mr-2 size-4 animate-spin" />}

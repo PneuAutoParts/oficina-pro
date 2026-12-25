@@ -29,12 +29,14 @@ import { Route as AppConfiguracoesComissoesRouteImport } from './routes/_app.con
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
 import { Route as AppConfiguracoesEquipeRouteImport } from './routes/_app.configuracoes.equipe'
 import { Route as AppConfiguracoesFiscalRouteImport } from './routes/_app.configuracoes.fiscal'
+import { Route as AppConfiguracoesHoraTecnicaRouteImport } from './routes/_app.configuracoes.hora-tecnica'
 import { Route as AppConfiguracoesImpressaoRouteImport } from './routes/_app.configuracoes.impressao'
 import { Route as AppConfiguracoesMarketingRouteImport } from './routes/_app.configuracoes.marketing'
 import { Route as AppConfiguracoesOficinaRouteImport } from './routes/_app.configuracoes.oficina'
 import { Route as AppConfiguracoesPainelRouteImport } from './routes/_app.configuracoes.painel'
 import { Route as AppConfiguracoesPrecificacaoRouteImport } from './routes/_app.configuracoes.precificacao'
 import { Route as AppConfiguracoesStatusRouteImport } from './routes/_app.configuracoes.status'
+import { Route as AppConfiguracoesUsuariosRouteImport } from './routes/_app.configuracoes.usuarios'
 import { Route as AppConfiguracoesWhatsappRouteImport } from './routes/_app.configuracoes.whatsapp'
 import { Route as AppCrmConversasRouteImport } from './routes/_app.crm.conversas'
 import { Route as AppCrmManualRouteImport } from './routes/_app.crm.manual'
@@ -186,6 +188,12 @@ const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
   path: '/configuracoes/fiscal',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesHoraTecnicaRoute =
+  AppConfiguracoesHoraTecnicaRouteImport.update({
+    id: '/configuracoes/hora-tecnica',
+    path: '/configuracoes/hora-tecnica',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppConfiguracoesImpressaoRoute =
   AppConfiguracoesImpressaoRouteImport.update({
     id: '/configuracoes/impressao',
@@ -219,6 +227,12 @@ const AppConfiguracoesStatusRoute = AppConfiguracoesStatusRouteImport.update({
   path: '/configuracoes/status',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesUsuariosRoute =
+  AppConfiguracoesUsuariosRouteImport.update({
+    id: '/configuracoes/usuarios',
+    path: '/configuracoes/usuarios',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppConfiguracoesWhatsappRoute =
   AppConfiguracoesWhatsappRouteImport.update({
     id: '/configuracoes/whatsapp',
@@ -494,12 +508,14 @@ export interface FileRoutesByFullPath {
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
+  '/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
+  '/configuracoes/usuarios': typeof AppConfiguracoesUsuariosRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/crm/conversas': typeof AppCrmConversasRoute
   '/crm/manual': typeof AppCrmManualRoute
@@ -570,12 +586,14 @@ export interface FileRoutesByTo {
   '/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
+  '/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/configuracoes/status': typeof AppConfiguracoesStatusRoute
+  '/configuracoes/usuarios': typeof AppConfiguracoesUsuariosRoute
   '/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/crm/conversas': typeof AppCrmConversasRoute
   '/crm/manual': typeof AppCrmManualRoute
@@ -648,12 +666,14 @@ export interface FileRoutesById {
   '/_app/configuracoes/custos': typeof AppConfiguracoesCustosRoute
   '/_app/configuracoes/equipe': typeof AppConfiguracoesEquipeRoute
   '/_app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
+  '/_app/configuracoes/hora-tecnica': typeof AppConfiguracoesHoraTecnicaRoute
   '/_app/configuracoes/impressao': typeof AppConfiguracoesImpressaoRoute
   '/_app/configuracoes/marketing': typeof AppConfiguracoesMarketingRoute
   '/_app/configuracoes/oficina': typeof AppConfiguracoesOficinaRoute
   '/_app/configuracoes/painel': typeof AppConfiguracoesPainelRoute
   '/_app/configuracoes/precificacao': typeof AppConfiguracoesPrecificacaoRoute
   '/_app/configuracoes/status': typeof AppConfiguracoesStatusRoute
+  '/_app/configuracoes/usuarios': typeof AppConfiguracoesUsuariosRoute
   '/_app/configuracoes/whatsapp': typeof AppConfiguracoesWhatsappRoute
   '/_app/crm/conversas': typeof AppCrmConversasRoute
   '/_app/crm/manual': typeof AppCrmManualRoute
@@ -726,12 +746,14 @@ export interface FileRouteTypes {
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/fiscal'
+    | '/configuracoes/hora-tecnica'
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/painel'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
+    | '/configuracoes/usuarios'
     | '/configuracoes/whatsapp'
     | '/crm/conversas'
     | '/crm/manual'
@@ -802,12 +824,14 @@ export interface FileRouteTypes {
     | '/configuracoes/custos'
     | '/configuracoes/equipe'
     | '/configuracoes/fiscal'
+    | '/configuracoes/hora-tecnica'
     | '/configuracoes/impressao'
     | '/configuracoes/marketing'
     | '/configuracoes/oficina'
     | '/configuracoes/painel'
     | '/configuracoes/precificacao'
     | '/configuracoes/status'
+    | '/configuracoes/usuarios'
     | '/configuracoes/whatsapp'
     | '/crm/conversas'
     | '/crm/manual'
@@ -879,12 +903,14 @@ export interface FileRouteTypes {
     | '/_app/configuracoes/custos'
     | '/_app/configuracoes/equipe'
     | '/_app/configuracoes/fiscal'
+    | '/_app/configuracoes/hora-tecnica'
     | '/_app/configuracoes/impressao'
     | '/_app/configuracoes/marketing'
     | '/_app/configuracoes/oficina'
     | '/_app/configuracoes/painel'
     | '/_app/configuracoes/precificacao'
     | '/_app/configuracoes/status'
+    | '/_app/configuracoes/usuarios'
     | '/_app/configuracoes/whatsapp'
     | '/_app/crm/conversas'
     | '/_app/crm/manual'
@@ -1088,6 +1114,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/configuracoes/hora-tecnica': {
+      id: '/_app/configuracoes/hora-tecnica'
+      path: '/configuracoes/hora-tecnica'
+      fullPath: '/configuracoes/hora-tecnica'
+      preLoaderRoute: typeof AppConfiguracoesHoraTecnicaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/configuracoes/impressao': {
       id: '/_app/configuracoes/impressao'
       path: '/configuracoes/impressao'
@@ -1128,6 +1161,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/status'
       fullPath: '/configuracoes/status'
       preLoaderRoute: typeof AppConfiguracoesStatusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/usuarios': {
+      id: '/_app/configuracoes/usuarios'
+      path: '/configuracoes/usuarios'
+      fullPath: '/configuracoes/usuarios'
+      preLoaderRoute: typeof AppConfiguracoesUsuariosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/whatsapp': {
@@ -1490,12 +1530,14 @@ interface AppRouteChildren {
   AppConfiguracoesCustosRoute: typeof AppConfiguracoesCustosRoute
   AppConfiguracoesEquipeRoute: typeof AppConfiguracoesEquipeRoute
   AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
+  AppConfiguracoesHoraTecnicaRoute: typeof AppConfiguracoesHoraTecnicaRoute
   AppConfiguracoesImpressaoRoute: typeof AppConfiguracoesImpressaoRoute
   AppConfiguracoesMarketingRoute: typeof AppConfiguracoesMarketingRoute
   AppConfiguracoesOficinaRoute: typeof AppConfiguracoesOficinaRoute
   AppConfiguracoesPainelRoute: typeof AppConfiguracoesPainelRoute
   AppConfiguracoesPrecificacaoRoute: typeof AppConfiguracoesPrecificacaoRoute
   AppConfiguracoesStatusRoute: typeof AppConfiguracoesStatusRoute
+  AppConfiguracoesUsuariosRoute: typeof AppConfiguracoesUsuariosRoute
   AppConfiguracoesWhatsappRoute: typeof AppConfiguracoesWhatsappRoute
   AppCrmConversasRoute: typeof AppCrmConversasRoute
   AppCrmManualRoute: typeof AppCrmManualRoute
@@ -1564,12 +1606,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesCustosRoute: AppConfiguracoesCustosRoute,
   AppConfiguracoesEquipeRoute: AppConfiguracoesEquipeRoute,
   AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
+  AppConfiguracoesHoraTecnicaRoute: AppConfiguracoesHoraTecnicaRoute,
   AppConfiguracoesImpressaoRoute: AppConfiguracoesImpressaoRoute,
   AppConfiguracoesMarketingRoute: AppConfiguracoesMarketingRoute,
   AppConfiguracoesOficinaRoute: AppConfiguracoesOficinaRoute,
   AppConfiguracoesPainelRoute: AppConfiguracoesPainelRoute,
   AppConfiguracoesPrecificacaoRoute: AppConfiguracoesPrecificacaoRoute,
   AppConfiguracoesStatusRoute: AppConfiguracoesStatusRoute,
+  AppConfiguracoesUsuariosRoute: AppConfiguracoesUsuariosRoute,
   AppConfiguracoesWhatsappRoute: AppConfiguracoesWhatsappRoute,
   AppCrmConversasRoute: AppCrmConversasRoute,
   AppCrmManualRoute: AppCrmManualRoute,

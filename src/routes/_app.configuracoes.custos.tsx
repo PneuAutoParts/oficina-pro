@@ -97,7 +97,7 @@ function CustoList({
   );
 }
 
-function ConfiguracoesCustosPage() {
+export function ConfiguracoesCustosPage({ embutido = false }: { embutido?: boolean } = {}) { // CFG-HUB-002: também usada no assistente da hora técnica
   const { config, precificacao, isLoading, update } = useConfigOficina();
   const [fixos, setFixos] = useState<CustoItem[]>([]);
   const [variaveis, setVariaveis] = useState<CustoItem[]>([]);
@@ -143,7 +143,7 @@ function ConfiguracoesCustosPage() {
       <PageHeader
         title="Custos"
         description="Custos fixos e variáveis usados no cálculo do custo hora técnica."
-        breadcrumbs={[{ label: "Configurações" }, { label: "Custos" }]}
+        breadcrumbs={embutido ? undefined : [{ label: "Configurações" }, { label: "Custos" }]}
         action={
           <Button onClick={handleSave} disabled={saving}>
             {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
