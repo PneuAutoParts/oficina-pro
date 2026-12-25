@@ -23,6 +23,7 @@ import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.ind
 import { Route as AppClientesNovoRouteImport } from './routes/_app.clientes.novo'
 import { Route as AppComissoesIndexRouteImport } from './routes/_app.comissoes.index'
 import { Route as AppComissoesManualRouteImport } from './routes/_app.comissoes.manual'
+import { Route as AppConfiguracoesIndexRouteImport } from './routes/_app.configuracoes.index'
 import { Route as AppConfiguracoesChecklistRouteImport } from './routes/_app.configuracoes.checklist'
 import { Route as AppConfiguracoesComissoesRouteImport } from './routes/_app.configuracoes.comissoes'
 import { Route as AppConfiguracoesCustosRouteImport } from './routes/_app.configuracoes.custos'
@@ -151,6 +152,11 @@ const AppComissoesIndexRoute = AppComissoesIndexRouteImport.update({
 const AppComissoesManualRoute = AppComissoesManualRouteImport.update({
   id: '/comissoes/manual',
   path: '/comissoes/manual',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
+  id: '/configuracoes/',
+  path: '/configuracoes/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConfiguracoesChecklistRoute =
@@ -534,6 +540,7 @@ export interface FileRoutesByFullPath {
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes/': typeof AppClientesIndexRoute
   '/comissoes/': typeof AppComissoesIndexRoute
+  '/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/marketing/': typeof AppMarketingIndexRoute
   '/orcamentos/': typeof AppOrcamentosIndexRoute
   '/os/': typeof AppOsIndexRoute
@@ -609,6 +616,7 @@ export interface FileRoutesByTo {
   '/veiculos/novo': typeof AppVeiculosNovoRoute
   '/clientes': typeof AppClientesIndexRoute
   '/comissoes': typeof AppComissoesIndexRoute
+  '/configuracoes': typeof AppConfiguracoesIndexRoute
   '/marketing': typeof AppMarketingIndexRoute
   '/orcamentos': typeof AppOrcamentosIndexRoute
   '/os': typeof AppOsIndexRoute
@@ -686,6 +694,7 @@ export interface FileRoutesById {
   '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
   '/_app/clientes/': typeof AppClientesIndexRoute
   '/_app/comissoes/': typeof AppComissoesIndexRoute
+  '/_app/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/orcamentos/': typeof AppOrcamentosIndexRoute
   '/_app/os/': typeof AppOsIndexRoute
@@ -763,6 +772,7 @@ export interface FileRouteTypes {
     | '/veiculos/novo'
     | '/clientes/'
     | '/comissoes/'
+    | '/configuracoes/'
     | '/marketing/'
     | '/orcamentos/'
     | '/os/'
@@ -838,6 +848,7 @@ export interface FileRouteTypes {
     | '/veiculos/novo'
     | '/clientes'
     | '/comissoes'
+    | '/configuracoes'
     | '/marketing'
     | '/orcamentos'
     | '/os'
@@ -914,6 +925,7 @@ export interface FileRouteTypes {
     | '/_app/veiculos/novo'
     | '/_app/clientes/'
     | '/_app/comissoes/'
+    | '/_app/configuracoes/'
     | '/_app/marketing/'
     | '/_app/orcamentos/'
     | '/_app/os/'
@@ -1032,6 +1044,13 @@ declare module '@tanstack/react-router' {
       path: '/comissoes/manual'
       fullPath: '/comissoes/manual'
       preLoaderRoute: typeof AppComissoesManualRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes/': {
+      id: '/_app/configuracoes/'
+      path: '/configuracoes'
+      fullPath: '/configuracoes/'
+      preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/configuracoes/checklist': {
@@ -1517,6 +1536,7 @@ interface AppRouteChildren {
   AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
   AppClientesIndexRoute: typeof AppClientesIndexRoute
   AppComissoesIndexRoute: typeof AppComissoesIndexRoute
+  AppConfiguracoesIndexRoute: typeof AppConfiguracoesIndexRoute
   AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppOrcamentosIndexRoute: typeof AppOrcamentosIndexRoute
   AppOsIndexRoute: typeof AppOsIndexRoute
@@ -1590,6 +1610,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppVeiculosNovoRoute: AppVeiculosNovoRoute,
   AppClientesIndexRoute: AppClientesIndexRoute,
   AppComissoesIndexRoute: AppComissoesIndexRoute,
+  AppConfiguracoesIndexRoute: AppConfiguracoesIndexRoute,
   AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppOrcamentosIndexRoute: AppOrcamentosIndexRoute,
   AppOsIndexRoute: AppOsIndexRoute,

@@ -21,7 +21,10 @@ export function PageHeader({ title, description, breadcrumbs, action }: PageHead
       <div className="space-y-1">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-            {breadcrumbs.map((crumb, index) => (
+            {breadcrumbs.map((c, index) => {
+              // CFG-HUB-001: "Configurações" no caminho de qualquer tela leva de volta à Central
+              const crumb = c.label === "Configurações" && !c.to && index < breadcrumbs.length - 1 ? { ...c, to: "/configuracoes" } : c;
+              return (
               <span key={crumb.label} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight className="size-3" />}
                 {crumb.to ? (
@@ -32,7 +35,7 @@ export function PageHeader({ title, description, breadcrumbs, action }: PageHead
                   <span>{crumb.label}</span>
                 )}
               </span>
-            ))}
+            ); })}
           </nav>
         )}
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>

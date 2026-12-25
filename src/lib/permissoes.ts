@@ -56,6 +56,8 @@ const ACESSO: Array<[string, UserRole[]]> = [
 
 export function podeAcessar(pathname: string, role: UserRole | null | undefined): boolean {
   if (!role) return false;
+  // CFG-HUB-001: a Central de configurações abre para quem tem ao menos uma configuração (cada cartão confere a sua)
+  if (pathname === "/configuracoes" || pathname === "/configuracoes/") return [...GESTAO, "financeiro"].includes(role);
   const regra = ACESSO.find(([prefixo]) => pathname === prefixo || pathname.startsWith(`${prefixo}/`));
   return regra ? regra[1].includes(role) : true;
 }

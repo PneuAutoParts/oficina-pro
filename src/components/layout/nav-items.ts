@@ -100,22 +100,16 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Configurações",
-    to: "/configuracoes/oficina",
+    to: "/configuracoes",
     icon: "⚙️",
+    // CFG-HUB-001: a Central reúne todas as configurações agrupadas; aqui ficam só os atalhos mais usados
     children: [
-      { label: "Oficina", to: "/configuracoes/oficina" },
-      { label: "Custos", to: "/configuracoes/custos" },
-      { label: "Equipe", to: "/configuracoes/equipe" },
-      { label: "Comissões e equipe", to: "/configuracoes/comissoes" },
-      { label: "Precificação", to: "/configuracoes/precificacao" },
+      { label: "Central de configurações", to: "/configuracoes" },
+      { label: "Dados da oficina", to: "/configuracoes/oficina" },
+      { label: "Usuários e equipe", to: "/configuracoes/equipe" },
       { label: "Status e pátio", to: "/configuracoes/status" },
       { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
-      { label: "Checklist de entrada", to: "/configuracoes/checklist" },
-      { label: "Marketing", to: "/configuracoes/marketing" },
-      { label: "WhatsApp", to: "/configuracoes/whatsapp" },
-      { label: "Painel (por perfil)", to: "/configuracoes/painel" },
       { label: "Plataforma (oficinas)", to: "/plataforma" },
-      { label: "Fiscal (NF-e e certificado)", to: "/configuracoes/fiscal" },
     ],
   },
 ];
