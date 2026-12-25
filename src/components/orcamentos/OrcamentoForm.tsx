@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { fatorDoTipo } from "@/lib/tipoVeiculo";
 import { fetchAll } from "@/lib/fetchAll";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -85,7 +86,7 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
       const data = await fetchAll((de, ate) => {
         let query = supabase
           .from("veiculos")
-          .select("id,placa,marca,modelo,is_diesel_leve,cliente_id")
+          .select("id,placa,marca,modelo,is_diesel_leve,tipo_veiculo,cliente_id")
           .eq("ativo", true)
           .order("placa")
           .order("id");
@@ -104,19 +105,19 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
     queryFn: async () => {
       const { data, error } = await supabase
         .from("catalogo_servicos")
-        .select("id,nome,tempo_padrao,fator_diesel_leve,categoria,valor_venda")
+        .select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,categoria,valor_venda")
         .eq("ativo", true)
         .order("nome");
       if (error) throw new Error(error.message);
       return (data ?? []) as Pick<
         CatalogoServico,
-        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria" | "valor_venda"
+        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria" | "valor_venda" | "fatores_tipo"
       >[];
     },
   });
 
   const veiculo = (veiculos.data ?? []).find((item) => item.id === veiculoId) ?? null;
-  const isDiesel = Boolean(veiculo?.is_diesel_leve);
+  const tipoVeiculo = (veiculo as { tipo_veiculo?: string | null } | null)?.tipo_veiculo ?? null; // VEI-TIPO-001
 
   const adicionarServico = (servico: {
     id: string;
@@ -124,8 +125,10 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
     tempo_padrao: number;
     fator_diesel_leve: number;
     valor_venda?: number | null;
+    fatores_tipo?: unknown;
   }) => {
-    const fator = isDiesel ? (servico.fator_diesel_leve || config?.fator_diesel_leve || 1) : 1;
+    // VEI-TIPO-001: ajuste pelo tipo do veículo (próprio do serviço → da oficina → sem ajuste)
+    const fator = fatorDoTipo(tipoVeiculo, servico.fatores_tipo as Record<string, number> | null, (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo);
     // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade sobre o calculado
     const valorCalculado = servico.tempo_padrao * valorHoraBase * fator;
     const valor = servico.valor_venda != null && servico.valor_venda > 0 ? servico.valor_venda : valorCalculado;

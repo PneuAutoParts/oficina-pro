@@ -19,7 +19,7 @@ export function usePatio() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ordens_servico")
-        .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve), os_servicos(status)")
+        .select("*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo), os_servicos(status)")
         .is("origem", null)
         .in("status", FASES_PATIO)
         .order("data_abertura", { ascending: true })

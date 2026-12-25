@@ -31,7 +31,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
-          <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de linha leve e diesel leve.</p></div>
+          <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de carros, vans, utilitários e caminhões.</p></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Já é cliente?</p><Link to="/login" className="block hover:text-slate-900">Entrar no sistema</Link></div>
         </div>

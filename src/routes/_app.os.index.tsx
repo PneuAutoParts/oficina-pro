@@ -3,6 +3,7 @@
 // previsão (atrasada em vermelho), urgência e andamento dos serviços.
 // Arrastar dentro da mesma fase só troca a etapa; entre fases segue as transições válidas e os efeitos do cronômetro.
 // Faturar continua só pela OS (gera o contas a receber); o pátio não fatura.
+import { TipoVeiculoIcone } from "@/components/shared/VeiculoBadge";
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -261,7 +262,7 @@ function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasa
           </div>
           {o.veiculos && (
             <div className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-              {o.veiculos.is_diesel_leve ? <Truck className="size-3 shrink-0 text-amber-400" /> : <Car className="size-3 shrink-0" />}
+              <TipoVeiculoIcone tipo={o.veiculos.tipo_veiculo} />
               <span className="truncate">{[o.veiculos.marca, o.veiculos.modelo].filter(Boolean).join(" ") || "modelo não informado"}</span>
             </div>
           )}

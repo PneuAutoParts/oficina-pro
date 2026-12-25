@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TipoVeiculoIcone } from "@/components/shared/VeiculoBadge";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Truck, Car, ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -312,9 +313,7 @@ function OSListaPage() {
                     <td className="px-4 py-3">{r.clientes?.nome ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
-                        {r.veiculos?.is_diesel_leve
-                          ? <Truck className="size-3 text-amber-400 shrink-0" />
-                          : <Car className="size-3 text-emerald-400 shrink-0" />}
+                        <TipoVeiculoIcone tipo={r.veiculos?.tipo_veiculo} />
                         <span className="text-xs">
                           {r.veiculos?.placa} {r.veiculos?.modelo && `· ${r.veiculos.modelo}`}
                         </span>

@@ -152,7 +152,7 @@ function ClienteDetalhePage() {
                   {[veiculo.marca, veiculo.modelo, veiculo.ano].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <VeiculoBadge tipo={veiculo.is_diesel_leve ? "diesel_leve" : "linha_leve"} />
+              <VeiculoBadge tipo={(veiculo as { tipo_veiculo?: string | null }).tipo_veiculo} />
             </Link>
           ))}
         </TabsContent>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TipoVeiculoIcone } from "@/components/shared/VeiculoBadge";
+import { TIPOS_VEICULO, nomeTipo } from "@/lib/tipoVeiculo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Download, Filter, Truck, Car, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +52,7 @@ interface LinhaOS {
   tempo_total_real: number | null;
   total_geral: number | null;
   clientes: { nome: string } | null;
-  veiculos: { placa: string; marca: string; modelo: string; is_diesel_leve: boolean | null } | null;
+  veiculos: { placa: string; marca: string; modelo: string; is_diesel_leve: boolean | null; tipo_veiculo?: string | null } | null;
 }
 
 function exportarCSV(rows: LinhaOS[]) {
@@ -61,7 +63,7 @@ function exportarCSV(rows: LinhaOS[]) {
     r.clientes?.nome ?? "",
     r.veiculos?.placa ?? "",
     `${r.veiculos?.marca ?? ""} ${r.veiculos?.modelo ?? ""}`.trim(),
-    r.veiculos?.is_diesel_leve ? "Diesel Leve" : "Linha Leve",
+    nomeTipo(r.veiculos?.tipo_veiculo),
     STATUS_LABEL[r.status ?? ""] ?? r.status,
     fmtHoras(r.tempo_total_estimado),
     fmtHoras(r.tempo_total_real),
@@ -102,14 +104,13 @@ function RelatorioOSPage() {
       const comTipo = tipoVeiculo !== "todos";
       let q = supabase
         .from("ordens_servico")
-        .select(`*, clientes(id,nome), veiculos${comTipo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve)`, { count: "exact" })
+        .select(`*, clientes(id,nome), veiculos${comTipo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo)`, { count: "exact" })
         .gte("data_abertura", dataInicio)
         .lte("data_abertura", dataFim + "T23:59:59")
         .order("data_abertura", { ascending: false })
         .range(page * pageSize, page * pageSize + pageSize - 1);
       if (status !== "todos") q = q.eq("status", status);
-      if (tipoVeiculo === "diesel") q = q.eq("veiculos.is_diesel_leve", true);
-      if (tipoVeiculo === "leve") q = q.not("veiculos.is_diesel_leve", "is", true);
+      if (comTipo) q = q.eq("veiculos.tipo_veiculo", tipoVeiculo); // VEI-TIPO-001
       const { data, error, count } = await q;
       if (error) throw new Error(error.message);
       const rows = (data ?? []) as unknown as LinhaOS[];
@@ -174,8 +175,7 @@ function RelatorioOSPage() {
           <SelectTrigger className="w-44"><SelectValue placeholder="Tipo veículo" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos veículos</SelectItem>
-            <SelectItem value="diesel">Diesel Leve 🚐</SelectItem>
-            <SelectItem value="leve">Linha Leve 🚗</SelectItem>
+            {TIPOS_VEICULO.map((t) => <SelectItem key={t.id} value={t.id}>{t.nome}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -216,7 +216,6 @@ function RelatorioOSPage() {
                 )}
                 {rows.map((r) => {
                   const v = r.veiculos;
-                  const isDiesel = v?.is_diesel_leve as boolean;
                   return (
                     <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium">{r.numero}</td>
@@ -224,7 +223,7 @@ function RelatorioOSPage() {
                       <td className="px-4 py-3">{r.clientes?.nome ?? "—"}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1">
-                          {isDiesel ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}
+                          <TipoVeiculoIcone tipo={v?.tipo_veiculo} />
                           <span className="text-xs">{v?.placa} {v?.modelo}</span>
                         </div>
                       </td>

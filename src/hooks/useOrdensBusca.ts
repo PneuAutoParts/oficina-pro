@@ -45,7 +45,7 @@ export function condicaoStatus(cfgs: Array<{ id: string; fase: string; padrao: b
 }
 
 export const PAGE_SIZE = 20;
-const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
+const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo)";
 
 export function useOrdensBusca(f: FiltrosOS, statusCfg: Array<{ id: string; fase: string; padrao: boolean }> = []) {
   const page = f.page ?? 0;

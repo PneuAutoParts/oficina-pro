@@ -44,7 +44,7 @@ export const novoId = (prefixo: string) => `${prefixo}${Date.now().toString(36)}
 
 const itens = (prefixo: string, nomes: string[]): ChecklistItemModelo[] => nomes.map((nome, i) => ({ id: `${prefixo}${i + 1}`, nome }));
 
-/** Padrão pensado para diesel leve e linha leve (vans, utilitários e carros). O dono ajusta em Configurações > Checklist de entrada. */
+/** Padrão pensado para carros, vans, utilitários e caminhões. O dono ajusta em Configurações > Checklist de entrada. */
 export const CHECKLIST_PADRAO: ChecklistModelo = {
   versao: 1,
   combustivel: true,

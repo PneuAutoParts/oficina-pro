@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type React from "react";
+import { FATORES_PADRAO, TIPOS_VEICULO, fatorDoTipo, type TipoVeiculo } from "@/lib/tipoVeiculo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,19 +28,16 @@ export const Route = createFileRoute("/_app/configuracoes/precificacao")({
   component: ConfiguracoesPrecificacaoPage,
 });
 
+// VEI-TIPO-001: ajuste de preço por tipo de veículo (no lugar de "fator diesel leve / linha leve / injeção diesel")
 interface PrecoState {
   margem_lucro: number;
-  fator_diesel_leve: number;
-  fator_linha_leve: number;
-  fator_injecao_diesel: number;
+  fatores_tipo: Record<TipoVeiculo, number>;
   limite_reaprovacao_percentual: number;
 }
 
 const DEFAULTS: PrecoState = {
   margem_lucro: 45,
-  fator_diesel_leve: 1.25,
-  fator_linha_leve: 1,
-  fator_injecao_diesel: 1.15,
+  fatores_tipo: { ...FATORES_PADRAO },
   limite_reaprovacao_percentual: 20,
 };
 
@@ -51,20 +50,20 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
     if (!config) return;
     setForm({
       margem_lucro: Number(config.margem_lucro ?? 45),
-      fator_diesel_leve: Number(config.fator_diesel_leve ?? 1.25),
-      fator_linha_leve: Number(config.fator_linha_leve ?? 1),
-      fator_injecao_diesel: Number(config.fator_injecao_diesel ?? 1.15),
+      fatores_tipo: Object.fromEntries(TIPOS_VEICULO.map((t) => [t.id, fatorDoTipo(t.id, null, config.fatores_tipo)])) as Record<TipoVeiculo, number>,
       limite_reaprovacao_percentual: Number(config.limite_reaprovacao_percentual ?? 20),
     });
   }, [config]);
 
-  const set = (key: keyof PrecoState, value: number) =>
+  const set = (key: "margem_lucro" | "limite_reaprovacao_percentual", value: number) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+  const setFator = (tipo: TipoVeiculo, value: number) => setForm((prev) => ({ ...prev, fatores_tipo: { ...prev.fatores_tipo, [tipo]: value } }));
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await update(form);
+      // fator_diesel_leve (legado) acompanha o de van para telas antigas que ainda o leiam
+      await update({ ...form, fator_diesel_leve: form.fatores_tipo.van } as never);
       toast.success("Precificação atualizada");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao salvar");
@@ -82,7 +81,7 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
     <div className="space-y-6">
       <PageHeader
         title="Precificação"
-        description="Margem de lucro, fatores por linha e limite de reaprovação."
+        description="Margem de lucro, ajuste de preço por tipo de veículo e limite de reaprovação."
         breadcrumbs={embutido ? undefined : [{ label: "Configurações" }, { label: "Precificação" }]}
         action={
           <Button onClick={handleSave} disabled={saving}>
@@ -107,30 +106,15 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
               suffix="%"
               onChange={(v) => set("margem_lucro", v)}
             />
-            <SliderInput
-              label="Fator Diesel Leve"
-              value={form.fator_diesel_leve}
-              min={1}
-              max={2}
-              step={0.05}
-              onChange={(v) => set("fator_diesel_leve", v)}
-            />
-            <SliderInput
-              label="Fator Linha Leve"
-              value={form.fator_linha_leve}
-              min={0.8}
-              max={1.5}
-              step={0.05}
-              onChange={(v) => set("fator_linha_leve", v)}
-            />
-            <SliderInput
-              label="Fator Injeção Diesel"
-              value={form.fator_injecao_diesel}
-              min={1}
-              max={2}
-              step={0.05}
-              onChange={(v) => set("fator_injecao_diesel", v)}
-            />
+            <div className="space-y-3 rounded-lg border border-border p-3" data-testid="fatores-tipo">
+              <div>
+                <p className="text-sm font-medium">Ajuste de preço por tipo de veículo</p>
+                <p className="text-xs text-muted-foreground">Multiplica o tempo e o preço dos serviços conforme o tipo do veículo. 1,00 = sem ajuste; 1,25 = 25% a mais. Cada serviço pode ter um ajuste próprio no catálogo.</p>
+              </div>
+              {TIPOS_VEICULO.map((t) => (
+                <SliderInput key={t.id} label={`${t.nome} (${t.exemplo})`} value={form.fatores_tipo[t.id]} min={0.5} max={2.5} step={0.05} onChange={(v) => setFator(t.id, v)} />
+              ))}
+            </div>
             <SliderInput
               label="Limite de reaprovação (%)"
               value={form.limite_reaprovacao_percentual}
@@ -160,24 +144,10 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
               value={formatCurrency(precificacao?.valor_venda_base ?? base)}
               className="border-primary/30 bg-primary/10 text-primary"
             />
-            <PriceCard
-              icon="🚐"
-              label="Preço Diesel Leve"
-              value={formatCurrency(base * form.fator_diesel_leve)}
-              className="border-diesel/30 bg-diesel/10 text-diesel"
-            />
-            <PriceCard
-              icon="🚗"
-              label="Preço Linha Leve"
-              value={formatCurrency(base * form.fator_linha_leve)}
-              className="border-leve/30 bg-leve/10 text-leve"
-            />
-            <PriceCard
-              icon="💉"
-              label="Preço Injeção Diesel"
-              value={formatCurrency(base * form.fator_injecao_diesel)}
-              className="border-chart-4/30 bg-chart-4/10 text-chart-4"
-            />
+            {TIPOS_VEICULO.map((t) => (
+              <PriceCard key={t.id} icon={<t.icone className={`size-4 ${t.cor}`} />} label={`Hora — ${t.nome}`}
+                value={formatCurrency(base * form.fatores_tipo[t.id])} className="border-border bg-secondary/20" />
+            ))}
           </CardContent>
         </Card>
       </div>
@@ -236,7 +206,7 @@ function PriceCard({
   value,
   className,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   label: string;
   value: string;
   className: string;

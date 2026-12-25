@@ -73,7 +73,7 @@ function ConfigImpressaoPage() {
     observacoes: "Cliente aguarda na loja.",
     oficina: { nome: config?.nome_oficina ?? "Sua oficina", cnpj: config?.cnpj ?? null, endereco: config?.endereco ?? null, telefone: config?.telefone ?? null, email: config?.email ?? null, logo: logoOficina(config as never) },
     cliente: { nome: "CLIENTE DE EXEMPLO", documento: "000.000.000-00", telefone: "(11) 90000-0000", email: "cliente@exemplo.com", endereco: "Rua Exemplo, 100 — Centro" },
-    veiculo: { placa: "ABC1D23", marca: "FIAT", modelo: "DUCATO CARGO", ano: 2019, cor: "BRANCO", km: 123456, chassi: "9BD000000000000", diesel: true },
+    veiculo: { placa: "ABC1D23", marca: "FIAT", modelo: "DUCATO CARGO", ano: 2019, cor: "BRANCO", km: 123456, chassi: "9BD000000000000", diesel: true, tipo: "van" },
     servicos: [
       { descricao: "TROCA DE OLEO COMPLETA", quantidade: 1, unitario: 120, subtotal: 120, tempo: 1 },
       { descricao: "ALINHAMENTO UTILITARIOS", quantidade: 1, unitario: 110, subtotal: 110, tempo: 0.8 },
@@ -153,7 +153,7 @@ function ConfigImpressaoPage() {
               {numero("Tamanho do título", cfg.cabecalho.tamanho_titulo, LIMITES.tamanho_titulo, (v) => set("cabecalho", { tamanho_titulo: v }))}
               <div className="space-y-1 sm:col-span-2">
                 <Label className="text-xs" htmlFor="imp-subtitulo">Subtítulo (até 3 linhas, máx. {LIMITES.subtitulo})</Label>
-                <Textarea id="imp-subtitulo" rows={3} maxLength={LIMITES.subtitulo} value={cfg.cabecalho.subtitulo} placeholder="ex.: Especialista em diesel leve · Seg a sex 8h–18h"
+                <Textarea id="imp-subtitulo" rows={3} maxLength={LIMITES.subtitulo} value={cfg.cabecalho.subtitulo} placeholder="ex.: Especialista em vans e utilitários · Seg a sex 8h–18h"
                   onChange={(e) => set("cabecalho", { subtitulo: e.target.value.split("\n").slice(0, 3).join("\n") })} />
               </div>
               <div className="space-y-1"><Label className="text-xs">Fonte do subtítulo</Label>{fonteSel(cfg.cabecalho.fonte_subtitulo, (v) => set("cabecalho", { fonte_subtitulo: v }), "Fonte do subtítulo", true)}</div>
@@ -176,7 +176,7 @@ function ConfigImpressaoPage() {
               {chave("Cor", cfg.veiculo.cor, (v) => set("veiculo", { cor: v }))}
               {chave("KM", cfg.veiculo.km, (v) => set("veiculo", { km: v }))}
               {chave("Chassi", cfg.veiculo.chassi, (v) => set("veiculo", { chassi: v }))}
-              {chave("Indicar linha diesel leve", cfg.veiculo.linha, (v) => set("veiculo", { linha: v }))}
+              {chave("Mostrar o tipo de veículo", cfg.veiculo.linha, (v) => set("veiculo", { linha: v }))}
             </div>
           </Bloco>
           <Bloco n={4} titulo="Dados da OS (só na OS)">

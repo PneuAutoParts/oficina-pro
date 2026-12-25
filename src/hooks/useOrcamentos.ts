@@ -17,7 +17,7 @@ export interface OrcamentoRow {
   data_validade: string | null;
   created_at: string;
   clientes?: { id: string; nome: string; telefone: string | null; cpf_cnpj: string | null } | null;
-  veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean } | null;
+  veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean; tipo_veiculo?: string | null } | null;
   /** FEAT-ORC-OS-001: OS de origem (orçamento feito a partir do diagnóstico) */
   os_id?: string | null;
 }
@@ -42,7 +42,7 @@ export interface OrcamentoItemRow {
 }
 
 const SELECT =
-  "*, clientes(id,nome,telefone,cpf_cnpj), veiculos(id,placa,marca,modelo,is_diesel_leve)";
+  "*, clientes(id,nome,telefone,cpf_cnpj), veiculos(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo)";
 
 /**
  * Próximo número sequencial `${prefixo}-${ano}-NNNN`.
@@ -77,7 +77,7 @@ export function useOrcamentos(params: FiltrosOrcamento) {
     placeholderData: (prev) => prev,
     queryFn: async () => {
       // !inner só quando filtra pelo cliente/veículo (senão o orçamento sem cliente sumiria da lista)
-      const sel = `*, clientes${params.cliente ? "!inner" : ""}(id,nome,telefone,cpf_cnpj), veiculos${params.veiculo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve)`;
+      const sel = `*, clientes${params.cliente ? "!inner" : ""}(id,nome,telefone,cpf_cnpj), veiculos${params.veiculo ? "!inner" : ""}(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo)`;
       let query = supabase.from("orcamentos").select(sel, { count: "exact" });
       if (params.status.length) query = query.in("status", params.status);
       // busca com e sem acento (BUG-BUSCA-001)

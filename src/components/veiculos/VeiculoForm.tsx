@@ -20,11 +20,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { maskPlaca } from "@/lib/masks";
-import { CATEGORIAS_VEICULO, COMBUSTIVEIS, categoriaVeiculoLabel, detectDieselLeve, isPlacaValida, titleCase } from "@/lib/placa";
+import { COMBUSTIVEIS, categoriaVeiculoLabel, isPlacaValida, titleCase } from "@/lib/placa";
+import { TIPOS_VEICULO, categoriaPeloModelo, tipoDaCategoria, tipoInfo } from "@/lib/tipoVeiculo";
 import type { Cliente, Veiculo } from "@/types/database";
 import type { PlacaCacheEntry } from "@/hooks/usePlacaCache";
 
@@ -61,12 +61,10 @@ export function VeiculoForm({
   const set = (patch: Values) =>
     setValues((prev) => {
       const next = { ...prev, ...patch };
-      if ("combustivel" in patch || "modelo" in patch) {
-        const detectado = detectDieselLeve(next.combustivel ?? null, next.modelo ?? null);
-        if (detectado && !next.is_diesel_leve) {
-          next.is_diesel_leve = true;
-          setAutoDetectado(true);
-        }
+      // VEI-TIPO-001: tipo reconhecido pelo modelo quando ainda não foi escolhido
+      if (("modelo" in patch || "marca" in patch) && !next.categoria) {
+        const cat = categoriaPeloModelo(next.modelo ?? null, next.marca ?? null);
+        if (cat) { next.categoria = cat; setAutoDetectado(true); }
       }
       return next;
     });
@@ -86,9 +84,9 @@ export function VeiculoForm({
         renavam: dados.renavam ?? prev.renavam ?? null,
         dados_api: dados as unknown as Record<string, unknown>,
       };
-      if (detectDieselLeve(next.combustivel ?? null, next.modelo ?? null)) {
-        next.is_diesel_leve = true;
-        setAutoDetectado(true);
+      if (!next.categoria) { // VEI-TIPO-001
+        const cat = categoriaPeloModelo(next.modelo ?? null, next.marca ?? null);
+        if (cat) { next.categoria = cat; setAutoDetectado(true); }
       }
       return next;
     });
@@ -139,11 +137,8 @@ export function VeiculoForm({
             />
           </div>
           <div className="flex items-end">
-            {values.is_diesel_leve && (
-              <VeiculoBadge
-                tipo="diesel_leve"
-                {...(autoDetectado ? { className: "animate-pulse" } : {})}
-              />
+            {values.categoria && (
+              <VeiculoBadge tipo={tipoDaCategoria(values.categoria)} {...(autoDetectado ? { className: "animate-pulse" } : {})} />
             )}
           </div>
 
@@ -218,23 +213,29 @@ export function VeiculoForm({
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label>Categoria</Label>
-            <Select
-              value={values.categoria ?? ""}
-              onValueChange={(value) => set({ categoria: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIAS_VEICULO.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {categoriaVeiculoLabel(item)}
-                  </SelectItem>
+          {/* VEI-TIPO-001: tipo de veículo (define o ajuste de preço dos serviços) */}
+          <div className="space-y-2 sm:col-span-3" data-testid="veiculo-tipo">
+            <Label>Tipo de veículo{autoDetectado && values.categoria ? <span className="ml-2 text-xs font-normal text-muted-foreground">reconhecido pelo modelo, confira</span> : null}</Label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {TIPOS_VEICULO.map((t) => {
+                const ativo = tipoDaCategoria(values.categoria) === t.id;
+                return (
+                  <button key={t.id} type="button" data-testid={`tipo-${t.id}`} onClick={() => { setAutoDetectado(false); set({ categoria: ativo ? (values.categoria ?? null) : t.categoria }); }}
+                    className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-center text-xs transition-colors ${ativo ? "border-primary bg-primary/10 font-semibold" : "hover:bg-muted"}`}>
+                    <t.icone className={`size-5 ${t.cor}`} />{t.nome}
+                    <span className="text-[10px] font-normal text-muted-foreground">{t.exemplo}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {tipoDaCategoria(values.categoria) && (tipoInfo(tipoDaCategoria(values.categoria))?.categorias.length ?? 0) > 1 && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">Detalhe (opcional):
+                {tipoInfo(tipoDaCategoria(values.categoria))!.categorias.map((c) => (
+                  <button key={c} type="button" onClick={() => set({ categoria: c })}
+                    className={`rounded-full border px-2 py-0.5 ${values.categoria === c ? "border-primary text-foreground" : "hover:bg-muted"}`}>{categoriaVeiculoLabel(c)}</button>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            )}
           </div>
           <div className="space-y-2">
             <Label>Cliente</Label>
@@ -297,17 +298,6 @@ export function VeiculoForm({
               value={values.chassi ?? ""}
               onChange={(e) => set({ chassi: e.target.value.toUpperCase() })}
             />
-          </div>
-          <div className="flex items-center gap-3 sm:col-span-1">
-            <Switch
-              id="diesel"
-              checked={Boolean(values.is_diesel_leve)}
-              onCheckedChange={(checked) => {
-                setAutoDetectado(false);
-                set({ is_diesel_leve: checked });
-              }}
-            />
-            <Label htmlFor="diesel">Diesel leve</Label>
           </div>
           <div className="space-y-2 sm:col-span-3">
             <Label htmlFor="obs">Observações</Label>

@@ -436,7 +436,7 @@ export function useKPIsFinanceiros(mes: string) {
       const veicData = await fetchAll((de, ate) =>
         supabase
           .from("ordens_servico")
-          .select("total_geral, veiculos(is_diesel_leve)")
+          .select("total_geral, veiculos(tipo_veiculo)")
           .eq("status", "faturada")
           .gte("data_faturamento", inicio)
           .lte("data_faturamento", fim + "T23:59:59")
@@ -444,11 +444,12 @@ export function useKPIsFinanceiros(mes: string) {
           .range(de, ate),
       );
 
-      const veics = veicData as unknown as Array<{ total_geral: number; veiculos: { is_diesel_leve: boolean } | null }>;
-      const faturDiesel = veics.filter((r) => r.veiculos?.is_diesel_leve).reduce((s, r) => s + r.total_geral, 0);
-      const faturLeve = veics.filter((r) => !r.veiculos?.is_diesel_leve).reduce((s, r) => s + r.total_geral, 0);
+      // VEI-TIPO-001: faturamento por tipo de veículo (no lugar de diesel × leve)
+      const veics = veicData as unknown as Array<{ total_geral: number; veiculos: { tipo_veiculo: string | null } | null }>;
+      const faturPorTipo: Record<string, number> = {};
+      for (const r of veics) { const k = r.veiculos?.tipo_veiculo ?? "nao_informado"; faturPorTipo[k] = (faturPorTipo[k] ?? 0) + Number(r.total_geral ?? 0); }
 
-      return { faturamento, ticketMedio, qtdOS, custoHora, eficiencia, faturDiesel, faturLeve };
+      return { faturamento, ticketMedio, qtdOS, custoHora, eficiencia, faturPorTipo };
     },
   });
 }

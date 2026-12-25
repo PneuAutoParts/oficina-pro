@@ -81,6 +81,7 @@ export interface ConfigOficina {
   fator_diesel_leve: number;
   fator_linha_leve: number;
   fator_injecao_diesel: number;
+  fatores_tipo?: Record<string, number> | null; // VEI-TIPO-001: ajuste de preço por tipo de veículo
   limite_reaprovacao_percentual: number;
   condicoes_pagamento: CondicaoPagamento[];
   aliquota_iss: number;
@@ -136,7 +137,8 @@ export interface Veiculo {
   chassi: string | null;
   quilometragem: number | null;
   cliente_id: UUID | null;
-  is_diesel_leve: boolean;
+  is_diesel_leve: boolean; // VEI-TIPO-001: agora = combustível diesel (compatibilidade)
+  tipo_veiculo?: string | null; // VEI-TIPO-001: carro | picape | van | caminhao | moto (calculado da categoria)
   dados_api: Record<string, unknown> | null;
   observacoes: string | null;
   ativo: boolean;
@@ -153,6 +155,7 @@ export interface CatalogoServico {
   tempo_padrao: number;
   complexidade: Complexidade | null;
   fator_diesel_leve: number;
+  fatores_tipo?: Record<string, number> | null; // VEI-TIPO-001: ajuste próprio do serviço por tipo
   valor_venda: number | null; // FEAT-CATALOGO-001 (migration 017)
   ativo: boolean;
   created_at: Timestamp;

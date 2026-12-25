@@ -40,7 +40,7 @@ export interface OSRow {
   conferir_importacao?: boolean | null;
   obs_importacao?: string | null;
   clientes?: { id: string; nome: string; telefone: string | null } | null;
-  veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean } | null;
+  veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean; tipo_veiculo?: string | null } | null;
 }
 
 export interface OSServico {
@@ -88,7 +88,7 @@ export interface PecaEstoque {
   localizacao?: string | null;
 }
 
-const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve)";
+const OS_SELECT = "*, clientes(id,nome,telefone), veiculos(id,placa,marca,modelo,is_diesel_leve,tipo_veiculo)";
 
 export function useOrdens(params: { status?: OSStatus | "todos"; busca?: string; page?: number }) {
   const page = params.page ?? 0;

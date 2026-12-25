@@ -581,7 +581,7 @@ function OrcamentoDetalhe() {
               {[orcamento.veiculos?.marca, orcamento.veiculos?.modelo].filter(Boolean).join(" ") || "—"}
             </p>
             {orcamento.veiculos && (
-              <VeiculoBadge tipo={orcamento.veiculos.is_diesel_leve ? "diesel_leve" : "linha_leve"} />
+              <VeiculoBadge tipo={orcamento.veiculos.tipo_veiculo} />
             )}
           </CardContent>
         </Card>

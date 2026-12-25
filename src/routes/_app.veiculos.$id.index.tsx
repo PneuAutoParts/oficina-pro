@@ -80,7 +80,7 @@ function VeiculoDetalhePage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-3">
             <CardTitle className="text-base">Dados do veículo</CardTitle>
-            <VeiculoBadge tipo={veiculo.is_diesel_leve ? "diesel_leve" : "linha_leve"} />
+            <VeiculoBadge tipo={(veiculo as { tipo_veiculo?: string | null }).tipo_veiculo} />
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-3">
             <Campo label="Placa" value={veiculo.placa} />

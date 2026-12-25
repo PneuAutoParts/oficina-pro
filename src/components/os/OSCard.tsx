@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { TipoVeiculoIcone } from "@/components/shared/VeiculoBadge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Truck, Car, Clock, User } from "lucide-react";
@@ -36,7 +37,7 @@ export function OSCard({ os }: OSCardProps) {
         )}
         {os.veiculos && (
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            {os.veiculos.is_diesel_leve ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}
+            <TipoVeiculoIcone tipo={os.veiculos.tipo_veiculo} />
             {os.veiculos.placa} · {os.veiculos.marca} {os.veiculos.modelo}
           </div>
         )}

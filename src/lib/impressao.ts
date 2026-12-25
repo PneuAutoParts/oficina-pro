@@ -108,7 +108,7 @@ export interface DadosDocumento {
   observacoes?: string | null;
   oficina: { nome: string; cnpj?: string | null; endereco?: string | null; telefone?: string | null; email?: string | null; logo?: string | null };
   cliente: { nome: string; documento?: string | null; telefone?: string | null; email?: string | null; endereco?: string | null } | null;
-  veiculo: { placa: string; marca?: string | null; modelo?: string | null; ano?: number | null; cor?: string | null; km?: number | null; chassi?: string | null; diesel?: boolean | null } | null;
+  veiculo: { placa: string; marca?: string | null; modelo?: string | null; ano?: number | null; cor?: string | null; km?: number | null; chassi?: string | null; diesel?: boolean | null; tipo?: string | null } | null;
   servicos: Array<{ descricao: string; quantidade: number; unitario: number; subtotal: number; tempo?: number | null }>;
   pecas: Array<{ descricao: string; codigo?: string | null; quantidade: number; unitario: number; subtotal: number }>;
   totais: { mao_obra: number; pecas: number; desconto: number; total: number };

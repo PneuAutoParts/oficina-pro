@@ -55,10 +55,10 @@ function AtendimentoPage() {
 
       const [abertas, prontas, concluidas, servicos, vencendoHoje] = await Promise.all([
         supabase.from("ordens_servico")
-          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade, clientes(nome), veiculos(placa,modelo,is_diesel_leve)")
+          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade, clientes(nome), veiculos(placa,modelo,is_diesel_leve,tipo_veiculo)")
           .in("status", FASES_ABERTAS).order("data_abertura", { ascending: true }).limit(500),
         supabase.from("ordens_servico")
-          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade,data_conclusao, clientes(nome), veiculos(placa,modelo,is_diesel_leve)")
+          .select("id,numero,status,status_config_id,total_geral,tempo_total_estimado,data_abertura,data_prevista,prioridade,data_conclusao, clientes(nome), veiculos(placa,modelo,is_diesel_leve,tipo_veiculo)")
           .eq("status", "concluida").order("data_conclusao", { ascending: true }).limit(200),
         supabase.from("ordens_servico").select("id, numero, total_geral, clientes(nome)")
           .eq("status", "concluida").gte("data_conclusao", inicioDia).lte("data_conclusao", fimDia),

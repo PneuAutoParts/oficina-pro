@@ -15,12 +15,12 @@ export const Route = createFileRoute("/login")({
       { title: "Entrar | OficinaCalc Pro" },
       {
         name: "description",
-        content: "Acesse o OficinaCalc Pro, o sistema de gestão para oficinas diesel leve.",
+        content: "Acesse o OficinaCalc Pro, o sistema de gestão para oficinas mecânicas.",
       },
       { property: "og:title", content: "Entrar | OficinaCalc Pro" },
       {
         property: "og:description",
-        content: "Acesse o OficinaCalc Pro, o sistema de gestão para oficinas diesel leve.",
+        content: "Acesse o OficinaCalc Pro, o sistema de gestão para oficinas mecânicas.",
       },
     ],
   }),
@@ -65,11 +65,11 @@ function LoginPage() {
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">OficinaCalc Pro</h1>
               <p className="text-sm text-muted-foreground">
-                Gestão inteligente para oficinas diesel
+                Gestão inteligente para oficinas mecânicas
               </p>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full border border-diesel/30 bg-diesel/15 px-3 py-1 text-xs font-medium text-diesel">
-              🚐 Especializado em Diesel Leve
+              🚐 Carros, vans, utilitários e caminhões
             </span>
           </div>
 

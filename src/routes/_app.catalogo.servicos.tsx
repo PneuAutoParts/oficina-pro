@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TIPOS_VEICULO, fatorDoTipo } from "@/lib/tipoVeiculo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
@@ -49,7 +50,8 @@ function ServicosPage() {
   const [saving, setSaving] = useState(false);
 
   const valorHora = precificacao?.valor_venda_base ?? 0;
-  const fatorPadrao = config?.fator_diesel_leve ?? 1;
+  const fatorPadrao = config?.fator_diesel_leve ?? 1; // legado (fator_diesel_leve continua gravado por compatibilidade)
+  const fatoresOficina = (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo ?? null; // VEI-TIPO-001
 
   useEffect(() => {
     const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
@@ -88,7 +90,9 @@ function ServicosPage() {
         categoria: editing.categoria ?? null,
         tempo_padrao: Number(editing.tempo_padrao ?? 0),
         complexidade: editing.complexidade ?? null,
-        fator_diesel_leve: Number(editing.fator_diesel_leve ?? fatorPadrao),
+        fator_diesel_leve: Number(editing.fatores_tipo?.["van"] ?? editing.fator_diesel_leve ?? fatorPadrao),
+        // VEI-TIPO-001: ajuste próprio por tipo (só os preenchidos; vazio = usa o da oficina)
+        fatores_tipo: (() => { const f = Object.fromEntries(Object.entries(editing.fatores_tipo ?? {}).filter(([, v]) => Number(v) > 0)); return Object.keys(f).length ? f : null; })(),
         // FEAT-CATALOGO-001: valor real cobrado (null = usa o calculado)
         valor_venda: editing.valor_venda != null && Number(editing.valor_venda) > 0 ? Number(editing.valor_venda) : null,
         ativo: editing.ativo ?? true,
@@ -135,7 +139,7 @@ function ServicosPage() {
 
   const totalPages = Math.max(1, Math.ceil((query.data?.count ?? 0) / PAGE_SIZE));
   const previewBase = Number(editing?.tempo_padrao ?? 0) * valorHora;
-  const previewDiesel = previewBase * Number(editing?.fator_diesel_leve ?? fatorPadrao);
+  const previewTipos = TIPOS_VEICULO.map((t) => ({ t, valor: previewBase * fatorDoTipo(t.id, editing?.fatores_tipo, fatoresOficina) }));
 
   return (
     <div className="space-y-5">
@@ -181,7 +185,7 @@ function ServicosPage() {
               <TableHead>Tempo</TableHead>
               <TableHead>Complexidade</TableHead>
               <TableHead>Valor base</TableHead>
-              <TableHead>Valor diesel</TableHead>
+              <TableHead title="Com o ajuste de Van e furgão">Valor van</TableHead>
               <TableHead>Valor venda</TableHead>
               <TableHead>Ativo</TableHead>
               <TableHead className="text-right">Ações</TableHead>
@@ -217,7 +221,7 @@ function ServicosPage() {
                 <TableCell>{servico.complexidade ? titleCase(servico.complexidade) : "—"}</TableCell>
                 <TableCell>{formatCurrency(servico.tempo_padrao * valorHora)}</TableCell>
                 <TableCell className="text-diesel">
-                  {formatCurrency(servico.tempo_padrao * valorHora * (servico.fator_diesel_leve || 1))}
+                  {formatCurrency(servico.tempo_padrao * valorHora * fatorDoTipo("van", servico.fatores_tipo, fatoresOficina))}
                 </TableCell>
                 <TableCell className="font-medium">
                   {servico.valor_venda != null && servico.valor_venda > 0 ? formatCurrency(servico.valor_venda) : "—"}
@@ -290,11 +294,19 @@ function ServicosPage() {
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setEditing((p) => ({ ...p, tempo_padrao: Number(e.target.value) }))} />
             </div>
-            <div className="space-y-2">
-              <Label>Fator diesel leve</Label>
-              <Input type="number" step="0.05" min="1" value={editing?.fator_diesel_leve ?? fatorPadrao}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditing((p) => ({ ...p, fator_diesel_leve: Number(e.target.value) }))} />
+            <div className="space-y-2 sm:col-span-2" data-testid="servico-fatores">
+              <Label>Ajuste próprio por tipo de veículo (opcional)</Label>
+              <div className="grid grid-cols-5 gap-2">
+                {TIPOS_VEICULO.map((t) => (
+                  <label key={t.id} className="space-y-1 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1"><t.icone className={`size-3 ${t.cor}`} />{t.curto}</span>
+                    <Input type="number" step="0.05" min="0.5" className="h-8 text-xs" placeholder={String(fatorDoTipo(t.id, null, fatoresOficina))}
+                      value={editing?.fatores_tipo?.[t.id] ?? ""} onFocus={(e) => e.target.select()} data-testid={`servico-fator-${t.id}`}
+                      onChange={(e) => setEditing((p) => ({ ...p, fatores_tipo: { ...(p?.fatores_tipo ?? {}), [t.id]: e.target.value === "" ? 0 : Number(e.target.value) } }))} />
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Vazio = usa o ajuste da oficina (Configurações → Precificação). Ex.: 1,30 = 30% a mais no tempo e no preço para esse tipo.</p>
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label>Valor de venda (valor real cobrado)</Label>
@@ -305,7 +317,7 @@ function ServicosPage() {
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm sm:col-span-2">
               <p className="text-muted-foreground">Valor hora: <strong>{formatCurrency(valorHora)}</strong></p>
-              <p>Base: <strong>{formatCurrency(previewBase)}</strong> · Diesel: <strong className="text-diesel">{formatCurrency(previewDiesel)}</strong></p>
+              <p className="flex flex-wrap gap-x-3">{previewTipos.map(({ t, valor }) => <span key={t.id}>{t.curto}: <strong>{formatCurrency(valor)}</strong></span>)}</p>
             </div>
           </div>
           <DialogFooter>

@@ -1,6 +1,7 @@
 // FEAT-IMP-003 — documento impresso da OS/orçamento, montado pela configuração da oficina (src/lib/impressao.ts).
 // Mesmo componente na prévia (Configurações > Impressão, com marcadores numerados) e na impressão real.
 // Sempre fundo branco e texto preto (papel), medidas pensadas para A4.
+import { nomeTipo } from "@/lib/tipoVeiculo";
 import type { CSSProperties, ReactNode } from "react";
 import { fonteCss, type DadosDocumento, type ImpressaoConfig } from "@/lib/impressao";
 
@@ -119,7 +120,7 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
     cfg.veiculo.cor && v.cor ? `Cor: ${v.cor}` : null,
     cfg.veiculo.km && v.km != null ? `KM: ${v.km.toLocaleString("pt-BR")}` : null,
     cfg.veiculo.chassi && v.chassi ? `Chassi: ${v.chassi}` : null,
-    cfg.veiculo.linha && v.diesel ? "Linha diesel leve" : null,
+    cfg.veiculo.linha && v.tipo ? `Tipo: ${nomeTipo(v.tipo)}` : null, // VEI-TIPO-001
   ].filter(Boolean) : [];
   const linhasOS = d.tipo === "os" ? [
     cfg.os.abertura ? `Abertura: ${dataHora(d.abertura)}` : null,

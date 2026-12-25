@@ -3,7 +3,7 @@
 Páginas: **`/site`** (landing page) e **`/site/app`** (apresentação do app). Ficam no mesmo repositório e na mesma Vercel do sistema,
 como subpasta. Texto feito a partir de uma varredura das ~70 telas do sistema (25/12/2026). Revisar com o tempo: esta é a v1.
 
-**Público:** dono ou gerente de oficina mecânica (linha leve e diesel leve). Chega pelo celular, com pouco tempo, cansado de planilha,
+**Público:** dono ou gerente de oficina mecânica (carros, vans, utilitários e caminhões). Chega pelo celular, com pouco tempo, cansado de planilha,
 caderno e sistema que não conversa com o WhatsApp. Quer saber: "serve para a minha oficina?", "é difícil?", "quanto tempo para começar?".
 
 **Voz:** de oficina para oficina. Direta, concreta, sem jargão de TI. Fala do trabalho do dia (carro chegou, cliente aprovou, fechou o caixa),
@@ -20,11 +20,11 @@ conforme o plano do cliente (decisão do dono, 25/12/2026). Não há mais seçã
 ### Recommended Copy
 
 **Título da aba (SEO)**: OficinaCalc Pro — sistema de gestão para oficinas mecânicas
-**Descrição (SEO)**: OS pela placa, orçamento aprovado por item, estoque, financeiro, WhatsApp e notas fiscais. O sistema da oficina de linha leve e diesel leve, no computador e no celular.
+**Descrição (SEO)**: OS pela placa, orçamento aprovado por item, estoque, financeiro, WhatsApp e notas fiscais. O sistema da oficina de carros, vans, utilitários e caminhões, no computador e no celular.
 
 **Hero — título**: A oficina inteira num sistema só.
 **Hero — subtítulo**: Da placa na entrada até o dinheiro no caixa: ordem de serviço, orçamento, estoque, financeiro e WhatsApp, com o custo real da sua hora técnica.
-**Hero — selo**: Feito para oficinas de linha leve e diesel leve
+**Hero — selo**: Para oficinas de carros, vans, utilitários e caminhões
 **CTA principal**: Agendar demonstração
 **CTA secundário**: Ver o que o sistema faz
 **Link no topo**: Entrar no sistema
@@ -50,7 +50,7 @@ Grupos e cartões (título — texto):
 
 *Preço e serviços*
 - **Custo real da hora técnica** — Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora.
-- **Catálogo de serviços** — Tempo padrão e preço por serviço, com fator para diesel leve, linha leve e injeção.
+- **Catálogo de serviços** — Tempo padrão e preço por serviço, com ajuste automático por tipo de veículo: carro, picape, van, caminhão e moto.
 
 *Peças e estoque*
 - **Busca de peça que funciona** — Por código, referência do fabricante, código de barras ou descrição.
@@ -144,7 +144,7 @@ Grupos e cartões (título — texto):
 
 - Português do Brasil, segunda pessoa ("sua oficina"), sem gírias regionais.
 - Termos fiscais (NFS-e, NF-e, SEFAZ, XML, OFX) ficam como estão: o público conhece.
-- "Linha leve" e "diesel leve" são termos do setor; manter, não traduzir para "carros de passeio".
+- Não usar "linha leve" / "diesel leve" (decisão do dono, 25/12/2026: o cliente final não entende). Usar os 5 tipos: Carro · Picape e utilitário · Van e furgão · Caminhão e ônibus · Moto.
 - Evitar estrangeirismos ("dashboard", "kanban"): usar "painel" e "pátio", como no sistema.
 
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fatorDoTipo } from "@/lib/tipoVeiculo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, Wrench, Package, DollarSign, Plus, Trash2,
@@ -419,7 +420,7 @@ function OSDetalhePage() {
   const catalogo = useQuery({
     queryKey: ["catalogo-select"],
     queryFn: async () => {
-      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,valor_venda").eq("ativo", true).order("nome").limit(500);
+      const { data } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,valor_venda").eq("ativo", true).order("nome").limit(500);
       return data ?? [];
     },
   });
@@ -501,8 +502,9 @@ function OSDetalhePage() {
     }
   };
 
-  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number | null; valor_venda?: number | null }) => {
-    const fator = os.veiculos?.is_diesel_leve ? (s.fator_diesel_leve ?? 1) : 1;
+  const selecionarDoCatalogo = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number | null; valor_venda?: number | null; fatores_tipo?: unknown }) => {
+    // VEI-TIPO-001: ajuste pelo tipo do veículo
+    const fator = fatorDoTipo(os.veiculos?.tipo_veiculo, s.fatores_tipo as Record<string, number> | null, (oficinaCfg as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo);
     // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade; senão tempo × valor hora × fator
     const valor = s.valor_venda != null && s.valor_venda > 0
       ? s.valor_venda

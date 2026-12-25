@@ -11,7 +11,7 @@ import { PLANOS, reais } from "@/lib/planos";
 import { MARCA, metaEndereco } from "@/lib/marca";
 
 const TITULO = `${MARCA.NOME} — sistema de gestão para oficinas mecânicas`;
-const DESCRICAO = "OS pela placa, orçamento aprovado por item, estoque, financeiro, WhatsApp e notas fiscais. O sistema da oficina de linha leve e diesel leve, no computador e no celular.";
+const DESCRICAO = "OS pela placa, orçamento aprovado por item, estoque, financeiro, WhatsApp e notas fiscais. O sistema da oficina de carros, vans, utilitários e caminhões, no computador e no celular.";
 
 export const Route = createFileRoute("/site/")({
   head: () => ({
@@ -43,7 +43,7 @@ const GRUPOS: Array<{ nome: string; itens: Item[] }> = [
   ] },
   { nome: "Preço e serviços", itens: [
     { icone: Calculator, titulo: "Custo real da hora técnica", texto: "Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora." },
-    { icone: Gauge, titulo: "Catálogo de serviços", texto: "Tempo padrão e preço por serviço, com fator para diesel leve, linha leve e injeção." },
+    { icone: Gauge, titulo: "Catálogo de serviços", texto: "Tempo padrão e preço por serviço, com ajuste automático por tipo de veículo: carro, picape, van, caminhão e moto." },
   ] },
   { nome: "Peças e estoque", itens: [
     { icone: Barcode, titulo: "Busca de peça que funciona", texto: "Por código, referência do fabricante, código de barras ou descrição." },
@@ -103,7 +103,7 @@ function Landing() {
       <section className="bg-gradient-to-b from-blue-50 to-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
-            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Feito para oficinas de linha leve e diesel leve</span>
+            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Para oficinas de carros, vans, utilitários e caminhões</span>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-5xl" data-testid="site-titulo">A oficina inteira num sistema só.</h1>
             <p className="mt-4 text-lg text-slate-600">Da placa na entrada até o dinheiro no caixa: ordem de serviço, orçamento, estoque, financeiro e WhatsApp, com o custo real da sua hora técnica.</p>
             <div className="mt-6 flex flex-wrap gap-3">

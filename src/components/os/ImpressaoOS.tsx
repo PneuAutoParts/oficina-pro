@@ -15,7 +15,7 @@ export function ImpressaoOS({ os, servicos, pecas, oficina }: { os: OSRow; servi
     queryFn: async () => {
       const [c, v, pc] = await Promise.all([
         os.cliente_id ? supabase.from("clientes").select("nome,cpf_cnpj,telefone,email,endereco,numero,bairro,cidade,uf").eq("id", os.cliente_id).maybeSingle() : Promise.resolve({ data: null }),
-        os.veiculo_id ? supabase.from("veiculos").select("placa,marca,modelo,ano,cor,chassi,is_diesel_leve,quilometragem").eq("id", os.veiculo_id).maybeSingle() : Promise.resolve({ data: null }),
+        os.veiculo_id ? supabase.from("veiculos").select("placa,marca,modelo,ano,cor,chassi,is_diesel_leve,tipo_veiculo,quilometragem").eq("id", os.veiculo_id).maybeSingle() : Promise.resolve({ data: null }),
         pecas.some((p) => p.peca_id) ? supabase.from("pecas").select("id,codigo").in("id", pecas.map((p) => p.peca_id).filter(Boolean) as string[]) : Promise.resolve({ data: [] }),
       ]);
       return {
@@ -37,8 +37,8 @@ export function ImpressaoOS({ os, servicos, pecas, oficina }: { os: OSRow; servi
     status: os.status, prioridade: os.prioridade ?? null, relato: os.observacoes, observacoes: null,
     oficina: { nome: oficina?.nome_oficina ?? "Oficina", cnpj: oficina?.cnpj ?? null, endereco: oficina?.endereco ?? null, telefone: oficina?.telefone ?? null, email: oficina?.email ?? null, logo: logoOficina(oficina as never) },
     cliente: c ? { nome: c.nome, documento: c.cpf_cnpj, telefone: c.telefone, email: c.email, endereco } : os.clientes ? { nome: os.clientes.nome, telefone: os.clientes.telefone } : null,
-    veiculo: v ? { placa: v.placa, marca: v.marca, modelo: v.modelo, ano: v.ano, cor: v.cor, km: os.km_entrada ?? v.quilometragem, chassi: v.chassi, diesel: v.is_diesel_leve }
-      : os.veiculos ? { placa: os.veiculos.placa, marca: os.veiculos.marca, modelo: os.veiculos.modelo, km: os.km_entrada ?? null, diesel: os.veiculos.is_diesel_leve } : null,
+    veiculo: v ? { placa: v.placa, marca: v.marca, modelo: v.modelo, ano: v.ano, cor: v.cor, km: os.km_entrada ?? v.quilometragem, chassi: v.chassi, diesel: v.is_diesel_leve, tipo: (v as { tipo_veiculo?: string | null }).tipo_veiculo ?? null }
+      : os.veiculos ? { placa: os.veiculos.placa, marca: os.veiculos.marca, modelo: os.veiculos.modelo, km: os.km_entrada ?? null, diesel: os.veiculos.is_diesel_leve, tipo: os.veiculos.tipo_veiculo ?? null } : null,
     servicos: ativos.map((s) => ({ descricao: s.nome_servico, quantidade: Number(s.quantidade ?? 1), unitario: Number(s.valor_unitario ?? 0), subtotal: Number(s.subtotal ?? 0), tempo: s.tempo_estimado })),
     pecas: pecas.map((p) => ({ descricao: p.nome_peca, codigo: p.peca_id ? extra.data?.codigos.get(p.peca_id) ?? null : null, quantidade: Number(p.quantidade ?? 1), unitario: Number(p.valor_unitario ?? 0), subtotal: Number(p.subtotal ?? 0) })),
     totais: { mao_obra: Number(os.total_mao_obra ?? 0), pecas: Number(os.total_pecas ?? 0), desconto: Number(os.desconto ?? 0), total: Number(os.total_geral ?? 0) },

@@ -47,6 +47,115 @@ export type Database = {
           },
         ]
       }
+      assinaturas: {
+        Row: {
+          cobranca_cliente_id: string | null
+          cobranca_email: string | null
+          empresa_id: string
+          inicio: string
+          isenta: boolean
+          limite_consultas: number | null
+          limite_notas: number | null
+          limite_usuarios: number | null
+          observacao: string | null
+          periodo: string
+          plano: string
+          proximo_vencimento: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          plano_limite_usuarios: number | null
+        }
+        ComputedFields: "plano_limite_usuarios"
+        Insert: {
+          cobranca_cliente_id?: string | null
+          cobranca_email?: string | null
+          empresa_id: string
+          inicio?: string
+          isenta?: boolean
+          limite_consultas?: number | null
+          limite_notas?: number | null
+          limite_usuarios?: number | null
+          observacao?: string | null
+          periodo?: string
+          plano?: string
+          proximo_vencimento?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cobranca_cliente_id?: string | null
+          cobranca_email?: string | null
+          empresa_id?: string
+          inicio?: string
+          isenta?: boolean
+          limite_consultas?: number | null
+          limite_notas?: number | null
+          limite_usuarios?: number | null
+          observacao?: string | null
+          periodo?: string
+          plano?: string
+          proximo_vencimento?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assinaturas_historico: {
+        Row: {
+          alterado_por: string | null
+          created_at: string
+          empresa_id: string
+          id: string
+          observacao: string | null
+          periodo: string | null
+          plano_anterior: string | null
+          plano_novo: string
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_por?: string | null
+          created_at?: string
+          empresa_id: string
+          id?: string
+          observacao?: string | null
+          periodo?: string | null
+          plano_anterior?: string | null
+          plano_novo: string
+          status?: string | null
+        }
+        Update: {
+          alterado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          observacao?: string | null
+          periodo?: string | null
+          plano_anterior?: string | null
+          plano_novo?: string
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_historico_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalogo_servicos: {
         Row: {
           ativo: boolean | null
@@ -56,6 +165,7 @@ export type Database = {
           created_at: string | null
           descricao: string | null
           fator_diesel_leve: number | null
+          fatores_tipo: Json | null
           filial_id: string
           id: string
           nome: string
@@ -73,6 +183,7 @@ export type Database = {
           created_at?: string | null
           descricao?: string | null
           fator_diesel_leve?: number | null
+          fatores_tipo?: Json | null
           filial_id: string
           id?: string
           nome: string
@@ -89,6 +200,7 @@ export type Database = {
           created_at?: string | null
           descricao?: string | null
           fator_diesel_leve?: number | null
+          fatores_tipo?: Json | null
           filial_id?: string
           id?: string
           nome?: string
@@ -459,10 +571,12 @@ export type Database = {
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
+          fatores_tipo: Json | null
           filial_id: string
           fuso_horario: string | null
           horas_dia: number | null
           id: string
+          identidade_modo: string
           impressao_config: Json | null
           limite_reaprovacao_percentual: number | null
           logo_nota_fiscal: string | null
@@ -509,10 +623,12 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
+          fatores_tipo?: Json | null
           filial_id: string
           fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
+          identidade_modo?: string
           impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
           logo_nota_fiscal?: string | null
@@ -558,10 +674,12 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
+          fatores_tipo?: Json | null
           filial_id?: string
           fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
+          identidade_modo?: string
           impressao_config?: Json | null
           limite_reaprovacao_percentual?: number | null
           logo_nota_fiscal?: string | null
@@ -588,6 +706,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      consulta_cache: {
+        Row: {
+          atualizado_em: string
+          chave: string
+          dados: NonNullable<Json>
+          fonte: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          chave: string
+          dados: NonNullable<Json>
+          fonte?: string | null
+          tipo: string
+        }
+        Update: {
+          atualizado_em?: string
+          chave?: string
+          dados?: NonNullable<Json>
+          fonte?: string | null
+          tipo?: string
+        }
+        Relationships: []
       }
       contas_pagar: {
         Row: {
@@ -1161,6 +1304,84 @@ export type Database = {
           },
         ]
       }
+      faturas: {
+        Row: {
+          competencia: string
+          created_at: string
+          descricao: string | null
+          empresa_id: string
+          excedente_consultas: number
+          excedente_notas: number
+          forma_pagamento: string | null
+          gateway: string
+          gateway_id: string | null
+          id: string
+          link_pagamento: string | null
+          pago_em: string | null
+          periodo: string
+          plano: string
+          status: string
+          updated_at: string
+          valor_excedente: number
+          valor_plano: number
+          valor_total: number
+          vencimento: string
+        }
+        ComputedFields: never
+        Insert: {
+          competencia: string
+          created_at?: string
+          descricao?: string | null
+          empresa_id: string
+          excedente_consultas?: number
+          excedente_notas?: number
+          forma_pagamento?: string | null
+          gateway?: string
+          gateway_id?: string | null
+          id?: string
+          link_pagamento?: string | null
+          pago_em?: string | null
+          periodo: string
+          plano: string
+          status?: string
+          updated_at?: string
+          valor_excedente?: number
+          valor_plano?: number
+          valor_total: number
+          vencimento: string
+        }
+        Update: {
+          competencia?: string
+          created_at?: string
+          descricao?: string | null
+          empresa_id?: string
+          excedente_consultas?: number
+          excedente_notas?: number
+          forma_pagamento?: string | null
+          gateway?: string
+          gateway_id?: string | null
+          id?: string
+          link_pagamento?: string | null
+          pago_em?: string | null
+          periodo?: string
+          plano?: string
+          status?: string
+          updated_at?: string
+          valor_excedente?: number
+          valor_plano?: number
+          valor_total?: number
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faturas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fechamento_caixa: {
         Row: {
           created_at: string | null
@@ -1334,6 +1555,7 @@ export type Database = {
           nfse_item_lista: string | null
           nfse_serie: string | null
           provedor: string
+          provedor_token_em: string | null
           regime_tributario: string | null
           uf: string | null
           updated_at: string
@@ -1364,6 +1586,7 @@ export type Database = {
           nfse_item_lista?: string | null
           nfse_serie?: string | null
           provedor?: string
+          provedor_token_em?: string | null
           regime_tributario?: string | null
           uf?: string | null
           updated_at?: string
@@ -1393,6 +1616,7 @@ export type Database = {
           nfse_item_lista?: string | null
           nfse_serie?: string | null
           provedor?: string
+          provedor_token_em?: string | null
           regime_tributario?: string | null
           uf?: string | null
           updated_at?: string
@@ -3753,6 +3977,25 @@ export type Database = {
           },
         ]
       }
+      planos_precos: {
+        Row: {
+          mensal: number
+          meses_pagos_no_anual: number
+          plano: string
+        }
+        ComputedFields: never
+        Insert: {
+          mensal: number
+          meses_pagos_no_anual?: number
+          plano: string
+        }
+        Update: {
+          mensal?: number
+          meses_pagos_no_anual?: number
+          plano?: string
+        }
+        Relationships: []
+      }
       plataforma_admins: {
         Row: {
           created_at: string
@@ -3766,6 +4009,43 @@ export type Database = {
         Update: {
           created_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      plataforma_config: {
+        Row: {
+          ambiente: string
+          chave_em: string | null
+          dia_vencimento: number
+          dias_carencia: number
+          excedente_consulta: number | null
+          excedente_nota: number | null
+          gateway: string
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ambiente?: string
+          chave_em?: string | null
+          dia_vencimento?: number
+          dias_carencia?: number
+          excedente_consulta?: number | null
+          excedente_nota?: number | null
+          gateway?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          ambiente?: string
+          chave_em?: string | null
+          dia_vencimento?: number
+          dias_carencia?: number
+          excedente_consulta?: number | null
+          excedente_nota?: number | null
+          gateway?: string
+          id?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3879,6 +4159,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_leads: {
+        Row: {
+          atendido: boolean
+          cidade: string | null
+          created_at: string
+          email: string | null
+          id: string
+          mensagem: string | null
+          nome: string
+          oficina: string | null
+          origem: string | null
+          telefone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atendido?: boolean
+          cidade?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          mensagem?: string | null
+          nome: string
+          oficina?: string | null
+          origem?: string | null
+          telefone?: string | null
+        }
+        Update: {
+          atendido?: boolean
+          cidade?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          mensagem?: string | null
+          nome?: string
+          oficina?: string | null
+          origem?: string | null
+          telefone?: string | null
+        }
+        Relationships: []
       }
       sugestoes_compra: {
         Row: {
@@ -4022,6 +4342,58 @@ export type Database = {
           },
         ]
       }
+      uso_eventos: {
+        Row: {
+          chave: string | null
+          created_at: string
+          dia: string
+          empresa_id: string
+          filial_id: string | null
+          id: string
+          mes: string
+          referencia: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          chave?: string | null
+          created_at?: string
+          dia: string
+          empresa_id: string
+          filial_id?: string | null
+          id?: string
+          mes: string
+          referencia?: string | null
+          tipo: string
+        }
+        Update: {
+          chave?: string | null
+          created_at?: string
+          dia?: string
+          empresa_id?: string
+          filial_id?: string | null
+          id?: string
+          mes?: string
+          referencia?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "uso_eventos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "uso_eventos_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuario_perfis: {
         Row: {
           ativo: boolean | null
@@ -4094,6 +4466,7 @@ export type Database = {
           placa: string
           quilometragem: number | null
           renavam: string | null
+          tipo_veiculo: string | null
           updated_at: string | null
         }
         ComputedFields: never
@@ -4119,6 +4492,7 @@ export type Database = {
           placa: string
           quilometragem?: number | null
           renavam?: string | null
+          tipo_veiculo?: never
           updated_at?: string | null
         }
         Update: {
@@ -4143,6 +4517,7 @@ export type Database = {
           placa?: string
           quilometragem?: number | null
           renavam?: string | null
+          tipo_veiculo?: never
           updated_at?: string | null
         }
         Relationships: [
@@ -4631,6 +5006,10 @@ export type Database = {
           total_pecas: number
         }[]
       }
+      categoria_pelo_modelo: {
+        Args: { p_marca?: string; p_modelo: string }
+        Returns: string
+      }
       cliente_buscar_duplicado: {
         Args: { p_documento?: string; p_telefone?: string }
         Returns: {
@@ -4642,6 +5021,12 @@ export type Database = {
         }[]
       }
       cliente_resumo: { Args: { p_cliente: string }; Returns: Json }
+      cobranca_atualizar_assinatura: {
+        Args: { p_empresa: string }
+        Returns: undefined
+      }
+      cobranca_ler_chave: { Args: Record<PropertyKey, never>; Returns: string }
+      cobranca_salvar_chave: { Args: { p_chave: string }; Returns: undefined }
       comissao_estornar: { Args: { p_os: string }; Returns: number }
       comissao_fechar_centavos: { Args: { p_os: string }; Returns: undefined }
       comissao_gerar: { Args: { p_os: string }; Returns: number }
@@ -4833,7 +5218,12 @@ export type Database = {
           senha: string
         }[]
       }
+      fiscal_ler_token_provedor: { Args: { p_filial: string }; Returns: string }
       fiscal_remover_certificado: {
+        Args: { p_filial: string }
+        Returns: undefined
+      }
+      fiscal_remover_token_provedor: {
         Args: { p_filial: string }
         Returns: undefined
       }
@@ -4845,6 +5235,10 @@ export type Database = {
           p_senha: string
           p_usuario: string
         }
+        Returns: undefined
+      }
+      fiscal_salvar_token_provedor: {
+        Args: { p_filial: string; p_token: string }
         Returns: undefined
       }
       fuso_da_filial: { Args: { p_filial: string }; Returns: string }
@@ -4911,6 +5305,15 @@ export type Database = {
         Returns: string[]
       }
       get_grafico_diesel_leve: {
+        Args: { p_fim?: string; p_inicio?: string }
+        Returns: {
+          cor: string
+          qtd: number
+          tipo: string
+          valor: number
+        }[]
+      }
+      get_grafico_tipo_veiculo: {
         Args: { p_fim?: string; p_inicio?: string }
         Returns: {
           cor: string
@@ -5066,6 +5469,9 @@ export type Database = {
           voltaram: number
         }[]
       }
+      meu_plano: { Args: Record<PropertyKey, never>; Returns: Json }
+      meu_uso: { Args: Record<PropertyKey, never>; Returns: Json }
+      minhas_faturas: { Args: Record<PropertyKey, never>; Returns: Json }
       nf_descartar: { Args: { p_id: string }; Returns: undefined }
       nf_gerar_da_os: { Args: { p_os: string }; Returns: Json }
       nf_pendencias: {
@@ -5166,6 +5572,59 @@ export type Database = {
         }
         Returns: Json
       }
+      plano_atual: { Args: Record<PropertyKey, never>; Returns: string }
+      plano_limite_usuarios: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["assinaturas"]["Row"],
+            Database["public"]["Tables"]["assinaturas"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
+      plano_nivel: { Args: { p: string }; Returns: number }
+      plano_nome: { Args: { p: string }; Returns: string }
+      plano_permite: { Args: { p_minimo: string }; Returns: boolean }
+      plataforma_assinaturas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      plataforma_cobranca: { Args: Record<PropertyKey, never>; Returns: Json }
+      plataforma_cobranca_salvar: {
+        Args: {
+          p_ambiente: string
+          p_dia_vencimento: number
+          p_dias_carencia: number
+          p_excedente_consulta: number
+          p_excedente_nota: number
+          p_gateway: string
+        }
+        Returns: undefined
+      }
+      plataforma_definir_isencao: {
+        Args: { p_empresa: string; p_isenta: boolean }
+        Returns: undefined
+      }
+      plataforma_definir_plano: {
+        Args: {
+          p_empresa: string
+          p_observacao?: string
+          p_periodo: string
+          p_plano: string
+          p_proximo_vencimento?: string
+          p_status: string
+        }
+        Returns: Json
+      }
+      plataforma_fatura_status: {
+        Args: { p_forma?: string; p_id: string; p_status: string }
+        Returns: undefined
+      }
+      plataforma_gerar_faturas: {
+        Args: { p_competencia: string }
+        Returns: Json
+      }
+      plataforma_uso: { Args: { p_mes?: string }; Returns: Json }
       proximo_numero_doc: {
         Args: { p_filial?: string; p_tipo: string }
         Returns: string
@@ -5259,6 +5718,19 @@ export type Database = {
           usos: number
         }[]
       }
+      site_lead_registrar: {
+        Args: {
+          p_cidade: string
+          p_email: string
+          p_mensagem: string
+          p_nome: string
+          p_oficina: string
+          p_origem: string
+          p_site?: string
+          p_telefone: string
+        }
+        Returns: Json
+      }
       sou_admin_plataforma: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -5295,8 +5767,21 @@ export type Database = {
       sugestao_compra_gerar: { Args: { p_titulo?: string }; Returns: string }
       tel_br: { Args: { p: string }; Returns: string }
       tel_local: { Args: { p: string; p_ddi: string }; Returns: string }
+      tipo_da_categoria: { Args: { p: string }; Returns: string }
       ultimo_fornecedor_peca: { Args: { p_peca_id: string }; Returns: string }
       unaccent: { Args: { "": string }; Returns: string }
+      uso_hoje: { Args: { p_filial: string }; Returns: string }
+      uso_registrar: {
+        Args: {
+          p_chave?: string
+          p_empresa: string
+          p_filial: string
+          p_referencia?: string
+          p_tipo: string
+        }
+        Returns: boolean
+      }
+      uso_resumo: { Args: { p_empresa: string; p_mes: string }; Returns: Json }
       veiculo_ritmo_km: {
         Args: { p_filial: string; p_veiculo: string }
         Returns: {

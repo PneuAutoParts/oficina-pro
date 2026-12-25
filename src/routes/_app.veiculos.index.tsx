@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TIPOS_VEICULO } from "@/lib/tipoVeiculo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
@@ -21,9 +22,9 @@ export const Route = createFileRoute("/_app/veiculos/")({
   head: () => ({
     meta: [
       { title: "Veículos | OficinaCalc Pro" },
-      { name: "description", content: "Frota atendida pela oficina, diesel leve e linha leve." },
+      { name: "description", content: "Frota atendida pela oficina, por tipo de veículo." },
       { property: "og:title", content: "Veículos | OficinaCalc Pro" },
-      { property: "og:description", content: "Frota atendida pela oficina, diesel leve e linha leve." },
+      { property: "og:description", content: "Frota atendida pela oficina, por tipo de veículo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,7 +40,7 @@ function VeiculosPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
-  const [filtro, setFiltro] = useState<"todos" | "diesel" | "leve">("todos");
+  const [filtro, setFiltro] = useState<string>("todos"); // VEI-TIPO-001: todos ou um dos 5 tipos
   const [page, setPage] = useState(0);
   const [target, setTarget] = useState<Row | null>(null);
 
@@ -57,7 +58,7 @@ function VeiculosPage() {
         .eq("ativo", true)
         .order("placa");
 
-      if (filtro !== "todos") request = request.eq("is_diesel_leve", filtro === "diesel");
+      if (filtro !== "todos") request = request.eq("tipo_veiculo", filtro);
       if (term.trim()) {
         // FIX BUG-BUSCA-001: busca com e sem acento em placa, marca e modelo
         request = request.or(searchMulti(["placa", "modelo", "marca"], term));
@@ -109,11 +110,10 @@ function VeiculosPage() {
             className="pl-9"
           />
         </div>
-        <Tabs value={filtro} onValueChange={(value) => { setFiltro(value as typeof filtro); setPage(0); }}>
+        <Tabs value={filtro} onValueChange={(value) => { setFiltro(value); setPage(0); }}>
           <TabsList>
             <TabsTrigger value="todos">Todos</TabsTrigger>
-            <TabsTrigger value="diesel">Diesel leve</TabsTrigger>
-            <TabsTrigger value="leve">Linha leve</TabsTrigger>
+            {TIPOS_VEICULO.map((t) => <TabsTrigger key={t.id} value={t.id} data-testid={`filtro-${t.id}`}>{t.curto}</TabsTrigger>)}
           </TabsList>
         </Tabs>
       </div>
@@ -158,7 +158,7 @@ function VeiculosPage() {
                 <TableCell>{veiculo.clientes?.nome ?? "—"}</TableCell>
                 <TableCell>{veiculo.combustivel ? titleCase(veiculo.combustivel) : "—"}</TableCell>
                 <TableCell>
-                  <VeiculoBadge tipo={veiculo.is_diesel_leve ? "diesel_leve" : "linha_leve"} />
+                  <VeiculoBadge tipo={(veiculo as { tipo_veiculo?: string | null }).tipo_veiculo} />
                 </TableCell>
                 <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                   <Button asChild variant="ghost" size="icon" aria-label="Editar">

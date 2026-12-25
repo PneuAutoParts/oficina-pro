@@ -24,10 +24,11 @@ import { BotaoBuscarCnpj, mesclarCnpj } from "@/components/shared/BotaoBuscarCnp
 import { fetchAll } from "@/lib/fetchAll";
 import { formatCurrency } from "@/lib/format";
 import { UFS, maskCEP, maskDocumento, maskPlaca, maskTelefone, onlyDigits } from "@/lib/masks";
-import { CATEGORIAS_VEICULO, CATEGORIA_VEICULO_LABEL, COMBUSTIVEIS, detectDieselLeve, isPlacaValida } from "@/lib/placa";
+import { COMBUSTIVEIS, isPlacaValida } from "@/lib/placa";
+import { TIPOS_VEICULO, categoriaPeloModelo, nomeTipo, tipoDaCategoria } from "@/lib/tipoVeiculo";
 import { supabase } from "@/lib/supabase";
 
-export interface VeiculoSel { id: string; placa: string; marca: string | null; modelo: string | null; ano: number | null; quilometragem: number | null; is_diesel_leve: boolean | null; cliente_id: string | null }
+export interface VeiculoSel { id: string; placa: string; marca: string | null; modelo: string | null; ano: number | null; quilometragem: number | null; is_diesel_leve: boolean | null; tipo_veiculo?: string | null; cliente_id: string | null }
 interface ClienteSel { id: string; nome: string; cpf_cnpj: string | null; telefone: string | null; telefone2: string | null; tipo_pessoa: string | null }
 interface Resumo { visitas: number; total_gasto: number; ultima_visita: string | null;
   os_abertas: Array<{ id: string; numero: string; status: string; veiculo_id: string | null }>;
@@ -69,7 +70,7 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
   });
   const veiculos = useQuery({
     queryKey: ["veiculos", "busca-rapida"],
-    queryFn: async () => (await fetchAll((de, ate) => supabase.from("veiculos").select("id,placa,marca,modelo,ano,quilometragem,is_diesel_leve,cliente_id").eq("ativo", true).order("placa").order("id").range(de, ate))) as unknown as VeiculoSel[],
+    queryFn: async () => (await fetchAll((de, ate) => supabase.from("veiculos").select("id,placa,marca,modelo,ano,quilometragem,is_diesel_leve,tipo_veiculo,cliente_id").eq("ativo", true).order("placa").order("id").range(de, ate))) as unknown as VeiculoSel[],
   });
   const cliente = (clientes.data ?? []).find((c) => c.id === clienteId) ?? null;
   const doCliente = useMemo(() => (veiculos.data ?? []).filter((v) => v.cliente_id === clienteId), [veiculos.data, clienteId]);
@@ -135,7 +136,7 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
     const { data, error } = await supabase.from("veiculos").insert({
       placa, cliente_id: cliente, marca: v.marca.trim().toUpperCase() || null, modelo: v.modelo.trim().toUpperCase() || null,
       ano: v.ano ? Number(v.ano) : null, combustivel: v.combustivel || null, categoria: v.categoria || null,
-      quilometragem: v.km ? Number(onlyDigits(v.km)) : null, is_diesel_leve: detectDieselLeve(v.combustivel || null, v.modelo || null), ativo: true,
+      quilometragem: v.km ? Number(onlyDigits(v.km)) : null, ativo: true, // VEI-TIPO-001: tipo vem da categoria; o banco reconhece pelo modelo se ficar vazio
     } as never).select("id").single();
     if (error) throw new Error(error.code === "23505" ? `Placa ${placa} já cadastrada.` : error.message);
     return (data as { id: string }).id;
@@ -211,15 +212,18 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       <div className="space-y-1"><Label htmlFor={`${prefixo}-placa`}>Placa *</Label><Input id={`${prefixo}-placa`} placeholder="ABC1D23" value={v.placa} onChange={(e) => set({ ...v, placa: maskPlaca(e.target.value) })} /></div>
       <div className="space-y-1"><Label htmlFor={`${prefixo}-marca`}>Marca</Label><Input id={`${prefixo}-marca`} value={v.marca} onChange={(e) => set({ ...v, marca: e.target.value })} /></div>
-      <div className="space-y-1"><Label htmlFor={`${prefixo}-modelo`}>Modelo</Label><Input id={`${prefixo}-modelo`} value={v.modelo} onChange={(e) => set({ ...v, modelo: e.target.value })} /></div>
+      <div className="space-y-1"><Label htmlFor={`${prefixo}-modelo`}>Modelo</Label><Input id={`${prefixo}-modelo`} value={v.modelo}
+        onChange={(e) => set({ ...v, modelo: e.target.value, categoria: v.categoria || categoriaPeloModelo(e.target.value, v.marca) || "" })} /></div>
       <div className="space-y-1"><Label htmlFor={`${prefixo}-ano`}>Ano</Label><Input id={`${prefixo}-ano`} inputMode="numeric" maxLength={4} value={v.ano} onChange={(e) => set({ ...v, ano: onlyDigits(e.target.value) })} /></div>
       <div className="space-y-1"><Label htmlFor={`${prefixo}-comb`}>Combustível</Label>
         <select id={`${prefixo}-comb`} className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={v.combustivel} onChange={(e) => set({ ...v, combustivel: e.target.value })}>
           <option value="">—</option>{COMBUSTIVEIS.map((c) => <option key={c} value={c}>{c[0]!.toUpperCase() + c.slice(1)}</option>)}
         </select></div>
-      <div className="space-y-1"><Label htmlFor={`${prefixo}-cat`}>Categoria</Label>
-        <select id={`${prefixo}-cat`} className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={v.categoria} onChange={(e) => set({ ...v, categoria: e.target.value })}>
-          <option value="">—</option>{CATEGORIAS_VEICULO.map((c) => <option key={c} value={c}>{CATEGORIA_VEICULO_LABEL[c]}</option>)}
+      <div className="space-y-1"><Label htmlFor={`${prefixo}-cat`}>Tipo de veículo</Label>
+        <select id={`${prefixo}-cat`} className="h-9 w-full rounded-md border bg-background px-2 text-sm" data-testid={`${prefixo}-tipo`}
+          value={TIPOS_VEICULO.find((t) => t.id === tipoDaCategoria(v.categoria))?.categoria ?? ""}
+          onChange={(e) => set({ ...v, categoria: e.target.value })}>
+          <option value="">— escolha —</option>{TIPOS_VEICULO.map((t) => <option key={t.id} value={t.categoria}>{t.nome}</option>)}
         </select></div>
       <div className="space-y-1"><Label htmlFor={`${prefixo}-km`}>KM atual</Label><Input id={`${prefixo}-km`} inputMode="numeric" value={v.km} onChange={(e) => set({ ...v, km: onlyDigits(e.target.value) })} /></div>
     </div>
@@ -309,7 +313,7 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
               </div>
               {veiculo && (
                 <div className="text-xs text-muted-foreground" data-testid="cv-veiculo-info">
-                  <p><Car className="mr-1 inline size-3.5" />{veiculo.placa} · {veiculo.marca} {veiculo.modelo}{veiculo.ano ? ` ${veiculo.ano}` : ""} · último km {km(ultimoKm)}{veiculo.is_diesel_leve ? " · diesel leve" : ""}</p>
+                  <p><Car className="mr-1 inline size-3.5" />{veiculo.placa} · {veiculo.marca} {veiculo.modelo}{veiculo.ano ? ` ${veiculo.ano}` : ""} · último km {km(ultimoKm)}{veiculo.tipo_veiculo ? ` · ${nomeTipo(veiculo.tipo_veiculo).toLowerCase()}` : ""}</p>
                   {osAbertaVeic && <p className="text-amber-300">Este veículo já tem a <Link to="/os/$id" params={{ id: osAbertaVeic.id }} className="underline">{osAbertaVeic.numero}</Link> em aberto.</p>}
                   {(hist.data?.historico?.length ?? 0) > 0 && (
                     <div className="mt-1 space-y-0.5" data-testid="cv-historico">
