@@ -45,7 +45,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
         </span>
         <div className="leading-tight">
           <p className="max-w-[10rem] truncate text-sm font-semibold" title={nomeOficina || "OficinaCalc Pro"}>{nomeOficina || "OficinaCalc Pro"}</p>
-          <p className="text-xs text-muted-foreground">{nomeOficina ? "OficinaCalc Pro" : ""}</p>
+          {nomeOficina && nomeOficina.trim().toLowerCase() !== "oficinacalc pro" && <p className="text-xs text-muted-foreground">OficinaCalc Pro</p>}
         </div>
       </div>
 

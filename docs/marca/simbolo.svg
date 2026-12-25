@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="384" height="384" rx="88" fill="url(#fundo)"/>
+  <!-- mostrador (velocímetro) -->
+  <path d="M92 252 A116 116 0 1 1 308 252" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" opacity="0.95"/>
+  <g stroke="#93c5fd" stroke-width="10" stroke-linecap="round">
+    <line x1="200" y1="96" x2="200" y2="120"/>
+    <line x1="282" y1="130" x2="265" y2="147"/>
+  </g>
+  <!-- ponteiro em forma de chave -->
+  <g transform="rotate(-38 200 230)">
+    <rect x="190" y="132" width="20" height="104" rx="10" fill="#fbbf24"/>
+    <path d="M200 96 a34 34 0 1 0 0.1 0 Z M188 104 h24 v26 h-24 Z" fill="#fbbf24" fill-rule="evenodd"/>
+  </g>
+  <circle cx="200" cy="230" r="26" fill="#ffffff"/>
+  <circle cx="200" cy="230" r="11" fill="#1e3a8a"/>
+  <!-- base -->
+  <rect x="120" y="292" width="160" height="26" rx="13" fill="#ffffff" opacity="0.18"/>
+</svg>
