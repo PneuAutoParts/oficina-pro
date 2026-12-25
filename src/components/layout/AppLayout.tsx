@@ -41,7 +41,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { session, loading, role, perfil, user, logout } = useAuth();
   const navigate = useNavigate();
   const { config, isLoading: configLoading, error: configError } = useConfigOficina();
-  const { plano, libera } = usePlano(); // PLANO-GATE-001
+  const { plano, libera, data: dadosPlano } = usePlano(); // PLANO-GATE-001
+  const statusPlano = dadosPlano?.status;
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/login", replace: true });
@@ -111,6 +112,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
             onOpenSidebar={() => setMobileOpen(true)}
           />
         </div>
+        {/* COBRANCA-001: pagamento atrasado (só quem cuida da conta vê) */}
+        {statusPlano === "atrasada" && ["super_admin", "gerencial", "gestor", "financeiro"].includes(role ?? "") && !pathname.startsWith("/configuracoes/assinatura") && (
+          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-300 print:hidden" data-testid="faixa-atraso">
+            Há fatura do sistema em atraso. Regularize para não ter o acesso limitado.
+            <button type="button" className="font-semibold underline" onClick={() => navigate({ to: "/configuracoes/assinatura" })}>Ver faturas</button>
+          </div>
+        )}
         <main className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6 print:p-0">
           {permitido && !libera(pathname) ? <PlanoBloqueado minimo={planoMinimoDaRota(pathname)!} atual={plano} /> : permitido ? children : (
             <div className="mx-auto mt-16 max-w-md space-y-3 rounded-xl border border-border bg-card p-6 text-center">

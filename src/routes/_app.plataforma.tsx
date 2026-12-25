@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase";
+import { supabase, SUPABASE_URL } from "@/lib/supabase";
 import { ORDEM, nomePlano, type PlanoId } from "@/lib/planos";
 
 export const Route = createFileRoute("/_app/plataforma")({
@@ -94,6 +94,7 @@ function PlataformaPage() {
       </Card>
       <PlanosOficinas />
       <UsoOficinas />
+      <CobrancaPlataforma />
       <ContatosSite />
     </div>
   );
@@ -149,7 +150,7 @@ function ContatosSite() {
 
 // PLANO-GATE-001 — plano de cada oficina (só o administrador da plataforma; o banco confere em plataforma_definir_plano)
 type Assin = { empresa_id: string; empresa: string; ativo: boolean; plano: PlanoId | null; periodo: string | null; status: string | null;
-  proximo_vencimento: string | null; limite_usuarios: number | null; usuarios_ativos: number; observacao: string | null;
+  proximo_vencimento: string | null; limite_usuarios: number | null; usuarios_ativos: number; observacao: string | null; isenta?: boolean;
   historico: Array<{ de: string | null; para: string; status: string; em: string }> };
 // chamada pelo próprio cliente (guardar supabase.rpc numa variável perde o "this" e a chamada falha)
 const rpcLivre = (fn: string, a?: Record<string, unknown>) => (supabase.rpc as unknown as (f: string, x?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)(fn, a);
@@ -177,8 +178,8 @@ function PlanosOficinas() {
         <p className="text-xs text-muted-foreground">O plano define as telas liberadas e o limite de usuários. Oficina nova começa no Completo em teste. Toda troca fica no histórico.</p></CardHeader>
       <CardContent className="overflow-x-auto text-sm">
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : (
-          <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Cobrança</th><th className="pr-2">Situação</th><th className="pr-2">Vencimento</th><th className="pr-2">Usuários</th><th className="pr-2">Observação</th><th /></tr></thead>
+          <table className="w-full min-w-[900px] text-left text-xs">
+            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Cobrança</th><th className="pr-2">Situação</th><th className="pr-2">Vencimento</th><th className="pr-2">Usuários</th><th className="pr-2">Observação</th><th className="pr-2">Cobrança</th><th /></tr></thead>
             <tbody>
               {data.map((a) => { const v = valor(a); const mudou = !!edit[a.empresa_id]; return (
                 <tr key={a.empresa_id} className="border-t align-top" data-testid={`pl-plano-${a.empresa_id}`}>
@@ -189,6 +190,8 @@ function PlanosOficinas() {
                   <td className="py-2 pr-2"><Input type="date" className="h-8 w-36 text-xs" value={v.venc} onChange={(e) => mudar(a, "venc", e.target.value)} /></td>
                   <td className="py-2 pr-2 whitespace-nowrap">{a.usuarios_ativos} {a.limite_usuarios ? `de ${a.limite_usuarios}` : "(ilimitado)"}{a.limite_usuarios && a.usuarios_ativos > a.limite_usuarios && <span className="block text-amber-500">acima do limite</span>}</td>
                   <td className="py-2 pr-2"><Input className="h-8 w-40 text-xs" maxLength={500} value={v.obs} onChange={(e) => mudar(a, "obs", e.target.value)} placeholder="opcional" /></td>
+                  <td className="py-2 pr-2"><label className="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" checked={!!a.isenta} data-testid="pl-isenta"
+                    onChange={async (e) => { const { error } = await rpcLivre("plataforma_definir_isencao", { p_empresa: a.empresa_id, p_isenta: e.target.checked }); if (error) toast.error(error.message); else { toast.success(e.target.checked ? `${a.empresa}: isenta de cobrança.` : `${a.empresa}: volta a ser cobrada.`); void qc.invalidateQueries({ queryKey: ["plataforma_assinaturas"] }); } }} /> isenta</label></td>
                   <td className="py-2"><Button size="sm" disabled={!mudou || salvando === a.empresa_id} onClick={() => void salvar(a)} data-testid="pl-salvar-plano">{salvando === a.empresa_id ? <Loader2 className="size-3.5 animate-spin" /> : "Salvar"}</Button></td>
                 </tr>
               ); })}
@@ -226,6 +229,95 @@ function UsoOficinas() {
                 <td className={u.excedente_notas + u.excedente_consultas > 0 ? "text-amber-500" : ""}>{u.excedente_notas + u.excedente_consultas > 0 ? `${u.excedente_notas} notas · ${u.excedente_consultas} consultas` : "—"}</td>
               </tr>))}</tbody>
           </table>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// COBRANCA-001 — cobrança das assinaturas: configuração, faturas do mês, Asaas e baixa manual
+type CfgCob = { gateway: "manual" | "asaas"; ambiente: "sandbox" | "producao"; dias_carencia: number; dia_vencimento: number; excedente_nota: number | null; excedente_consulta: number | null;
+  chave_em: string | null; precos: Record<string, number>;
+  faturas: Array<{ id: string; empresa: string; competencia: string; plano: string; valor_total: number; valor_excedente: number; vencimento: string; status: string; gateway: string; link: string | null; pago_em: string | null }> };
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const invocar = async (acao: string, extra: Record<string, unknown> = {}) => {
+  const r = await supabase.functions.invoke("cobranca", { body: { acao, ...extra } });
+  if (r.error) { let m = r.error.message; try { m = (await (r.error as { context?: Response }).context!.json()).erro ?? m; } catch { /* */ } throw new Error(m); }
+  return r.data as Record<string, unknown>;
+};
+function CobrancaPlataforma() {
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({ queryKey: ["plataforma_cobranca"], queryFn: async () => {
+    const { data, error } = await rpcLivre("plataforma_cobranca"); if (error) throw new Error(error.message); return data as CfgCob; } });
+  type FormCob = { gateway: string; ambiente: string; dias_carencia: string; dia_vencimento: string; excedente_nota: string; excedente_consulta: string };
+  const [f, setF] = useState<FormCob | null>(null);
+  const [chave, setChave] = useState(""); const [ocupado, setOcupado] = useState<string | null>(null);
+  const hoje = new Date(); const [comp, setComp] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`);
+  const v: FormCob | null = f ?? (data ? { gateway: data.gateway, ambiente: data.ambiente, dias_carencia: String(data.dias_carencia), dia_vencimento: String(data.dia_vencimento),
+    excedente_nota: data.excedente_nota == null ? "" : String(data.excedente_nota), excedente_consulta: data.excedente_consulta == null ? "" : String(data.excedente_consulta) } : null);
+  const recarregar = () => qc.invalidateQueries({ queryKey: ["plataforma_cobranca"] });
+  const fazer = async (id: string, fn: () => Promise<string | void>) => { setOcupado(id); try { const m = await fn(); if (m) toast.success(m); await recarregar(); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro"); } finally { setOcupado(null); } };
+  const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
+  if (isLoading || !data || !v) return <Card><CardContent className="p-4"><Loader2 className="size-4 animate-spin" /></CardContent></Card>;
+  const sel = "h-8 rounded-md border border-input bg-background px-2 text-xs";
+  const abertas = data.faturas.filter((x) => ["aberta", "atrasada"].includes(x.status));
+  const semCobranca = abertas.filter((x) => x.gateway === "asaas" ? !x.link : false);
+  return (
+    <Card data-testid="pl-cobranca">
+      <CardHeader className="pb-2"><CardTitle className="text-base">Cobrança das assinaturas</CardTitle>
+        <p className="text-xs text-muted-foreground">Gere as faturas do mês (plano + excedente do mês anterior). No modo manual você dá baixa quando receber; no Asaas a oficina paga por boleto, Pix ou cartão no link e a baixa é automática.</p></CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="space-y-1"><Label className="text-xs">Cobrança</Label><select className={`${sel} w-full`} value={v.gateway} onChange={(e) => setF({ ...v, gateway: e.target.value })} data-testid="cob-gateway"><option value="manual">Manual (eu dou baixa)</option><option value="asaas">Asaas</option></select></div>
+          <div className="space-y-1"><Label className="text-xs">Ambiente</Label><select className={`${sel} w-full`} value={v.ambiente} onChange={(e) => setF({ ...v, ambiente: e.target.value })}><option value="sandbox">Teste (sandbox)</option><option value="producao">Produção</option></select></div>
+          <div className="space-y-1"><Label className="text-xs">Vencimento (dia)</Label><Input className="h-8 text-xs" inputMode="numeric" value={v.dia_vencimento} onChange={(e) => setF({ ...v, dia_vencimento: e.target.value })} /></div>
+          <div className="space-y-1"><Label className="text-xs">Carência (dias)</Label><Input className="h-8 text-xs" inputMode="numeric" value={v.dias_carencia} onChange={(e) => setF({ ...v, dias_carencia: e.target.value })} /></div>
+          <div className="space-y-1"><Label className="text-xs">Excedente por nota (R$)</Label><Input className="h-8 text-xs" inputMode="decimal" placeholder="não cobrar" value={v.excedente_nota} onChange={(e) => setF({ ...v, excedente_nota: e.target.value })} /></div>
+          <div className="space-y-1"><Label className="text-xs">Excedente por consulta (R$)</Label><Input className="h-8 text-xs" inputMode="decimal" placeholder="não cobrar" value={v.excedente_consulta} onChange={(e) => setF({ ...v, excedente_consulta: e.target.value })} /></div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={!f || ocupado === "cfg"} data-testid="cob-salvar" onClick={() => void fazer("cfg", async () => {
+            const { error } = await rpcLivre("plataforma_cobranca_salvar", { p_gateway: v.gateway, p_ambiente: v.ambiente, p_dias_carencia: Number(v.dias_carencia) || 0, p_dia_vencimento: Number(v.dia_vencimento) || 10, p_excedente_nota: num(v.excedente_nota), p_excedente_consulta: num(v.excedente_consulta) });
+            if (error) throw new Error(error.message); setF(null); return "Configuração da cobrança salva."; })}>Salvar configuração</Button>
+          <span className="text-xs text-muted-foreground">Preços dos planos: {Object.entries(data.precos).map(([p, x]) => `${nomePlano(p as PlanoId)} ${brl(Number(x))}`).join(" · ")}</span>
+        </div>
+        {v.gateway === "asaas" && (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 p-3 text-xs">
+            <span>{data.chave_em ? `Chave do Asaas no cofre desde ${new Date(data.chave_em).toLocaleDateString("pt-BR")}.` : "Sem chave do Asaas."}</span>
+            <Input type="password" autoComplete="off" className="h-8 max-w-xs text-xs" placeholder="cole a chave da API do Asaas" value={chave} onChange={(e) => setChave(e.target.value)} />
+            <Button size="sm" variant="outline" disabled={ocupado === "chave"} onClick={() => void fazer("chave", async () => { await invocar("salvar_chave", { chave: chave.trim() }); setChave(""); return "Chave guardada no cofre."; })}>Guardar chave</Button>
+            <span className="w-full text-muted-foreground">No Asaas, cadastre o aviso de cobranças (webhook) para: <code className="select-all">{`${SUPABASE_URL}/functions/v1/cobranca-webhook`}</code></span>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+          <Input type="month" className="h-8 w-40 text-xs" value={comp} onChange={(e) => e.target.value && setComp(e.target.value)} data-testid="cob-competencia" />
+          <Button size="sm" disabled={ocupado === "gerar"} data-testid="cob-gerar" onClick={() => void fazer("gerar", async () => {
+            const { data: r, error } = await rpcLivre("plataforma_gerar_faturas", { p_competencia: `${comp}-01` }); if (error) throw new Error(error.message);
+            const res = r as { criadas: number; ids: string[] };
+            if (res.criadas && data.gateway === "asaas" && v.gateway === "asaas") { const e = await invocar("enviar", { ids: res.ids }); const falhas = ((e["resultado"] as Array<{ erro?: string }>) ?? []).filter((x) => x.erro); if (falhas.length) toast.error(falhas.map((x) => x.erro).join(" | ")); }
+            return res.criadas ? `${res.criadas} fatura(s) gerada(s).` : "Nenhuma fatura nova (já geradas, em teste ou sem valor)."; })}>Gerar faturas do mês</Button>
+          <Button size="sm" variant="outline" disabled={ocupado === "sync"} data-testid="cob-sincronizar" onClick={() => void fazer("sync", async () => { await invocar("sincronizar"); await qc.invalidateQueries({ queryKey: ["plataforma_assinaturas"] }); return "Situação das faturas atualizada."; })}>Atualizar situação</Button>
+          {semCobranca.length > 0 && <Button size="sm" variant="outline" disabled={ocupado === "env"} onClick={() => void fazer("env", async () => { await invocar("enviar", { ids: semCobranca.map((x) => x.id) }); return "Cobranças enviadas ao Asaas."; })}>Enviar {semCobranca.length} ao Asaas</Button>}
+          <span className="text-xs text-muted-foreground">Oficinas em teste, canceladas ou marcadas como isentas (em Planos das oficinas) não são cobradas. Gerar de novo o mesmo mês não duplica.</span>
+        </div>
+        {data.faturas.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma fatura ainda.</p> : (
+          <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs" data-testid="cob-faturas">
+            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Mês</th><th className="pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Valor</th><th className="pr-2">Vencimento</th><th className="pr-2">Situação</th><th /></tr></thead>
+            <tbody>{data.faturas.map((x) => (
+              <tr key={x.id} className="border-t">
+                <td className="py-1.5 pr-2">{x.competencia.slice(5, 7)}/{x.competencia.slice(0, 4)}</td><td className="pr-2 font-medium">{x.empresa}</td><td className="pr-2">{nomePlano(x.plano as PlanoId)}</td>
+                <td className="pr-2">{brl(Number(x.valor_total))}{Number(x.valor_excedente) > 0 && <span className="block text-muted-foreground">excedente {brl(Number(x.valor_excedente))}</span>}</td>
+                <td className="pr-2">{new Date(`${x.vencimento}T12:00:00`).toLocaleDateString("pt-BR")}</td>
+                <td className={`pr-2 ${x.status === "paga" ? "text-emerald-400" : x.status === "atrasada" ? "text-red-400" : x.status === "cancelada" ? "text-muted-foreground" : "text-amber-400"}`}>{x.status}{x.pago_em ? ` em ${new Date(x.pago_em).toLocaleDateString("pt-BR")}` : ""}</td>
+                <td className="whitespace-nowrap text-right">
+                  {x.link && <a href={x.link} target="_blank" rel="noreferrer" className="mr-2 text-primary underline">link</a>}
+                  {["aberta", "atrasada"].includes(x.status) && <>
+                    <Button size="sm" variant="ghost" className="h-6 text-xs" disabled={ocupado === x.id} data-testid="cob-baixa" onClick={() => void fazer(x.id, async () => { const { error } = await rpcLivre("plataforma_fatura_status", { p_id: x.id, p_status: "paga", p_forma: "manual" }); if (error) throw new Error(error.message); return "Baixa registrada."; })}>Dar baixa</Button>
+                    <Button size="sm" variant="ghost" className="h-6 text-xs text-red-400" disabled={ocupado === x.id} onClick={() => { if (window.confirm("Cancelar esta fatura?")) void fazer(x.id, async () => { const { error } = await rpcLivre("plataforma_fatura_status", { p_id: x.id, p_status: "cancelada" }); if (error) throw new Error(error.message); return "Fatura cancelada."; }); }}>Cancelar</Button>
+                  </>}
+                </td>
+              </tr>))}</tbody>
+          </table></div>
         )}
       </CardContent>
     </Card>

@@ -13,6 +13,7 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { usePlano } from "@/hooks/usePlano";
 import { useUso } from "@/hooks/useUso";
 import { UsoDoMes } from "@/components/plano/UsoDoMes";
+import { MinhasFaturas } from "@/components/plano/MinhasFaturas";
 import { supabase } from "@/lib/supabase";
 import { COMPARACAO, ORDEM, PLANOS, incluiNoPlano, mensalNoAnual, nivelPlano, nomePlano, reais, type PlanoId } from "@/lib/planos";
 
@@ -70,6 +71,7 @@ function MeuPlanoPage() {
       </Card>
 
       {uso.data && uso.data.notas !== undefined && <UsoDoMes uso={uso.data} />}
+      <MinhasFaturas />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PLANOS.map((p) => {
