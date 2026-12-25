@@ -91,6 +91,55 @@ function PlataformaPage() {
                   <td className="text-right"><Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void novaSenha(e)} data-testid="pl-nova-senha">Nova senha do administrador</Button></td></tr>))}</tbody></table>)}
         </CardContent>
       </Card>
+      <ContatosSite />
     </div>
+  );
+}
+
+// SITE-001 — contatos deixados no formulário do site (/site). Só o administrador da plataforma lê (RLS em site_leads).
+type Lead = { id: string; nome: string; oficina: string | null; telefone: string | null; email: string | null; cidade: string | null; mensagem: string | null; origem: string | null; atendido: boolean; created_at: string };
+function ContatosSite() {
+  const qc = useQueryClient();
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["site_leads"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as unknown as (t: string) => { select: (c: string) => { order: (c: string, o: { ascending: boolean }) => { limit: (n: number) => Promise<{ data: Lead[] | null; error: Error | null }> } } })("site_leads")
+        .select("*").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error; return data ?? [];
+    },
+  });
+  const marcar = async (l: Lead) => {
+    const { error } = await (supabase.from as unknown as (t: string) => { update: (v: object) => { eq: (c: string, v: string) => Promise<{ error: Error | null }> } })("site_leads").update({ atendido: !l.atendido }).eq("id", l.id);
+    if (error) { toast.error(error.message); return; }
+    void qc.invalidateQueries({ queryKey: ["site_leads"] });
+  };
+  const pendentes = data.filter((l) => !l.atendido).length;
+  return (
+    <Card data-testid="pl-contatos-site">
+      <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base">Contatos do site {pendentes > 0 && <Badge>{pendentes} para atender</Badge>}</CardTitle></CardHeader>
+      <CardContent className="text-sm">
+        {isLoading ? <Loader2 className="size-4 animate-spin" /> : data.length === 0 ? (
+          <p className="text-muted-foreground">Nenhum contato ainda. Quem pedir demonstração em <a href="/site" target="_blank" rel="noreferrer" className="underline">/site</a> aparece aqui.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Data</th><th className="pr-2">Nome / oficina</th><th className="pr-2">Contato</th><th className="pr-2">Cidade</th><th className="pr-2">Mensagem</th><th /></tr></thead>
+              <tbody>
+                {data.map((l) => (
+                  <tr key={l.id} className={`border-t align-top ${l.atendido ? "opacity-50" : ""}`}>
+                    <td className="py-1.5 pr-2 whitespace-nowrap">{new Date(l.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td>
+                    <td className="pr-2"><b>{l.nome}</b>{l.oficina && <><br />{l.oficina}</>}</td>
+                    <td className="pr-2">{l.telefone}{l.telefone && l.email && <br />}{l.email}</td>
+                    <td className="pr-2">{l.cidade ?? "—"}</td>
+                    <td className="max-w-xs pr-2 whitespace-pre-line">{l.mensagem ?? "—"}</td>
+                    <td><Button size="sm" variant="outline" onClick={() => void marcar(l)}>{l.atendido ? "Reabrir" : "Atendido"}</Button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

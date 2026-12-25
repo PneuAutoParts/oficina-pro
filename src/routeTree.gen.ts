@@ -17,6 +17,8 @@ import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppPlataformaRouteImport } from './routes/_app.plataforma'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
+import { Route as SiteIndexRouteImport } from './routes/site.index'
+import { Route as SiteAppRouteImport } from './routes/site.app'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
@@ -126,6 +128,16 @@ const AppPlataformaRoute = AppPlataformaRouteImport.update({
 const AvaliacaoTokenRoute = AvaliacaoTokenRouteImport.update({
   id: '/avaliacao/$token',
   path: '/avaliacao/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/site/',
+  path: '/site/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteAppRoute = SiteAppRouteImport.update({
+  id: '/site/app',
+  path: '/site/app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCatalogoPecasRoute = AppCatalogoPecasRouteImport.update({
@@ -513,6 +525,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AppOnboardingRoute
   '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
+  '/site/app': typeof SiteAppRoute
+  '/site/': typeof SiteIndexRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
@@ -593,6 +607,8 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AppOnboardingRoute
   '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
+  '/site/app': typeof SiteAppRoute
+  '/site': typeof SiteIndexRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/clientes/novo': typeof AppClientesNovoRoute
@@ -675,6 +691,8 @@ export interface FileRoutesById {
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
+  '/site/app': typeof SiteAppRoute
+  '/site/': typeof SiteIndexRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
   '/_app/clientes/novo': typeof AppClientesNovoRoute
@@ -757,6 +775,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/plataforma'
     | '/avaliacao/$token'
+    | '/site/app'
+    | '/site/'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
@@ -837,6 +857,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/plataforma'
     | '/avaliacao/$token'
+    | '/site/app'
+    | '/site'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
     | '/clientes/novo'
@@ -918,6 +940,8 @@ export interface FileRouteTypes {
     | '/_app/onboarding'
     | '/_app/plataforma'
     | '/avaliacao/$token'
+    | '/site/app'
+    | '/site/'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
     | '/_app/clientes/novo'
@@ -996,6 +1020,8 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
+  SiteAppRoute: typeof SiteAppRoute
+  SiteIndexRoute: typeof SiteIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1054,6 +1080,20 @@ declare module '@tanstack/react-router' {
       path: '/avaliacao/$token'
       fullPath: '/avaliacao/$token'
       preLoaderRoute: typeof AvaliacaoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/': {
+      id: '/site/'
+      path: '/site'
+      fullPath: '/site/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/app': {
+      id: '/site/app'
+      path: '/site/app'
+      fullPath: '/site/app'
+      preLoaderRoute: typeof SiteAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/catalogo/pecas': {
@@ -1719,6 +1759,8 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
+  SiteAppRoute: SiteAppRoute,
+  SiteIndexRoute: SiteIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
