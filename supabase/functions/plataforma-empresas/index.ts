@@ -1,6 +1,7 @@
 // MT-001 — Edge Function plataforma-empresas: cadastro de oficinas (empresas) pela plataforma.
 // Só para quem está em public.plataforma_admins (conferido aqui, no servidor).
 //   { acao: "listar" }  → empresas com filiais e nº de usuários
+//   { acao: "redefinir_admin", empresa_id } → nova senha temporária para o administrador da oficina
 //   { acao: "criar", empresa, cnpj?, filial, cidade?, uf?, admin_email }
 //       → cria empresa + filial + 1º administrador (super_admin da empresa) com senha temporária e o padrão da filial
 //         (status da OS, áreas de peças). Se algo falhar no meio, desfaz o que já foi criado.
@@ -99,6 +100,21 @@ Deno.serve(async (req) => {
       await desfazer();
       return resposta((e as { status?: number }).status ?? 500, { erro: (e as Error).message });
     }
+  }
+
+  // nova senha temporária para o administrador (super_admin) de uma oficina — ex.: acesso à oficina de demonstração
+  if (body["acao"] === "redefinir_admin") {
+    const empresaId = txt(body["empresa_id"], 40);
+    const { data: minha } = await admin.from("usuario_perfis").select("empresa_id").eq("user_id", quem.user.id).eq("ativo", true).maybeSingle();
+    if (minha?.empresa_id === empresaId) return resposta(400, { erro: "Para a sua própria oficina, use Configurações → Equipe." });
+    const { data: alvo } = await admin.from("usuario_perfis").select("user_id").eq("empresa_id", empresaId).eq("role", "super_admin").eq("ativo", true)
+      .order("created_at").limit(1).maybeSingle();
+    if (!alvo) return resposta(404, { erro: "Esta oficina não tem administrador ativo." });
+    const senha = gerarSenha();
+    const { data: atual } = await admin.auth.admin.getUserById(alvo.user_id as string);
+    const { error } = await admin.auth.admin.updateUserById(alvo.user_id as string, { password: senha, user_metadata: { ...(atual.user?.user_metadata ?? {}), trocar_senha: true } });
+    if (error) return resposta(400, { erro: error.message });
+    return resposta(200, { ok: true, admin_email: atual.user?.email ?? "", senha_temporaria: senha });
   }
 
   return resposta(400, { erro: "Ação desconhecida." });

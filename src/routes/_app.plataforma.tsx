@@ -36,11 +36,18 @@ function PlataformaPage() {
   const lista = useQuery({ queryKey: ["plataforma_empresas"], enabled: souAdmin.data === true, queryFn: async () => ((await chamar({ acao: "listar" }))["empresas"] ?? []) as Empresa[] });
   const [f, setF] = useState({ empresa: "", cnpj: "", filial: "Matriz", cidade: "", uf: "", admin_email: "" });
   const [criando, setCriando] = useState(false);
-  const [criada, setCriada] = useState<{ email: string; senha: string; empresa: string } | null>(null);
+  const [criada, setCriada] = useState<{ email: string; senha: string; empresa: string; novaSenha?: boolean } | null>(null);
 
   if (souAdmin.isLoading) return <Loader2 className="m-6 size-5 animate-spin" />;
   if (!souAdmin.data) return <Card className="m-4"><CardContent className="p-6 text-sm text-muted-foreground" data-testid="plataforma-sem-acesso">Esta área é só do administrador da plataforma.</CardContent></Card>;
 
+  const novaSenha = async (e: Empresa) => {
+    if (!window.confirm(`Gerar uma nova senha temporária para o administrador de "${e.nome}"? A senha atual dele deixa de valer.`)) return;
+    try {
+      const r = await chamar({ acao: "redefinir_admin", empresa_id: e.id });
+      setCriada({ email: String(r["admin_email"]), senha: String(r["senha_temporaria"]), empresa: e.nome, novaSenha: true });
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Erro"); }
+  };
   const criar = async () => {
     setCriando(true);
     try {
@@ -66,7 +73,7 @@ function PlataformaPage() {
           <div className="flex justify-end sm:col-span-3"><Button onClick={() => void criar()} disabled={criando || !f.empresa.trim() || !f.admin_email.trim()} data-testid="pl-criar">{criando && <Loader2 className="mr-1 size-4 animate-spin" />} Criar oficina</Button></div>
           {criada && (
             <div className="rounded-md border border-emerald-600/50 p-3 sm:col-span-3" data-testid="pl-criada">
-              <p><b>{criada.empresa}</b> criada. Repasse ao administrador (a senha só aparece agora; ele troca no primeiro acesso):</p>
+              <p><b>{criada.empresa}</b> {criada.novaSenha ? "— nova senha do administrador" : "criada"}. Repasse ao administrador (a senha só aparece agora; ele troca no primeiro acesso):</p>
               <p className="mt-1 font-mono text-xs">E-mail: {criada.email} · Senha temporária: <span data-testid="pl-senha">{criada.senha}</span>
                 <Button size="icon" variant="ghost" className="ml-1 size-6" onClick={() => void navigator.clipboard.writeText(`${criada.email} / ${criada.senha}`)} aria-label="Copiar"><Copy className="size-3" /></Button></p>
             </div>
@@ -77,10 +84,11 @@ function PlataformaPage() {
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Building2 className="size-4" /> Oficinas cadastradas</CardTitle></CardHeader>
         <CardContent className="text-sm" data-testid="pl-lista">
           {lista.isLoading ? <Loader2 className="size-4 animate-spin" /> : (
-            <table className="w-full"><thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-normal">Oficina</th><th className="font-normal">Unidades</th><th className="font-normal">Usuários</th><th className="font-normal">Desde</th></tr></thead>
+            <table className="w-full"><thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-normal">Oficina</th><th className="font-normal">Unidades</th><th className="font-normal">Usuários</th><th className="font-normal">Desde</th><th /></tr></thead>
               <tbody>{(lista.data ?? []).map((e) => (
                 <tr key={e.id} className="border-t"><td className="py-1.5">{e.nome} {!e.ativo && <Badge variant="outline">inativa</Badge>}{e.cnpj && <span className="block text-xs text-muted-foreground">{e.cnpj}</span>}</td>
-                  <td>{e.filiais.map((x) => `${x.nome}${x.cidade ? ` (${x.cidade}/${x.uf ?? ""})` : ""}`).join(", ")}</td><td>{e.usuarios}</td><td>{new Date(e.created_at).toLocaleDateString("pt-BR")}</td></tr>))}</tbody></table>)}
+                  <td>{e.filiais.map((x) => `${x.nome}${x.cidade ? ` (${x.cidade}/${x.uf ?? ""})` : ""}`).join(", ")}</td><td>{e.usuarios}</td><td>{new Date(e.created_at).toLocaleDateString("pt-BR")}</td>
+                  <td className="text-right"><Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void novaSenha(e)} data-testid="pl-nova-senha">Nova senha do administrador</Button></td></tr>))}</tbody></table>)}
         </CardContent>
       </Card>
     </div>
