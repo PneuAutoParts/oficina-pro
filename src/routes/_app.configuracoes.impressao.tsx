@@ -2,7 +2,7 @@
 // Formulário por seções numeradas (1..7) e prévia A4 ao vivo com os mesmos números (marcadores), com dados de exemplo.
 // Salva em config_oficina.impressao_config (migration 045). Gestão (RLS config_update).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { logoOficina } from "@/lib/logoOficina";
+import { logoCadastrado, logoOficina } from "@/lib/logoOficina";
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2, RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -142,7 +142,7 @@ function ConfigImpressaoPage() {
                     <SelectItem value="direita">Direita</SelectItem><SelectItem value="nenhum">Sem logotipo</SelectItem>
                   </SelectContent>
                 </Select>
-                {!logoOficina(config as never) && <p className="text-[11px] text-muted-foreground">Nenhum logotipo cadastrado. Envie em <a href="/configuracoes/identidade" className="underline">Configurações → Logo e identidade</a>.</p>}
+                {!logoOficina(config as never) && <p className="text-[11px] text-muted-foreground">{logoCadastrado(config as never) ? "A oficina está configurada para aparecer só pelo nome." : "Nenhum logotipo cadastrado."} Mude em <a href="/configuracoes/identidade" className="underline">Configurações → Logo e identidade</a>.</p>}
               </div>
               <div className="space-y-1">
                 <Label className="text-xs" htmlFor="imp-titulo">Título (máx. {LIMITES.titulo})</Label>

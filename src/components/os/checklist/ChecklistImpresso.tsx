@@ -29,7 +29,7 @@ export function ChecklistImpresso({ d }: { d: DadosChecklistImpresso }) {
         <div className="flex items-start gap-3">
           {d.oficina.logo && <img src={d.oficina.logo} alt="" className="max-h-14 max-w-32 object-contain" />}
           <div>
-            <p className="text-[1.5em] font-bold">{d.oficina.nome}</p>
+            {!d.oficina.logo && <p className="text-[1.5em] font-bold">{d.oficina.nome}</p>}
             {d.oficina.telefone && <p>{d.oficina.telefone}</p>}
           </div>
         </div>

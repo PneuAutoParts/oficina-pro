@@ -826,7 +826,7 @@ function ImpressaoOrcamento({
             <img src={logoOficina(oficina as never)!} alt="" className="h-14 w-auto object-contain" />
           )}
           <div className="text-[11px] leading-snug">
-            <p className="text-base font-bold">{oficina?.nome_oficina ?? "Oficina"}</p>
+            {!logoOficina(oficina as never) && <p className="text-base font-bold">{oficina?.nome_oficina ?? "Oficina"}</p>}
             {oficina?.cnpj && <p>CNPJ: {oficina.cnpj}</p>}
             {oficina?.endereco && <p>{oficina.endereco}</p>}
             {contato && <p>{contato}</p>}

@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { logoNotaFiscal, logoOficina } from "@/lib/logoOficina";
+import { logoCadastrado, logoNotaFiscal, logoOficina } from "@/lib/logoOficina";
 
 export const Route = createFileRoute("/_app/configuracoes/identidade")({
   head: () => ({ meta: [{ title: "Logo e identidade | OficinaCalc Pro" }] }),
@@ -24,7 +24,14 @@ function IdentidadePage() {
   const podeEditar = role === "super_admin" || role === "gerencial" || role === "gestor";
   const [notaPropria, setNotaPropria] = useState<boolean | null>(null);
   const usandoPropria = notaPropria ?? Boolean(c["logo_nota_fiscal"]);
-  const quadrado = logoOficina(config as never, "quadrado"), retangular = logoOficina(config as never, "retangular"), nota = logoNotaFiscal(config as never);
+  const retangular = logoOficina(config as never, "retangular"), nota = logoNotaFiscal(config as never);
+  const temLogo = Boolean(logoCadastrado(config as never));
+  const modo: "logo" | "nome" = c["identidade_modo"] === "nome" || !temLogo ? "nome" : "logo";
+  const escolher = async (m: "logo" | "nome") => {
+    if (m === "logo" && !temLogo) { toast.error("Envie um logo primeiro."); return; }
+    try { await update({ identidade_modo: m } as never); toast.success(m === "logo" ? "A oficina aparece pelo logo." : "A oficina aparece pelo nome."); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Erro"); }
+  };
   const nome = c["nome_oficina"] || "Sua oficina";
 
   const alternarNota = async (v: boolean) => {
@@ -40,17 +47,33 @@ function IdentidadePage() {
       <PageHeader title="Logo e identidade" description="Envie o logo uma vez: ele aparece no menu, na OS, no orçamento, no checklist, nas etiquetas e nas notas fiscais."
         breadcrumbs={[{ label: "Configurações" }, { label: "Logo e identidade" }]} />
 
+      <Card data-testid="id-modo">
+        <CardHeader className="pb-2"><CardTitle className="text-base">Como a oficina aparece</CardTitle></CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([["logo", "Só o logo", "O logo aparece no menu e nos documentos, sem repetir o nome ao lado."], ["nome", "Só o nome", "O nome da oficina em texto, sem imagem."]] as const).map(([v, t, d]) => (
+              <button key={v} type="button" disabled={!podeEditar || (v === "logo" && !temLogo)} onClick={() => void escolher(v)} data-testid={`id-modo-${v}`}
+                className={`rounded-lg border p-3 text-left transition-colors disabled:opacity-50 ${modo === v ? "border-primary bg-primary/10" : "hover:bg-muted"}`}>
+                <span className="flex items-center gap-2 font-medium"><span className={`size-3.5 rounded-full border-2 ${modo === v ? "border-primary bg-primary" : ""}`} />{t}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{d}{v === "logo" && !temLogo ? " Envie um logo abaixo para usar esta opção." : ""}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">Vale para o menu, a OS, o orçamento e o checklist. Na nota fiscal a razão social aparece sempre (é obrigatória). As etiquetas têm a própria opção na tela de etiquetas.</p>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-base">Logo da oficina</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="grid gap-3 sm:grid-cols-2" data-testid="id-logos">
             <div className="space-y-1">
               <SlotLogo formato="retangular" logo={c["etiqueta_logo_retangular"] ?? null} podeEditar={podeEditar} ativo={false} titulo="Logo retangular (3:1) — documentos" />
-              <p className="text-xs text-muted-foreground">Cabeçalho da OS, do orçamento e do checklist, etiquetas e notas fiscais.</p>
+              <p className="text-xs text-muted-foreground">Menu do sistema, cabeçalho da OS, do orçamento e do checklist, etiquetas e notas fiscais.</p>
             </div>
             <div className="space-y-1">
-              <SlotLogo formato="quadrado" logo={c["etiqueta_logo_quadrado"] ?? null} podeEditar={podeEditar} ativo={false} titulo="Logo quadrado (1:1) — menu e ícones" />
-              <p className="text-xs text-muted-foreground">Menu lateral do sistema e etiquetas pequenas.</p>
+              <SlotLogo formato="quadrado" logo={c["etiqueta_logo_quadrado"] ?? null} podeEditar={podeEditar} ativo={false} titulo="Logo quadrado (1:1) — etiquetas pequenas" />
+              <p className="text-xs text-muted-foreground">Etiquetas pequenas; usado no lugar do retangular se só ele for enviado.</p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">Pode enviar só um: o sistema usa o outro formato no lugar. A imagem é ajustada ao formato e o fundo transparente é mantido (PNG, JPG, WEBP ou SVG). É o mesmo logo da tela de etiquetas.</p>
@@ -73,16 +96,16 @@ function IdentidadePage() {
         <CardContent className="grid gap-4 text-sm md:grid-cols-3" data-testid="id-previa">
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Menu do sistema</p>
-            <div className="flex items-center gap-2 rounded-lg border bg-sidebar p-3">
-              <span className="flex size-9 items-center justify-center overflow-hidden rounded-lg bg-primary text-lg">{quadrado ? <img src={quadrado} alt="" className="size-full bg-white object-contain" /> : "🚐"}</span>
-              <div className="leading-tight"><p className="text-sm font-semibold">{nome}</p><p className="text-[11px] text-muted-foreground">OficinaCalc Pro</p></div>
+            <div className="flex h-[4.5rem] items-center rounded-lg border bg-sidebar p-3">
+              {retangular ? <span className="flex h-12 w-full items-center justify-center rounded bg-white px-2"><img src={retangular} alt="" className="max-h-full max-w-full object-contain" /></span>
+                : <p className="text-base font-semibold">{nome}</p>}
             </div>
           </div>
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">OS, orçamento e checklist</p>
             <div className="flex items-center gap-3 rounded-lg border bg-white p-3 text-black">
               {retangular ? <img src={retangular} alt="" className="h-10 w-auto max-w-[45%] object-contain" /> : <ImageIcon className="size-8 text-gray-400" />}
-              <div className="text-[11px] leading-tight"><b>{nome}</b><br />{c["cnpj"] ? `CNPJ ${c["cnpj"]}` : "CNPJ —"}<br />{c["telefone"] ?? ""}</div>
+              <div className="text-[11px] leading-tight">{!retangular && <><b>{nome}</b><br /></>}{c["cnpj"] ? `CNPJ ${c["cnpj"]}` : "CNPJ —"}<br />{c["telefone"] ?? ""}</div>
             </div>
           </div>
           <div className="space-y-1">

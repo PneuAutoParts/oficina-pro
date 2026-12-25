@@ -29,7 +29,8 @@ function Marca({ n, ativo, children, className = "" }: { n: number; ativo: boole
 export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: ImpressaoConfig; d: DadosDocumento; marcadores?: boolean }) {
   const corpo: CSSProperties = { fontFamily: fonteCss(cfg.corpo.fonte), fontSize: `${cfg.corpo.tamanho}px`, color: "#000", background: "#fff" };
   const rot = "mb-1 text-[0.85em] font-semibold uppercase tracking-wide text-neutral-600";
-  const titulo = cfg.cabecalho.titulo.trim() || d.oficina.nome;
+  const logoVisivel = cfg.cabecalho.logo !== "nenhum" && !!d.oficina.logo;
+  const titulo = cfg.cabecalho.titulo.trim() || (logoVisivel ? "" : d.oficina.nome); // CFG-LOGO-002: logo OU nome, não os dois
   const docNome = d.tipo === "os" ? "ORDEM DE SERVIÇO" : "ORÇAMENTO";
   const contato = [d.oficina.telefone, d.oficina.email].filter(Boolean).join(" · ");
   const logo = cfg.cabecalho.logo !== "nenhum" && d.oficina.logo ? (
@@ -38,7 +39,7 @@ export function DocumentoImpresso({ cfg, d, marcadores = false }: { cfg: Impress
 
   const blocoOficina = (
     <div className={cfg.cabecalho.logo === "centro" ? "text-center" : ""}>
-      <p style={{ fontFamily: fonteCss(cfg.cabecalho.fonte_titulo), fontSize: `${cfg.cabecalho.tamanho_titulo}px`, lineHeight: 1.1 }} className="font-bold">{titulo}</p>
+      {titulo && <p style={{ fontFamily: fonteCss(cfg.cabecalho.fonte_titulo), fontSize: `${cfg.cabecalho.tamanho_titulo}px`, lineHeight: 1.1 }} className="font-bold">{titulo}</p>}
       {cfg.cabecalho.subtitulo.trim() && (
         <p style={{ fontFamily: fonteCss(cfg.cabecalho.fonte_subtitulo), fontSize: `${cfg.cabecalho.tamanho_subtitulo}px` }} className="whitespace-pre-line">{cfg.cabecalho.subtitulo}</p>
       )}

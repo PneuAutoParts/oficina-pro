@@ -18,7 +18,7 @@ import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useFiscalConfig } from "@/hooks/useFiscalConfig";
 import { usePainelConfig } from "@/hooks/usePainel";
 import { formatCurrency } from "@/lib/format";
-import { logoOficina } from "@/lib/logoOficina";
+import { logoCadastrado } from "@/lib/logoOficina";
 import { podeAcessar } from "@/lib/permissoes";
 import { supabase } from "@/lib/supabase";
 
@@ -50,7 +50,7 @@ function CentralConfiguracoes() {
   const wa = (c["whatsapp_config"] ?? {}) as Record<string, unknown>;
   const waOk = Boolean(wa["meta_phone_number_id"] || wa["waha_url"] || wa["url"] || wa["sessao"] || wa["provedor"]);
   const dadosOk = Boolean(c["nome_oficina"] && c["cnpj"] && c["telefone"]);
-  const logoOk = Boolean(logoOficina(config as never));
+  const logoOk = Boolean(logoCadastrado(config as never));
   const fx = fiscal.data;
   const certDias = fx?.cert_valido_ate ? Math.floor((new Date(fx.cert_valido_ate).getTime() - Date.now()) / 86_400_000) : null;
   const sit = (ok: boolean, sim: string, nao: string): Situacao => ({ texto: ok ? sim : nao, tom: ok ? "ok" : "pendente" });

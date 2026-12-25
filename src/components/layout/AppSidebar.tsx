@@ -15,7 +15,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { role } = useAuth();
   const { config } = useConfigOficina();
   const nomeOficina = (config as { nome_oficina?: string | null } | null)?.nome_oficina ?? ""; // MT-001: nome da oficina logada (não fixo)
-  const logoMenu = logoOficina(config as never, "quadrado"); // CFG-LOGO-001: logo da oficina no lugar do ícone fixo
+  const logoMenu = logoOficina(config as never, "retangular"); // CFG-LOGO-002: só o logo OU só o nome (Configurações → Logo e identidade)
   // MT-001: "Plataforma" só para quem administra a plataforma (o servidor confere de novo)
   const souAdmin = useQuery({ queryKey: ["sou_admin_plataforma"], enabled: role === "super_admin", staleTime: 10 * 60_000,
     queryFn: async () => Boolean((await supabase.rpc("sou_admin_plataforma" as never)).data) });
@@ -39,14 +39,14 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
-      <div className="flex items-center gap-2 px-4 py-5">
-        <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary text-lg">
-          {logoMenu ? <img src={logoMenu} alt="" className="size-full bg-white object-contain" data-testid="menu-logo" /> : "🚐"}
-        </span>
-        <div className="leading-tight">
-          <p className="max-w-[10rem] truncate text-sm font-semibold" title={nomeOficina || "OficinaCalc Pro"}>{nomeOficina || "OficinaCalc Pro"}</p>
-          {nomeOficina && nomeOficina.trim().toLowerCase() !== "oficinacalc pro" && <p className="text-xs text-muted-foreground">OficinaCalc Pro</p>}
-        </div>
+      <div className="flex items-center gap-2 px-4 py-4">
+        {logoMenu ? (
+          <span className="flex h-14 w-full items-center justify-center rounded-lg bg-white px-2 py-1" title={nomeOficina || undefined}>
+            <img src={logoMenu} alt={nomeOficina || "Logo da oficina"} className="max-h-full max-w-full object-contain" data-testid="menu-logo" />
+          </span>
+        ) : (
+          <p className="line-clamp-2 py-2 text-base font-semibold leading-tight" title={nomeOficina || "OficinaCalc Pro"} data-testid="menu-nome">{nomeOficina || "OficinaCalc Pro"}</p>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-6">
