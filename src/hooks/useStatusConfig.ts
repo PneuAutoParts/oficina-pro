@@ -2,6 +2,7 @@
 // Cada status pertence a uma FASE (o status fixo gravado em ordens_servico.status / os_servicos.status).
 // status_config_id nulo = o status padrão da fase.
 import { useQuery } from "@tanstack/react-query";
+import { useFilialAtual } from "@/hooks/useFilialAtual";
 import { supabase } from "@/lib/supabase";
 
 export type TipoStatus = "os" | "servico";
@@ -41,12 +42,13 @@ export const FASES: Record<TipoStatus, { fase: string; nome: string; ajuda: stri
 export const FASES_PATIO = ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca", "concluida"];
 
 export function useStatusConfig() {
+  const filial = useFilialAtual(); // MT-001: status são de cada empresa
   return useQuery({
-    queryKey: ["os_status_config"],
-    staleTime: 60_000,
+    queryKey: ["os_status_config", filial],
+    staleTime: 60_000, enabled: !!filial,
     queryFn: async () => {
       const { data, error } = await supabase.from("os_status_config").select("id,tipo,nome,cor,fase,ordem,ativo,padrao")
-        .order("ordem").order("nome");
+        .eq("filial_id", filial!).order("ordem").order("nome");
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as StatusConfig[];
     },

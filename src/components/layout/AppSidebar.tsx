@@ -4,15 +4,24 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
 import { useAuth } from "@/context/AuthContext";
+import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { podeAcessar } from "@/lib/permissoes";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { role } = useAuth();
+  const { config } = useConfigOficina();
+  const nomeOficina = (config as { nome_oficina?: string | null } | null)?.nome_oficina ?? ""; // MT-001: nome da oficina logada (não fixo)
+  // MT-001: "Plataforma" só para quem administra a plataforma (o servidor confere de novo)
+  const souAdmin = useQuery({ queryKey: ["sou_admin_plataforma"], enabled: role === "super_admin", staleTime: 10 * 60_000,
+    queryFn: async () => Boolean((await supabase.rpc("sou_admin_plataforma" as never)).data) });
+  const pode = (to: string) => podeAcessar(to, role) && (to !== "/plataforma" || souAdmin.data === true);
   // INF-001: só mostra o que o papel do usuário pode abrir
   const itens = NAV_ITEMS.flatMap((item) => {
-    if (!item.children) return podeAcessar(item.to, role) ? [item] : [];
-    const children = item.children.filter((child) => podeAcessar(child.to, role));
+    if (!item.children) return pode(item.to) ? [item] : [];
+    const children = item.children.filter((child) => pode(child.to));
     return children.length ? [{ ...item, children }] : [];
   });
   const [openGroups, setOpenGroups] = useState<string[]>(() =>
@@ -34,7 +43,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
         </span>
         <div className="leading-tight">
           <p className="text-sm font-semibold">OficinaCalc Pro</p>
-          <p className="text-xs text-muted-foreground">Diesel leve</p>
+          <p className="max-w-[10rem] truncate text-xs text-muted-foreground" title={nomeOficina}>{nomeOficina}</p>
         </div>
       </div>
 

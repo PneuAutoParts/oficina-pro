@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Building2, Users, DollarSign, CheckCircle, ChevronRight, ChevronLeft, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,10 @@ function OnboardingPage() {
   const [telefone, setTelefone] = useState("");
   const [cidade, setCidade] = useState("");
   const [uf, setUf] = useState("SP");
+  // MT-001: oficina nova já vem com o nome cadastrado na plataforma
+  const { perfil } = useAuth();
+  const nomeEmpresa = (perfil as { empresas?: { nome?: string } | null } | null)?.empresas?.nome ?? "";
+  useEffect(() => { if (nomeEmpresa) setNomeOficina((n) => n || nomeEmpresa); }, [nomeEmpresa]);
 
   // Step 2 — Equipe
   const [numMecanicos, setNumMecanicos] = useState(2);
@@ -88,7 +93,10 @@ function OnboardingPage() {
       ];
 
       // Upsert config_oficina
-      const { data: existing } = await supabase.from("config_oficina").select("id").limit(1).single();
+      // MT-001: só a configuração da filial do usuário (nunca a de outra unidade)
+      const filialAtual = (perfil as { filial_id?: string | null } | null)?.filial_id;
+      if (!filialAtual) throw new Error("Seu usuário não está ligado a uma unidade. Fale com o administrador.");
+      const { data: existing } = await supabase.from("config_oficina").select("id").eq("filial_id", filialAtual).limit(1).maybeSingle();
 
       const payload = {
         nome_oficina: nomeOficina.trim() || "Minha Oficina",

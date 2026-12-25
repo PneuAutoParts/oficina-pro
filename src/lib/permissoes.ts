@@ -49,6 +49,7 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/configuracoes/fiscal", ["super_admin", "gerencial", "gestor", "financeiro"]], // F9: CNPJ/UF/ambiente e certificado A1 (envio só super_admin/gerencial, conferido no servidor)
   ["/configuracoes/whatsapp", GESTAO], // FEAT-CRM-001: conexão WAHA (chaves: só super_admin/gerencial, conferido no banco)
   ["/configuracoes/comissoes", GESTAO], // FEAT-COM-001: regras de comissão e equipe
+  ["/plataforma", ["super_admin"]], // MT-001: cadastro de oficinas (o servidor confere plataforma_admins)
   ["/configuracoes", ["super_admin", "gerencial"]],
   ["/onboarding", ["super_admin", "gerencial"]],
 ];

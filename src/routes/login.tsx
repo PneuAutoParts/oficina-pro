@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
+import { rotaInicial } from "@/lib/permissoes";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -27,22 +28,22 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { login, session, loading } = useAuth();
+  const { login, session, loading, role } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // cada perfil entra pela sua tela inicial (mecânico: OS; atendente: Atendimento; demais: Painel) — espera o perfil carregar
   useEffect(() => {
-    if (!loading && session) navigate({ to: "/dashboard", replace: true });
-  }, [loading, session, navigate]);
+    if (!loading && session) navigate({ to: rotaInicial(role) as never, replace: true });
+  }, [loading, session, role, navigate]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setSubmitting(true);
     try {
-      await login(email, password);
-      navigate({ to: "/dashboard", replace: true });
+      await login(email, password); // o redirecionamento acontece no efeito acima, quando o perfil carregar
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível entrar");
     } finally {

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { useGruposEMarcas } from "@/hooks/useTaxonomiaPecas";
+import { useFilialAtual } from "@/hooks/useFilialAtual";
 import { supabase } from "@/lib/supabase";
 
 export function PrazoReposicaoDialog() {
@@ -22,10 +23,11 @@ export function PrazoReposicaoDialog() {
   const [dias, setDias] = useState("");
   useEffect(() => { setPadrao(config?.prazo_reposicao_dias_padrao != null ? String(config.prazo_reposicao_dias_padrao) : ""); }, [config?.prazo_reposicao_dias_padrao]);
 
+  const filial = useFilialAtual(); // MT-001: prazo por marca é de cada empresa
   const lista = useQuery({
-    queryKey: ["marca-prazo"],
+    queryKey: ["marca-prazo", filial], enabled: !!filial,
     queryFn: async () => {
-      const { data, error } = await supabase.from("marca_prazo_reposicao").select("marca,prazo_dias").order("marca");
+      const { data, error } = await supabase.from("marca_prazo_reposicao").select("marca,prazo_dias").eq("filial_id", filial!).order("marca");
       if (error) throw new Error(error.message);
       return data ?? [];
     },
@@ -35,7 +37,7 @@ export function PrazoReposicaoDialog() {
       const d = Number(dias);
       if (!marca.trim() || !(d >= 1 && d <= 365)) throw new Error("Informe a marca e um prazo entre 1 e 365 dias.");
       const { error } = await supabase.from("marca_prazo_reposicao")
-        .upsert({ marca: marca.trim(), prazo_dias: d, updated_at: new Date().toISOString() } as never, { onConflict: "marca" });
+        .upsert({ filial_id: filial, marca: marca.trim(), prazo_dias: d, updated_at: new Date().toISOString() } as never, { onConflict: "filial_id,marca" });
       if (error) throw new Error(error.message);
     },
     onSuccess: async () => { toast.success("Prazo da marca salvo."); setMarca(""); setDias(""); await qc.invalidateQueries({ queryKey: ["marca-prazo"] }); },

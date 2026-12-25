@@ -114,6 +114,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Marketing", to: "/configuracoes/marketing" },
       { label: "WhatsApp", to: "/configuracoes/whatsapp" },
       { label: "Painel (por perfil)", to: "/configuracoes/painel" },
+      { label: "Plataforma (oficinas)", to: "/plataforma" },
       { label: "Fiscal (NF-e e certificado)", to: "/configuracoes/fiscal" },
     ],
   },

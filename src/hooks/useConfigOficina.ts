@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useFilialAtual } from "@/hooks/useFilialAtual";
 import { supabase } from "@/lib/supabase";
 import type { ConfigOficina, PrecificacaoCalculada } from "@/types/database";
 
-async function fetchConfig(): Promise<ConfigOficina | null> {
-  const { data, error } = await supabase.from("config_oficina").select("*").limit(1).maybeSingle();
+async function fetchConfig(filial: string): Promise<ConfigOficina | null> {
+  // MT-001: a configuração da filial em que o usuário trabalha (quem tem várias filiais não pega a de outra)
+  const { data, error } = await supabase.from("config_oficina").select("*").eq("filial_id", filial).limit(1).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as ConfigOficina | null) ?? null;
 }
@@ -18,9 +20,11 @@ async function fetchPrecificacao(): Promise<PrecificacaoCalculada | null> {
 export function useConfigOficina() {
   const queryClient = useQueryClient();
 
+  const filial = useFilialAtual();
   const configQuery = useQuery({
-    queryKey: ["config_oficina"],
-    queryFn: fetchConfig,
+    queryKey: ["config_oficina", filial],
+    enabled: !!filial,
+    queryFn: () => fetchConfig(filial!),
     staleTime: 60_000,
   });
 

@@ -17,6 +17,7 @@ export type Database = {
       areas_peca: {
         Row: {
           ativo: boolean
+          filial_id: string
           id: string
           nome: string
           ordem: number
@@ -24,446 +25,27 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ativo?: boolean
+          filial_id: string
           id?: string
           nome: string
           ordem: number
         }
         Update: {
           ativo?: boolean
+          filial_id?: string
           id?: string
           nome?: string
           ordem?: number
         }
-        Relationships: []
-      }
-      backup_20261210_catalogo_servicos: {
-        Row: {
-          ativo: boolean | null
-          categoria: string | null
-          codigo: string | null
-          complexidade: string | null
-          created_at: string | null
-          descricao: string | null
-          fator_diesel_leve: number | null
-          filial_id: string | null
-          id: string | null
-          nome: string | null
-          origem: string | null
-          tempo_padrao: number | null
-          updated_at: string | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          ativo?: boolean | null
-          categoria?: string | null
-          codigo?: string | null
-          complexidade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          fator_diesel_leve?: number | null
-          filial_id?: string | null
-          id?: string | null
-          nome?: string | null
-          origem?: string | null
-          tempo_padrao?: number | null
-          updated_at?: string | null
-          valor_venda?: number | null
-        }
-        Update: {
-          ativo?: boolean | null
-          categoria?: string | null
-          codigo?: string | null
-          complexidade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          fator_diesel_leve?: number | null
-          filial_id?: string | null
-          id?: string | null
-          nome?: string | null
-          origem?: string | null
-          tempo_padrao?: number | null
-          updated_at?: string | null
-          valor_venda?: number | null
-        }
-        Relationships: []
-      }
-      backup_20261210_clientes: {
-        Row: {
-          ativo: boolean | null
-          bairro: string | null
-          cep: string | null
-          cidade: string | null
-          codigo_origem: string | null
-          complemento: string | null
-          cpf_cnpj: string | null
-          created_at: string | null
-          email: string | null
-          endereco: string | null
-          filial_id: string | null
-          id: string | null
-          nome: string | null
-          numero: string | null
-          observacoes: string | null
-          origem: string | null
-          telefone: string | null
-          telefone2: string | null
-          tipo_pessoa: string | null
-          uf: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          ativo?: boolean | null
-          bairro?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_origem?: string | null
-          complemento?: string | null
-          cpf_cnpj?: string | null
-          created_at?: string | null
-          email?: string | null
-          endereco?: string | null
-          filial_id?: string | null
-          id?: string | null
-          nome?: string | null
-          numero?: string | null
-          observacoes?: string | null
-          origem?: string | null
-          telefone?: string | null
-          telefone2?: string | null
-          tipo_pessoa?: string | null
-          uf?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          ativo?: boolean | null
-          bairro?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_origem?: string | null
-          complemento?: string | null
-          cpf_cnpj?: string | null
-          created_at?: string | null
-          email?: string | null
-          endereco?: string | null
-          filial_id?: string | null
-          id?: string | null
-          nome?: string | null
-          numero?: string | null
-          observacoes?: string | null
-          origem?: string | null
-          telefone?: string | null
-          telefone2?: string | null
-          tipo_pessoa?: string | null
-          uf?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      backup_20261210_ordens_servico: {
-        Row: {
-          cliente_id: string | null
-          conferir_importacao: boolean | null
-          created_at: string | null
-          created_by: string | null
-          data_abertura: string | null
-          data_conclusao: string | null
-          data_faturamento: string | null
-          data_prevista: string | null
-          desconto: number | null
-          filial_id: string | null
-          id: string | null
-          km_entrada: number | null
-          km_saida: number | null
-          mecanico_id: string | null
-          numero: string | null
-          numero_origem: string | null
-          obs_importacao: string | null
-          observacoes: string | null
-          observacoes_internas: string | null
-          orcamento_id: string | null
-          origem: string | null
-          prioridade: string | null
-          status: string | null
-          tempo_total_estimado: number | null
-          tempo_total_real: number | null
-          tipo_atendimento: string | null
-          total_geral: number | null
-          total_mao_obra: number | null
-          total_origem: number | null
-          total_pecas: number | null
-          updated_at: string | null
-          veiculo_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          cliente_id?: string | null
-          conferir_importacao?: boolean | null
-          created_at?: string | null
-          created_by?: string | null
-          data_abertura?: string | null
-          data_conclusao?: string | null
-          data_faturamento?: string | null
-          data_prevista?: string | null
-          desconto?: number | null
-          filial_id?: string | null
-          id?: string | null
-          km_entrada?: number | null
-          km_saida?: number | null
-          mecanico_id?: string | null
-          numero?: string | null
-          numero_origem?: string | null
-          obs_importacao?: string | null
-          observacoes?: string | null
-          observacoes_internas?: string | null
-          orcamento_id?: string | null
-          origem?: string | null
-          prioridade?: string | null
-          status?: string | null
-          tempo_total_estimado?: number | null
-          tempo_total_real?: number | null
-          tipo_atendimento?: string | null
-          total_geral?: number | null
-          total_mao_obra?: number | null
-          total_origem?: number | null
-          total_pecas?: number | null
-          updated_at?: string | null
-          veiculo_id?: string | null
-        }
-        Update: {
-          cliente_id?: string | null
-          conferir_importacao?: boolean | null
-          created_at?: string | null
-          created_by?: string | null
-          data_abertura?: string | null
-          data_conclusao?: string | null
-          data_faturamento?: string | null
-          data_prevista?: string | null
-          desconto?: number | null
-          filial_id?: string | null
-          id?: string | null
-          km_entrada?: number | null
-          km_saida?: number | null
-          mecanico_id?: string | null
-          numero?: string | null
-          numero_origem?: string | null
-          obs_importacao?: string | null
-          observacoes?: string | null
-          observacoes_internas?: string | null
-          orcamento_id?: string | null
-          origem?: string | null
-          prioridade?: string | null
-          status?: string | null
-          tempo_total_estimado?: number | null
-          tempo_total_real?: number | null
-          tipo_atendimento?: string | null
-          total_geral?: number | null
-          total_mao_obra?: number | null
-          total_origem?: number | null
-          total_pecas?: number | null
-          updated_at?: string | null
-          veiculo_id?: string | null
-        }
-        Relationships: []
-      }
-      backup_20261210_os_pecas: {
-        Row: {
-          avulso: boolean | null
-          codigo_origem: string | null
-          created_at: string | null
-          filial_id: string | null
-          id: string | null
-          nome_peca: string | null
-          os_id: string | null
-          peca_id: string | null
-          quantidade: number | null
-          subtotal: number | null
-          valor_custo: number | null
-          valor_unitario: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          avulso?: boolean | null
-          codigo_origem?: string | null
-          created_at?: string | null
-          filial_id?: string | null
-          id?: string | null
-          nome_peca?: string | null
-          os_id?: string | null
-          peca_id?: string | null
-          quantidade?: number | null
-          subtotal?: number | null
-          valor_custo?: number | null
-          valor_unitario?: number | null
-        }
-        Update: {
-          avulso?: boolean | null
-          codigo_origem?: string | null
-          created_at?: string | null
-          filial_id?: string | null
-          id?: string | null
-          nome_peca?: string | null
-          os_id?: string | null
-          peca_id?: string | null
-          quantidade?: number | null
-          subtotal?: number | null
-          valor_custo?: number | null
-          valor_unitario?: number | null
-        }
-        Relationships: []
-      }
-      backup_20261210_os_servicos: {
-        Row: {
-          codigo_origem: string | null
-          created_at: string | null
-          fator_complexidade: number | null
-          filial_id: string | null
-          id: string | null
-          mecanico_timer_id: string | null
-          motivo_pausa: string | null
-          nome_servico: string | null
-          ordem: number | null
-          os_id: string | null
-          quantidade: number | null
-          servico_id: string | null
-          status: string | null
-          subtotal: number | null
-          tempo_acumulado_segundos: number | null
-          tempo_estimado: number | null
-          tempo_real: number | null
-          timer_iniciado_em: string | null
-          timer_pausado_em: string | null
-          updated_at: string | null
-          valor_custo: number | null
-          valor_unitario: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          codigo_origem?: string | null
-          created_at?: string | null
-          fator_complexidade?: number | null
-          filial_id?: string | null
-          id?: string | null
-          mecanico_timer_id?: string | null
-          motivo_pausa?: string | null
-          nome_servico?: string | null
-          ordem?: number | null
-          os_id?: string | null
-          quantidade?: number | null
-          servico_id?: string | null
-          status?: string | null
-          subtotal?: number | null
-          tempo_acumulado_segundos?: number | null
-          tempo_estimado?: number | null
-          tempo_real?: number | null
-          timer_iniciado_em?: string | null
-          timer_pausado_em?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_unitario?: number | null
-        }
-        Update: {
-          codigo_origem?: string | null
-          created_at?: string | null
-          fator_complexidade?: number | null
-          filial_id?: string | null
-          id?: string | null
-          mecanico_timer_id?: string | null
-          motivo_pausa?: string | null
-          nome_servico?: string | null
-          ordem?: number | null
-          os_id?: string | null
-          quantidade?: number | null
-          servico_id?: string | null
-          status?: string | null
-          subtotal?: number | null
-          tempo_acumulado_segundos?: number | null
-          tempo_estimado?: number | null
-          tempo_real?: number | null
-          timer_iniciado_em?: string | null
-          timer_pausado_em?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_unitario?: number | null
-        }
-        Relationships: []
-      }
-      backup_20261210_veiculos: {
-        Row: {
-          ano: number | null
-          ano_modelo: number | null
-          ativo: boolean | null
-          categoria: string | null
-          chassi: string | null
-          cliente_id: string | null
-          combustivel: string | null
-          cor: string | null
-          created_at: string | null
-          dados_api: Json | null
-          filial_id: string | null
-          id: string | null
-          is_diesel_leve: boolean | null
-          marca: string | null
-          modelo: string | null
-          motorizacao: string | null
-          observacoes: string | null
-          origem: string | null
-          placa: string | null
-          quilometragem: number | null
-          renavam: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          ano?: number | null
-          ano_modelo?: number | null
-          ativo?: boolean | null
-          categoria?: string | null
-          chassi?: string | null
-          cliente_id?: string | null
-          combustivel?: string | null
-          cor?: string | null
-          created_at?: string | null
-          dados_api?: Json | null
-          filial_id?: string | null
-          id?: string | null
-          is_diesel_leve?: boolean | null
-          marca?: string | null
-          modelo?: string | null
-          motorizacao?: string | null
-          observacoes?: string | null
-          origem?: string | null
-          placa?: string | null
-          quilometragem?: number | null
-          renavam?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          ano?: number | null
-          ano_modelo?: number | null
-          ativo?: boolean | null
-          categoria?: string | null
-          chassi?: string | null
-          cliente_id?: string | null
-          combustivel?: string | null
-          cor?: string | null
-          created_at?: string | null
-          dados_api?: Json | null
-          filial_id?: string | null
-          id?: string | null
-          is_diesel_leve?: boolean | null
-          marca?: string | null
-          modelo?: string | null
-          motorizacao?: string | null
-          observacoes?: string | null
-          origem?: string | null
-          placa?: string | null
-          quilometragem?: number | null
-          renavam?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "areas_peca_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       catalogo_servicos: {
         Row: {
@@ -474,7 +56,7 @@ export type Database = {
           created_at: string | null
           descricao: string | null
           fator_diesel_leve: number | null
-          filial_id: string | null
+          filial_id: string
           id: string
           nome: string
           origem: string | null
@@ -491,7 +73,7 @@ export type Database = {
           created_at?: string | null
           descricao?: string | null
           fator_diesel_leve?: number | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           nome: string
           origem?: string | null
@@ -507,7 +89,7 @@ export type Database = {
           created_at?: string | null
           descricao?: string | null
           fator_diesel_leve?: number | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           nome?: string
           origem?: string | null
@@ -537,7 +119,7 @@ export type Database = {
           created_at: string | null
           email: string | null
           endereco: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           nome: string
           numero: string | null
@@ -561,7 +143,7 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           endereco?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           nome: string
           numero?: string | null
@@ -584,7 +166,7 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           endereco?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           nome?: string
           numero?: string | null
@@ -877,7 +459,7 @@ export type Database = {
           fator_diesel_leve: number | null
           fator_injecao_diesel: number | null
           fator_linha_leve: number | null
-          filial_id: string | null
+          filial_id: string
           fuso_horario: string | null
           horas_dia: number | null
           id: string
@@ -926,7 +508,7 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
-          filial_id?: string | null
+          filial_id: string
           fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
@@ -974,7 +556,7 @@ export type Database = {
           fator_diesel_leve?: number | null
           fator_injecao_diesel?: number | null
           fator_linha_leve?: number | null
-          filial_id?: string | null
+          filial_id?: string
           fuso_horario?: string | null
           horas_dia?: number | null
           id?: string
@@ -1017,7 +599,7 @@ export type Database = {
           descricao: string
           entrada_nota_id: string | null
           favorecido: string
-          filial_id: string | null
+          filial_id: string
           forma_pagamento: string | null
           id: string
           nota_fiscal_url: string | null
@@ -1047,7 +629,7 @@ export type Database = {
           descricao: string
           entrada_nota_id?: string | null
           favorecido: string
-          filial_id?: string | null
+          filial_id: string
           forma_pagamento?: string | null
           id?: string
           nota_fiscal_url?: string | null
@@ -1076,7 +658,7 @@ export type Database = {
           descricao?: string
           entrada_nota_id?: string | null
           favorecido?: string
-          filial_id?: string | null
+          filial_id?: string
           forma_pagamento?: string | null
           id?: string
           nota_fiscal_url?: string | null
@@ -1128,7 +710,7 @@ export type Database = {
           data_pagamento: string | null
           data_vencimento: string
           descricao: string
-          filial_id: string | null
+          filial_id: string
           forma_pagamento: string | null
           id: string
           numero_documento: string
@@ -1157,7 +739,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento: string
           descricao: string
-          filial_id?: string | null
+          filial_id: string
           forma_pagamento?: string | null
           id?: string
           numero_documento: string
@@ -1185,7 +767,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento?: string
           descricao?: string
-          filial_id?: string | null
+          filial_id?: string
           forma_pagamento?: string | null
           id?: string
           numero_documento?: string
@@ -1289,7 +871,7 @@ export type Database = {
           created_by: string | null
           data_emissao: string | null
           data_vencimento: string | null
-          filial_id: string | null
+          filial_id: string
           fornecedor: string
           fornecedor_id: string | null
           id: string
@@ -1316,7 +898,7 @@ export type Database = {
           created_by?: string | null
           data_emissao?: string | null
           data_vencimento?: string | null
-          filial_id?: string | null
+          filial_id: string
           fornecedor: string
           fornecedor_id?: string | null
           id?: string
@@ -1342,7 +924,7 @@ export type Database = {
           created_by?: string | null
           data_emissao?: string | null
           data_vencimento?: string | null
-          filial_id?: string | null
+          filial_id?: string
           fornecedor?: string
           fornecedor_id?: string | null
           id?: string
@@ -1587,7 +1169,7 @@ export type Database = {
           entradas_os: number | null
           entradas_outros: number | null
           fechado_por: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           motivo_reabertura: string | null
           observacoes: string | null
@@ -1615,7 +1197,7 @@ export type Database = {
           entradas_os?: number | null
           entradas_outros?: number | null
           fechado_por?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           motivo_reabertura?: string | null
           observacoes?: string | null
@@ -1642,7 +1224,7 @@ export type Database = {
           entradas_os?: number | null
           entradas_outros?: number | null
           fechado_por?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           motivo_reabertura?: string | null
           observacoes?: string | null
@@ -1841,6 +1423,7 @@ export type Database = {
         Row: {
           area_id: string
           categoria: string
+          filial_id: string
           updated_at: string
           updated_by: string | null
         }
@@ -1848,12 +1431,14 @@ export type Database = {
         Insert: {
           area_id: string
           categoria: string
+          filial_id: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           area_id?: string
           categoria?: string
+          filial_id?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -1872,289 +1457,14 @@ export type Database = {
             referencedRelation: "vw_pecas_area"
             referencedColumns: ["area_id"]
           },
+          {
+            foreignKeyName: "grupo_area_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
         ]
-      }
-      imp_hist_catalogo: {
-        Row: {
-          categoria: string
-          codigo: string
-          nome: string
-          ocorrencias: number | null
-          ultimo_uso: string | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          categoria: string
-          codigo: string
-          nome: string
-          ocorrencias?: number | null
-          ultimo_uso?: string | null
-          valor_venda?: number | null
-        }
-        Update: {
-          categoria?: string
-          codigo?: string
-          nome?: string
-          ocorrencias?: number | null
-          ultimo_uso?: string | null
-          valor_venda?: number | null
-        }
-        Relationships: []
-      }
-      imp_hist_clientes: {
-        Row: {
-          bairro: string | null
-          cep: string | null
-          cidade: string | null
-          codigo_origem: string
-          complemento: string | null
-          cpf_cnpj: string | null
-          criado_em: string | null
-          email: string | null
-          endereco: string | null
-          nome: string
-          numero: string | null
-          observacoes: string | null
-          telefone: string | null
-          telefone2: string | null
-          tipo_pessoa: string | null
-          uf: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          bairro?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_origem: string
-          complemento?: string | null
-          cpf_cnpj?: string | null
-          criado_em?: string | null
-          email?: string | null
-          endereco?: string | null
-          nome: string
-          numero?: string | null
-          observacoes?: string | null
-          telefone?: string | null
-          telefone2?: string | null
-          tipo_pessoa?: string | null
-          uf?: string | null
-        }
-        Update: {
-          bairro?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_origem?: string
-          complemento?: string | null
-          cpf_cnpj?: string | null
-          criado_em?: string | null
-          email?: string | null
-          endereco?: string | null
-          nome?: string
-          numero?: string | null
-          observacoes?: string | null
-          telefone?: string | null
-          telefone2?: string | null
-          tipo_pessoa?: string | null
-          uf?: string | null
-        }
-        Relationships: []
-      }
-      imp_hist_itens: {
-        Row: {
-          codigo: string | null
-          descricao: string
-          numero_origem: string
-          ordem: number
-          quantidade: number
-          subtotal: number
-          tipo: string
-          valor_custo: number | null
-          valor_unitario: number
-        }
-        ComputedFields: never
-        Insert: {
-          codigo?: string | null
-          descricao: string
-          numero_origem: string
-          ordem: number
-          quantidade: number
-          subtotal: number
-          tipo: string
-          valor_custo?: number | null
-          valor_unitario: number
-        }
-        Update: {
-          codigo?: string | null
-          descricao?: string
-          numero_origem?: string
-          ordem?: number
-          quantidade?: number
-          subtotal?: number
-          tipo?: string
-          valor_custo?: number | null
-          valor_unitario?: number
-        }
-        Relationships: []
-      }
-      imp_hist_os: {
-        Row: {
-          cliente_codigo_origem: string | null
-          conferir: boolean
-          data_abertura: string | null
-          data_conclusao: string | null
-          desconto: number | null
-          km_entrada: number | null
-          numero: string
-          numero_origem: string
-          obs_importacao: string | null
-          observacoes: string | null
-          placa: string | null
-          tipo_atendimento: string | null
-          total_geral: number | null
-          total_mao_obra: number | null
-          total_origem: number | null
-          total_pecas: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          cliente_codigo_origem?: string | null
-          conferir?: boolean
-          data_abertura?: string | null
-          data_conclusao?: string | null
-          desconto?: number | null
-          km_entrada?: number | null
-          numero: string
-          numero_origem: string
-          obs_importacao?: string | null
-          observacoes?: string | null
-          placa?: string | null
-          tipo_atendimento?: string | null
-          total_geral?: number | null
-          total_mao_obra?: number | null
-          total_origem?: number | null
-          total_pecas?: number | null
-        }
-        Update: {
-          cliente_codigo_origem?: string | null
-          conferir?: boolean
-          data_abertura?: string | null
-          data_conclusao?: string | null
-          desconto?: number | null
-          km_entrada?: number | null
-          numero?: string
-          numero_origem?: string
-          obs_importacao?: string | null
-          observacoes?: string | null
-          placa?: string | null
-          tipo_atendimento?: string | null
-          total_geral?: number | null
-          total_mao_obra?: number | null
-          total_origem?: number | null
-          total_pecas?: number | null
-        }
-        Relationships: []
-      }
-      imp_hist_veiculos: {
-        Row: {
-          categoria: string | null
-          cliente_codigo_origem: string | null
-          combustivel: string | null
-          is_diesel_leve: boolean
-          marca: string | null
-          modelo: string | null
-          motorizacao: string | null
-          placa: string
-          quilometragem: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          categoria?: string | null
-          cliente_codigo_origem?: string | null
-          combustivel?: string | null
-          is_diesel_leve?: boolean
-          marca?: string | null
-          modelo?: string | null
-          motorizacao?: string | null
-          placa: string
-          quilometragem?: number | null
-        }
-        Update: {
-          categoria?: string | null
-          cliente_codigo_origem?: string | null
-          combustivel?: string | null
-          is_diesel_leve?: boolean
-          marca?: string | null
-          modelo?: string | null
-          motorizacao?: string | null
-          placa?: string
-          quilometragem?: number | null
-        }
-        Relationships: []
-      }
-      importacao_estoque_20261210: {
-        Row: {
-          aplicacoes: string | null
-          carregado_em: string
-          categoria: string | null
-          codigo: string
-          codigo_barras: string | null
-          codigo_importacao: string | null
-          codigo_similaridade: string | null
-          fornecedor: string | null
-          linha_planilha: number
-          localizacao: string | null
-          ncm: string | null
-          nome: string
-          quantidade_estoque: number | null
-          quantidade_minima: number | null
-          referencia_fabricante: string | null
-          unidade: string | null
-          valor_custo: number | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          aplicacoes?: string | null
-          carregado_em?: string
-          categoria?: string | null
-          codigo: string
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          fornecedor?: string | null
-          linha_planilha: number
-          localizacao?: string | null
-          ncm?: string | null
-          nome: string
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          unidade?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Update: {
-          aplicacoes?: string | null
-          carregado_em?: string
-          categoria?: string | null
-          codigo?: string
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          fornecedor?: string | null
-          linha_planilha?: number
-          localizacao?: string | null
-          ncm?: string | null
-          nome?: string
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          unidade?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Relationships: []
       }
       inventario_itens: {
         Row: {
@@ -2163,7 +1473,7 @@ export type Database = {
           contado_por: string | null
           divergencia: number | null
           estoque_mov_id: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           inventario_id: string
           modo_ajuste: string | null
@@ -2181,7 +1491,7 @@ export type Database = {
           contado_por?: string | null
           divergencia?: never
           estoque_mov_id?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           inventario_id: string
           modo_ajuste?: string | null
@@ -2198,7 +1508,7 @@ export type Database = {
           contado_por?: string | null
           divergencia?: never
           estoque_mov_id?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           inventario_id?: string
           modo_ajuste?: string | null
@@ -2255,7 +1565,7 @@ export type Database = {
           criado_por: string | null
           escopo: string
           escopo_valor: string | null
-          filial_id: string | null
+          filial_id: string
           finalizado_em: string | null
           finalizado_por: string | null
           id: string
@@ -2272,7 +1582,7 @@ export type Database = {
           criado_por?: string | null
           escopo: string
           escopo_valor?: string | null
-          filial_id?: string | null
+          filial_id: string
           finalizado_em?: string | null
           finalizado_por?: string | null
           id?: string
@@ -2288,7 +1598,7 @@ export type Database = {
           criado_por?: string | null
           escopo?: string
           escopo_valor?: string | null
-          filial_id?: string | null
+          filial_id?: string
           finalizado_em?: string | null
           finalizado_por?: string | null
           id?: string
@@ -2309,22 +1619,33 @@ export type Database = {
       }
       marca_prazo_reposicao: {
         Row: {
+          filial_id: string
           marca: string
           prazo_dias: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          filial_id: string
           marca: string
           prazo_dias: number
           updated_at?: string
         }
         Update: {
+          filial_id?: string
           marca?: string
           prazo_dias?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "marca_prazo_reposicao_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       marketing_envios: {
         Row: {
@@ -2486,7 +1807,7 @@ export type Database = {
           data_movimentacao: string | null
           descricao: string
           destino: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           observacoes: string | null
           origem: string
@@ -2505,7 +1826,7 @@ export type Database = {
           data_movimentacao?: string | null
           descricao: string
           destino?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           observacoes?: string | null
           origem: string
@@ -2523,7 +1844,7 @@ export type Database = {
           data_movimentacao?: string | null
           descricao?: string
           destino?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           observacoes?: string | null
           origem?: string
@@ -2645,7 +1966,7 @@ export type Database = {
           data_cancelamento: string | null
           data_competencia: string | null
           data_emissao: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           link_nfe: string | null
           motivo_cancelamento: string | null
@@ -2682,7 +2003,7 @@ export type Database = {
           data_cancelamento?: string | null
           data_competencia?: string | null
           data_emissao?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           link_nfe?: string | null
           motivo_cancelamento?: string | null
@@ -2718,7 +2039,7 @@ export type Database = {
           data_cancelamento?: string | null
           data_competencia?: string | null
           data_emissao?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           link_nfe?: string | null
           motivo_cancelamento?: string | null
@@ -2911,7 +2232,7 @@ export type Database = {
           data_validade: string | null
           desconto: number | null
           enviado_em: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           numero: string
           observacoes: string | null
@@ -2937,7 +2258,7 @@ export type Database = {
           data_validade?: string | null
           desconto?: number | null
           enviado_em?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           numero: string
           observacoes?: string | null
@@ -2962,7 +2283,7 @@ export type Database = {
           data_validade?: string | null
           desconto?: number | null
           enviado_em?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           numero?: string
           observacoes?: string | null
@@ -3026,7 +2347,7 @@ export type Database = {
           data_faturamento: string | null
           data_prevista: string | null
           desconto: number | null
-          filial_id: string | null
+          filial_id: string
           id: string
           km_entrada: number | null
           km_saida: number | null
@@ -3062,7 +2383,7 @@ export type Database = {
           data_faturamento?: string | null
           data_prevista?: string | null
           desconto?: number | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           km_entrada?: number | null
           km_saida?: number | null
@@ -3097,7 +2418,7 @@ export type Database = {
           data_faturamento?: string | null
           data_prevista?: string | null
           desconto?: number | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           km_entrada?: number | null
           km_saida?: number | null
@@ -3169,7 +2490,7 @@ export type Database = {
           enviado_email: boolean | null
           enviado_whatsapp: boolean | null
           expira_em: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           itens_acrescimo: Json | null
           motivo_reprovacao: string | null
@@ -3190,7 +2511,7 @@ export type Database = {
           enviado_email?: boolean | null
           enviado_whatsapp?: boolean | null
           expira_em?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           itens_acrescimo?: Json | null
           motivo_reprovacao?: string | null
@@ -3210,7 +2531,7 @@ export type Database = {
           enviado_email?: boolean | null
           enviado_whatsapp?: boolean | null
           expira_em?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           itens_acrescimo?: Json | null
           motivo_reprovacao?: string | null
@@ -3256,7 +2577,7 @@ export type Database = {
           concluido_em: string | null
           created_at: string
           deleted_at: string | null
-          filial_id: string | null
+          filial_id: string
           fotos: NonNullable<Json>
           id: string
           modelo: NonNullable<Json>
@@ -3276,7 +2597,7 @@ export type Database = {
           concluido_em?: string | null
           created_at?: string
           deleted_at?: string | null
-          filial_id?: string | null
+          filial_id: string
           fotos?: NonNullable<Json>
           id?: string
           modelo: NonNullable<Json>
@@ -3295,7 +2616,7 @@ export type Database = {
           concluido_em?: string | null
           created_at?: string
           deleted_at?: string | null
-          filial_id?: string | null
+          filial_id?: string
           fotos?: NonNullable<Json>
           id?: string
           modelo?: NonNullable<Json>
@@ -3464,7 +2785,7 @@ export type Database = {
           data_conclusao: string | null
           data_faturamento: string | null
           faturado_junto: boolean | null
-          filial_id: string | null
+          filial_id: string
           id: string
           mecanico_id: string | null
           motivo: string
@@ -3486,7 +2807,7 @@ export type Database = {
           data_conclusao?: string | null
           data_faturamento?: string | null
           faturado_junto?: boolean | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           mecanico_id?: string | null
           motivo: string
@@ -3507,7 +2828,7 @@ export type Database = {
           data_conclusao?: string | null
           data_faturamento?: string | null
           faturado_junto?: boolean | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           mecanico_id?: string | null
           motivo?: string
@@ -3551,7 +2872,7 @@ export type Database = {
           dados_novo: Json | null
           descricao: string
           diferenca_valor: number | null
-          filial_id: string | null
+          filial_id: string
           id: string
           motivo_alteracao: string | null
           os_id: string
@@ -3570,7 +2891,7 @@ export type Database = {
           dados_novo?: Json | null
           descricao: string
           diferenca_valor?: never
-          filial_id?: string | null
+          filial_id: string
           id?: string
           motivo_alteracao?: string | null
           os_id: string
@@ -3588,7 +2909,7 @@ export type Database = {
           dados_novo?: Json | null
           descricao?: string
           diferenca_valor?: never
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           motivo_alteracao?: string | null
           os_id?: string
@@ -3629,7 +2950,7 @@ export type Database = {
           avulso: boolean
           codigo_origem: string | null
           created_at: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           nome_peca: string
           os_id: string
@@ -3644,7 +2965,7 @@ export type Database = {
           avulso?: boolean
           codigo_origem?: string | null
           created_at?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           nome_peca: string
           os_id: string
@@ -3658,7 +2979,7 @@ export type Database = {
           avulso?: boolean
           codigo_origem?: string | null
           created_at?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           nome_peca?: string
           os_id?: string
@@ -3777,7 +3098,7 @@ export type Database = {
           codigo_origem: string | null
           created_at: string | null
           fator_complexidade: number | null
-          filial_id: string | null
+          filial_id: string
           id: string
           mecanico_timer_id: string | null
           motivo_pausa: string | null
@@ -3803,7 +3124,7 @@ export type Database = {
           codigo_origem?: string | null
           created_at?: string | null
           fator_complexidade?: number | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           mecanico_timer_id?: string | null
           motivo_pausa?: string | null
@@ -3828,7 +3149,7 @@ export type Database = {
           codigo_origem?: string | null
           created_at?: string | null
           fator_complexidade?: number | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           mecanico_timer_id?: string | null
           motivo_pausa?: string | null
@@ -3893,6 +3214,7 @@ export type Database = {
           cor: string
           created_at: string
           fase: string
+          filial_id: string
           id: string
           nome: string
           ordem: number
@@ -3906,6 +3228,7 @@ export type Database = {
           cor?: string
           created_at?: string
           fase: string
+          filial_id: string
           id?: string
           nome: string
           ordem?: number
@@ -3918,6 +3241,7 @@ export type Database = {
           cor?: string
           created_at?: string
           fase?: string
+          filial_id?: string
           id?: string
           nome?: string
           ordem?: number
@@ -3925,7 +3249,15 @@ export type Database = {
           tipo?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "os_status_config_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       os_status_historico: {
         Row: {
@@ -3980,6 +3312,66 @@ export type Database = {
           },
         ]
       }
+      painel_config: {
+        Row: {
+          blocos: string[]
+          filial_id: string
+          papel: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocos?: string[]
+          filial_id: string
+          papel: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          blocos?: string[]
+          filial_id?: string
+          papel?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "painel_config_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: false
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      painel_metas: {
+        Row: {
+          filial_id: string
+          meta_faturamento: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          filial_id: string
+          meta_faturamento?: number | null
+          updated_at?: string
+        }
+        Update: {
+          filial_id?: string
+          meta_faturamento?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "painel_metas_filial_id_fkey"
+            columns: ["filial_id"]
+            isOneToOne: true
+            referencedRelation: "filiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pecas: {
         Row: {
           aplicacoes: string | null
@@ -3994,7 +3386,7 @@ export type Database = {
           data_ultima_compra: string | null
           data_ultima_venda: string | null
           descricao: string | null
-          filial_id: string | null
+          filial_id: string
           fornecedor: string | null
           id: string
           informacao_complementar: string | null
@@ -4026,7 +3418,7 @@ export type Database = {
           data_ultima_compra?: string | null
           data_ultima_venda?: string | null
           descricao?: string | null
-          filial_id?: string | null
+          filial_id: string
           fornecedor?: string | null
           id?: string
           informacao_complementar?: string | null
@@ -4057,7 +3449,7 @@ export type Database = {
           data_ultima_compra?: string | null
           data_ultima_venda?: string | null
           descricao?: string | null
-          filial_id?: string | null
+          filial_id?: string
           fornecedor?: string | null
           id?: string
           informacao_complementar?: string | null
@@ -4084,270 +3476,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      pecas_backup_20261210: {
-        Row: {
-          aplicacoes: string | null
-          ativo: boolean | null
-          categoria: string | null
-          codigo: string | null
-          codigo_barras: string | null
-          codigo_importacao: string | null
-          codigo_similaridade: string | null
-          created_at: string | null
-          descricao: string | null
-          filial_id: string | null
-          fornecedor: string | null
-          id: string | null
-          informacao_complementar: string | null
-          localizacao: string | null
-          markup_percentual: number | null
-          ncm: string | null
-          nome: string | null
-          quantidade_estoque: number | null
-          quantidade_minima: number | null
-          referencia_fabricante: string | null
-          unidade: string | null
-          updated_at: string | null
-          valor_custo: number | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Update: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Relationships: []
-      }
-      pecas_backup_20261210_est: {
-        Row: {
-          aplicacoes: string | null
-          ativo: boolean | null
-          busca_texto: string | null
-          categoria: string | null
-          codigo: string | null
-          codigo_barras: string | null
-          codigo_importacao: string | null
-          codigo_similaridade: string | null
-          created_at: string | null
-          descricao: string | null
-          filial_id: string | null
-          fornecedor: string | null
-          id: string | null
-          informacao_complementar: string | null
-          localizacao: string | null
-          markup_percentual: number | null
-          ncm: string | null
-          nome: string | null
-          quantidade_estoque: number | null
-          quantidade_minima: number | null
-          referencia_fabricante: string | null
-          tem_estoque: boolean | null
-          unidade: string | null
-          updated_at: string | null
-          valor_custo: number | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          busca_texto?: string | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          tem_estoque?: boolean | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Update: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          busca_texto?: string | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          tem_estoque?: boolean | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Relationships: []
-      }
-      pecas_backup_20261210_marca: {
-        Row: {
-          aplicacoes: string | null
-          ativo: boolean | null
-          busca_texto: string | null
-          categoria: string | null
-          codigo: string | null
-          codigo_barras: string | null
-          codigo_importacao: string | null
-          codigo_similaridade: string | null
-          created_at: string | null
-          data_ultima_compra: string | null
-          data_ultima_venda: string | null
-          descricao: string | null
-          filial_id: string | null
-          fornecedor: string | null
-          id: string | null
-          informacao_complementar: string | null
-          localizacao: string | null
-          markup_percentual: number | null
-          ncm: string | null
-          nome: string | null
-          quantidade_estoque: number | null
-          quantidade_minima: number | null
-          referencia_fabricante: string | null
-          tem_estoque: boolean | null
-          unidade: string | null
-          updated_at: string | null
-          valor_custo: number | null
-          valor_venda: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          busca_texto?: string | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          data_ultima_compra?: string | null
-          data_ultima_venda?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          tem_estoque?: boolean | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Update: {
-          aplicacoes?: string | null
-          ativo?: boolean | null
-          busca_texto?: string | null
-          categoria?: string | null
-          codigo?: string | null
-          codigo_barras?: string | null
-          codigo_importacao?: string | null
-          codigo_similaridade?: string | null
-          created_at?: string | null
-          data_ultima_compra?: string | null
-          data_ultima_venda?: string | null
-          descricao?: string | null
-          filial_id?: string | null
-          fornecedor?: string | null
-          id?: string | null
-          informacao_complementar?: string | null
-          localizacao?: string | null
-          markup_percentual?: number | null
-          ncm?: string | null
-          nome?: string | null
-          quantidade_estoque?: number | null
-          quantidade_minima?: number | null
-          referencia_fabricante?: string | null
-          tem_estoque?: boolean | null
-          unidade?: string | null
-          updated_at?: string | null
-          valor_custo?: number | null
-          valor_venda?: number | null
-        }
-        Relationships: []
       }
       pesquisas_satisfacao: {
         Row: {
@@ -4462,6 +3590,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plataforma_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       servico_grupo_itens: {
         Row: {
@@ -4579,7 +3723,7 @@ export type Database = {
           created_at: string
           criado_por: string | null
           encerrada_em: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           observacoes: string | null
           status: string
@@ -4590,7 +3734,7 @@ export type Database = {
           created_at?: string
           criado_por?: string | null
           encerrada_em?: string | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           observacoes?: string | null
           status?: string
@@ -4600,7 +3744,7 @@ export type Database = {
           created_at?: string
           criado_por?: string | null
           encerrada_em?: string | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           observacoes?: string | null
           status?: string
@@ -4622,7 +3766,7 @@ export type Database = {
           created_at: string
           custo_unitario: number | null
           entrada_nota_id: string | null
-          filial_id: string | null
+          filial_id: string
           fornecedor_sugerido: string | null
           id: string
           marca: string | null
@@ -4643,7 +3787,7 @@ export type Database = {
           created_at?: string
           custo_unitario?: number | null
           entrada_nota_id?: string | null
-          filial_id?: string | null
+          filial_id: string
           fornecedor_sugerido?: string | null
           id?: string
           marca?: string | null
@@ -4663,7 +3807,7 @@ export type Database = {
           created_at?: string
           custo_unitario?: number | null
           entrada_nota_id?: string | null
-          filial_id?: string | null
+          filial_id?: string
           fornecedor_sugerido?: string | null
           id?: string
           marca?: string | null
@@ -4777,7 +3921,7 @@ export type Database = {
           cor: string | null
           created_at: string | null
           dados_api: Json | null
-          filial_id: string | null
+          filial_id: string
           id: string
           is_diesel_leve: boolean | null
           marca: string | null
@@ -4802,7 +3946,7 @@ export type Database = {
           cor?: string | null
           created_at?: string | null
           dados_api?: Json | null
-          filial_id?: string | null
+          filial_id: string
           id?: string
           is_diesel_leve?: boolean | null
           marca?: string | null
@@ -4826,7 +3970,7 @@ export type Database = {
           cor?: string | null
           created_at?: string | null
           dados_api?: Json | null
-          filial_id?: string | null
+          filial_id?: string
           id?: string
           is_diesel_leve?: boolean | null
           marca?: string | null
@@ -5204,7 +4348,7 @@ export type Database = {
           data_faturamento: string | null
           data_prevista: string | null
           desconto: number | null
-          filial_id: string | null
+          filial_id: string
           id: string
           km_entrada: number | null
           km_saida: number | null
@@ -5251,7 +4395,7 @@ export type Database = {
           data_ultima_compra: string | null
           data_ultima_venda: string | null
           descricao: string | null
-          filial_id: string | null
+          filial_id: string
           fornecedor: string | null
           id: string
           informacao_complementar: string | null
@@ -5476,6 +4620,7 @@ export type Database = {
           valor_custo: number
         }[]
       }
+      filial_preparar: { Args: { p_filial: string }; Returns: Json }
       financeiro_baixar: {
         Args: {
           p_data?: string
@@ -5640,7 +4785,7 @@ export type Database = {
           contado_por: string | null
           divergencia: number | null
           estoque_mov_id: string | null
-          filial_id: string | null
+          filial_id: string
           id: string
           inventario_id: string
           modo_ajuste: string | null
@@ -5794,6 +4939,25 @@ export type Database = {
         Returns: Json
       }
       os_remover_peca: { Args: { p_os_peca_id: string }; Returns: undefined }
+      painel_catalogo: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          financeiro: boolean
+          grupo: string
+          id: string
+          padrao: string[]
+          papeis: string[]
+          titulo: string
+        }[]
+      }
+      painel_dados: {
+        Args: { p_blocos: string[]; p_fim: string; p_inicio: string }
+        Returns: Json
+      }
+      painel_meus_blocos: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       pecas_montar_busca_texto: {
         Args: {
           p_aplicacoes: string
@@ -5920,6 +5084,10 @@ export type Database = {
           servicos: Json
           usos: number
         }[]
+      }
+      sou_admin_plataforma: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       sugerir_pecas_servico: {
         Args: {

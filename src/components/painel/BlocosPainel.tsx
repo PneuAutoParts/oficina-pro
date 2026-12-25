@@ -170,7 +170,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
       <Linha rotulo="Ainda em aberto" valor={num(d.abertos)} />
     </Bloco>); } },
   estoque_falta: { render: (d, t) => (
-    <Bloco titulo={t} link="/estoque" testid="estoque_falta">
+    <Bloco titulo={t} link="/catalogo/pecas" testid="estoque_falta">
       <p className="text-2xl font-semibold tabular-nums">{num(d.qtd)} <span className="text-sm font-normal text-muted-foreground">peça(s) · {num(d.zeradas)} zerada(s)</span></p>
       {d.lista?.length > 0 ? <ul className="mt-2 space-y-0.5 text-xs">{d.lista.map((x: D) => (
         <li key={x.id} className="flex justify-between gap-2"><span className="truncate">{x.nome}</span><span className={`shrink-0 tabular-nums ${Number(x.quantidade_estoque) <= 0 ? "text-red-400" : "text-amber-300"}`}>{num(x.quantidade_estoque)} / mín. {num(x.quantidade_minima)}</span></li>))}</ul>

@@ -75,7 +75,7 @@ export async function salvarChecklist(osId: string, existente: ChecklistOS | nul
   };
   const q = existente
     ? supabase.from("os_checklists").update(base).eq("id", existente.id).select(CAMPOS).single()
-    : supabase.from("os_checklists").insert({ ...base, os_id: osId, tipo: "entrada", modelo: d.modelo as never }).select(CAMPOS).single();
+    : supabase.from("os_checklists").insert({ ...base, os_id: osId, tipo: "entrada", modelo: d.modelo } as never).select(CAMPOS).single(); // filial_id: preenchido pelo banco (trg_set_filial_id)
   const { data, error } = await q;
   if (error) {
     if (error.code === "23505") throw new Error("Esta OS já tem checklist de entrada (aberto em outra tela). Recarregue a página.");

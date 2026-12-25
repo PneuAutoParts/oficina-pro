@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import type { UserRole, UsuarioPerfil } from "@/types/database";
@@ -40,6 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [perfil, setPerfil] = useState<UsuarioPerfil | null>(null);
   const [perfilLoading, setPerfilLoading] = useState(false);
+  // de quem é o perfil carregado: até carregar o do usuário atual, o app ainda está "carregando" (evita decidir rota sem papel)
+  const [perfilDe, setPerfilDe] = useState<string | null>(null);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
@@ -57,6 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // INF-001: o papel vem de usuario_perfis (antes era user_metadata.role com fallback "admin")
   const userId = session?.user?.id ?? null;
+  // MT-001: trocou de usuário (ou saiu) → apaga o cache da tela; num computador compartilhado entre oficinas,
+  // nada do usuário anterior pode aparecer para o próximo.
+  const queryClient = useQueryClient();
+  const usuarioAnterior = useRef<string | null>(null);
+  useEffect(() => {
+    if (usuarioAnterior.current && usuarioAnterior.current !== userId) queryClient.clear();
+    usuarioAnterior.current = userId;
+  }, [userId, queryClient]);
   useEffect(() => {
     let ativo = true;
     if (!userId) {
@@ -68,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     buscarPerfil(userId).then((p) => {
       if (!ativo) return;
       setPerfil(p);
+      setPerfilDe(userId);
       setPerfilLoading(false);
     });
     return () => { ativo = false; };
@@ -79,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       role: perfil?.role ?? null,
       perfil,
-      loading: sessionLoading || perfilLoading,
+      loading: sessionLoading || perfilLoading || (userId !== null && perfilDe !== userId),
       trocarSenha: Boolean(session?.user?.user_metadata?.["trocar_senha"]),
       login: async (email: string, password: string) => {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -96,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (userId) setPerfil(await buscarPerfil(userId));
       },
     };
-  }, [session, sessionLoading, perfil, perfilLoading, userId]);
+  }, [session, sessionLoading, perfil, perfilLoading, perfilDe, userId]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

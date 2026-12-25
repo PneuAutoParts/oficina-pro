@@ -33,7 +33,7 @@ function ConfigFiscalPage() {
   const [arquivo, setArquivo] = useState<File | null>(null); const [senha, setSenha] = useState("");
   const [salvando, setSalvando] = useState<string | null>(null);
   useEffect(() => { if (cfg.data) { setCnpj(fmtCnpj(cfg.data.cnpj)); setUf(cfg.data.uf ?? ""); setAmbiente(cfg.data.ambiente); } }, [cfg.data]);
-  const empresas = useQuery({ queryKey: ["config-oficina-cnpj"], queryFn: async () => (await supabase.from("config_oficina").select("cnpj").limit(1).maybeSingle()).data as { cnpj: string | null } | null });
+  const empresas = useQuery({ queryKey: ["config-oficina-cnpj", filial], enabled: !!filial, queryFn: async () => (await supabase.from("config_oficina").select("cnpj").eq("filial_id", filial!).limit(1).maybeSingle()).data as { cnpj: string | null } | null });
   useEffect(() => { if (!cfg.data?.cnpj && empresas.data?.cnpj && !cnpj) setCnpj(fmtCnpj(empresas.data.cnpj.replace(/\D/g, ""))); }, [empresas.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const f = cfg.data;

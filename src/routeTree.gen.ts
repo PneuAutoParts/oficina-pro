@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAtendimentoRouteImport } from './routes/_app.atendimento'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
+import { Route as AppPlataformaRouteImport } from './routes/_app.plataforma'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
@@ -110,6 +111,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlataformaRoute = AppPlataformaRouteImport.update({
+  id: '/plataforma',
+  path: '/plataforma',
   getParentRoute: () => AppRoute,
 } as any)
 const AvaliacaoTokenRoute = AvaliacaoTokenRouteImport.update({
@@ -471,6 +477,7 @@ export interface FileRoutesByFullPath {
   '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -545,6 +552,7 @@ export interface FileRoutesByTo {
   '/atendimento': typeof AppAtendimentoRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -621,6 +629,7 @@ export interface FileRoutesById {
   '/_app/atendimento': typeof AppAtendimentoRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
+  '/_app/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -697,6 +706,7 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/dashboard'
     | '/onboarding'
+    | '/plataforma'
     | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
@@ -771,6 +781,7 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/dashboard'
     | '/onboarding'
+    | '/plataforma'
     | '/avaliacao/$token'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
@@ -846,6 +857,7 @@ export interface FileRouteTypes {
     | '/_app/atendimento'
     | '/_app/dashboard'
     | '/_app/onboarding'
+    | '/_app/plataforma'
     | '/avaliacao/$token'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
@@ -964,6 +976,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/plataforma': {
+      id: '/_app/plataforma'
+      path: '/plataforma'
+      fullPath: '/plataforma'
+      preLoaderRoute: typeof AppPlataformaRouteImport
       parentRoute: typeof AppRoute
     }
     '/avaliacao/$token': {
@@ -1442,6 +1461,7 @@ interface AppRouteChildren {
   AppAtendimentoRoute: typeof AppAtendimentoRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppPlataformaRoute: typeof AppPlataformaRoute
   AppCatalogoPecasRoute: typeof AppCatalogoPecasRoute
   AppCatalogoServicosRoute: typeof AppCatalogoServicosRoute
   AppClientesNovoRoute: typeof AppClientesNovoRoute
@@ -1514,6 +1534,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAtendimentoRoute: AppAtendimentoRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppPlataformaRoute: AppPlataformaRoute,
   AppCatalogoPecasRoute: AppCatalogoPecasRoute,
   AppCatalogoServicosRoute: AppCatalogoServicosRoute,
   AppClientesNovoRoute: AppClientesNovoRoute,

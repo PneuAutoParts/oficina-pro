@@ -2,6 +2,7 @@
 // Grupo = pecas.categoria (texto exato, sem renomear). Área é derivada do grupo, nunca gravada na peça.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useFilialAtual } from "@/hooks/useFilialAtual";
 import { supabase } from "@/lib/supabase";
 
 export interface Area { id: string; ordem: number; nome: string; ativo: boolean }
@@ -10,11 +11,12 @@ export interface LinhaDimensao {
 }
 
 export function useAreas() {
+  const filial = useFilialAtual(); // MT-001: áreas são de cada empresa
   return useQuery({
-    queryKey: ["areas-peca"],
-    staleTime: 5 * 60_000,
+    queryKey: ["areas-peca", filial],
+    staleTime: 5 * 60_000, enabled: !!filial,
     queryFn: async () => {
-      const { data, error } = await supabase.from("areas_peca").select("*").order("ordem");
+      const { data, error } = await supabase.from("areas_peca").select("*").eq("filial_id", filial!).order("ordem");
       if (error) throw new Error(error.message);
       return (data ?? []) as Area[];
     },
@@ -23,11 +25,12 @@ export function useAreas() {
 
 /** categoria → área (id). Grupos fora do mapa = "Sem área". */
 export function useGrupoArea() {
+  const filial = useFilialAtual();
   return useQuery({
-    queryKey: ["grupo-area"],
-    staleTime: 5 * 60_000,
+    queryKey: ["grupo-area", filial],
+    staleTime: 5 * 60_000, enabled: !!filial,
     queryFn: async () => {
-      const { data, error } = await supabase.from("grupo_area").select("categoria,area_id");
+      const { data, error } = await supabase.from("grupo_area").select("categoria,area_id").eq("filial_id", filial!);
       if (error) throw new Error(error.message);
       return new Map((data ?? []).map((g) => [g.categoria, g.area_id] as const));
     },
@@ -75,9 +78,10 @@ export function useGruposSemArea(enabled = true) {
 
 export function useAtribuirArea() {
   const qc = useQueryClient();
+  const filial = useFilialAtual();
   return useMutation({
     mutationFn: async (p: { categoria: string; areaId: string }) => {
-      const { error } = await supabase.from("grupo_area").upsert({ categoria: p.categoria, area_id: p.areaId } as never, { onConflict: "categoria" });
+      const { error } = await supabase.from("grupo_area").upsert({ filial_id: filial, categoria: p.categoria, area_id: p.areaId } as never, { onConflict: "filial_id,categoria" });
       if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
