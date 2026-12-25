@@ -46,11 +46,15 @@ begin
 end $$;
 revoke all on function public.uso_registrar(uuid, uuid, text, text, uuid) from public, anon, authenticated;
 
--- nota fiscal conta quando é autorizada (transmissão: NF-EMI-002)
+-- nota fiscal conta quando é autorizada (transmissão: NF-EMI-002). À prova de falha: erro na contagem não impede a nota.
 create or replace function public.uso_nota_autorizada() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.status = 'autorizada' and (tg_op = 'INSERT' or old.status is distinct from 'autorizada') then
-    perform public.uso_registrar((select empresa_id from public.filiais where id = new.filial_id), new.filial_id, 'nota', null, new.id);
+    begin
+      perform public.uso_registrar((select empresa_id from public.filiais where id = new.filial_id), new.filial_id, 'nota', null, new.id);
+    exception when others then
+      raise warning 'USO-001: nota % não contada: %', new.id, sqlerrm; -- a contagem nunca impede a nota
+    end;
   end if;
   return new;
 end $$;
