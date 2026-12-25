@@ -21,6 +21,8 @@ import { searchMulti } from "@/lib/search"; // FIX BUG-BUSCA-001
 import { formatCurrency } from "@/lib/format";
 import { NumericInput } from "@/components/layout/NumericInput";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { useAuth } from "@/context/AuthContext";
+import { AplicarPrecoSugerido, type ServicoParaPreco } from "@/components/catalogo/AplicarPrecoSugerido";
 import { CATEGORIAS_SERVICO, CATEGORIA_SERVICO_CLASS, COMPLEXIDADES, titleCase } from "@/lib/placa";
 import type { CatalogoServico } from "@/types/database";
 
@@ -54,21 +56,24 @@ function ServicosPage() {
   const fatorPadrao = config?.fator_diesel_leve ?? 1; // legado (fator_diesel_leve continua gravado por compatibilidade)
   const fatoresOficina = (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo ?? null; // VEI-TIPO-001
   const cfgPreco = config as ConfigPreco | null; // PRECO-001
+  const { role } = useAuth();
+  const podeAjustarPreco = role === "super_admin" || role === "gerencial" || role === "gestor"; // PRECO-002: mesma regra de quem edita o catálogo
   // PRECO-001: comparação de todo o catálogo (cobrado × sugerido pelo custo), para o resumo
   const resumoPrecos = useQuery({
     queryKey: ["catalogo_precos_resumo", valorHora, cfgPreco?.fatores_complexidade, fatoresOficina],
     enabled: valorHora > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("catalogo_servicos").select("tempo_padrao,complexidade,valor_venda,fatores_tipo").eq("ativo", true).limit(5000);
+      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,codigo,tempo_padrao,complexidade,valor_venda,fatores_tipo").eq("ativo", true).limit(5000);
       if (error) throw new Error(error.message);
-      let abaixo = 0, acima = 0, ok = 0, semFixo = 0;
+      let abaixo = 0, acima = 0, ok = 0, semFixo = 0, semTempo = 0;
       for (const sv of data ?? []) {
         const p = precoServico(sv as never, "carro", valorHora, cfgPreco);
+        if (!(Number(sv.tempo_padrao) > 0)) { semTempo++; continue; } // sem tempo não dá para sugerir
         if (p.fixo == null) { semFixo++; continue; }
         const d = diferencaPercentual(p.fixo, p.sugerido) ?? 0;
         if (d <= -10) abaixo++; else if (d >= 10) acima++; else ok++;
       }
-      return { abaixo, acima, ok, semFixo, total: (data ?? []).length };
+      return { abaixo, acima, ok, semFixo, semTempo, total: (data ?? []).length, servicos: (data ?? []) as unknown as ServicoParaPreco[] };
     },
   });
 
@@ -199,6 +204,12 @@ function ServicosPage() {
           <div className="rounded-xl border border-emerald-600/30 bg-emerald-600/5 p-3"><p className="text-xs text-muted-foreground">Perto do sugerido</p><p className="text-2xl font-semibold text-emerald-400">{resumoPrecos.data.ok}</p></div>
           <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3"><p className="text-xs text-muted-foreground">Acima do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-sky-400">{resumoPrecos.data.acima}</p></div>
           <div className="rounded-xl border border-border p-3"><p className="text-xs text-muted-foreground">Sem preço fixo (usam o sugerido)</p><p className="text-2xl font-semibold">{resumoPrecos.data.semFixo}</p></div>
+          {resumoPrecos.data.semTempo > 0 && (
+            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300 sm:col-span-4" data-testid="aviso-sem-tempo">
+              {resumoPrecos.data.semTempo} serviço(s) estão sem o tempo padrão. Sem o tempo não dá para calcular o preço sugerido nem comparar: edite o serviço e informe quanto tempo ele leva.
+            </p>
+          )}
+          {podeAjustarPreco && <AplicarPrecoSugerido servicos={resumoPrecos.data.servicos} valorHora={valorHora} cfg={cfgPreco} />}
           <p className="text-[11px] text-muted-foreground sm:col-span-4">Sugerido = tempo × valor da hora da sua oficina ({formatCurrency(valorHora)}) × complexidade, para carro. Os ajustes ficam em Configurações → Precificação. Passe o mouse no preço para ver por tipo de veículo.</p>
         </div>
       )}
@@ -253,7 +264,7 @@ function ServicosPage() {
                   const porTipo = TIPOS_VEICULO.map((t) => `${t.curto}: ${formatCurrency(precoServico(servico, t.id, valorHora, cfgPreco).aplicado)}`).join(" · ");
                   return <>
                     <TableCell className="font-medium" title={porTipo}>{p.fixo != null ? formatCurrency(p.fixo) : <span className="text-xs text-muted-foreground">usa o sugerido</span>}</TableCell>
-                    <TableCell title={porTipo}>{formatCurrency(p.sugerido)}</TableCell>
+                    <TableCell title={porTipo}>{Number(servico.tempo_padrao) > 0 ? formatCurrency(p.sugerido) : <span className="text-xs text-amber-400">informe o tempo</span>}</TableCell>
                     <TableCell data-testid="preco-diferenca">{d == null ? "—" : (
                       <Badge variant="outline" className={d <= -10 ? "border-red-500/50 text-red-400" : d >= 10 ? "border-sky-500/50 text-sky-400" : "border-emerald-600/50 text-emerald-400"}>
                         {d === 0 ? "igual" : d < 0 ? `${Math.abs(d)}% abaixo` : `${d}% acima`}
