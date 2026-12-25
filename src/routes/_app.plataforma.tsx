@@ -93,6 +93,7 @@ function PlataformaPage() {
         </CardContent>
       </Card>
       <PlanosOficinas />
+      <UsoOficinas />
       <ContatosSite />
     </div>
   );
@@ -192,6 +193,38 @@ function PlanosOficinas() {
                 </tr>
               ); })}
             </tbody>
+          </table>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// USO-001 — uso do mês por oficina (notas, consultas, usuários e excedente)
+type UsoPl = { empresa_id: string; empresa: string; plano: string; notas: number; limite_notas: number; excedente_notas: number;
+  consultas: number; limite_consultas: number; excedente_consultas: number; usuarios_ativos: number; limite_usuarios: number | null };
+function UsoOficinas() {
+  const hoje = new Date(); const [mes, setMes] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`);
+  const { data = [], isLoading } = useQuery({ queryKey: ["plataforma_uso", mes], queryFn: async () => {
+    const { data, error } = await rpcLivre("plataforma_uso", { p_mes: `${mes}-01` }); if (error) throw new Error(error.message); return (data ?? []) as UsoPl[]; } });
+  const cel = (u: number, l: number | null) => (l === null ? `${u} (sem limite)` : l === 0 ? (u ? `${u} (fora do plano)` : "—") : `${u} de ${l}`);
+  return (
+    <Card data-testid="pl-uso">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <div><CardTitle className="text-base">Uso das oficinas</CardTitle><p className="text-xs text-muted-foreground">Notas autorizadas e consultas do mês. O excedente é cobrado por unidade na fatura seguinte (valor a definir).</p></div>
+        <Input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} className="h-8 w-40 text-xs" data-testid="pl-uso-mes" />
+      </CardHeader>
+      <CardContent className="overflow-x-auto text-sm">
+        {isLoading ? <Loader2 className="size-4 animate-spin" /> : (
+          <table className="w-full min-w-[640px] text-left text-xs">
+            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Notas</th><th className="pr-2">Consultas</th><th className="pr-2">Usuários</th><th>Excedente</th></tr></thead>
+            <tbody>{data.map((u) => (
+              <tr key={u.empresa_id} className="border-t" data-testid={`pl-uso-${u.empresa_id}`}>
+                <td className="py-1.5 pr-2 font-medium">{u.empresa}</td><td className="pr-2">{nomePlano(u.plano as PlanoId)}</td>
+                <td className="pr-2">{cel(u.notas, u.limite_notas)}</td><td className="pr-2">{cel(u.consultas, u.limite_consultas)}</td>
+                <td className="pr-2">{cel(u.usuarios_ativos, u.limite_usuarios)}</td>
+                <td className={u.excedente_notas + u.excedente_consultas > 0 ? "text-amber-500" : ""}>{u.excedente_notas + u.excedente_consultas > 0 ? `${u.excedente_notas} notas · ${u.excedente_consultas} consultas` : "—"}</td>
+              </tr>))}</tbody>
           </table>
         )}
       </CardContent>

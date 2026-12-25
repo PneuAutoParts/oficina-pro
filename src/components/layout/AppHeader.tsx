@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUso, avisosDeUso } from "@/hooks/useUso";
 import { Bell, KeyRound, Loader2, LogOut, Menu } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -37,6 +38,10 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
   const veOS = podeAcessar("/os", role);
   const atrasadas = useOSAtrasadas(veOS);
   const qtdAtrasadas = atrasadas.data?.total ?? 0;
+  // USO-001: avisos de limite do plano (80% e 100%) — o banco só devolve números para gestão e financeiro
+  const uso = useUso();
+  const avisosUso = avisosDeUso(uso.data);
+  const totalSino = qtdAtrasadas + avisosUso.length;
 
   const salvarSenha = async () => {
     if (novaSenha.length < 8) { toast.error("A senha precisa ter pelo menos 8 caracteres."); return; }
@@ -72,22 +77,30 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
       <h2 className="truncate text-base font-semibold sm:text-lg">{title}</h2>
 
       <div className="ml-auto flex items-center gap-2">
-        {veOS && (
+        {(veOS || avisosUso.length > 0) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative" aria-label={`OS atrasadas: ${qtdAtrasadas}`}>
+              <Button variant="ghost" size="icon" className="relative" aria-label={`Avisos: ${totalSino}`}>
                 <Bell className="size-5" />
-                {qtdAtrasadas > 0 && (
+                {totalSino > 0 && (
                   <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
-                    {qtdAtrasadas > 99 ? "99+" : qtdAtrasadas}
+                    {totalSino > 99 ? "99+" : totalSino}
                   </span>
                 )}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
-              <DropdownMenuLabel>
+              {avisosUso.map((a) => (
+                <DropdownMenuItem key={a.chave} asChild>
+                  <Link to="/configuracoes/assinatura" className={`flex flex-col items-start gap-0.5 ${a.nivel === "limite" ? "text-red-400" : "text-amber-400"}`} data-testid="sino-uso">
+                    <span className="text-sm font-medium">{a.nivel === "limite" ? "Limite do plano atingido" : "Perto do limite do plano"}</span>
+                    <span className="text-xs text-muted-foreground">{a.texto}</span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              {veOS && <DropdownMenuLabel>
                 {qtdAtrasadas > 0 ? `${qtdAtrasadas} OS com previsão vencida` : "Nenhuma OS atrasada"}
-              </DropdownMenuLabel>
+              </DropdownMenuLabel>}
               {(atrasadas.data?.itens ?? []).map((os) => (
                 <DropdownMenuItem key={os.id} asChild>
                   <Link to="/os/$id" params={{ id: os.id }} className="flex flex-col items-start gap-0.5">

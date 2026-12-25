@@ -11,6 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { usePlano } from "@/hooks/usePlano";
+import { useUso } from "@/hooks/useUso";
+import { UsoDoMes } from "@/components/plano/UsoDoMes";
 import { supabase } from "@/lib/supabase";
 import { COMPARACAO, ORDEM, PLANOS, incluiNoPlano, mensalNoAnual, nivelPlano, nomePlano, reais, type PlanoId } from "@/lib/planos";
 
@@ -27,6 +29,7 @@ const STATUS: Record<string, [string, string]> = {
 function MeuPlanoPage() {
   const { plano: sugerido } = Route.useSearch();
   const { data, isLoading, plano } = usePlano();
+  const uso = useUso(); // USO-001
   const { user } = useAuth();
   const { config } = useConfigOficina();
   const [enviando, setEnviando] = useState<PlanoId | null>(null);
@@ -65,6 +68,8 @@ function MeuPlanoPage() {
           {data.limite_consultas > 0 && <div><p className="text-xs text-muted-foreground">Consultas de placa/CPF por mês</p><p className="font-medium">até {data.limite_consultas}</p></div>}
         </CardContent>
       </Card>
+
+      {uso.data && uso.data.notas !== undefined && <UsoDoMes uso={uso.data} />}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PLANOS.map((p) => {
