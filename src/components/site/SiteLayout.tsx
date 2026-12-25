@@ -8,7 +8,7 @@ import { MARCA } from "@/lib/marca";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
-  const links: Array<[string, string]> = [["/site#funcionalidades", "Funcionalidades"], ["/site#como-funciona", "Como funciona"], ["/site/app", "O app"], ["/site#contato", "Contato"]];
+  const links: Array<[string, string]> = [["/site#funcionalidades", "Funcionalidades"], ["/site#como-funciona", "Como funciona"], ["/site/app", "O app"], ["/site/planos", "Planos"], ["/site#contato", "Contato"]];
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased" style={{ colorScheme: "light" }}>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -32,7 +32,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
           <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de linha leve e diesel leve.</p></div>
-          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
+          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Já é cliente?</p><Link to="/login" className="block hover:text-slate-900">Entrar no sistema</Link></div>
         </div>
         <p className="pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} {MARCA.NOME}</p>
@@ -42,7 +42,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 }
 
 /** formulário de contato: grava pela função site_lead_registrar (visitante só envia; quem lê é o administrador da plataforma) */
-export function FormContato({ origem }: { origem: string }) {
+export function FormContato({ origem, plano }: { origem: string; plano?: string | undefined }) {
   const [f, setF] = useState({ nome: "", oficina: "", telefone: "", email: "", cidade: "", mensagem: "", site: "" });
   const [estado, setEstado] = useState<"livre" | "enviando" | "ok">("livre");
   const [erro, setErro] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export function FormContato({ origem }: { origem: string }) {
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.site} onChange={(e) => setF((x) => ({ ...x, site: e.target.value }))} className="absolute -left-[9999px] h-0 w-0 opacity-0" name="site" />
       {erro && <p className="text-sm text-red-600" data-testid="site-erro">{erro}</p>}
       <button type="submit" disabled={estado === "enviando"} data-testid="site-enviar" className="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto">
-        {estado === "enviando" && <Loader2 className="mr-2 size-4 animate-spin" />} Quero uma demonstração
+        {estado === "enviando" && <Loader2 className="mr-2 size-4 animate-spin" />} {plano ? `Quero o plano ${plano}` : "Quero uma demonstração"}
       </button>
       <p className="text-xs text-slate-500">Usamos seus dados só para falar com você sobre o {MARCA.NOME}.</p>
     </form>

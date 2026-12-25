@@ -1,11 +1,13 @@
 // SITE-001 — landing page pública do OficinaCalc Pro (sem login). Copy: docs/site/COPY.md
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck, Banknote, Barcode, Calculator, CarFront, ClipboardCheck, FileSpreadsheet, FileText, Gauge, KanbanSquare,
   Landmark, LineChart, MessageCircle, Package, Printer, Receipt, RefreshCcw, Search, ShieldCheck, ShoppingCart, Star,
   Tags, ThumbsUp, Users, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
 import { FormContato, SiteLayout } from "@/components/site/SiteLayout";
+import { CartoesPlanos } from "@/components/site/Planos";
+import { PLANOS, reais } from "@/lib/planos";
 import { MARCA, metaEndereco } from "@/lib/marca";
 
 const TITULO = `${MARCA.NOME} — sistema de gestão para oficinas mecânicas`;
@@ -33,6 +35,10 @@ const GRUPOS: Array<{ nome: string; itens: Item[] }> = [
     { icone: KanbanSquare, titulo: "Pátio com status", texto: "Arraste o carro de coluna em coluna. Os status e as cores são os da sua oficina." },
     { icone: ClipboardCheck, titulo: "Checklist de entrada", texto: "Luzes do painel, avarias no desenho do carro, fotos e a assinatura do cliente. Menos discussão na entrega." },
     { icone: Printer, titulo: "Documento com a sua marca", texto: "OS e orçamento impressos ou enviados em PDF pelo WhatsApp, com o seu logo." },
+  ] },
+  { nome: "Consultas automáticas", itens: [
+    { icone: CarFront, titulo: "Consulta de placa", texto: "Digite a placa e o veículo vem preenchido: marca, modelo e ano. É só confirmar e abrir a OS.", selo: "plano Completo" },
+    { icone: Users, titulo: "Consulta de CPF/CNPJ", texto: "Digite o documento e o cadastro do cliente se completa com nome e endereço.", selo: "plano Completo" },
   ] },
   { nome: "Preço e serviços", itens: [
     { icone: Calculator, titulo: "Custo real da hora técnica", texto: "Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora." },
@@ -84,10 +90,12 @@ const FAQ: Array<[string, string]> = [
   ["Consigo trazer os dados do sistema que uso hoje?", "Sim. Ajudamos a importar clientes, veículos, peças e o histórico de OS."],
   ["Emite nota fiscal?", "As notas já saem prontas e conferidas da OS. A transmissão para a prefeitura e a SEFAZ está em implantação."],
   ["Funciona com o meu WhatsApp?", "Sim, com o número da oficina."],
-  ["Quantas pessoas podem usar?", "A equipe toda, cada um com o seu perfil: dono, gerente, atendente, mecânico e financeiro."],
+  ["Quantas pessoas podem usar?", "A equipe toda, cada um com o seu perfil: dono, gerente, atendente, mecânico e financeiro. O número de usuários depende do plano."],
+  ["Quanto custa?", `A partir de ${reais(PLANOS[0]?.mensal ?? 0)} por mês, sem fidelidade no plano mensal. Veja os planos na página de preços.`],
 ];
 
 function Landing() {
+  const navigate = useNavigate();
   return (
     <SiteLayout>
       {/* Hero */}
@@ -165,17 +173,27 @@ function Landing() {
         </div>
       </section>
 
-      {/* Em breve + segurança */}
+      {/* Consultas + segurança */}
       <section className="bg-slate-50 py-14">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-bold uppercase tracking-wider text-amber-700">Em breve</p>
-            <p className="mt-2 text-slate-700">Consulta automática da placa (marca, modelo, ano) e do CPF/CNPJ (nome e endereço) e transmissão das notas pelo provedor.</p>
+            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-700"><Search className="size-4" /> Cadastro que se preenche sozinho</p>
+            <p className="mt-2 text-slate-700">Digite a placa e o sistema traz marca, modelo e ano. Digite o CPF ou CNPJ e ele preenche nome e endereço do cliente. Menos digitação no balcão, menos erro no cadastro.</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-700"><ShieldCheck className="size-4" /> Seus dados são só seus</p>
             <p className="mt-2 text-slate-700">Cada oficina tem os dados separados, cada pessoa entra com o próprio usuário e permissões, e certificado digital e chaves ficam num cofre criptografado.</p>
           </div>
+        </div>
+      </section>
+
+      {/* Planos (SITE-003) */}
+      <section id="planos" className="scroll-mt-20 py-14">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="text-center text-3xl font-bold">Planos para cada momento da oficina</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">Comece com orçamento e OS e suba quando precisar de estoque, financeiro, nota fiscal ou consulta de placa.</p>
+          <CartoesPlanos compacto onEscolher={(id) => void navigate({ to: "/site/planos", hash: "contato", search: { plano: id } })} />
+          <p className="mt-6 text-center"><a href="/site/planos" className="font-semibold text-blue-700 hover:underline">Comparar todos os planos →</a></p>
         </div>
       </section>
 

@@ -9,8 +9,9 @@ caderno e sistema que não conversa com o WhatsApp. Quer saber: "serve para a mi
 **Voz:** de oficina para oficina. Direta, concreta, sem jargão de TI. Fala do trabalho do dia (carro chegou, cliente aprovou, fechou o caixa),
 não de "soluções" nem de "plataforma". Nada de números que não dá para provar ("economize 30%").
 
-**Regra de honestidade:** o que ainda não está ligado aparece como **"em implantação"** ou **"em breve"**: transmissão de notas fiscais
-(depende do provedor), consulta automática de placa e de CPF/CNPJ (dependem de contratação).
+**Regra de honestidade:** só a transmissão das notas fiscais (depende do provedor) aparece como "em implantação".
+Consulta de placa e de CPF/CNPJ entram como funcionalidade do plano Completo: as APIs já estão disponíveis e são ligadas
+conforme o plano do cliente (decisão do dono, 25/12/2026). Não há mais seção "Em breve".
 
 ---
 
@@ -76,7 +77,11 @@ Grupos e cartões (título — texto):
 *Notas fiscais*
 - **Notas da OS** — NFS-e da mão de obra e NF-e das peças geradas da OS, conferidas antes de emitir. *(transmissão em implantação)*
 
-**Seção "Em breve"**: Consulta automática da placa (marca, modelo, ano) e do CPF/CNPJ (nome e endereço) e transmissão das notas pelo provedor.
+*Consultas automáticas* (selo "plano Completo")
+- **Consulta de placa** — Digite a placa e o veículo vem preenchido: marca, modelo e ano. É só confirmar e abrir a OS.
+- **Consulta de CPF/CNPJ** — Digite o documento e o cadastro do cliente se completa com nome e endereço.
+
+**Cartão "Cadastro que se preenche sozinho"** (no lugar do antigo "Em breve"): Digite a placa e o sistema traz marca, modelo e ano. Digite o CPF ou CNPJ e ele preenche nome e endereço do cliente. Menos digitação no balcão, menos erro no cadastro.
 
 **Confiança / segurança**: Seus dados são só seus. Cada oficina tem os dados separados, cada pessoa entra com o próprio usuário e permissões, e certificado digital e chaves ficam num cofre criptografado.
 
@@ -141,3 +146,43 @@ Grupos e cartões (título — texto):
 - Termos fiscais (NFS-e, NF-e, SEFAZ, XML, OFX) ficam como estão: o público conhece.
 - "Linha leve" e "diesel leve" são termos do setor; manter, não traduzir para "carros de passeio".
 - Evitar estrangeirismos ("dashboard", "kanban"): usar "painel" e "pátio", como no sistema.
+
+
+---
+
+## Planos e preços (`/site/planos` + seção resumida na landing) — SITE-003
+
+Proposta v1 para o dono validar. Dados e preços num arquivo só: `src/lib/planos.ts` (o site lê de lá).
+Lógica pedida pelo dono: quem quer só orçamento e OS paga o básico; nota fiscal é um plano acima; consulta de placa
+fica no plano mais completo.
+
+| Plano | Mensal | Anual (por mês) | Usuários | O que acrescenta |
+|---|---|---|---|---|
+| **Oficina** | R$ 149 | R$ 124 | até 3 | Entrada pela placa, OS, orçamento por item, pátio, checklist, clientes/veículos, catálogo de serviços, hora técnica, documentos com logo |
+| **Gestão** (mais escolhido) | R$ 249 | R$ 207 | até 8 | Peças e estoque, XML do fornecedor, etiquetas, financeiro (contas, caixa, conciliação, DRE), comissões, painel por perfil, relatórios |
+| **Fiscal** | R$ 349 | R$ 290 | até 10 | NFS-e e NF-e geradas da OS, conferência antes de emitir, certificado em cofre, 100 notas/mês |
+| **Completo** | R$ 479 | R$ 399 | ilimitados | Consulta de placa e de CPF/CNPJ, WhatsApp, lembretes de retorno, pesquisa de satisfação, 300 notas e 300 consultas/mês, suporte prioritário |
+
+- **Anual:** 2 meses grátis (paga 10, usa 12). **Mensal:** sem fidelidade.
+- **Implantação:** sem taxa; importação de dados grátis no anual, à parte no mensal.
+- **Excedente** de notas/consultas: cobrado por unidade no mês seguinte, com aviso antes do limite (valor por unidade a definir).
+- **Por que esses preços:** sistemas de gestão para oficina no Brasil costumam ficar entre R$ 100 e R$ 500/mês. O básico
+  em R$ 149 fica acessível para oficina pequena. O Gestão é o plano-âncora ("mais escolhido"), porque estoque e
+  financeiro são onde a oficina mais perde dinheiro. O Fiscal soma o custo do provedor de notas (~R$ 50–100/mês por
+  CNPJ). O Completo cobre o custo das consultas de placa/CPF, pagas por uso.
+
+**Copy da página**
+- Título: **Pague pelo que a sua oficina usa**
+- Subtítulo: Comece com orçamento e OS e suba de plano quando precisar de estoque, financeiro, nota fiscal ou consulta de placa. Sem fidelidade no mensal.
+- Botão de cada cartão: **Quero o [plano]** → leva ao formulário já com o plano ("Quero o plano Fiscal"); o contato chega na Plataforma com a origem `site-plano:fiscal`.
+- Contato: "Vamos começar com o plano [X]?" / sem plano: "Ficou em dúvida entre dois planos?"
+- Dúvidas: trocar de plano, fidelidade, implantação, excedente, nota fiscal, certificado digital.
+
+| Opção | Título da página de planos | Tom | Melhor para |
+|---|---|---|---|
+| A | Pague pelo que a sua oficina usa | Direto, justo | Padrão (recomendado) |
+| B | Um plano para cada tamanho de oficina | Neutro | Se os planos passarem a ser por porte |
+| C | Comece pequeno, cresça com o sistema | Aspiracional | Campanhas para oficina pequena |
+
+**Próximo passo técnico (PLANO-GATE):** cada plano já lista os grupos do menu (`modulos`) que libera. Falta gravar o
+plano de cada oficina e esconder/bloquear as telas fora do plano. Hoje toda oficina vê tudo.

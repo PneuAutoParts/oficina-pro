@@ -19,6 +19,7 @@ import { Route as AppPlataformaRouteImport } from './routes/_app.plataforma'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as SiteIndexRouteImport } from './routes/site.index'
 import { Route as SiteAppRouteImport } from './routes/site.app'
+import { Route as SitePlanosRouteImport } from './routes/site.planos'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
 import { Route as AppCatalogoServicosRouteImport } from './routes/_app.catalogo.servicos'
 import { Route as AppClientesIndexRouteImport } from './routes/_app.clientes.index'
@@ -138,6 +139,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const SiteAppRoute = SiteAppRouteImport.update({
   id: '/site/app',
   path: '/site/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitePlanosRoute = SitePlanosRouteImport.update({
+  id: '/site/planos',
+  path: '/site/planos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCatalogoPecasRoute = AppCatalogoPecasRouteImport.update({
@@ -526,6 +532,7 @@ export interface FileRoutesByFullPath {
   '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/planos': typeof SitePlanosRoute
   '/site/': typeof SiteIndexRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -608,6 +615,7 @@ export interface FileRoutesByTo {
   '/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/planos': typeof SitePlanosRoute
   '/site': typeof SiteIndexRoute
   '/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -692,6 +700,7 @@ export interface FileRoutesById {
   '/_app/plataforma': typeof AppPlataformaRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/planos': typeof SitePlanosRoute
   '/site/': typeof SiteIndexRoute
   '/_app/catalogo/pecas': typeof AppCatalogoPecasRoute
   '/_app/catalogo/servicos': typeof AppCatalogoServicosRoute
@@ -776,6 +785,7 @@ export interface FileRouteTypes {
     | '/plataforma'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/planos'
     | '/site/'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
@@ -858,6 +868,7 @@ export interface FileRouteTypes {
     | '/plataforma'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/planos'
     | '/site'
     | '/catalogo/pecas'
     | '/catalogo/servicos'
@@ -941,6 +952,7 @@ export interface FileRouteTypes {
     | '/_app/plataforma'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/planos'
     | '/site/'
     | '/_app/catalogo/pecas'
     | '/_app/catalogo/servicos'
@@ -1021,6 +1033,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
   SiteAppRoute: typeof SiteAppRoute
+  SitePlanosRoute: typeof SitePlanosRoute
   SiteIndexRoute: typeof SiteIndexRoute
 }
 
@@ -1094,6 +1107,13 @@ declare module '@tanstack/react-router' {
       path: '/site/app'
       fullPath: '/site/app'
       preLoaderRoute: typeof SiteAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/planos': {
+      id: '/site/planos'
+      path: '/site/planos'
+      fullPath: '/site/planos'
+      preLoaderRoute: typeof SitePlanosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/catalogo/pecas': {
@@ -1760,6 +1780,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
   SiteAppRoute: SiteAppRoute,
+  SitePlanosRoute: SitePlanosRoute,
   SiteIndexRoute: SiteIndexRoute,
 }
 export const routeTree = rootRouteImport
