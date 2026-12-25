@@ -4,7 +4,7 @@
 //  - entrada: KM (avisa se for menor que o último), previsão de entrega, prioridade, relato do cliente e observações internas;
 //  - serviços do catálogo ou avulsos e peças do estoque (com baixa) ou avulsas, com quantidade e valor editáveis;
 //  - peças que costumam acompanhar os serviços (kit sugerido), desconto e "Criar e fazer o checklist de entrada".
-import { fatorDoTipo } from "@/lib/tipoVeiculo";
+import { precoServico, type ConfigPreco } from "@/lib/precoServico";
 import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -81,18 +81,17 @@ function NovaOSPage() {
   const catalogo = useQuery({
     queryKey: ["catalogo_servicos", "select"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,categoria,valor_venda").eq("ativo", true).order("nome");
+      const { data, error } = await supabase.from("catalogo_servicos").select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,complexidade,categoria,valor_venda").eq("ativo", true).order("nome");
       if (error) throw new Error(error.message);
-      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; fatores_tipo: Record<string, number> | null; categoria: string | null; valor_venda: number | null }>;
+      return (data ?? []) as unknown as Array<{ id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; fatores_tipo: Record<string, number> | null; complexidade: string | null; categoria: string | null; valor_venda: number | null }>;
     },
   });
 
   const tipoVeiculo = (info.veiculo as { tipo_veiculo?: string | null } | null | undefined)?.tipo_veiculo ?? null; // VEI-TIPO-001
-  const addServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null; fatores_tipo?: Record<string, number> | null }) => {
-    const fator = fatorDoTipo(tipoVeiculo, s.fatores_tipo, (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo);
-    // FEAT-CATALOGO-001: valor de venda do catálogo tem prioridade; senão tempo × valor hora × fator
-    const valor = s.valor_venda != null && s.valor_venda > 0 ? s.valor_venda : Number((s.tempo_padrao * valorHoraBase * fator).toFixed(2));
-    setLinhas((p) => [...p, { key: chave(), tipo: "servico", servico_id: s.id, peca_id: null, codigo: null, nome: s.nome, quantidade: 1, valor_unitario: valor, tempo_estimado: Number((s.tempo_padrao * fator).toFixed(2)), fator }]);
+  const addServico = (s: { id: string; nome: string; tempo_padrao: number; fator_diesel_leve: number; valor_venda: number | null; fatores_tipo?: Record<string, number> | null; complexidade?: string | null }) => {
+    // PRECO-001: preço sugerido pelo custo (tempo × hora × complexidade × tipo) ou fixo, conforme a oficina
+    const pr = precoServico(s, tipoVeiculo, valorHoraBase, config as ConfigPreco | null);
+    setLinhas((p) => [...p, { key: chave(), tipo: "servico", servico_id: s.id, peca_id: null, codigo: null, nome: s.nome, quantidade: 1, valor_unitario: pr.aplicado, tempo_estimado: pr.tempo, fator: pr.fatorTipo }]);
   };
   const addServicoAvulso = () => setLinhas((p) => [...p, { key: chave(), tipo: "servico", servico_id: null, peca_id: null, codigo: null, nome: "", quantidade: 1, valor_unitario: 0, tempo_estimado: 0, fator: 1 }]);
   const addPeca = (pc: { id: string; nome: string; codigo: string | null; valor_venda: number | null }) =>

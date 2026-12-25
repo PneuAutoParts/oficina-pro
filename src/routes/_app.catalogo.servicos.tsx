@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { diferencaPercentual, precoServico, type ConfigPreco } from "@/lib/precoServico";
 import { TIPOS_VEICULO, fatorDoTipo } from "@/lib/tipoVeiculo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,6 +53,24 @@ function ServicosPage() {
   const valorHora = precificacao?.valor_venda_base ?? 0;
   const fatorPadrao = config?.fator_diesel_leve ?? 1; // legado (fator_diesel_leve continua gravado por compatibilidade)
   const fatoresOficina = (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo ?? null; // VEI-TIPO-001
+  const cfgPreco = config as ConfigPreco | null; // PRECO-001
+  // PRECO-001: comparação de todo o catálogo (cobrado × sugerido pelo custo), para o resumo
+  const resumoPrecos = useQuery({
+    queryKey: ["catalogo_precos_resumo", valorHora, cfgPreco?.fatores_complexidade, fatoresOficina],
+    enabled: valorHora > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("catalogo_servicos").select("tempo_padrao,complexidade,valor_venda,fatores_tipo").eq("ativo", true).limit(5000);
+      if (error) throw new Error(error.message);
+      let abaixo = 0, acima = 0, ok = 0, semFixo = 0;
+      for (const sv of data ?? []) {
+        const p = precoServico(sv as never, "carro", valorHora, cfgPreco);
+        if (p.fixo == null) { semFixo++; continue; }
+        const d = diferencaPercentual(p.fixo, p.sugerido) ?? 0;
+        if (d <= -10) abaixo++; else if (d >= 10) acima++; else ok++;
+      }
+      return { abaixo, acima, ok, semFixo, total: (data ?? []).length };
+    },
+  });
 
   useEffect(() => {
     const id = setTimeout(() => { setTerm(search); setPage(0); }, 300);
@@ -138,14 +157,13 @@ function ServicosPage() {
   });
 
   const totalPages = Math.max(1, Math.ceil((query.data?.count ?? 0) / PAGE_SIZE));
-  const previewBase = Number(editing?.tempo_padrao ?? 0) * valorHora;
-  const previewTipos = TIPOS_VEICULO.map((t) => ({ t, valor: previewBase * fatorDoTipo(t.id, editing?.fatores_tipo, fatoresOficina) }));
+  const previewTipos = TIPOS_VEICULO.map((t) => ({ t, valor: precoServico({ tempo_padrao: Number(editing?.tempo_padrao ?? 0), complexidade: editing?.complexidade ?? null, valor_venda: null, fatores_tipo: editing?.fatores_tipo }, t.id, valorHora, cfgPreco).sugerido }));
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Catálogo de serviços"
-        description="Serviços padronizados com tempo e valor sugerido."
+        description="Serviços com tempo, preço cobrado e o preço sugerido pelo custo da sua oficina."
         breadcrumbs={[{ label: "Início", to: "/dashboard" }, { label: "Serviços" }]}
         action={
           <Button onClick={() => setEditing({ tempo_padrao: 1, fator_diesel_leve: fatorPadrao, ativo: true })}>
@@ -175,6 +193,16 @@ function ServicosPage() {
         </Select>
       </div>
 
+      {resumoPrecos.data && resumoPrecos.data.total > 0 && (
+        <div className="grid gap-3 sm:grid-cols-4" data-testid="resumo-precos">
+          <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-3"><p className="text-xs text-muted-foreground">Abaixo do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-red-400">{resumoPrecos.data.abaixo}</p></div>
+          <div className="rounded-xl border border-emerald-600/30 bg-emerald-600/5 p-3"><p className="text-xs text-muted-foreground">Perto do sugerido</p><p className="text-2xl font-semibold text-emerald-400">{resumoPrecos.data.ok}</p></div>
+          <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3"><p className="text-xs text-muted-foreground">Acima do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-sky-400">{resumoPrecos.data.acima}</p></div>
+          <div className="rounded-xl border border-border p-3"><p className="text-xs text-muted-foreground">Sem preço fixo (usam o sugerido)</p><p className="text-2xl font-semibold">{resumoPrecos.data.semFixo}</p></div>
+          <p className="text-[11px] text-muted-foreground sm:col-span-4">Sugerido = tempo × valor da hora da sua oficina ({formatCurrency(valorHora)}) × complexidade, para carro. Os ajustes ficam em Configurações → Precificação. Passe o mouse no preço para ver por tipo de veículo.</p>
+        </div>
+      )}
+
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <Table>
           <TableHeader>
@@ -184,9 +212,9 @@ function ServicosPage() {
               <TableHead>Categoria</TableHead>
               <TableHead>Tempo</TableHead>
               <TableHead>Complexidade</TableHead>
-              <TableHead>Valor base</TableHead>
-              <TableHead title="Com o ajuste de Van e furgão">Valor van</TableHead>
-              <TableHead>Valor venda</TableHead>
+              <TableHead title="Preço fixo do catálogo (o que a oficina cobra)">Preço cobrado</TableHead>
+              <TableHead title="Tempo × valor da hora da oficina × complexidade (carro)">Sugerido pelo custo</TableHead>
+              <TableHead>Diferença</TableHead>
               <TableHead>Ativo</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -219,13 +247,20 @@ function ServicosPage() {
                 </TableCell>
                 <TableCell>{servico.tempo_padrao}h</TableCell>
                 <TableCell>{servico.complexidade ? titleCase(servico.complexidade) : "—"}</TableCell>
-                <TableCell>{formatCurrency(servico.tempo_padrao * valorHora)}</TableCell>
-                <TableCell className="text-diesel">
-                  {formatCurrency(servico.tempo_padrao * valorHora * fatorDoTipo("van", servico.fatores_tipo, fatoresOficina))}
-                </TableCell>
-                <TableCell className="font-medium">
-                  {servico.valor_venda != null && servico.valor_venda > 0 ? formatCurrency(servico.valor_venda) : "—"}
-                </TableCell>
+                {(() => { // PRECO-001: cobrado × sugerido (carro); passa o mouse para ver os outros tipos
+                  const p = precoServico(servico, "carro", valorHora, cfgPreco);
+                  const d = p.fixo != null ? diferencaPercentual(p.fixo, p.sugerido) : null;
+                  const porTipo = TIPOS_VEICULO.map((t) => `${t.curto}: ${formatCurrency(precoServico(servico, t.id, valorHora, cfgPreco).aplicado)}`).join(" · ");
+                  return <>
+                    <TableCell className="font-medium" title={porTipo}>{p.fixo != null ? formatCurrency(p.fixo) : <span className="text-xs text-muted-foreground">usa o sugerido</span>}</TableCell>
+                    <TableCell title={porTipo}>{formatCurrency(p.sugerido)}</TableCell>
+                    <TableCell data-testid="preco-diferenca">{d == null ? "—" : (
+                      <Badge variant="outline" className={d <= -10 ? "border-red-500/50 text-red-400" : d >= 10 ? "border-sky-500/50 text-sky-400" : "border-emerald-600/50 text-emerald-400"}>
+                        {d === 0 ? "igual" : d < 0 ? `${Math.abs(d)}% abaixo` : `${d}% acima`}
+                      </Badge>)}
+                    </TableCell>
+                  </>;
+                })()}
                 <TableCell>
                   <Switch checked={servico.ativo} onCheckedChange={() => toggleAtivo.mutate(servico)} />
                 </TableCell>
@@ -317,6 +352,7 @@ function ServicosPage() {
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm sm:col-span-2">
               <p className="text-muted-foreground">Valor hora: <strong>{formatCurrency(valorHora)}</strong></p>
+              <p className="text-xs text-muted-foreground">Sugerido pelo custo (tempo × hora × complexidade × tipo):</p>
               <p className="flex flex-wrap gap-x-3">{previewTipos.map(({ t, valor }) => <span key={t.id}>{t.curto}: <strong>{formatCurrency(valor)}</strong></span>)}</p>
             </div>
           </div>

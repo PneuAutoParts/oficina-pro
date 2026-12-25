@@ -8,7 +8,7 @@ import { MARCA } from "@/lib/marca";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
-  const links: Array<[string, string]> = [["/site#funcionalidades", "Funcionalidades"], ["/site#como-funciona", "Como funciona"], ["/site/app", "O app"], ["/site/planos", "Planos"], ["/site#contato", "Contato"]];
+  const links: Array<[string, string]> = [["/site#funcionalidades", "Funcionalidades"], ["/site#como-funciona", "Como funciona"], ["/site/precificacao", "Preço certo"], ["/site/app", "O app"], ["/site/planos", "Planos"], ["/site#contato", "Contato"]];
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased" style={{ colorScheme: "light" }}>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -32,7 +32,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
           <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de carros, vans, utilitários e caminhões.</p></div>
-          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
+          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/precificacao" className="block hover:text-slate-900">Preço certo pelo custo</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Já é cliente?</p><Link to="/login" className="block hover:text-slate-900">Entrar no sistema</Link></div>
         </div>
         <p className="pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} {MARCA.NOME}</p>

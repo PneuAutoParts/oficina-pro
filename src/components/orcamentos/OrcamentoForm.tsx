@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { fatorDoTipo } from "@/lib/tipoVeiculo";
+import { precoServico, type ConfigPreco } from "@/lib/precoServico";
 import { fetchAll } from "@/lib/fetchAll";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -105,13 +105,13 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
     queryFn: async () => {
       const { data, error } = await supabase
         .from("catalogo_servicos")
-        .select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,categoria,valor_venda")
+        .select("id,nome,tempo_padrao,fator_diesel_leve,fatores_tipo,complexidade,categoria,valor_venda")
         .eq("ativo", true)
         .order("nome");
       if (error) throw new Error(error.message);
       return (data ?? []) as Pick<
         CatalogoServico,
-        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria" | "valor_venda" | "fatores_tipo"
+        "id" | "nome" | "tempo_padrao" | "fator_diesel_leve" | "categoria" | "valor_venda" | "fatores_tipo" | "complexidade"
       >[];
     },
   });
@@ -126,12 +126,12 @@ export function OrcamentoForm({ origemOS = null }: { origemOS?: OrigemOSOrcament
     fator_diesel_leve: number;
     valor_venda?: number | null;
     fatores_tipo?: unknown;
+    complexidade?: string | null;
   }) => {
-    // VEI-TIPO-001: ajuste pelo tipo do veículo (próprio do serviço → da oficina → sem ajuste)
-    const fator = fatorDoTipo(tipoVeiculo, servico.fatores_tipo as Record<string, number> | null, (config as { fatores_tipo?: Record<string, number> | null } | null)?.fatores_tipo);
-    // FEAT-CATALOGO-001: valor_venda do catálogo tem prioridade sobre o calculado
-    const valorCalculado = servico.tempo_padrao * valorHoraBase * fator;
-    const valor = servico.valor_venda != null && servico.valor_venda > 0 ? servico.valor_venda : valorCalculado;
+    // PRECO-001: preço sugerido pelo custo (tempo × hora × complexidade × tipo) ou fixo, conforme a oficina
+    const p = precoServico(servico, tipoVeiculo, valorHoraBase, config as ConfigPreco | null);
+    const fator = p.fatorTipo;
+    const valor = p.aplicado;
     setLinhas((prev) => [
       ...prev,
       {

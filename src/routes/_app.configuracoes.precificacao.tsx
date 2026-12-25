@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type React from "react";
 import { FATORES_PADRAO, TIPOS_VEICULO, fatorDoTipo, type TipoVeiculo } from "@/lib/tipoVeiculo";
+import { COMPLEXIDADES_INFO, fatorComplexidade, type ConfigPreco } from "@/lib/precoServico";
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -32,12 +33,16 @@ export const Route = createFileRoute("/_app/configuracoes/precificacao")({
 interface PrecoState {
   margem_lucro: number;
   fatores_tipo: Record<TipoVeiculo, number>;
+  fatores_complexidade: Record<string, number>; // PRECO-001
+  modo_preco_fixo: "todos" | "carro"; // PRECO-001
   limite_reaprovacao_percentual: number;
 }
 
 const DEFAULTS: PrecoState = {
   margem_lucro: 45,
   fatores_tipo: { ...FATORES_PADRAO },
+  fatores_complexidade: Object.fromEntries(COMPLEXIDADES_INFO.map((c) => [c.id, c.padrao])),
+  modo_preco_fixo: "todos",
   limite_reaprovacao_percentual: 20,
 };
 
@@ -51,12 +56,15 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
     setForm({
       margem_lucro: Number(config.margem_lucro ?? 45),
       fatores_tipo: Object.fromEntries(TIPOS_VEICULO.map((t) => [t.id, fatorDoTipo(t.id, null, config.fatores_tipo)])) as Record<TipoVeiculo, number>,
+      fatores_complexidade: Object.fromEntries(COMPLEXIDADES_INFO.map((c) => [c.id, fatorComplexidade(c.id, config as ConfigPreco)])),
+      modo_preco_fixo: config.modo_preco_fixo === "carro" ? "carro" : "todos",
       limite_reaprovacao_percentual: Number(config.limite_reaprovacao_percentual ?? 20),
     });
   }, [config]);
 
   const set = (key: "margem_lucro" | "limite_reaprovacao_percentual", value: number) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+  const setCompl = (c: string, value: number) => setForm((prev) => ({ ...prev, fatores_complexidade: { ...prev.fatores_complexidade, [c]: value } }));
   const setFator = (tipo: TipoVeiculo, value: number) => setForm((prev) => ({ ...prev, fatores_tipo: { ...prev.fatores_tipo, [tipo]: value } }));
 
   const handleSave = async () => {
@@ -81,7 +89,7 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
     <div className="space-y-6">
       <PageHeader
         title="Precificação"
-        description="Margem de lucro, ajuste de preço por tipo de veículo e limite de reaprovação."
+        description="Margem de lucro, ajustes pela complexidade e pelo tipo de veículo, preço fixo e limite de reaprovação."
         breadcrumbs={embutido ? undefined : [{ label: "Configurações" }, { label: "Precificação" }]}
         action={
           <Button onClick={handleSave} disabled={saving}>
@@ -106,6 +114,25 @@ export function ConfiguracoesPrecificacaoPage({ embutido = false }: { embutido?:
               suffix="%"
               onChange={(v) => set("margem_lucro", v)}
             />
+            <div className="space-y-3 rounded-lg border border-border p-3" data-testid="fatores-complexidade">
+              <div>
+                <p className="text-sm font-medium">Ajuste pela complexidade do serviço</p>
+                <p className="text-xs text-muted-foreground">Serviço mais difícil (mais risco, ferramenta especial, técnico mais experiente) cobra mais pela mesma hora. A complexidade de cada serviço fica no catálogo.</p>
+              </div>
+              {COMPLEXIDADES_INFO.map((c) => (
+                <SliderInput key={c.id} label={c.nome} value={form.fatores_complexidade[c.id] ?? c.padrao} min={0.8} max={2.5} step={0.05} onChange={(v) => setCompl(c.id, v)} />
+              ))}
+            </div>
+            <div className="space-y-2 rounded-lg border border-border p-3" data-testid="modo-preco-fixo">
+              <p className="text-sm font-medium">Serviços com preço fixo no catálogo</p>
+              {([["todos", "O preço fixo vale igual para qualquer veículo", "Como é hoje. O ajuste por tipo e complexidade aparece só como sugestão no catálogo."],
+                 ["carro", "O preço fixo é o do carro; os outros tipos recebem o ajuste", "Ex.: troca de embreagem R$ 400 no carro → R$ 500 na van (ajuste 1,25). Orçamentos novos de van e caminhão ficam mais caros."]] as const).map(([v, t, d]) => (
+                <label key={v} className={`flex cursor-pointer gap-2 rounded-md border p-2 text-sm ${form.modo_preco_fixo === v ? "border-primary bg-primary/5" : ""}`}>
+                  <input type="radio" name="modo_preco_fixo" className="mt-1" checked={form.modo_preco_fixo === v} onChange={() => setForm((p) => ({ ...p, modo_preco_fixo: v }))} data-testid={`modo-${v}`} />
+                  <span><span className="font-medium">{t}</span><span className="block text-xs text-muted-foreground">{d}</span></span>
+                </label>
+              ))}
+            </div>
             <div className="space-y-3 rounded-lg border border-border p-3" data-testid="fatores-tipo">
               <div>
                 <p className="text-sm font-medium">Ajuste de preço por tipo de veículo</p>

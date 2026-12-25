@@ -42,7 +42,7 @@ const GRUPOS: Array<{ nome: string; itens: Item[] }> = [
     { icone: Search, titulo: "Endereço pelo CEP", texto: "Digite o CEP e rua, bairro, cidade e estado se preenchem sozinhos. Em todos os planos." },
   ] },
   { nome: "Preço e serviços", itens: [
-    { icone: Calculator, titulo: "Custo real da hora técnica", texto: "Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora." },
+    { icone: Calculator, titulo: "Custo real da hora técnica", texto: "Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora. Cada serviço ganha um preço sugerido pelo seu custo." },
     { icone: Gauge, titulo: "Catálogo de serviços", texto: "Tempo padrão e preço por serviço, com ajuste automático por tipo de veículo: carro, picape, van, caminhão e moto." },
   ] },
   { nome: "Peças e estoque", itens: [
@@ -114,6 +114,24 @@ function Landing() {
           <div className="relative">
             <img src="/site/telas/patio.jpg" alt={`Tela do pátio do ${MARCA.NOME}`} className="w-full rounded-xl border border-slate-200 shadow-2xl" loading="eager" />
             <img src="/site/telas/m-entrada-placa.jpg" alt="Entrada pela placa no celular" className="absolute -bottom-6 -left-4 hidden w-28 rounded-2xl border-4 border-slate-900 shadow-xl sm:block md:w-32" />
+          </div>
+        </div>
+      </section>
+
+      {/* PRECO-001: diferencial — preço calculado pelo custo */}
+      <section className="py-14" data-testid="site-destaque-preco">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">O diferencial do OficinaCalc</span>
+            <h2 className="mt-3 text-3xl font-bold">O preço de cada serviço, calculado pelo custo da sua oficina</h2>
+            <p className="mt-3 text-slate-600">Seu custo real de hora técnica × a complexidade do serviço × o tipo de veículo. O sistema sugere o preço em cada orçamento e mostra no catálogo onde você está cobrando abaixo do que deveria.</p>
+            <a href="/site/precificacao" className="mt-4 inline-block font-semibold text-blue-700 hover:underline">Entender como funciona →</a>
+          </div>
+          <div className="rounded-xl bg-slate-900 p-5 font-mono text-sm text-slate-100">
+            <p className="text-slate-400">// troca de embreagem, 3 h, complexidade avançada</p>
+            <p>3 h × R$ 130 × 1,30 × <span className="text-amber-300">van 1,25</span></p>
+            <p className="mt-1 text-lg font-bold text-emerald-300">= R$ 633,75 sugerido</p>
+            <p className="mt-2 text-slate-400">você cobra R$ 520 → <span className="text-red-300">18% abaixo</span></p>
           </div>
         </div>
       </section>

@@ -186,3 +186,10 @@ fica no plano mais completo.
 
 **Próximo passo técnico (PLANO-GATE):** cada plano já lista os grupos do menu (`modulos`) que libera. Falta gravar o
 plano de cada oficina e esconder/bloquear as telas fora do plano. Hoje toda oficina vê tudo.
+
+## /site/precificacao — Preço certo pelo custo (PRECO-001)
+Diferencial do OficinaCalc: o "Calc". Título "Pare de chutar o preço do serviço."; fórmula
+"preço sugerido = tempo do serviço × valor da sua hora × complexidade × tipo de veículo";
+catálogo com preço cobrado × sugerido (abaixo / igual / acima); identificação do tipo pela placa ou modelo;
+as duas escolhas de preço fixo (igual para todos / do carro + ajuste). Exemplos de valores são ilustrativos.
+Destaque também na home (seção "O diferencial do OficinaCalc") e no menu ("Preço certo").
