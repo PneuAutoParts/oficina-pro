@@ -23,7 +23,7 @@ export function avisosDeUso(u: UsoMes | null | undefined): AvisoUso[] {
     else if (pct >= 0.8) out.push({ chave, nivel: "atencao", texto: `${nome}: ${usado} de ${limite} no mês (${Math.round(pct * 100)}%).` });
   };
   conta("notas", "Notas fiscais", u.notas, u.limite_notas);
-  conta("consultas", "Consultas de placa e CPF/CNPJ", u.consultas, u.limite_consultas);
+  conta("consultas", "Consultas de placa e CNPJ", u.consultas, u.limite_consultas);
   return out;
 }
 

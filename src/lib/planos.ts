@@ -71,7 +71,7 @@ export const PLANOS: Plano[] = [
     inclui: [
       "Tudo do plano Fiscal",
       "Consulta automática da placa: marca, modelo e ano ao digitar",
-      "Consulta de CPF/CNPJ: nome e endereço do cliente",
+      "Consulta de CNPJ: razão social e endereço da empresa cliente",
       "WhatsApp no sistema e origem de cada cliente",
       "Cliente que volta: lembretes por tempo e quilometragem",
       "Pesquisa de satisfação e convite para o Google",
@@ -99,7 +99,8 @@ export const COMPARACAO: Array<[string, string, PlanoId, string?]> = [
   ["Equipe", "Comissões e painel por perfil", "gestao"],
   ["Notas fiscais", "NFS-e e NF-e geradas da OS", "fiscal", "transmissão em implantação"],
   ["Consultas automáticas", "Placa (marca, modelo, ano)", "completo"],
-  ["Consultas automáticas", "CPF/CNPJ (nome e endereço)", "completo"],
+  ["Consultas automáticas", "CNPJ (razão social e endereço)", "completo"],
+  ["Consultas automáticas", "CEP preenche o endereço", "oficina"],
   ["Clientes e WhatsApp", "WhatsApp no sistema", "completo"],
   ["Clientes e WhatsApp", "Lembretes de retorno e pesquisa de satisfação", "completo"],
 ];

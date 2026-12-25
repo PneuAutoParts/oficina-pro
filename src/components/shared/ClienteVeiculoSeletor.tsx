@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { ddiEmpresa, telefoneWhatsapp } from "@/lib/compartilhar";
 import { buscarCep, documentoValido } from "@/lib/documento";
+import { BotaoBuscarCnpj, mesclarCnpj } from "@/components/shared/BotaoBuscarCnpj";
 import { fetchAll } from "@/lib/fetchAll";
 import { formatCurrency } from "@/lib/format";
 import { UFS, maskCEP, maskDocumento, maskPlaca, maskTelefone, onlyDigits } from "@/lib/masks";
@@ -353,8 +354,12 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
                     ))}
                   </div></div>
                 <div className="space-y-1"><Label htmlFor="cv-doc">{novoCli.tipo === "juridica" ? "CNPJ" : "CPF"}</Label>
+                  <div className="flex gap-2">
                   <Input id="cv-doc" inputMode="numeric" value={novoCli.cpf_cnpj} onChange={(e) => setNovoCli({ ...novoCli, cpf_cnpj: maskDocumento(e.target.value, novoCli.tipo) })}
                     className={novoCli.cpf_cnpj && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) ? "border-red-500" : ""} />
+                  {/* INT-002: dados da Receita pelo CNPJ (plano Completo) */}
+                  {novoCli.tipo === "juridica" && <BotaoBuscarCnpj cnpj={novoCli.cpf_cnpj} onDados={(d) => setNovoCli((p) => p && mesclarCnpj(p, d, maskTelefone, maskCEP))} />}
+                  </div>
                   {novoCli.cpf_cnpj && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && <p className="text-[11px] text-red-400" data-testid="cv-doc-invalido">Número inválido.</p>}
                 </div>
                 <div className="space-y-1 sm:col-span-2"><Label htmlFor="cv-email">E-mail</Label><Input id="cv-email" type="email" value={novoCli.email} onChange={(e) => setNovoCli({ ...novoCli, email: e.target.value })} /></div>

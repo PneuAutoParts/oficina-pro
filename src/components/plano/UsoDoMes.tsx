@@ -24,7 +24,7 @@ export function UsoDoMes({ uso }: { uso: UsoMes }) {
         <p className="text-xs text-muted-foreground">Passou do limite? Nada para: o que exceder é cobrado por unidade na fatura seguinte. Avisamos em 80% e em 100%.</p></CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-3">
         <Barra nome="Notas fiscais" usado={uso.notas} limite={uso.limite_notas} detalhe="Conta quando a nota é autorizada." />
-        <Barra nome="Consultas" usado={uso.consultas} limite={uso.limite_consultas} detalhe={`Placa: ${uso.consultas_placa ?? 0} · CPF/CNPJ: ${uso.consultas_documento ?? 0}. A mesma placa no mesmo dia conta uma vez.`} />
+        <Barra nome="Consultas" usado={uso.consultas} limite={uso.limite_consultas} detalhe={`Placa: ${uso.consultas_placa ?? 0} · CNPJ: ${uso.consultas_documento ?? 0}. A mesma placa no mesmo dia conta uma vez.`} />
         <Barra nome="Usuários ativos" usado={uso.usuarios_ativos} limite={uso.limite_usuarios ?? null} />
       </CardContent>
       {!!uso.historico?.length && (

@@ -38,7 +38,8 @@ const GRUPOS: Array<{ nome: string; itens: Item[] }> = [
   ] },
   { nome: "Consultas automáticas", itens: [
     { icone: CarFront, titulo: "Consulta de placa", texto: "Digite a placa e o veículo vem preenchido: marca, modelo e ano. É só confirmar e abrir a OS.", selo: "plano Completo" },
-    { icone: Users, titulo: "Consulta de CPF/CNPJ", texto: "Digite o documento e o cadastro do cliente se completa com nome e endereço.", selo: "plano Completo" },
+    { icone: Users, titulo: "Consulta de CNPJ", texto: "Cliente empresa? Digite o CNPJ e a razão social, o endereço e o telefone vêm da Receita Federal.", selo: "plano Completo" },
+    { icone: Search, titulo: "Endereço pelo CEP", texto: "Digite o CEP e rua, bairro, cidade e estado se preenchem sozinhos. Em todos os planos." },
   ] },
   { nome: "Preço e serviços", itens: [
     { icone: Calculator, titulo: "Custo real da hora técnica", texto: "Some aluguel, salários e contas, informe as horas produtivas e veja quanto custa e por quanto vender a hora." },
@@ -178,7 +179,7 @@ function Landing() {
         <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-700"><Search className="size-4" /> Cadastro que se preenche sozinho</p>
-            <p className="mt-2 text-slate-700">Digite a placa e o sistema traz marca, modelo e ano. Digite o CPF ou CNPJ e ele preenche nome e endereço do cliente. Menos digitação no balcão, menos erro no cadastro.</p>
+            <p className="mt-2 text-slate-700">Digite a placa e o sistema traz marca, modelo e ano. Digite o CNPJ e ele traz a razão social e o endereço da empresa; digite o CEP e o endereço se completa. Menos digitação no balcão, menos erro no cadastro.</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-700"><ShieldCheck className="size-4" /> Seus dados são só seus</p>

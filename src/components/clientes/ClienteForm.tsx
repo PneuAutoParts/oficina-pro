@@ -18,6 +18,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { maskCEP, maskDocumento, maskTelefone, UFS } from "@/lib/masks";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
+import { buscarCep } from "@/lib/documento";
+import { BotaoBuscarCnpj, mesclarCnpj } from "@/components/shared/BotaoBuscarCnpj";
+import { onlyDigits } from "@/lib/masks";
 import type { Cliente, ConfigOficina, TipoPessoa } from "@/types/database";
 
 export type ClienteFormValues = Partial<Cliente>;
@@ -143,11 +146,15 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="doc">{tipo === "fisica" ? "CPF" : "CNPJ"}</Label>
-            <Input
-              id="doc"
-              value={values.cpf_cnpj ?? ""}
-              onChange={(e) => set({ cpf_cnpj: maskDocumento(e.target.value, tipo) })}
-            />
+            <div className="flex gap-2">
+              <Input
+                id="doc"
+                value={values.cpf_cnpj ?? ""}
+                onChange={(e) => set({ cpf_cnpj: maskDocumento(e.target.value, tipo) })}
+              />
+              {/* INT-002: dados da Receita pelo CNPJ (plano Completo) */}
+              {tipo === "juridica" && <BotaoBuscarCnpj cnpj={values.cpf_cnpj ?? ""} onDados={(d) => setValues((prev) => mesclarCnpj(prev as Record<string, unknown>, d, maskTelefone, maskCEP) as typeof prev)} />}
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="telefone">Telefone *</Label>
@@ -189,6 +196,13 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
               id="cep"
               value={values.cep ?? ""}
               onChange={(e) => set({ cep: maskCEP(e.target.value) })}
+              onBlur={async (e) => { // INT-002: endereço pelo CEP (ViaCEP, grátis, todos os planos); só preenche o que está vazio
+                if (onlyDigits(e.target.value).length !== 8) return;
+                const end = await buscarCep(e.target.value);
+                if (!end) { toast.info("CEP não encontrado: preencha o endereço à mão."); return; }
+                setValues((p) => ({ ...p, endereco: p.endereco || end.endereco, bairro: p.bairro || end.bairro, cidade: p.cidade || end.cidade, uf: p.uf || end.uf }));
+              }}
+              data-testid="cliente-cep"
             />
           </div>
           <div className="space-y-2 sm:col-span-2">

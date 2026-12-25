@@ -43,3 +43,21 @@ export async function buscarCep(cep: string): Promise<EnderecoCep | null> {
     return { endereco: j.logradouro ?? "", bairro: j.bairro ?? "", cidade: j.localidade ?? "", uf: j.uf ?? "" };
   } catch { return null; }
 }
+
+// INT-002 — dados públicos do CNPJ pela Edge Function consulta-cnpj (plano Completo; conta no uso do mês)
+export interface DadosCnpj {
+  razao_social: string; nome_fantasia: string | null; situacao: string | null;
+  cep: string | null; endereco: string | null; numero: string | null; complemento: string | null;
+  bairro: string | null; cidade: string | null; uf: string | null; telefone: string | null; email: string | null;
+}
+export type ResultadoCnpj = { ok: true; dados: DadosCnpj } | { ok: false; erro: string; plano?: boolean };
+export async function consultarCnpj(cnpj: string): Promise<ResultadoCnpj> {
+  const { supabase } = await import("@/lib/supabase");
+  const r = await supabase.functions.invoke("consulta-cnpj", { body: { cnpj: onlyDigits(cnpj) } });
+  if (r.error) {
+    let corpo: { erro?: string; plano?: boolean } = {};
+    try { corpo = await (r.error as { context?: Response }).context!.json(); } catch { /* sem corpo */ }
+    return { ok: false, erro: corpo.erro ?? "Consulta indisponível agora. Preencha à mão.", ...(corpo.plano ? { plano: true } : {}) };
+  }
+  return { ok: true, dados: (r.data as { dados: DadosCnpj }).dados };
+}
