@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { maskCEP, maskDocumento, maskTelefone, UFS } from "@/lib/masks";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
-import { buscarCep } from "@/lib/documento";
+import { buscarCep, documentoValido } from "@/lib/documento";
 import { BotaoBuscarCnpj, mesclarCnpj } from "@/components/shared/BotaoBuscarCnpj";
 import { onlyDigits } from "@/lib/masks";
 import type { Cliente, ConfigOficina, TipoPessoa } from "@/types/database";
@@ -50,6 +50,8 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
 
   const set = (patch: ClienteFormValues) => setValues((prev) => ({ ...prev, ...patch }));
   const tipo = (values.tipo_pessoa ?? "fisica") as TipoPessoa;
+  const docCompleto = onlyDigits(values.cpf_cnpj ?? "").length >= (tipo === "juridica" ? 14 : 11);
+  const docInvalido = !!values.cpf_cnpj && !documentoValido(values.cpf_cnpj, tipo);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -57,6 +59,11 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
     if (!values.telefone?.trim()) { toast.error("Informe o telefone."); return; }
     const obrigatorio = (config as ConfigOficina & { cpf_cnpj_obrigatorio?: boolean })?.cpf_cnpj_obrigatorio;
     if (obrigatorio && !values.cpf_cnpj?.trim()) { toast.error("CPF/CNPJ é obrigatório."); return; }
+    // CLI-01: número novo precisa ser válido (igual ao cadastro rápido). Cliente antigo com documento inválido
+    // continua podendo ser editado sem mexer no número — nunca trava o cadastro existente.
+    if (docInvalido && onlyDigits(values.cpf_cnpj ?? "") !== onlyDigits(cliente?.cpf_cnpj ?? "")) {
+      toast.error(`${tipo === "juridica" ? "CNPJ" : "CPF"} inválido: confira os números.`); return;
+    }
 
     setSaving(true);
     try {
@@ -151,10 +158,14 @@ export function ClienteForm({ cliente }: { cliente?: Cliente }) {
                 id="doc"
                 value={values.cpf_cnpj ?? ""}
                 onChange={(e) => set({ cpf_cnpj: maskDocumento(e.target.value, tipo) })}
+                aria-invalid={docCompleto && docInvalido}
+                aria-describedby={docCompleto && docInvalido ? "doc-invalido" : undefined}
+                className={docCompleto && docInvalido ? "border-danger-strong" : undefined}
               />
               {/* INT-002: dados da Receita pelo CNPJ (plano Completo) */}
               {tipo === "juridica" && <BotaoBuscarCnpj cnpj={values.cpf_cnpj ?? ""} onDados={(d) => setValues((prev) => mesclarCnpj(prev as Record<string, unknown>, d, maskTelefone, maskCEP) as typeof prev)} />}
             </div>
+            {docCompleto && docInvalido && <p id="doc-invalido" className="text-xs text-danger" data-testid="cli-doc-invalido">Número inválido: confira os dígitos.</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="telefone">Telefone *</Label>
