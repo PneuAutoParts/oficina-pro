@@ -237,7 +237,10 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
           <div className="flex flex-wrap gap-2">
             <Popover open={aberto} onOpenChange={setAberto}>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="min-w-0 flex-1 justify-start font-normal text-muted-foreground" data-testid="cv-buscar"><Search className="mr-2 size-4" />{cliente ? "Trocar cliente ou veículo…" : "Buscar por nome, telefone, CPF/CNPJ ou placa…"}</Button>
+                <Button variant="outline" className="h-11 min-w-0 flex-1 basis-full justify-start font-normal text-muted-foreground sm:h-9 sm:basis-0" data-testid="cv-buscar">
+                  {/* VISUAL-V2: no celular a busca ocupa a linha toda e o texto é cortado com "…" (antes passava por baixo do "Novo cliente") */}
+                  <Search className="mr-2 size-4 shrink-0" /><span className="truncate">{cliente ? "Trocar cliente ou veículo…" : "Buscar por nome, telefone, CPF/CNPJ ou placa…"}</span>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[min(92vw,34rem)] p-0" align="start">
                 <Command shouldFilter={false}>
@@ -273,7 +276,7 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
                 </Command>
               </PopoverContent>
             </Popover>
-            <Button onClick={abrirNovoCliente} data-testid="cv-novo-cliente"><UserPlus className="mr-1 size-4" /> Novo cliente</Button>
+            <Button onClick={abrirNovoCliente} className="h-11 flex-1 sm:h-9 sm:flex-none" data-testid="cv-novo-cliente"><UserPlus className="mr-1 size-4" /> Novo cliente</Button>
           </div>
         )}
 

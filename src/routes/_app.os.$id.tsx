@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { precoServico, type ConfigPreco } from "@/lib/precoServico";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, Wrench, Package, DollarSign, Plus, Trash2,
-  ChevronDown, AlertTriangle, Search, PackagePlus, Printer,
+  ChevronDown, AlertTriangle, Search, PackagePlus, Printer, MoreHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -434,6 +435,9 @@ function OSDetalhePage() {
   const podeEditar = PODE_ADICIONAR.includes(os.status);
   const podeOrcar = podeAcessar("/orcamentos", role);
   const proximosBotoes = PROXIMOS_STATUS[os.status] ?? [];
+  // VISUAL-V2: a ação que faz a OS andar (faturar > concluir > iniciar/retomar) fica em destaque
+  const principal = ["faturada", "concluida", "em_execucao"].map((st) => proximosBotoes.find((b) => b.status === st)).find(Boolean) ?? null;
+  const outros = proximosBotoes.filter((b) => b !== principal);
 
   // F5: abre a janela de faturamento (forma de pagamento, parcelas, recebido agora) — os_faturar no banco
   const handleFaturar = async () => { setFaturando(true); };
@@ -522,11 +526,23 @@ function OSDetalhePage() {
         title={os.numero}
         breadcrumbs={[{ label: "OS", to: "/os" }, { label: os.numero }]}
         action={
-          <div className="flex gap-2 flex-wrap">
-            <Button variant="outline" onClick={() => navigate({ to: "/os" })}>
+          // VISUAL-V2: ação principal em destaque; no celular as outras vão para "Mais"
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            {principal && (
+              <Button
+                className={`order-first h-11 w-full text-base sm:order-last sm:h-9 sm:w-auto sm:text-sm ${principal.status === "faturada" ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                onClick={() => handleMudarStatus(principal.status)}
+                disabled={atualizarStatus.isPending}
+                data-testid="os-acao-principal"
+              >
+                {principal.status === "faturada" && <DollarSign className="mr-2 size-4" />}
+                {principal.label}
+              </Button>
+            )}
+            <Button variant="outline" className="h-11 sm:h-9" onClick={() => navigate({ to: "/os" })}>
               <ArrowLeft className="mr-2 size-4" /> Voltar
             </Button>
-            <Button variant="outline" onClick={() => window.print()} data-testid="btn-imprimir-os">
+            <Button variant="outline" className="hidden sm:inline-flex" onClick={() => window.print()} data-testid="btn-imprimir-os">
               <Printer className="mr-2 size-4" /> Imprimir
             </Button>
             {/* FEAT-ENVIO-DOC-001: OS formatada em PDF/imagem para o cliente */}
@@ -538,19 +554,34 @@ function OSDetalhePage() {
               oficinaNome={oficinaCfg?.nome_oficina}
               margemMm={0}
               size="default"
+              className="h-11 sm:h-9"
             />
-            {proximosBotoes.map((btn) => (
+            {outros.map((btn) => (
               <Button
                 key={btn.status}
-                variant={btn.status === "cancelada" ? "destructive" : btn.status === "faturada" ? "default" : "outline"}
-                className={btn.status === "faturada" ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+                variant={btn.status === "cancelada" ? "destructive" : "outline"}
+                className="hidden sm:inline-flex"
                 onClick={() => handleMudarStatus(btn.status)}
                 disabled={atualizarStatus.isPending}
               >
-                {btn.status === "faturada" && <DollarSign className="mr-2 size-4" />}
                 {btn.label}
               </Button>
             ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="h-11 sm:hidden" data-testid="os-mais-acoes"><MoreHorizontal className="mr-2 size-4" /> Mais</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem className="h-11" onSelect={() => window.print()}><Printer className="mr-2 size-4" /> Imprimir</DropdownMenuItem>
+                {outros.length > 0 && <DropdownMenuSeparator />}
+                {outros.map((btn) => (
+                  <DropdownMenuItem key={btn.status} className={`h-11 ${btn.status === "cancelada" ? "text-destructive" : ""}`}
+                    disabled={atualizarStatus.isPending} onSelect={() => handleMudarStatus(btn.status)}>
+                    {btn.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         }
       />

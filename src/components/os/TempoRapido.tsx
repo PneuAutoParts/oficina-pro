@@ -29,7 +29,7 @@ export function TempoRapido({ servicoId, nome, compacto, onSalvo }: { servicoId:
   }
   return (
     <div className="space-y-1.5" data-testid="tempo-rapido">
-      <p className={cn("flex items-center gap-1 text-muted-foreground", compacto ? "text-[11px]" : "text-sm")}>
+      <p className={cn("flex items-center gap-1 text-muted-foreground", compacto ? "text-xs sm:text-[11px]" : "text-sm")}>
         <Clock className="size-3.5 shrink-0" /> <span>{nome ? <><span className="font-medium text-foreground">{nome}</span>: quanto tempo levou?</> : "Quanto tempo levou? (opcional)"}</span>
       </p>
       <div className={cn("grid gap-1.5", compacto ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-3")}>

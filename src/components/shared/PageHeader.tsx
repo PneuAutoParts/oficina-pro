@@ -10,12 +10,14 @@ export interface Breadcrumb {
 interface PageHeaderProps {
   title: string;
   description?: string | undefined;
+  /** VISUAL-V2: false esconde a descrição no celular (telas de uso rápido, como o pátio) */
+  descricaoNoCelular?: boolean | undefined;
   breadcrumbs?: Breadcrumb[] | undefined;
   action?: ReactNode | undefined;
 }
 
 
-export function PageHeader({ title, description, breadcrumbs, action }: PageHeaderProps) {
+export function PageHeader({ title, description, breadcrumbs, action, descricaoNoCelular = true }: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
@@ -38,10 +40,10 @@ export function PageHeader({ title, description, breadcrumbs, action }: PageHead
             ); })}
           </nav>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight sm:whitespace-nowrap">{title}</h1>
+        {description && <p className={`text-sm text-muted-foreground ${descricaoNoCelular ? "" : "hidden sm:block"}`}>{description}</p>}
       </div>
-      {action && <div className="flex items-center gap-2">{action}</div>}
+      {action && <div className="flex w-full items-center gap-2 sm:w-auto">{action}</div>}
     </div>
   );
 }

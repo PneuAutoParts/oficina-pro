@@ -26,7 +26,7 @@ export function EtapaStatus({ tipo, id, fase, statusConfigId, podeEditar, invali
   const opcoes = etapasDaFase(data, tipo, fase);
   const nome = atual?.nome ?? fase;
   const cor = atual?.cor ?? "#64748b";
-  const cls = tamanho === "sm" ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs";
+  const cls = tamanho === "sm" ? "px-1.5 py-0.5 text-xs sm:text-[11px]" : "px-2 py-0.5 text-xs";
 
   const trocar = async (novoId: string) => {
     const alvo = opcoes.find((c) => c.id === novoId);

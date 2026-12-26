@@ -97,7 +97,7 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
             <div key={k} className="flex flex-wrap items-center gap-2 border-b py-1.5 last:border-0" data-testid="resp-item">
               <div className="min-w-0 flex-1 basis-48">
                 <p className="truncate">{it.nome}</p>
-                <p className="text-[11px] text-muted-foreground">{PAPEL[it.papel]}{it.tipo === "servico" && !atuais.length && it.timer && timerNome.get(it.timer) ? ` · sem escolha: vai para ${timerNome.get(it.timer)} (marcou o tempo)` : ""}</p>
+                <p className="text-xs sm:text-[11px] text-muted-foreground">{PAPEL[it.papel]}{it.tipo === "servico" && !atuais.length && it.timer && timerNome.get(it.timer) ? ` · sem escolha: vai para ${timerNome.get(it.timer)} (marcou o tempo)` : ""}</p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {atuais.map((r) => (
@@ -106,7 +106,7 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
                     {atuais.length === 2 && editavel ? (
                       <Input key={`${r.colaborador_id}-${r.rateio}`} aria-label="Rateio %" className="h-6 w-12 px-1 text-xs" type="number" min={1} max={99} defaultValue={r.rateio}
                         onBlur={(e) => { const v = Number(e.target.value); if (v !== r.rateio) mudarRateio(it, r.colaborador_id, v); }} />
-                    ) : atuais.length > 1 ? <Badge variant="outline" className="px-1 text-[10px]">{r.rateio.toLocaleString("pt-BR")}%</Badge> : null}
+                    ) : atuais.length > 1 ? <Badge variant="outline" className="px-1 text-xs sm:text-[10px]">{r.rateio.toLocaleString("pt-BR")}%</Badge> : null}
                     {atuais.length === 2 && editavel && <span className="text-xs">%</span>}
                     {editavel && <button type="button" aria-label="Tirar" onClick={() => tirar(it, r.colaborador_id)}><X className="size-3.5 text-muted-foreground" /></button>}
                   </span>
@@ -126,7 +126,7 @@ export function ResponsaveisOS({ osId, status, servicos, pecas }: Props) {
             </div>
           );
         })}
-        {editavel && <p className="pt-1 text-[11px] text-muted-foreground"><Plus className="inline size-3" /> Opcional: deixe sem ninguém se não quiser registrar. Com 2 pessoas, ajuste a divisão (ex.: 70 e 30); com 3 ou mais, divide igual.</p>}
+        {editavel && <p className="pt-1 text-xs sm:text-[11px] text-muted-foreground"><Plus className="inline size-3" /> Opcional: deixe sem ninguém se não quiser registrar. Com 2 pessoas, ajuste a divisão (ex.: 70 e 30); com 3 ou mais, divide igual.</p>}
       </CardContent>
     </Card>
   );

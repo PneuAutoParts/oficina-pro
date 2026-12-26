@@ -189,30 +189,34 @@ function PatioPage() {
       <PageHeader
         title="Pátio"
         description="Carros na oficina por status. Arraste o cartão para mudar o status; clique para abrir a OS."
+        descricaoNoCelular={false}
         breadcrumbs={[{ label: "OS" }, { label: "Pátio" }]}
         action={(
           <div className="flex flex-wrap gap-2">
-            {podeAbrirOS && <Link to="/os/entrada"><Button><Zap className="mr-2 size-4" /> Entrada rápida</Button></Link>}
-            {podeAbrirOS && <Link to="/os/nova"><Button variant="outline"><Plus className="mr-2 size-4" /> Nova OS</Button></Link>}
-            {podeConfigurar && <Link to="/configuracoes/status"><Button variant="ghost"><Settings2 className="mr-2 size-4" /> Status</Button></Link>}
+            {podeAbrirOS && <Link to="/os/entrada" className="flex-1 sm:flex-none"><Button className="h-11 w-full sm:h-9"><Zap className="mr-2 size-4" /> Entrada rápida</Button></Link>}
+            {podeAbrirOS && <Link to="/os/nova" className="flex-1 sm:flex-none"><Button variant="outline" className="h-11 w-full sm:h-9"><Plus className="mr-2 size-4" /> Nova OS</Button></Link>}
+            {podeConfigurar && <Link to="/configuracoes/status" className="hidden sm:block"><Button variant="ghost"><Settings2 className="mr-2 size-4" /> Status</Button></Link>}
           </div>
         )}
       />
 
-      <div className="flex flex-wrap gap-2 text-sm" data-testid="patio-resumo">
+      {/* VISUAL-V2: no celular o resumo fica numa linha só (rola para o lado) */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>span]:shrink-0" data-testid="patio-resumo" tabIndex={0} role="region" aria-label="Resumo do pátio">
         <span className="rounded-lg border border-border bg-card px-3 py-1.5"><strong>{resumo.total}</strong> no pátio</span>
         <span className={`rounded-lg border px-3 py-1.5 ${resumo.urgentes ? "border-red-500/40 bg-red-500/10" : "border-border bg-card"}`}><strong>{resumo.urgentes}</strong> urgente(s)</span>
         <span className={`rounded-lg border px-3 py-1.5 ${resumo.atrasadas ? "border-red-500/40 bg-red-500/10" : "border-border bg-card"}`}><strong>{resumo.atrasadas}</strong> atrasada(s)</span>
         <span className="rounded-lg border border-border bg-card px-3 py-1.5"><strong>{resumo.prontas}</strong> pronta(s) p/ retirada</span>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 sm:flex-wrap">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={filtro} onChange={(e) => setFiltro(e.target.value)} className="pl-9" placeholder="Filtrar o pátio (placa, cliente, nº)" aria-label="Filtrar o pátio" />
+          <Input value={filtro} onChange={(e) => setFiltro(e.target.value)} className="h-11 pl-9 sm:h-9" placeholder="Filtrar o pátio (placa, cliente, nº)" aria-label="Filtrar o pátio" />
         </div>
         {/* FEAT-OS-BUSCA-001: a busca completa (todas as OS, inclusive histórico) fica na Consulta de OS */}
-        <form className="relative min-w-0 flex-1 sm:max-w-md" onSubmit={(e) => { e.preventDefault(); const q = busca.trim(); navigate({ to: "/os/lista", search: q ? { q } : {} }); }}>
+        {/* VISUAL-V2: no celular, "consultar todas as OS" vira um botão de lupa (a busca completa fica na Consulta de OS) */}
+        <Button asChild variant="outline" size="icon" className="size-11 shrink-0 sm:hidden"><Link to="/os/lista" aria-label="Consultar todas as OS"><Search className="size-5" /></Link></Button>
+        <form className="relative hidden min-w-0 flex-1 sm:block sm:max-w-md" onSubmit={(e) => { e.preventDefault(); const q = busca.trim(); navigate({ to: "/os/lista", search: q ? { q } : {} }); }}>
           <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Consultar todas as OS (Enter)" aria-label="Buscar OS" />
         </form>
       </div>
@@ -230,7 +234,7 @@ function PatioPage() {
               <div className="flex items-center justify-between rounded-t-lg border-t-4 bg-muted/40 px-2 py-1.5" style={{ borderTopColor: col.cor }}>
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-medium">{col.nome}</h3>
-                  {!col.padrao && <p className="truncate text-[10px] text-muted-foreground">{nomeFase(col.fase)}</p>}
+                  {!col.padrao && <p className="truncate text-xs sm:text-[10px] text-muted-foreground">{nomeFase(col.fase)}</p>}
                 </div>
                 <span className="rounded-full bg-background/60 px-2 py-0.5 text-xs font-semibold">{cards.length}</span>
               </div>
@@ -274,7 +278,7 @@ function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasa
         <button type="button" className="block w-full space-y-1.5 text-left" onClick={() => navigate({ to: "/os/$id", params: { id: o.id } })}>
           <div className="flex items-start justify-between gap-2">
             <span className="font-mono text-base font-bold tracking-widest">{o.veiculos?.placa ?? "sem placa"}</span>
-            <span className="text-[11px] text-muted-foreground">{o.numero}</span>
+            <span className="text-xs sm:text-[11px] text-muted-foreground">{o.numero}</span>
           </div>
           {o.veiculos && (
             <div className="flex items-center gap-1 truncate text-xs text-muted-foreground">
@@ -283,15 +287,15 @@ function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasa
             </div>
           )}
           {o.clientes && <div className="flex items-center gap-1 truncate text-xs text-muted-foreground"><User className="size-3 shrink-0" /><span className="truncate">{o.clientes.nome}</span></div>}
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[11px]">
             <span className={`flex items-center gap-1 rounded px-1.5 py-0.5 ${t.horas >= 72 ? "bg-red-500/15 text-red-400" : t.horas >= 24 ? "bg-amber-500/15 text-amber-400" : "bg-muted text-muted-foreground"}`} data-tempo title="Tempo neste status">
               <Clock className="size-3" />{t.texto}
             </span>
-            {o.prioridade === "urgente" && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]"><Flame className="mr-0.5 size-3" />Urgente</Badge>}
+            {o.prioridade === "urgente" && <Badge variant="destructive" className="h-5 px-1.5 text-xs sm:text-[10px]"><Flame className="mr-0.5 size-3" />Urgente</Badge>}
             {validos > 0 && <span className="flex items-center gap-1 text-muted-foreground"><Wrench className="size-3" />{feitos}/{validos}</span>}
           </div>
           {o.data_prevista && (
-            <p className={`flex items-center gap-1 text-[11px] ${atrasada ? "font-medium text-red-400" : "text-muted-foreground"}`}>
+            <p className={`flex items-center gap-1 text-xs sm:text-[11px] ${atrasada ? "font-medium text-red-400" : "text-muted-foreground"}`}>
               {atrasada && <AlertTriangle className="size-3" />}Entrega {new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
             </p>
           )}
