@@ -4,6 +4,7 @@ import { ChevronDown, Lock } from "lucide-react";
 import { usePlano } from "@/hooks/usePlano";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
+import { BotaoMarketplace } from "./BotaoMarketplace";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { logoOficina } from "@/lib/logoOficina";
@@ -113,6 +114,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           );
         })}
+        <BotaoMarketplace variante="menu" />
       </nav>
     </aside>
   );

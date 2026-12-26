@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Boxes, Download, History, Loader2, Save, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { BotaoMarketplace } from "@/components/layout/BotaoMarketplace";
 import { NumericInput } from "@/components/layout/NumericInput";
 import { EstoquePecaDialog, type PecaEstoqueResumo } from "@/components/pecas/EstoquePecaDialog";
 import { Button } from "@/components/ui/button";
@@ -109,9 +110,9 @@ function InteligenciaPage() {
         title="Ruptura e estoque parado"
         description="Onde falta peça que vende e onde há dinheiro parado — calculado no banco com as datas de última venda/compra."
         breadcrumbs={[{ label: "Estoque" }, { label: "Ruptura e parado" }]}
-        action={<Button variant="outline" onClick={() => void exportar()} disabled={exportando}>
+        action={<div className="flex flex-wrap gap-2"><BotaoMarketplace /><Button variant="outline" onClick={() => void exportar()} disabled={exportando}>
           {exportando ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />} CSV
-        </Button>}
+        </Button></div>}
       />
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4">

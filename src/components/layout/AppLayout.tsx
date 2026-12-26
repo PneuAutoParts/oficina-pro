@@ -73,16 +73,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  // INF-001: usuário logado sem perfil ativo não acessa nada até um super_admin liberar
+  // INF-001 / MKT-INT-001: logado sem perfil ativo (ex.: cliente só do Marketplace) vê só o aviso e Sair, sem menu
   if (!perfil) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6">
         <div className="max-w-sm space-y-3 rounded-xl border border-border bg-card p-6 text-center">
-          <p className="text-lg font-semibold">Acesso pendente</p>
-          <p className="text-sm text-muted-foreground">
-            O usuário <strong>{user?.email}</strong> ainda não tem perfil ativo nesta oficina.
-            Peça a um administrador para liberar seu acesso em Configurações &gt; Equipe.
-          </p>
+          <p className="text-lg font-semibold" data-testid="sem-acesso-oficinacalc">Sua conta não tem acesso ao OficinaCalc</p>
           <Button variant="outline" onClick={() => void logout().then(() => navigate({ to: "/login", replace: true }))}>
             Sair
           </Button>

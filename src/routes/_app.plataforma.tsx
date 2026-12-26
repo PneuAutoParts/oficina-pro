@@ -158,6 +158,10 @@ function PlanosOficinas() {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ["plataforma_assinaturas"], queryFn: async () => {
     const { data, error } = await rpcLivre("plataforma_assinaturas"); if (error) throw new Error(error.message); return (data ?? []) as Assin[]; } });
+  // MKT-INT-001: liberação do app Marketplace por oficina (só o admin da plataforma; o banco confere)
+  const { data: mkt = {} } = useQuery({ queryKey: ["plataforma_marketplace"], queryFn: async () => {
+    const { data, error } = await rpcLivre("plataforma_marketplace_lista"); if (error) throw new Error(error.message);
+    return Object.fromEntries(((data ?? []) as Array<{ empresa_id: string; marketplace_ativo: boolean }>).map((x) => [x.empresa_id, x.marketplace_ativo])) as Record<string, boolean>; } });
   const [edit, setEdit] = useState<Record<string, { plano: PlanoId; periodo: string; status: string; venc: string; obs: string }>>({});
   const [salvando, setSalvando] = useState<string | null>(null);
   const valor = (a: Assin) => edit[a.empresa_id] ?? { plano: a.plano ?? "completo", periodo: a.periodo ?? "mensal", status: a.status ?? "teste", venc: a.proximo_vencimento ?? "", obs: a.observacao ?? "" };
@@ -178,8 +182,8 @@ function PlanosOficinas() {
         <p className="text-xs text-muted-foreground">O plano define as telas liberadas e o limite de usuários. Oficina nova começa no Completo em teste. Toda troca fica no histórico.</p></CardHeader>
       <CardContent className="overflow-x-auto text-sm">
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : (
-          <table className="w-full min-w-[900px] text-left text-xs">
-            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Cobrança</th><th className="pr-2">Situação</th><th className="pr-2">Vencimento</th><th className="pr-2">Usuários</th><th className="pr-2">Observação</th><th className="pr-2">Cobrança</th><th /></tr></thead>
+          <table className="w-full min-w-[980px] text-left text-xs">
+            <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Oficina</th><th className="pr-2">Plano</th><th className="pr-2">Cobrança</th><th className="pr-2">Situação</th><th className="pr-2">Vencimento</th><th className="pr-2">Usuários</th><th className="pr-2">Observação</th><th className="pr-2">Cobrança</th><th className="pr-2">Marketplace</th><th /></tr></thead>
             <tbody>
               {data.map((a) => { const v = valor(a); const mudou = !!edit[a.empresa_id]; return (
                 <tr key={a.empresa_id} className="border-t align-top" data-testid={`pl-plano-${a.empresa_id}`}>
@@ -192,6 +196,8 @@ function PlanosOficinas() {
                   <td className="py-2 pr-2"><Input className="h-8 w-40 text-xs" maxLength={500} value={v.obs} onChange={(e) => mudar(a, "obs", e.target.value)} placeholder="opcional" /></td>
                   <td className="py-2 pr-2"><label className="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" checked={!!a.isenta} data-testid="pl-isenta"
                     onChange={async (e) => { const { error } = await rpcLivre("plataforma_definir_isencao", { p_empresa: a.empresa_id, p_isenta: e.target.checked }); if (error) toast.error(error.message); else { toast.success(e.target.checked ? `${a.empresa}: isenta de cobrança.` : `${a.empresa}: volta a ser cobrada.`); void qc.invalidateQueries({ queryKey: ["plataforma_assinaturas"] }); } }} /> isenta</label></td>
+                  <td className="py-2 pr-2"><label className="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" checked={!!mkt[a.empresa_id]} data-testid="pl-marketplace"
+                    onChange={async (e) => { const ligar = e.target.checked; const { error } = await rpcLivre("plataforma_definir_marketplace", { p_empresa: a.empresa_id, p_ativo: ligar }); if (error) toast.error(error.message); else { toast.success(ligar ? `${a.empresa}: Marketplace liberado.` : `${a.empresa}: Marketplace desligado.`); void qc.invalidateQueries({ queryKey: ["plataforma_marketplace"] }); void qc.invalidateQueries({ queryKey: ["marketplace_acesso"] }); } }} /> liberado</label></td>
                   <td className="py-2"><Button size="sm" disabled={!mudou || salvando === a.empresa_id} onClick={() => void salvar(a)} data-testid="pl-salvar-plano">{salvando === a.empresa_id ? <Loader2 className="size-3.5 animate-spin" /> : "Salvar"}</Button></td>
                 </tr>
               ); })}
