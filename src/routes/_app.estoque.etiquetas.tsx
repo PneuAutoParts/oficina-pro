@@ -239,7 +239,7 @@ function EtiquetasPage() {
           <div className="flex flex-wrap items-end gap-2">
             <div className="space-y-1">
               <Label className="text-xs">Qtd. para todos</Label>
-              <NumericInput min={1} step={1} className="h-9 w-20" value={qtdTodos} onChange={(e) => setQtdTodos(e.target.value)} />
+              <NumericInput aria-label="Quantidade para todos" min={1} step={1} className="h-9 w-20" value={qtdTodos} onChange={(e) => setQtdTodos(e.target.value)} />
             </div>
             <Button size="sm" variant="outline" disabled={usarSaldo || !(Number(qtdTodos) >= 1)}
               onClick={() => setItens((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, { ...v, qtd: Math.floor(Number(qtdTodos)) }])))}>
@@ -300,7 +300,7 @@ function EtiquetasPage() {
           </div>
           <div className="space-y-1">
             <Label className="text-xs">Fonte mínima da descrição (pt)</Label>
-            <NumericInput min={4} max={10} step={0.5} value={String(cfg.fonteMinimaPt)}
+            <NumericInput aria-label="Fonte mínima da descrição (pt)" min={4} max={10} step={0.5} value={String(cfg.fonteMinimaPt)}
               onChange={(e) => set({ fonteMinimaPt: Math.max(4, Math.min(10, Number(e.target.value) || 5)) })} />
           </div>
         </div>

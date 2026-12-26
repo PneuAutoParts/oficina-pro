@@ -87,7 +87,7 @@ function FechamentoPage() {
     <div className="max-w-4xl space-y-4">
       <PageHeader title="Fechamento de caixa" description="Confira o dia, conte a gaveta e feche. Dia fechado não aceita lançamentos."
         breadcrumbs={[{ label: "Financeiro" }, { label: "Fechamento de caixa" }]}
-        action={<Input type="date" className="w-44" value={data} max={new Date().toLocaleDateString("sv-SE")} onChange={(e) => e.target.value && setData(e.target.value)} data-testid="fc-data" />} />
+        action={<Input type="date" aria-label="Data do fechamento" className="w-44" value={data} max={new Date().toLocaleDateString("sv-SE")} onChange={(e) => e.target.value && setData(e.target.value)} data-testid="fc-data" />} />
 
       {resumo.isLoading ? <Loader2 className="size-5 animate-spin" /> : resumo.error ? <p className="text-sm text-destructive">{(resumo.error as Error).message}</p> : r && (
         <>
@@ -123,7 +123,7 @@ function FechamentoPage() {
             <Card data-testid="fc-fechar">
               <CardHeader className="pb-2"><CardTitle className="text-base">Fechar o dia {new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR")}{r.fechamento?.status === "reaberto" && <Badge variant="outline" className="ml-2">reaberto: {r.fechamento.motivo_reabertura}</Badge>}</CardTitle></CardHeader>
               <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
-                <div className="space-y-1"><Label>Dinheiro contado na gaveta *</Label><Input type="number" min={0} step="0.01" value={contado} onChange={(e) => setContado(e.target.value)} data-testid="fc-contado" /></div>
+                <div className="space-y-1"><Label>Dinheiro contado na gaveta *</Label><Input type="number" aria-label="Dinheiro contado na gaveta" min={0} step="0.01" value={contado} onChange={(e) => setContado(e.target.value)} data-testid="fc-contado" /></div>
                 <div className="space-y-1"><Label>Sistema (gaveta)</Label><p className="h-9 py-2 font-semibold">{moeda(gaveta?.saldo)}</p></div>
                 <div className="space-y-1"><Label>Diferença</Label><p className={`h-9 py-2 font-semibold ${dif == null ? "" : Math.abs(dif) > 0.009 ? "text-danger" : "text-success"}`} data-testid="fc-dif">{dif == null ? "—" : `${moeda(dif)}${dif > 0.009 ? " (sobra)" : dif < -0.009 ? " (falta)" : " (bateu)"}`}</p></div>
                 <div className="space-y-1 sm:col-span-3"><Label>Observação</Label><Textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: troco de R$ 100 deixado na gaveta" /></div>

@@ -104,9 +104,9 @@ function RelatorioFinanceiroPage() {
         {([["mes", "Mês atual"], ["mes_anterior", "Mês anterior"], ["3m", "3 meses"], ["6m", "6 meses"], ["12m", "12 meses"], ["ano", "Este ano"]] as const).map(([k, l]) => (
           <Button key={k} size="sm" variant={atalho === k ? "default" : "outline"} onClick={() => escolher(k)}>{l}</Button>
         ))}
-        <Input type="date" className="h-8 w-40" value={de} onChange={(e) => { if (e.target.value) { setAtalho("custom"); setPer({ de: e.target.value, ate }); } }} />
+        <Input type="date" aria-label="De" className="h-8 w-40" value={de} onChange={(e) => { if (e.target.value) { setAtalho("custom"); setPer({ de: e.target.value, ate }); } }} />
         <span className="text-xs text-muted-foreground">até</span>
-        <Input type="date" className="h-8 w-40" value={ate} onChange={(e) => { if (e.target.value) { setAtalho("custom"); setPer({ de, ate: e.target.value }); } }} />
+        <Input type="date" aria-label="Até" className="h-8 w-40" value={ate} onChange={(e) => { if (e.target.value) { setAtalho("custom"); setPer({ de, ate: e.target.value }); } }} />
         {carregando && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
       </div>
 
@@ -154,7 +154,7 @@ function RelatorioFinanceiroPage() {
 
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-base">Mês a mês — tabela</CardTitle></CardHeader>
-        <CardContent className="overflow-x-auto p-0">
+        <CardContent className="overflow-x-auto p-0" tabIndex={0} role="region" aria-label="Tabela do relatório">
           <table className="w-full min-w-[760px] text-sm" data-testid="rf-tabela">
             <thead className="border-b bg-muted/30 text-xs text-muted-foreground"><tr>
               {["Mês", "OS", "Faturado", "Descontos", "Custo peças", "Despesas", "Resultado", "Recebido", "Pago"].map((h) => <th key={h} className={`px-3 py-2 ${h === "Mês" ? "text-left" : "text-right"}`}>{h}</th>)}

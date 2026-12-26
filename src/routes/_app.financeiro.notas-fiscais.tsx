@@ -159,7 +159,7 @@ function NotasFiscaisPage() {
                       {["rascunho", "pronta", "rejeitada"].includes(n.status) && <>
                         <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={ocupado === n.id} title="Refaz a partir do cadastro atual (cliente, peças, dados fiscais)"
                           onClick={() => void acao(n.id, "nf_revalidar", { p_id: n.id }, "Notas refeitas com os dados atuais.")} data-testid="nf-refazer"><RefreshCw className="mr-1 size-3.5" /> Refazer</Button>
-                        <Button size="sm" variant="ghost" className="h-7 text-xs text-danger" disabled={ocupado === n.id}
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-danger" aria-label="Descartar nota" disabled={ocupado === n.id}
                           onClick={() => { if (window.confirm("Descartar esta nota? Ela não foi transmitida; dá para gerar de novo pela OS.")) void acao(n.id, "nf_descartar", { p_id: n.id }, "Nota descartada."); }}><Trash2 className="size-3.5" /></Button>
                       </>}
                       {n.status === "pronta" && <Button size="sm" className="h-7 text-xs" disabled={!podeTransmitir || erros.length > 0 || ocupado === n.id} title={!podeTransmitir ? motivoSemTransmitir : erros.length ? "Corrija as pendências antes" : "Enviar para a prefeitura / SEFAZ"}

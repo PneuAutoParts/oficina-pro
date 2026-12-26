@@ -78,5 +78,8 @@ export function corTexto(hex: string): string {
   const lin = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   const comBranco = 1.05 / (L + 0.05), comEscuro = (L + 0.05) / (0.0137 + 0.05); // #111827 tem luminância ≈ 0,0137
-  return comEscuro >= comBranco ? "#111827" : "#ffffff";
+  if (comBranco >= 4.5 && comBranco >= comEscuro) return "#ffffff";
+  if (comEscuro >= 4.5) return "#111827";
+  // VISUAL-V5: cores médias (ex.: roxo #8b5cf6) não chegam a 4,5:1 nem com branco nem com cinza-escuro → preto
+  return (L + 0.05) / 0.05 >= comBranco ? "#000000" : "#ffffff";
 }

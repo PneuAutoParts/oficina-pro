@@ -98,7 +98,7 @@ function MeuPlanoPage() {
 
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-base">O que cada plano libera</CardTitle></CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label="Faturas">
           <table className="w-full min-w-[560px] text-sm">
             <thead><tr className="text-xs text-muted-foreground"><th className="py-1 text-left font-medium">Funcionalidade</th>{PLANOS.map((p) => <th key={p.id} className={`py-1 text-center font-medium ${p.id === data.plano ? "text-primary" : ""}`}>{p.nome}</th>)}</tr></thead>
             <tbody>

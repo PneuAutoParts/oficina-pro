@@ -103,7 +103,7 @@ export function PlacaInput({ value, onChange, onDados, disabled }: PlacaInputPro
           className="font-mono tracking-widest uppercase"
           required
         />
-        <Button type="button" variant="outline" onClick={() => void buscar(value)} disabled={disabled}>
+        <Button type="button" variant="outline" aria-label="Buscar a placa" onClick={() => void buscar(value)} disabled={disabled}>
           {status === "loading" ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (

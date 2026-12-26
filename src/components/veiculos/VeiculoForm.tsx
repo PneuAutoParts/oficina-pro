@@ -220,7 +220,7 @@ export function VeiculoForm({
               {TIPOS_VEICULO.map((t) => {
                 const ativo = tipoDaCategoria(values.categoria) === t.id;
                 return (
-                  <button key={t.id} type="button" data-testid={`tipo-${t.id}`} onClick={() => { setAutoDetectado(false); set({ categoria: ativo ? (values.categoria ?? null) : t.categoria }); }}
+                  <button key={t.id} type="button" aria-label={t.nome} aria-pressed={ativo} data-testid={`tipo-${t.id}`} onClick={() => { setAutoDetectado(false); set({ categoria: ativo ? (values.categoria ?? null) : t.categoria }); }}
                     className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-center text-xs transition-colors ${ativo ? "border-primary bg-primary/10 font-semibold" : "hover:bg-muted"}`}>
                     <t.icone className={`size-5 ${t.cor}`} />{t.nome}
                     <span className="text-[10px] font-normal text-muted-foreground">{t.exemplo}</span>
@@ -244,6 +244,7 @@ export function VeiculoForm({
                 <Button
                   variant="outline"
                   role="combobox"
+                  aria-label="Cliente dono do veículo"
                   aria-expanded={clientePopoverOpen}
                   className="w-full justify-between font-normal"
                 >

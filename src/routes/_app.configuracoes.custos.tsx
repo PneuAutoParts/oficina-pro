@@ -64,9 +64,11 @@ function CustoList({
               value={item.nome}
               onChange={(e) => updateItem(index, { nome: e.target.value })}
               placeholder="Nome do custo"
+              aria-label="Nome do custo"
             />
             <Input
               className="w-32"
+              aria-label={`Valor de ${item.nome || "custo"}`}
               type="number"
               step="0.01"
               min="0"

@@ -115,7 +115,7 @@ function ConfigMarketingPage() {
             <p className="text-[11px] text-muted-foreground">Variáveis: {VARIAVEIS.map((v) => `${v.v} (${v.d})`).join(" · ")}</p>
             <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => pesq({ mensagem: MENSAGEM_PADRAO })}>Voltar à mensagem padrão</Button>
           </div>
-          <div className="rounded-md bg-emerald-900/30 p-3 text-sm" data-testid="mkt-previa">
+          <div className="rounded-md bg-success-strong/10 p-3 text-sm" data-testid="mkt-previa">
             <p className="mb-1 text-xs text-muted-foreground">Como o cliente recebe (exemplo):</p>
             <p className="whitespace-pre-wrap">{exemplo}</p>
           </div>

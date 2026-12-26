@@ -185,7 +185,7 @@ function RelatorioClientesPage() {
       <Card>
         <CardHeader><CardTitle className="text-sm">Ranking Completo de Clientes</CardTitle></CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Clientes">
             <table className="w-full text-sm">
               <thead className="border-b border-border">
                 <tr>

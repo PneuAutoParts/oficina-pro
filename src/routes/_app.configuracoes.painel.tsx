@@ -66,7 +66,7 @@ function ConfigPainelPage() {
         {ROLES.map((r) => (
           <Button key={r} size="sm" variant={papel === r ? "default" : "ghost"} onClick={() => setPapel(r)} data-testid={`cfg-perfil-${r}`}>
             {ROLE_LABEL[r]} <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-[10px]">{(porPapel[r] ?? []).length}</Badge>
-            {!cfg.data?.porPapel[r] && !alterados.has(r) && <span className="ml-1 text-[10px] opacity-70">padrão</span>}
+            {!cfg.data?.porPapel[r] && !alterados.has(r) && <span className="ml-1 text-[10px]">padrão</span>}
           </Button>
         ))}
       </div>

@@ -131,7 +131,7 @@ export function SelecaoPecasEtiquetas({
                 <p className="text-sm font-medium leading-snug"><Destaque texto={p.nome} termo={termo} /></p>
                 <p className="text-xs text-muted-foreground">
                   <span className="font-mono">{p.codigo}</span>
-                  {p.marca ? ` · ${p.marca}` : ""} · {p.localizacao?.trim() ? <span className="font-mono">{p.localizacao}</span> : <span className="text-amber-400">sem localização</span>}
+                  {p.marca ? ` · ${p.marca}` : ""} · {p.localizacao?.trim() ? <span className="font-mono">{p.localizacao}</span> : <span className="text-warning">sem localização</span>}
                   {` · saldo ${p.quantidade_estoque ?? "não inf."}`}
                 </p>
               </div>

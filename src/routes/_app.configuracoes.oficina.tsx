@@ -204,6 +204,7 @@ function ConfiguracoesOficinaPage() {
                   </p>
                 </div>
                 <Switch
+                  aria-label="CPF obrigatório"
                   checked={cpfObrigatorio}
                   onCheckedChange={setCpfObrigatorio}
                 />

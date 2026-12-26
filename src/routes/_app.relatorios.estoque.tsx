@@ -51,16 +51,16 @@ function RelatorioEstoquePage() {
       <div className="flex flex-wrap items-center gap-2">
         <Tabs value={dim} onValueChange={(v) => { setDim(v as Dim); setFiltro(""); }}>
           <TabsList>
-            <TabsTrigger value="area">Por área</TabsTrigger>
-            <TabsTrigger value="grupo">Por grupo</TabsTrigger>
-            <TabsTrigger value="marca">Por marca</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="area">Por área</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="grupo">Por grupo</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="marca">Por marca</TabsTrigger>
           </TabsList>
         </Tabs>
         <Input className="h-9 w-56" placeholder={`Filtrar ${DIM_LABEL[dim].toLowerCase()}`} value={filtro} onChange={(e) => setFiltro(e.target.value)} />
         <Tabs value={ordem} onValueChange={(v) => setOrdem(v as "valor" | "nome")}>
           <TabsList>
-            <TabsTrigger value="valor">Maior valor</TabsTrigger>
-            <TabsTrigger value="nome">{dim === "area" ? "Ordem da área" : "A–Z"}</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="valor">Maior valor</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="nome">{dim === "area" ? "Ordem da área" : "A–Z"}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>

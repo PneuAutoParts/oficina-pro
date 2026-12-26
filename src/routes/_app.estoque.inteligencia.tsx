@@ -117,11 +117,11 @@ function InteligenciaPage() {
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4">
         <div className="space-y-1">
           <Label className="text-xs">Parado: sem venda há mais de (dias)</Label>
-          <NumericInput min={1} className="h-9 w-32" value={form.diasParado} onChange={(e) => setForm((f) => ({ ...f, diasParado: e.target.value }))} />
+          <NumericInput aria-label="Parado: sem venda há mais de (dias)" min={1} className="h-9 w-32" value={form.diasParado} onChange={(e) => setForm((f) => ({ ...f, diasParado: e.target.value }))} />
         </div>
         <div className="space-y-1">
           <Label className="text-xs">Venda recente: últimos (dias)</Label>
-          <NumericInput min={1} className="h-9 w-32" value={form.diasVenda} onChange={(e) => setForm((f) => ({ ...f, diasVenda: e.target.value }))} />
+          <NumericInput aria-label="Venda recente: últimos (dias)" min={1} className="h-9 w-32" value={form.diasVenda} onChange={(e) => setForm((f) => ({ ...f, diasVenda: e.target.value }))} />
         </div>
         <Button variant="outline" size="sm" onClick={aplicar}>Aplicar</Button>
         <Button variant="ghost" size="sm" onClick={() => void salvarPadrao()} disabled={salvando}>
@@ -143,7 +143,7 @@ function InteligenciaPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs value={aba} onValueChange={(v) => { setAba(v as Aba); setLimite(50); }}>
           <TabsList className="h-auto flex-wrap justify-start">
-            {ABAS.map((a) => <TabsTrigger key={a} value={a} className="text-xs">{ABA_LABEL[a]}</TabsTrigger>)}
+            {ABAS.map((a) => <TabsTrigger aria-controls={undefined} key={a} value={a} className="text-xs">{ABA_LABEL[a]}</TabsTrigger>)}
           </TabsList>
         </Tabs>
         {bucket && <Input className="h-9 lg:w-72" placeholder="Filtrar código, nome, grupo, marca" value={termo} onChange={(e) => { setTermo(e.target.value); setLimite(50); }} />}

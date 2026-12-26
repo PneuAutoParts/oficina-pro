@@ -333,8 +333,8 @@ function ConexaoMeta() {
           <div className="space-y-1">
             <Label>URL de retorno (Callback URL)</Label>
             <div className="flex gap-2">
-              <Input readOnly value={webhook} className="font-mono text-xs" data-testid="meta-webhook-url" />
-              <Button variant="outline" onClick={() => void copiar(webhook, "URL copiada.")}><Copy className="size-4" /></Button>
+              <Input readOnly value={webhook} aria-label="URL do webhook" className="font-mono text-xs" data-testid="meta-webhook-url" />
+              <Button variant="outline" aria-label="Copiar a URL do webhook" onClick={() => void copiar(webhook, "URL copiada.")}><Copy className="size-4" /></Button>
             </div>
           </div>
           <div className="space-y-1">
