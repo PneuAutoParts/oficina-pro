@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_app/estoque/inventario/")({
 });
 
 const STATUS_CLASS: Record<InventarioStatus, string> = {
-  aberto: "bg-slate-500/20 text-slate-300",
+  aberto: "bg-muted text-muted-foreground",
   contando: "bg-blue-500/20 text-blue-300",
   em_revisao: "bg-warning-strong/20 text-warning-soft",
   finalizado: "bg-success-strong/20 text-success-soft",

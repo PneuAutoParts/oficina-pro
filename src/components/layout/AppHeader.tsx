@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useUso, avisosDeUso } from "@/hooks/useUso";
-import { Bell, KeyRound, Loader2, LogOut, Menu } from "lucide-react";
+import { Bell, Check, KeyRound, Loader2, LogOut, Menu, Monitor, Moon, Sun } from "lucide-react";
+import { TEMAS, useTema } from "@/lib/tema";
 import { toast } from "sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useOSAtrasadas } from "@/hooks/useOrdens";
@@ -28,6 +29,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
   const { user, role, perfil, logout, trocarSenha, alterarSenha } = useAuth();
+  const { tema, setTema } = useTema(); // VISUAL-V4
   const [senhaAberta, setSenhaAberta] = useState(false);
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
@@ -143,6 +145,17 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
               <KeyRound className="mr-2 size-4" />
               Alterar minha senha
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {/* VISUAL-V4: tema por pessoa */}
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Aparência</DropdownMenuLabel>
+            {TEMAS.map((t) => (
+              <DropdownMenuItem key={t.id} onSelect={(e) => { e.preventDefault(); setTema(t.id); }} data-testid={`tema-${t.id}`}>
+                {t.id === "claro" ? <Sun className="mr-2 size-4" /> : t.id === "escuro" ? <Moon className="mr-2 size-4" /> : <Monitor className="mr-2 size-4" />}
+                {t.nome}
+                {tema === t.id && <Check className="ml-auto size-4" aria-label="escolhido" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 size-4" />
               Sair

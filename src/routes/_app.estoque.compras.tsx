@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_app/estoque/compras")({
 });
 
 const STATUS_CLASS: Record<StatusItemCompra, string> = {
-  sugerida: "bg-slate-500/20 text-slate-300",
+  sugerida: "bg-muted text-muted-foreground",
   aprovada: "bg-blue-500/20 text-blue-300",
   comprada: "bg-success-strong/20 text-success-soft",
   descartada: "bg-danger-strong/15 text-danger-soft",
