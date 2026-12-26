@@ -11,12 +11,15 @@ import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { supabase } from "@/lib/supabase";
 import { useQuery } from "@tanstack/react-query";
+import { formatCurrency } from "@/lib/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/_app/relatorios/produtividade")({
   head: () => ({ meta: [{ title: "Relatório de Produtividade | OficinaCalc Pro" }] }),
   component: RelatorioProdutividadePage,
 });
 
+interface PorMecanico { colaborador_id: string | null; nome: string; os: number; servicos: number; valor: number; horas_estimadas: number; horas_reais: number; servicos_com_tempo: number; horas_estimadas_com_tempo: number }
 const fmtH = (h: number) => `${h.toFixed(1)}h`;
 const pct = (v: number) => `${v.toFixed(0)}%`;
 
@@ -53,7 +56,7 @@ function RelatorioProdutividadePage() {
       const servicos = await fetchAll((de, ate) =>
         supabase
           .from("os_servicos")
-          .select("nome_servico, tempo_estimado, tempo_real, status, os_id, ordens_servico(data_abertura, status, mecanico_id)")
+          .select("nome_servico, tempo_estimado, tempo_real, status, os_id, ordens_servico!inner(data_abertura, status, mecanico_id)")
           .gte("ordens_servico.data_abertura" as never, dataInicio)
           .lte("ordens_servico.data_abertura" as never, dataFim + "T23:59:59")
           .not("tempo_real", "is", null)
@@ -69,7 +72,8 @@ function RelatorioProdutividadePage() {
       // Total geral
       const totalEst = rows.reduce((s, r) => s + (r.tempo_estimado ?? 0), 0);
       const totalReal = rows.reduce((s, r) => s + (r.tempo_real ?? 0), 0);
-      const eficiencia = totalEst > 0 ? (totalReal / totalEst) * 100 : 0;
+      // eficiência = estimado ÷ real (100% = fez no tempo previsto; acima de 100% = mais rápido)
+      const eficiencia = totalReal > 0 ? (totalEst / totalReal) * 100 : 0;
       const concluidos = rows.filter((r) => r.status === "concluido").length;
       const desvios = rows.filter((r) => r.tempo_real > r.tempo_estimado * 1.2).length;
 
@@ -88,7 +92,14 @@ function RelatorioProdutividadePage() {
         .sort((a, b) => b.count - a.count)
         .slice(0, 10);
 
-      return { totalEst, totalReal, eficiencia, concluidos, desvios, comDesvio, topServicos, totalServicos: rows.length };
+      // produtividade por mecânico: equipe marcada na OS (com rateio) ou quem usou o cronômetro
+      const { data: mec, error: errMec } = await (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)(
+        "relatorio_produtividade_mecanicos", { p_inicio: dataInicio, p_fim: dataFim });
+      if (errMec) throw new Error(errMec.message);
+      const porMecanico = ((mec ?? []) as PorMecanico[]).map((m) => ({ ...m, servicos: Number(m.servicos), valor: Number(m.valor),
+        horas_estimadas: Number(m.horas_estimadas), horas_reais: Number(m.horas_reais), horas_estimadas_com_tempo: Number(m.horas_estimadas_com_tempo) }));
+
+      return { totalEst, totalReal, eficiencia, concluidos, desvios, comDesvio, topServicos, totalServicos: rows.length, porMecanico };
     },
   });
 
@@ -108,7 +119,7 @@ function RelatorioProdutividadePage() {
     <div className="space-y-6">
       <PageHeader
         title="Relatório de Produtividade"
-        description="Eficiência, desvios de tempo e volume de serviços"
+        description="Por mecânico, eficiência, desvios de tempo e volume de serviços"
         breadcrumbs={[{ label: "Relatórios" }, { label: "Produtividade" }]}
         action={
           <Button variant="outline" onClick={exportarCSV} disabled={!data?.comDesvio.length}>
@@ -160,6 +171,46 @@ function RelatorioProdutividadePage() {
           </p>
         </div>
       )}
+
+      {/* produtividade por mecânico (equipe marcada na OS, com rateio; ou quem usou o cronômetro) */}
+      <Card data-testid="prod-mecanicos">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Por mecânico</CardTitle>
+          <p className="text-xs text-muted-foreground">OS concluídas ou faturadas no período. Conta a equipe marcada em cada serviço da OS (dividida pelo rateio); sem equipe marcada, vale quem usou o cronômetro. Marcar a equipe é opcional.</p>
+        </CardHeader>
+        <CardContent>
+          {d.porMecanico.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma OS concluída no período.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mecânico</TableHead><TableHead className="text-right">OS</TableHead><TableHead className="text-right">Serviços</TableHead>
+                  <TableHead className="text-right">Mão de obra</TableHead><TableHead className="text-right">Horas previstas</TableHead>
+                  <TableHead className="text-right">Horas reais</TableHead><TableHead className="text-right">Eficiência</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {d.porMecanico.map((m) => {
+                  const ef = m.horas_reais > 0 ? (m.horas_estimadas_com_tempo / m.horas_reais) * 100 : null;
+                  return (
+                    <TableRow key={m.colaborador_id ?? "sem"} className={m.colaborador_id ? "" : "text-muted-foreground"} data-mecanico={m.nome}>
+                      <TableCell className="font-medium">{m.nome}</TableCell>
+                      <TableCell className="text-right">{m.os}</TableCell>
+                      <TableCell className="text-right">{m.servicos.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(m.valor)}</TableCell>
+                      <TableCell className="text-right">{fmtH(m.horas_estimadas)}</TableCell>
+                      <TableCell className="text-right">{m.horas_reais > 0 ? `${fmtH(m.horas_reais)} (${m.servicos_com_tempo})` : "—"}</TableCell>
+                      <TableCell className={`text-right font-semibold ${ef == null ? "" : ef >= 90 ? "text-success" : ef >= 70 ? "text-warning" : "text-danger"}`}>{ef == null ? "—" : pct(ef)}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+          <p className="pt-2 text-[11px] text-muted-foreground">Eficiência = horas previstas ÷ horas reais, só nos serviços com tempo informado (100% = no tempo previsto). Entre parênteses, quantos serviços tiveram tempo.</p>
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>

@@ -119,7 +119,7 @@ function AprovarPage() {
       <div className="space-y-4" data-testid="ap-respondido">
         {(pronto || d.respondido_em) && !d.expirado && (
           <div className="space-y-1 text-center">
-            <CheckCircle2 className="mx-auto size-12 text-emerald-600" aria-hidden />
+            <CheckCircle2 className="mx-auto size-12 text-emerald-700" aria-hidden />
             <p className="text-xl font-bold">{pronto ? "Resposta enviada!" : "Resposta recebida"}</p>
             <p className="text-sm text-neutral-600">A oficina já recebeu e vai seguir com os itens aprovados.</p>
           </div>
@@ -153,7 +153,7 @@ function AprovarPage() {
       {cabecalho}
       <p className="text-sm text-neutral-700">Toque em <b>Aprovar</b> ou <b>Recusar</b> em cada item e depois em <b>Enviar resposta</b>.</p>
       <button type="button" onClick={() => marcarTodos("aprovado")} data-testid="ap-aprovar-tudo"
-        className="w-full rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700">Aprovar tudo</button>
+        className="w-full rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-700">Aprovar tudo</button>
 
       <ul className="space-y-3" data-testid="ap-itens">
         {itens.map((i) => {
@@ -169,7 +169,7 @@ function AprovarPage() {
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label={`Decisão: ${i.descricao}`}>
                 <button type="button" role="radio" aria-checked={dec === "aprovado"} onClick={() => setEscolha({ ...escolha, [i.id]: "aprovado" })}
-                  className={`flex min-h-11 items-center justify-center gap-1 rounded-md border text-sm font-semibold ${dec === "aprovado" ? "border-emerald-600 bg-emerald-600 text-white" : "border-neutral-300 bg-white"}`}>
+                  className={`flex min-h-11 items-center justify-center gap-1 rounded-md border text-sm font-semibold ${dec === "aprovado" ? "border-emerald-700 bg-emerald-700 text-white" : "border-neutral-300 bg-white"}`}>
                   <Check className="size-4" aria-hidden /> Aprovar
                 </button>
                 <button type="button" role="radio" aria-checked={dec === "recusado"} onClick={() => setEscolha({ ...escolha, [i.id]: "recusado" })}
@@ -199,7 +199,7 @@ function AprovarPage() {
 
       {erro && <p className="text-sm text-red-600" role="alert" data-testid="ap-erro">{erro}</p>}
       <button type="button" onClick={() => void enviar()} disabled={enviando} data-testid="ap-enviar"
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white disabled:opacity-60">
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-60">
         {enviando && <Loader2 className="size-4 animate-spin" />} Enviar resposta
       </button>
       {pendentes > 0 && <p className="text-center text-xs text-neutral-500">Itens sem resposta ficam para conversar com a oficina.</p>}
