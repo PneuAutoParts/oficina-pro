@@ -42,7 +42,7 @@ function ConfigStatusPage() {
         breadcrumbs={[{ label: "Configurações" }, { label: "Status e pátio" }]}
         action={<Button asChild variant="outline"><Link to="/os">Ver o pátio</Link></Button>}
       />
-      {!podeEditar && <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">Só a gestão altera os status.</p>}
+      {!podeEditar && <p className="rounded-lg border border-warning-strong/40 bg-warning-strong/10 p-3 text-sm">Só a gestão altera os status.</p>}
       {error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
       {isLoading ? <Skeleton className="h-96" /> : (
         <Tabs defaultValue="os">

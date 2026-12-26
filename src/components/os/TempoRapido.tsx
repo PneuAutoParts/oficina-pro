@@ -25,7 +25,7 @@ export function TempoRapido({ servicoId, nome, compacto, onSalvo }: { servicoId:
   const [salvo, setSalvo] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
   if (salvo != null) {
-    return <p className="flex items-center gap-1 text-xs text-emerald-500" data-testid="tempo-salvo"><Check className="size-3.5" /> {OPCOES_TEMPO.find(([h]) => h === salvo)?.[1] ?? `${salvo} h`} anotado</p>;
+    return <p className="flex items-center gap-1 text-xs text-success-strong" data-testid="tempo-salvo"><Check className="size-3.5" /> {OPCOES_TEMPO.find(([h]) => h === salvo)?.[1] ?? `${salvo} h`} anotado</p>;
   }
   return (
     <div className="space-y-1.5" data-testid="tempo-rapido">

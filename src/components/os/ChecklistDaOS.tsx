@@ -16,7 +16,7 @@ export function ChecklistDaOS({ osId, podePreencher }: { osId: string; podePreen
   return (
     <Card data-testid="checklist-da-os">
       <CardContent className="flex flex-wrap items-center gap-3 p-4">
-        {ck?.concluido ? <CheckCircle2 className="h-5 w-5 text-emerald-400" /> : ck ? <Clock className="h-5 w-5 text-amber-500" /> : <ClipboardCheck className="h-5 w-5 text-muted-foreground" />}
+        {ck?.concluido ? <CheckCircle2 className="h-5 w-5 text-success" /> : ck ? <Clock className="h-5 w-5 text-warning-strong" /> : <ClipboardCheck className="h-5 w-5 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">Checklist de entrada</p>
           <p className="text-xs text-muted-foreground">

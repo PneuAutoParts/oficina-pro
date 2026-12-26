@@ -8,10 +8,10 @@ export type TipoVeiculo = "carro" | "picape" | "van" | "caminhao" | "moto";
 export interface TipoInfo { id: TipoVeiculo; nome: string; curto: string; icone: LucideIcon; cor: string; categoria: string; categorias: string[]; exemplo: string }
 
 export const TIPOS_VEICULO: TipoInfo[] = [
-  { id: "carro", nome: "Carro", curto: "Carro", icone: Car, cor: "text-emerald-400", categoria: "passeio", categorias: ["passeio", "suv"], exemplo: "hatch, sedã, SUV" },
-  { id: "picape", nome: "Picape e utilitário", curto: "Picape", icone: Package, cor: "text-sky-400", categoria: "picape", categorias: ["picape", "caminhonete", "utilitario"], exemplo: "Hilux, S10, Strada" },
-  { id: "van", nome: "Van e furgão", curto: "Van", icone: Bus, cor: "text-amber-400", categoria: "van", categorias: ["van", "furgao"], exemplo: "Sprinter, Ducato, Master, Fiorino" },
-  { id: "caminhao", nome: "Caminhão e ônibus", curto: "Caminhão", icone: Truck, cor: "text-red-400", categoria: "caminhao_leve", categorias: ["caminhao_leve", "caminhao", "micro_onibus", "onibus"], exemplo: "Daily, HR, Accelo, micro-ônibus" },
+  { id: "carro", nome: "Carro", curto: "Carro", icone: Car, cor: "text-success", categoria: "passeio", categorias: ["passeio", "suv"], exemplo: "hatch, sedã, SUV" },
+  { id: "picape", nome: "Picape e utilitário", curto: "Picape", icone: Package, cor: "text-info", categoria: "picape", categorias: ["picape", "caminhonete", "utilitario"], exemplo: "Hilux, S10, Strada" },
+  { id: "van", nome: "Van e furgão", curto: "Van", icone: Bus, cor: "text-warning", categoria: "van", categorias: ["van", "furgao"], exemplo: "Sprinter, Ducato, Master, Fiorino" },
+  { id: "caminhao", nome: "Caminhão e ônibus", curto: "Caminhão", icone: Truck, cor: "text-danger", categoria: "caminhao_leve", categorias: ["caminhao_leve", "caminhao", "micro_onibus", "onibus"], exemplo: "Daily, HR, Accelo, micro-ônibus" },
   { id: "moto", nome: "Moto", curto: "Moto", icone: Bike, cor: "text-purple-400", categoria: "moto", categorias: ["moto"], exemplo: "CG, Biz, Fazer" },
 ];
 

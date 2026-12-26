@@ -208,13 +208,13 @@ function ClientesNovosPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
                     <Link to="/clientes/$id" params={{ id: c.cliente_id }} className="hover:underline">{c.nome}</Link>
-                    {c.tipo_pessoa === "juridica" && <span className="ml-1.5 rounded-full bg-sky-500/15 px-1.5 text-[10px] text-sky-300">empresa</span>}
-                    {c.nps != null && <span className={`ml-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 text-[10px] ${c.nps >= 9 ? "bg-emerald-500/15 text-emerald-300" : c.nps >= 7 ? "bg-amber-500/15 text-amber-300" : "bg-red-500/15 text-red-300"}`}><Star className="size-2.5" />NPS {c.nps}</span>}
+                    {c.tipo_pessoa === "juridica" && <span className="ml-1.5 rounded-full bg-info-strong/15 px-1.5 text-[10px] text-info-soft">empresa</span>}
+                    {c.nps != null && <span className={`ml-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 text-[10px] ${c.nps >= 9 ? "bg-success-strong/15 text-success-soft" : c.nps >= 7 ? "bg-warning-strong/15 text-warning-soft" : "bg-danger-strong/15 text-danger-soft"}`}><Star className="size-2.5" />NPS {c.nps}</span>}
                     <span className="font-normal text-muted-foreground"> · {c.telefone ?? "sem telefone"}{c.placa ? ` · ${c.placa} ${c.veiculo ?? ""}` : ""}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     1ª visita {br(c.primeira_visita)}{c.primeiro_servico ? ` (${c.primeiro_servico.split(", ").slice(0, 2).join(", ")})` : ""} · {c.visitas} visita(s) · {formatCurrency(c.gasto)} ·
-                    {" "}<span className={c.dias_sem_voltar >= 180 ? "text-amber-300" : ""}>sem voltar há {c.dias_sem_voltar} dias</span>
+                    {" "}<span className={c.dias_sem_voltar >= 180 ? "text-warning-soft" : ""}>sem voltar há {c.dias_sem_voltar} dias</span>
                     {c.ultimo_contato && <> · último contato {br(c.ultimo_contato)}</>}
                   </p>
                 </div>

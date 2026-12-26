@@ -156,7 +156,7 @@ function Vencidos() {
                       <td className="px-3 py-2 font-mono font-semibold">{v.placa}</td>
                       <td className="px-3 py-2">{v.veiculo || "—"}</td>
                       <td className="px-3 py-2">{v.cliente ?? "—"}<div className="text-xs text-muted-foreground">{v.telefone ?? "sem telefone"}</div></td>
-                      <td className="px-3 py-2">{data(v.ultima_vez)}{voltou && <div className="text-xs text-amber-500">voltou em {data(v.ultima_visita)} sem fazer</div>}</td>
+                      <td className="px-3 py-2">{data(v.ultima_vez)}{voltou && <div className="text-xs text-warning-strong">voltou em {data(v.ultima_visita)} sem fazer</div>}</td>
                       <td className="px-3 py-2">{v.km_ultima != null ? v.km_ultima.toLocaleString("pt-BR") : "—"}</td>
                       <td className="px-3 py-2">{Math.round(v.dias / 30)} meses</td>
                       <td className="px-3 py-2">{v.vezes}</td>

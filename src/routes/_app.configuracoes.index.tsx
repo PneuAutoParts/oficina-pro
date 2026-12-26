@@ -144,8 +144,8 @@ function CentralConfiguracoes() {
             <div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-primary transition-all" style={{ width: `${(feitos / passos.length) * 100}%` }} /></div>
             <div className="flex flex-wrap gap-2 pt-1">
               {passos.map((p) => (
-                <Link key={p.texto} to={p.to} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs hover:bg-muted ${p.feito ? "border-emerald-600/40 text-muted-foreground line-through" : ""}`}>
-                  {p.feito ? <CheckCircle2 className="size-3.5 text-emerald-400" /> : <span className="size-3.5 rounded-full border" />}{p.texto}
+                <Link key={p.texto} to={p.to} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs hover:bg-muted ${p.feito ? "border-success-solid/40 text-muted-foreground line-through" : ""}`}>
+                  {p.feito ? <CheckCircle2 className="size-3.5 text-success" /> : <span className="size-3.5 rounded-full border" />}{p.texto}
                 </Link>
               ))}
             </div>
@@ -167,7 +167,7 @@ function CentralConfiguracoes() {
                       <p className="flex items-center gap-1 text-sm font-medium">{i.titulo}<ChevronRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></p>
                       <p className="text-xs text-muted-foreground">{i.descricao}</p>
                       <div className="flex flex-wrap gap-1 pt-0.5">
-                        {i.situacao && <Badge variant="outline" className={`text-[10px] ${i.situacao.tom === "ok" ? "border-emerald-600/50 text-emerald-400" : i.situacao.tom === "pendente" ? "border-amber-500/50 text-amber-300" : ""}`}>{i.situacao.texto}</Badge>}
+                        {i.situacao && <Badge variant="outline" className={`text-[10px] ${i.situacao.tom === "ok" ? "border-success-solid/50 text-success" : i.situacao.tom === "pendente" ? "border-warning-strong/50 text-warning-soft" : ""}`}>{i.situacao.texto}</Badge>}
                         {i.noutraTela && <Badge variant="secondary" className="text-[10px]"><FileText className="mr-0.5 size-2.5" />{i.noutraTela}</Badge>}
                       </div>
                     </div>

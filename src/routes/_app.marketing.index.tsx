@@ -78,7 +78,7 @@ function PainelMarketingPage() {
         <CardContent className="grid gap-1.5 md:grid-cols-2">
           {passos.map((p) => (
             <Link key={p.texto} to={p.to} className="flex items-start gap-2 rounded-md p-1.5 text-sm hover:bg-muted">
-              {p.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-300" />}
+              {p.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning-soft" />}
               <span className={p.ok ? "text-muted-foreground" : ""}>{p.texto}</span>
             </Link>
           ))}

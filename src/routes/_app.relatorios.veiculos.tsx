@@ -115,20 +115,20 @@ function RelatorioVeiculosPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <Truck className="size-7 text-amber-400 shrink-0" />
+            <Truck className="size-7 text-warning shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Diesel Leve</p>
-              <p className="text-xl font-bold text-amber-400">{d.diesel}</p>
+              <p className="text-xl font-bold text-warning">{d.diesel}</p>
               <p className="text-xs text-muted-foreground">Ticket médio {moeda(d.ticketDiesel)}</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <Car className="size-7 text-emerald-400 shrink-0" />
+            <Car className="size-7 text-success shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Linha Leve</p>
-              <p className="text-xl font-bold text-emerald-400">{d.leve}</p>
+              <p className="text-xl font-bold text-success">{d.leve}</p>
               <p className="text-xs text-muted-foreground">Ticket médio {moeda(d.ticketLeve)}</p>
             </div>
           </CardContent>
@@ -142,7 +142,7 @@ function RelatorioVeiculosPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground">Diferença Ticket</p>
-            <p className="text-xl font-bold text-amber-400">
+            <p className="text-xl font-bold text-warning">
               +{d.ticketDiesel > 0 && d.ticketLeve > 0 ? ((d.ticketDiesel / d.ticketLeve - 1) * 100).toFixed(0) : 0}%
             </p>
             <p className="text-xs text-muted-foreground">Diesel vs Leve</p>

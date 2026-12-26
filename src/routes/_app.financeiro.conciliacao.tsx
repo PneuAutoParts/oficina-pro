@@ -122,7 +122,7 @@ function ConciliacaoPage() {
               · entradas {moeda(previa.linhas.filter((l) => l.valor > 0).reduce((s, l) => s + l.valor, 0))} · saídas {moeda(previa.linhas.filter((l) => l.valor < 0).reduce((s, l) => s - l.valor, 0))}
               {previa.saldoFinal != null && ` · saldo no extrato ${moeda(previa.saldoFinal)}`}</p>
             <div className="max-h-48 overflow-auto rounded border text-xs">
-              {previa.linhas.slice(0, 50).map((l, i) => <div key={i} className="flex justify-between gap-2 border-b px-2 py-1"><span>{dataBR(l.data)} · {l.descricao}</span><span className={l.valor < 0 ? "text-red-400" : "text-emerald-400"}>{moeda(l.valor)}</span></div>)}
+              {previa.linhas.slice(0, 50).map((l, i) => <div key={i} className="flex justify-between gap-2 border-b px-2 py-1"><span>{dataBR(l.data)} · {l.descricao}</span><span className={l.valor < 0 ? "text-danger" : "text-success"}>{moeda(l.valor)}</span></div>)}
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setPrevia(null)}>Cancelar</Button>
@@ -137,8 +137,8 @@ function ConciliacaoPage() {
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
             <CardTitle className="text-base">Lançamentos do extrato</CardTitle>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Badge variant="outline" className="text-amber-300" data-testid="conc-pendentes">{resumo.pend} pendente(s)</Badge>
-              <Badge variant="outline" className="text-emerald-300">{resumo.conc} conciliado(s)</Badge>
+              <Badge variant="outline" className="text-warning-soft" data-testid="conc-pendentes">{resumo.pend} pendente(s)</Badge>
+              <Badge variant="outline" className="text-success-soft">{resumo.conc} conciliado(s)</Badge>
               {resumo.ign > 0 && <Badge variant="outline">{resumo.ign} ignorado(s)</Badge>}
               <Button size="sm" variant={filtro === "pendente" ? "default" : "outline"} className="h-7" onClick={() => setFiltro(filtro === "pendente" ? "todos" : "pendente")}>{filtro === "pendente" ? "Mostrar todos" : "Só pendentes"}</Button>
               <Button size="sm" className="h-7" disabled={!!ocupado || !resumo.pend} data-testid="conc-auto"
@@ -156,20 +156,20 @@ function ConciliacaoPage() {
                   <div key={l.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm" data-testid="conc-linha">
                     <span className="w-20 text-xs text-muted-foreground">{dataBR(l.data)}</span>
                     <span className="min-w-0 flex-1 truncate">{l.descricao}</span>
-                    <span className={`w-28 text-right font-medium ${l.valor < 0 ? "text-red-400" : "text-emerald-400"}`}>{moeda(l.valor)}</span>
+                    <span className={`w-28 text-right font-medium ${l.valor < 0 ? "text-danger" : "text-success"}`}>{moeda(l.valor)}</span>
                     <div className="flex w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto">
-                      {l.status === "conciliado" && <><Badge className="bg-emerald-600"><CheckCircle2 className="mr-1 size-3" /> Conciliado</Badge>
+                      {l.status === "conciliado" && <><Badge className="bg-success-solid"><CheckCircle2 className="mr-1 size-3" /> Conciliado</Badge>
                         <Button size="icon" variant="ghost" className="size-7" aria-label="Desfazer" onClick={() => void acao(l.id, () => supabase.rpc("conciliacao_desfazer", { p_lancamento: l.id }), "Desfeito.")}><Undo2 className="size-3.5" /></Button></>}
                       {l.status === "ignorado" && <><Badge variant="outline">Ignorado: {l.motivo}</Badge>
                         <Button size="icon" variant="ghost" className="size-7" aria-label="Desfazer" onClick={() => void acao(l.id, () => supabase.rpc("conciliacao_desfazer", { p_lancamento: l.id }), "Desfeito.")}><Undo2 className="size-3.5" /></Button></>}
                       {l.status === "pendente" && (
                         <>
                           {s ? (
-                            <Button size="sm" variant="outline" className="h-7 border-emerald-600/50 text-xs" disabled={!!ocupado} data-testid="conc-conciliar" title={`${s.qtd_candidatos} candidato(s)`}
+                            <Button size="sm" variant="outline" className="h-7 border-success-solid/50 text-xs" disabled={!!ocupado} data-testid="conc-conciliar" title={`${s.qtd_candidatos} candidato(s)`}
                               onClick={() => void acao(l.id, () => supabase.rpc("conciliacao_conciliar", { p_lancamento: l.id, p_movimentacao: s.movimentacao_id }), "Conciliado.")}>
                               <CheckCircle2 className="mr-1 size-3.5" /> {s.descricao_mov.slice(0, 40)} ({dataBR(s.data_mov)}){s.qtd_candidatos > 1 ? ` +${s.qtd_candidatos - 1}` : ""}
                             </Button>
-                          ) : <span className="text-xs text-amber-300">sem par no sistema</span>}
+                          ) : <span className="text-xs text-warning-soft">sem par no sistema</span>}
                           <select className="h-7 rounded-md border bg-background px-1 text-xs" defaultValue="" aria-label="Criar lançamento" data-testid="conc-criar"
                             onChange={(e) => { const cat = e.target.value; e.target.value = ""; if (cat) void acao(l.id, () => supabase.rpc("conciliacao_criar_lancamento", { p_lancamento: l.id, p_categoria: cat }), "Lançamento criado e conciliado."); }}>
                             <option value="" disabled>+ criar lançamento…</option>

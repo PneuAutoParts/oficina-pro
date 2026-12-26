@@ -82,7 +82,7 @@ function ConfigPainelPage() {
                   <label key={c.id} className="flex cursor-pointer items-center gap-2 py-1" data-testid={`cfg-bloco-${c.id}`}>
                     <Checkbox checked={escolhidos.includes(c.id)} onCheckedChange={(v) => alternar(c.id, v === true)} />
                     <span className="flex-1">{c.titulo}</span>
-                    {c.financeiro && <Lock className="size-3.5 text-amber-300" aria-label="valores financeiros" />}
+                    {c.financeiro && <Lock className="size-3.5 text-warning-soft" aria-label="valores financeiros" />}
                   </label>
                 ))}
               </div>

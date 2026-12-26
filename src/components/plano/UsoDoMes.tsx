@@ -5,14 +5,14 @@ import { nomeMes, type UsoMes } from "@/hooks/useUso";
 function Barra({ nome, usado = 0, limite, detalhe }: { nome: string; usado?: number | undefined; limite?: number | null | undefined; detalhe?: string | undefined }) {
   const temLimite = !!limite && limite > 0;
   const pct = temLimite ? Math.min(usado / limite!, 1) : 0;
-  const cor = !temLimite ? "bg-primary" : usado >= limite! ? "bg-red-500" : pct >= 0.8 ? "bg-amber-500" : "bg-emerald-500";
+  const cor = !temLimite ? "bg-primary" : usado >= limite! ? "bg-danger-strong" : pct >= 0.8 ? "bg-warning-strong" : "bg-success-strong";
   return (
     <div className="space-y-1" data-testid={`uso-${nome}`}>
       <div className="flex items-baseline justify-between text-sm"><span className="font-medium">{nome}</span>
         <span className="text-muted-foreground">{usado}{temLimite ? ` de ${limite}` : limite === 0 ? " (fora do plano)" : " (sem limite)"}</span></div>
       <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full ${cor}`} style={{ width: `${temLimite ? Math.max(pct * 100, usado ? 3 : 0) : 0}%` }} /></div>
       {detalhe && <p className="text-[11px] text-muted-foreground">{detalhe}</p>}
-      {temLimite && usado > limite! && <p className="text-[11px] text-red-400">{usado - limite!} acima do limite: entram na próxima fatura.</p>}
+      {temLimite && usado > limite! && <p className="text-[11px] text-danger">{usado - limite!} acima do limite: entram na próxima fatura.</p>}
     </div>
   );
 }

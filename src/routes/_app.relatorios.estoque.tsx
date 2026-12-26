@@ -81,8 +81,8 @@ function RelatorioEstoquePage() {
             {linhas.map((l) => {
               const sem = l.chave === "Sem área" || l.chave === "Sem marca" || l.chave === "Sem grupo";
               return (
-                <TableRow key={l.chave} className={sem ? "bg-amber-500/5" : ""}>
-                  <TableCell className={sem ? "font-medium text-amber-400" : ""}>{dim === "area" && l.ordem && l.ordem < 999 ? `${l.ordem}. ` : ""}{l.chave}</TableCell>
+                <TableRow key={l.chave} className={sem ? "bg-warning-strong/5" : ""}>
+                  <TableCell className={sem ? "font-medium text-warning" : ""}>{dim === "area" && l.ordem && l.ordem < 999 ? `${l.ordem}. ` : ""}{l.chave}</TableCell>
                   <TableCell className="text-right">{l.itens}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{l.itens_estoque_nao_informado || "—"}</TableCell>
                   <TableCell className="text-right">{l.saldo}</TableCell>

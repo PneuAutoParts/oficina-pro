@@ -310,7 +310,7 @@ function RetornoPage() {
                     <div className="space-y-2 rounded-md border border-dashed p-2 sm:col-span-3" data-testid="rt-modelo-meta">
                       <p className="text-sm font-medium">Envio pela API oficial da Meta (opcional)</p>
                       <p className="text-[11px] text-muted-foreground">Fora da janela de 24 h a Meta só aceita modelo aprovado. Escolha o modelo desta campanha e diga qual informação entra em cada {"{{n}}"} do modelo. Sem modelo, o envio continua abrindo o WhatsApp com a mensagem acima.</p>
-                      {!apiOficial && <p className="text-[11px] text-amber-300">Conecte e teste a API em Configurações &gt; WhatsApp para listar os modelos.</p>}
+                      {!apiOficial && <p className="text-[11px] text-warning-soft">Conecte e teste a API em Configurações &gt; WhatsApp para listar os modelos.</p>}
                       {apiOficial && (() => {
                         const atual = lerModeloCampanha(edicao.meta_template);
                         const aprovados = modelosMeta.filter((m) => m.status === "APPROVED");
@@ -368,7 +368,7 @@ function RetornoPage() {
                     {sel.km_intervalo != null && (
                       <p className="text-xs" data-testid="rt-km-info">
                         {c.km_rodados != null
-                          ? <span className={c.km_rodados >= sel.km_intervalo ? "text-amber-300" : "text-muted-foreground"}>rodou ~{(Math.round(c.km_rodados / 100) * 100).toLocaleString("pt-BR")} km desde o serviço · ritmo ~{(c.km_ritmo_mes ?? 0).toLocaleString("pt-BR")} km/mês</span>
+                          ? <span className={c.km_rodados >= sel.km_intervalo ? "text-warning-soft" : "text-muted-foreground"}>rodou ~{(Math.round(c.km_rodados / 100) * 100).toLocaleString("pt-BR")} km desde o serviço · ritmo ~{(c.km_ritmo_mes ?? 0).toLocaleString("pt-BR")} km/mês</span>
                           : <span className="text-muted-foreground">entrou pelo prazo máximo de {sel.dias} dias (sem estimativa de km)</span>}
                       </p>
                     )}

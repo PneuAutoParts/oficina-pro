@@ -133,9 +133,9 @@ function InteligenciaPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Card titulo="Ruptura com demanda" valor={String(n("ruptura_demanda"))} sub={`zerada com venda nos últimos ${janelas.diasVenda} dias`} cor="text-red-400" onClick={() => setAba("ruptura_demanda")} />
-        <Card titulo="Estoque parado" valor={formatCurrency(cap("parado"))} sub={`${n("parado")} itens sem venda há +${janelas.diasParado} dias`} cor="text-amber-400" onClick={() => setAba("parado")} />
-        <Card titulo="Nunca vendida / sem registro" valor={formatCurrency(cap("parado_sem_registro"))} sub={`${n("parado_sem_registro")} itens com saldo e sem data de venda`} cor="text-amber-300" onClick={() => setAba("parado_sem_registro")} />
+        <Card titulo="Ruptura com demanda" valor={String(n("ruptura_demanda"))} sub={`zerada com venda nos últimos ${janelas.diasVenda} dias`} cor="text-danger" onClick={() => setAba("ruptura_demanda")} />
+        <Card titulo="Estoque parado" valor={formatCurrency(cap("parado"))} sub={`${n("parado")} itens sem venda há +${janelas.diasParado} dias`} cor="text-warning" onClick={() => setAba("parado")} />
+        <Card titulo="Nunca vendida / sem registro" valor={formatCurrency(cap("parado_sem_registro"))} sub={`${n("parado_sem_registro")} itens com saldo e sem data de venda`} cor="text-warning-soft" onClick={() => setAba("parado_sem_registro")} />
         <Card titulo="Capital parado total" valor={formatCurrency(cap("parado") + cap("parado_sem_registro"))} sub={`${n("parado") + n("parado_sem_registro")} itens`} />
         <Card titulo="Estoque não informado" valor={String(n("nao_informado"))} sub={`não é ruptura · zeradas sem demanda: ${n("zerada_sem_demanda")}`} onClick={() => setAba("nao_informado")} />
       </div>
@@ -192,7 +192,7 @@ function InteligenciaPage() {
                     <TableCell className="font-mono text-xs">{l.codigo}</TableCell>
                     <TableCell><p className="font-medium">{l.nome}</p><p className="text-xs text-muted-foreground">{l.categoria}{l.localizacao ? ` · ${l.localizacao}` : ""}</p></TableCell>
                     <TableCell className="text-xs">{l.marca ?? "—"}</TableCell>
-                    <TableCell className="text-right">{l.quantidade_estoque ?? "—"}{l.abaixo_minimo ? <span className="text-xs text-amber-400"> (mín {l.quantidade_minima})</span> : null}</TableCell>
+                    <TableCell className="text-right">{l.quantidade_estoque ?? "—"}{l.abaixo_minimo ? <span className="text-xs text-warning"> (mín {l.quantidade_minima})</span> : null}</TableCell>
                     <TableCell className="text-right text-muted-foreground">{l.valor_custo != null ? formatCurrency(l.valor_custo) : "—"}</TableCell>
                     <TableCell className="text-right">{l.valor_venda != null ? formatCurrency(l.valor_venda) : "—"}</TableCell>
                     <TableCell className="text-right font-medium">{formatCurrency(Number(l.capital))}</TableCell>

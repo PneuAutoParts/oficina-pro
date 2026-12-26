@@ -63,7 +63,7 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
     return (
       <div className="flex items-center gap-2">
         {servico.status === "concluido" ? (
-          <Badge variant="outline" className="text-emerald-400 border-emerald-400">
+          <Badge variant="outline" className="text-success border-success">
             <CheckCircle className="mr-1 size-3" /> Concluído
           </Badge>
         ) : (
@@ -75,7 +75,7 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
           <Badge variant="destructive" className="text-xs">Desvio Crítico</Badge>
         )}
         {desvio !== null && desvio > 1.2 && desvio <= 1.5 && (
-          <Badge className="bg-amber-500 text-xs">Acima do estimado</Badge>
+          <Badge className="bg-warning-strong text-xs">Acima do estimado</Badge>
         )}
         {segundos > 0 && (
           <span className="text-xs text-muted-foreground font-mono">{formatar(segundos)}</span>
@@ -88,14 +88,14 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
   if (servico.status === "concluido") {
     return (
       <div className="flex items-center gap-2">
-        <Badge variant="outline" className="text-emerald-400 border-emerald-400">
+        <Badge variant="outline" className="text-success border-success">
           <CheckCircle className="mr-1 size-3" /> Concluído
         </Badge>
         {desvio !== null && desvio > 1.5 && (
           <Badge variant="destructive" className="text-xs">Desvio Crítico</Badge>
         )}
         {desvio !== null && desvio > 1.2 && desvio <= 1.5 && (
-          <Badge className="bg-amber-500 text-xs">Acima do estimado</Badge>
+          <Badge className="bg-warning-strong text-xs">Acima do estimado</Badge>
         )}
         <span className="text-xs text-muted-foreground font-mono">{formatar(segundos)}</span>
       </div>
@@ -106,7 +106,7 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
     <>
       <div className="flex items-center gap-2">
         {(rodando || servico.status === "em_execucao") && (
-          <span className={cn("font-mono text-sm tabular-nums", rodando && "text-emerald-400")}>
+          <span className={cn("font-mono text-sm tabular-nums", rodando && "text-success")}>
             {formatar(segundos)}
           </span>
         )}
@@ -117,11 +117,11 @@ export function TimerButton({ servico, osId, osStatus, temOutroAtivo, onIniciar 
         )}
         {(servico.status === "em_execucao" || rodando) && (
           <>
-            <Button size="sm" variant="outline" className="text-amber-400 border-amber-400"
+            <Button size="sm" variant="outline" className="text-warning border-warning"
               onClick={() => setModalPausa(true)}>
               <Pause className="mr-1 size-3" /> Pausar
             </Button>
-            <Button size="sm" variant="outline" className="text-emerald-400 border-emerald-400"
+            <Button size="sm" variant="outline" className="text-success border-success"
               onClick={handleConcluir}>
               <CheckCircle className="mr-1 size-3" /> Concluir
             </Button>

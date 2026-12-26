@@ -61,7 +61,7 @@ export function PecaBuscaInput({
         ) : null}
       </div>
       {ignoradas > 0 && (
-        <p className="text-xs text-amber-400">
+        <p className="text-xs text-warning">
           Só as {MAX_PALAVRAS_BUSCA} primeiras palavras são usadas; {ignoradas} {ignoradas === 1 ? "foi ignorada" : "foram ignoradas"}.
         </p>
       )}

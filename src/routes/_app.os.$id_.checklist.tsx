@@ -159,8 +159,8 @@ function ChecklistEntradaPage() {
         </div>
 
         {concluido && (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm" data-testid="checklist-concluido">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-success-strong/40 bg-success-strong/10 p-3 text-sm" data-testid="checklist-concluido">
+            <CheckCircle2 className="h-4 w-4 text-success" />
             <span>Concluído com a ciência de <b>{checklist?.ciencia_nome}</b> em {checklist?.concluido_em ? new Date(checklist.concluido_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}.</span>
             {ehGestao
               ? <Button size="sm" variant="outline" className="ml-auto" onClick={reabrir} disabled={salvando}><RotateCcw className="mr-1 h-3.5 w-3.5" /> Reabrir para editar</Button>
@@ -188,7 +188,7 @@ function ChecklistEntradaPage() {
                         <button key={n} type="button" role="radio" aria-checked={r.combustivel === i} onClick={() => mudar({ combustivel: i })} data-testid={`ck-comb-${i}`}
                           className={`flex flex-col items-center gap-1 rounded-md border p-1.5 text-xs ${r.combustivel === i ? "border-primary bg-primary/10 font-semibold" : "border-border"}`}>
                           <span className="flex h-5 w-full items-end gap-[2px]" aria-hidden>
-                            {[0, 1, 2, 3].map((q) => <span key={q} className={`flex-1 rounded-sm ${q < i || (i === 0 && q === 0) ? (i === 0 ? "bg-red-500" : "bg-primary") : "bg-muted"}`} style={{ height: `${40 + q * 20}%` }} />)}
+                            {[0, 1, 2, 3].map((q) => <span key={q} className={`flex-1 rounded-sm ${q < i || (i === 0 && q === 0) ? (i === 0 ? "bg-danger-strong" : "bg-primary") : "bg-muted"}`} style={{ height: `${40 + q * 20}%` }} />)}
                           </span>
                           {n}
                         </button>
@@ -208,11 +208,11 @@ function ChecklistEntradaPage() {
                   const on = r.luzes.includes(l);
                   return (
                     <button key={l} type="button" aria-pressed={on} onClick={() => mudar({ luzes: on ? r.luzes.filter((x) => x !== l) : [...r.luzes, l], sem_luzes: false })}
-                      className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-amber-500 bg-amber-500/15 font-medium text-amber-400 dark:text-amber-300" : "border-border"}`}>{l}</button>
+                      className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-warning-strong bg-warning-strong/15 font-medium text-warning dark:text-warning-soft" : "border-border"}`}>{l}</button>
                   );
                 })}
                 <button type="button" aria-pressed={r.sem_luzes} onClick={() => mudar({ sem_luzes: !r.sem_luzes, luzes: [] })} data-testid="ck-sem-luzes"
-                  className={`rounded-full border px-3 py-1.5 text-sm ${r.sem_luzes ? "border-emerald-500 bg-emerald-500/15 font-medium" : "border-border"}`}>Nenhuma acesa</button>
+                  className={`rounded-full border px-3 py-1.5 text-sm ${r.sem_luzes ? "border-success-strong bg-success-strong/15 font-medium" : "border-border"}`}>Nenhuma acesa</button>
               </CardContent>
             </Card>
           )}
@@ -239,7 +239,7 @@ function ChecklistEntradaPage() {
                           {SITUACOES.map((st) => (
                             <button key={st.id} type="button" role="radio" aria-checked={resp?.s === st.id} onClick={() => item(i.id, { s: resp?.s === st.id ? null : st.id })}
                               className={`rounded-md border px-2.5 py-1 text-xs ${resp?.s === st.id
-                                ? st.id === "ok" ? "border-emerald-500 bg-emerald-500/15 font-semibold" : st.id === "problema" ? "border-red-500 bg-red-500/15 font-semibold" : "border-neutral-500 bg-muted font-semibold"
+                                ? st.id === "ok" ? "border-success-strong bg-success-strong/15 font-semibold" : st.id === "problema" ? "border-danger-strong bg-danger-strong/15 font-semibold" : "border-neutral-500 bg-muted font-semibold"
                                 : "border-border"}`}>{st.nome}</button>
                           ))}
                         </div>

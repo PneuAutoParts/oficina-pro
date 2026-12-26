@@ -73,7 +73,7 @@ function PlataformaPage() {
           {campo("filial", "Nome da unidade")}{campo("cidade", "Cidade")}{campo("uf", "UF", { maxLength: "2" })}
           <div className="flex justify-end sm:col-span-3"><Button onClick={() => void criar()} disabled={criando || !f.empresa.trim() || !f.admin_email.trim()} data-testid="pl-criar">{criando && <Loader2 className="mr-1 size-4 animate-spin" />} Criar oficina</Button></div>
           {criada && (
-            <div className="rounded-md border border-emerald-600/50 p-3 sm:col-span-3" data-testid="pl-criada">
+            <div className="rounded-md border border-success-solid/50 p-3 sm:col-span-3" data-testid="pl-criada">
               <p><b>{criada.empresa}</b> {criada.novaSenha ? "— nova senha do administrador" : "criada"}. Repasse ao administrador (a senha só aparece agora; ele troca no primeiro acesso):</p>
               <p className="mt-1 font-mono text-xs">E-mail: {criada.email} · Senha temporária: <span data-testid="pl-senha">{criada.senha}</span>
                 <Button size="icon" variant="ghost" className="ml-1 size-6" onClick={() => void navigator.clipboard.writeText(`${criada.email} / ${criada.senha}`)} aria-label="Copiar"><Copy className="size-3" /></Button></p>
@@ -188,7 +188,7 @@ function PlanosOficinas() {
                   <td className="py-2 pr-2"><select className={sel} value={v.periodo} onChange={(e) => mudar(a, "periodo", e.target.value)}><option value="mensal">Mensal</option><option value="anual">Anual</option></select></td>
                   <td className="py-2 pr-2"><select className={sel} value={v.status} onChange={(e) => mudar(a, "status", e.target.value)}><option value="teste">Em teste</option><option value="ativa">Ativa</option><option value="atrasada">Atrasada</option><option value="cancelada">Cancelada</option></select></td>
                   <td className="py-2 pr-2"><Input type="date" className="h-8 w-36 text-xs" value={v.venc} onChange={(e) => mudar(a, "venc", e.target.value)} /></td>
-                  <td className="py-2 pr-2 whitespace-nowrap">{a.usuarios_ativos} {a.limite_usuarios ? `de ${a.limite_usuarios}` : "(ilimitado)"}{a.limite_usuarios && a.usuarios_ativos > a.limite_usuarios && <span className="block text-amber-500">acima do limite</span>}</td>
+                  <td className="py-2 pr-2 whitespace-nowrap">{a.usuarios_ativos} {a.limite_usuarios ? `de ${a.limite_usuarios}` : "(ilimitado)"}{a.limite_usuarios && a.usuarios_ativos > a.limite_usuarios && <span className="block text-warning-strong">acima do limite</span>}</td>
                   <td className="py-2 pr-2"><Input className="h-8 w-40 text-xs" maxLength={500} value={v.obs} onChange={(e) => mudar(a, "obs", e.target.value)} placeholder="opcional" /></td>
                   <td className="py-2 pr-2"><label className="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" checked={!!a.isenta} data-testid="pl-isenta"
                     onChange={async (e) => { const { error } = await rpcLivre("plataforma_definir_isencao", { p_empresa: a.empresa_id, p_isenta: e.target.checked }); if (error) toast.error(error.message); else { toast.success(e.target.checked ? `${a.empresa}: isenta de cobrança.` : `${a.empresa}: volta a ser cobrada.`); void qc.invalidateQueries({ queryKey: ["plataforma_assinaturas"] }); } }} /> isenta</label></td>
@@ -226,7 +226,7 @@ function UsoOficinas() {
                 <td className="py-1.5 pr-2 font-medium">{u.empresa}</td><td className="pr-2">{nomePlano(u.plano as PlanoId)}</td>
                 <td className="pr-2">{cel(u.notas, u.limite_notas)}</td><td className="pr-2">{cel(u.consultas, u.limite_consultas)}</td>
                 <td className="pr-2">{cel(u.usuarios_ativos, u.limite_usuarios)}</td>
-                <td className={u.excedente_notas + u.excedente_consultas > 0 ? "text-amber-500" : ""}>{u.excedente_notas + u.excedente_consultas > 0 ? `${u.excedente_notas} notas · ${u.excedente_consultas} consultas` : "—"}</td>
+                <td className={u.excedente_notas + u.excedente_consultas > 0 ? "text-warning-strong" : ""}>{u.excedente_notas + u.excedente_consultas > 0 ? `${u.excedente_notas} notas · ${u.excedente_consultas} consultas` : "—"}</td>
               </tr>))}</tbody>
           </table>
         )}
@@ -308,12 +308,12 @@ function CobrancaPlataforma() {
                 <td className="py-1.5 pr-2">{x.competencia.slice(5, 7)}/{x.competencia.slice(0, 4)}</td><td className="pr-2 font-medium">{x.empresa}</td><td className="pr-2">{nomePlano(x.plano as PlanoId)}</td>
                 <td className="pr-2">{brl(Number(x.valor_total))}{Number(x.valor_excedente) > 0 && <span className="block text-muted-foreground">excedente {brl(Number(x.valor_excedente))}</span>}</td>
                 <td className="pr-2">{new Date(`${x.vencimento}T12:00:00`).toLocaleDateString("pt-BR")}</td>
-                <td className={`pr-2 ${x.status === "paga" ? "text-emerald-400" : x.status === "atrasada" ? "text-red-400" : x.status === "cancelada" ? "text-muted-foreground" : "text-amber-400"}`}>{x.status}{x.pago_em ? ` em ${new Date(x.pago_em).toLocaleDateString("pt-BR")}` : ""}</td>
+                <td className={`pr-2 ${x.status === "paga" ? "text-success" : x.status === "atrasada" ? "text-danger" : x.status === "cancelada" ? "text-muted-foreground" : "text-warning"}`}>{x.status}{x.pago_em ? ` em ${new Date(x.pago_em).toLocaleDateString("pt-BR")}` : ""}</td>
                 <td className="whitespace-nowrap text-right">
                   {x.link && <a href={x.link} target="_blank" rel="noreferrer" className="mr-2 text-primary underline">link</a>}
                   {["aberta", "atrasada"].includes(x.status) && <>
                     <Button size="sm" variant="ghost" className="h-6 text-xs" disabled={ocupado === x.id} data-testid="cob-baixa" onClick={() => void fazer(x.id, async () => { const { error } = await rpcLivre("plataforma_fatura_status", { p_id: x.id, p_status: "paga", p_forma: "manual" }); if (error) throw new Error(error.message); return "Baixa registrada."; })}>Dar baixa</Button>
-                    <Button size="sm" variant="ghost" className="h-6 text-xs text-red-400" disabled={ocupado === x.id} onClick={() => { if (window.confirm("Cancelar esta fatura?")) void fazer(x.id, async () => { const { error } = await rpcLivre("plataforma_fatura_status", { p_id: x.id, p_status: "cancelada" }); if (error) throw new Error(error.message); return "Fatura cancelada."; }); }}>Cancelar</Button>
+                    <Button size="sm" variant="ghost" className="h-6 text-xs text-danger" disabled={ocupado === x.id} onClick={() => { if (window.confirm("Cancelar esta fatura?")) void fazer(x.id, async () => { const { error } = await rpcLivre("plataforma_fatura_status", { p_id: x.id, p_status: "cancelada" }); if (error) throw new Error(error.message); return "Fatura cancelada."; }); }}>Cancelar</Button>
                   </>}
                 </td>
               </tr>))}</tbody>

@@ -116,8 +116,8 @@ function RelatorioClientesPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Clientes Ativos", value: `${d.totalClientes}`, icon: Users, color: "text-blue-400" },
-          { label: "Clientes Inativos", value: `${d.inativos.length}`, icon: Clock, color: "text-amber-400" },
-          { label: "Ticket Médio", value: moeda(ticketMedioGeral), icon: TrendingUp, color: "text-emerald-400" },
+          { label: "Clientes Inativos", value: `${d.inativos.length}`, icon: Clock, color: "text-warning" },
+          { label: "Ticket Médio", value: moeda(ticketMedioGeral), icon: TrendingUp, color: "text-success" },
           { label: "Receita Total", value: moeda(d.lista.reduce((s, c) => s + c.total, 0)), icon: TrendingUp, color: "text-purple-400" },
         ].map((c) => (
           <Card key={c.label}>

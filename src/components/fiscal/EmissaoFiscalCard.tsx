@@ -123,7 +123,7 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
           </div>
           <p className="text-[11px] text-muted-foreground">Quem transmite as notas para a prefeitura e a SEFAZ.{f.provedor === "simulado" ? " Simulação: testa o fluxo inteiro sem enviar nada e sem valor fiscal (só em homologação)." : ""}</p>
         </div>
-        {f.provedor === "simulado" && ambiente !== "homologacao" && <p className="text-xs text-red-400">A simulação só funciona em homologação. Troque o ambiente acima ou escolha o provedor contratado.</p>}
+        {f.provedor === "simulado" && ambiente !== "homologacao" && <p className="text-xs text-danger">A simulação só funciona em homologação. Troque o ambiente acima ou escolha o provedor contratado.</p>}
         {!["nenhum", "simulado"].includes(f.provedor) && (
           <div className="space-y-1 rounded-md border border-border/60 p-3" data-testid="em-chave">
             <Label htmlFor="em-chave-input" className="flex items-center gap-1 text-xs"><KeyRound className="size-3.5" /> Chave de acesso do provedor (token)</Label>
@@ -131,7 +131,7 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
             {podeEditar && <div className="flex flex-wrap gap-2">
               <Input id="em-chave-input" type="password" autoComplete="off" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="cole a chave aqui" className="max-w-sm" data-testid="em-chave-input" />
               <Button type="button" variant="outline" disabled={salvandoChave} onClick={() => void chaveAcao("salvar_chave")} data-testid="em-chave-salvar">{salvandoChave ? <Loader2 className="mr-1 size-4 animate-spin" /> : <KeyRound className="mr-1 size-4" />} Guardar chave</Button>
-              {chaveEm && <Button type="button" variant="ghost" className="text-red-400" disabled={salvandoChave} onClick={() => void chaveAcao("remover_chave")}><Trash2 className="mr-1 size-4" /> Remover</Button>}
+              {chaveEm && <Button type="button" variant="ghost" className="text-danger" disabled={salvandoChave} onClick={() => void chaveAcao("remover_chave")}><Trash2 className="mr-1 size-4" /> Remover</Button>}
             </div>}
             {f.provedor === "focus_nfe" && <p className="text-[11px] text-muted-foreground">No painel da Focus NFe, cadastre o aviso de notas (webhook) para: <code className="select-all">{`${SUPABASE_URL}/functions/v1/nf-webhook`}</code></p>}
           </div>

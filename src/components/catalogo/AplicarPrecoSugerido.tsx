@@ -118,7 +118,7 @@ export function AplicarPrecoSugerido({ servicos, valorHora, cfg }: { servicos: S
                   <tr key={l.s.id} className="border-t">
                     <td className="p-2"><Checkbox checked={!desmarcados.has(l.s.id)} onCheckedChange={(c) => setDesmarcados((prev) => { const n = new Set(prev); if (c) n.delete(l.s.id); else n.add(l.s.id); return n; })} aria-label={`Aplicar em ${l.s.nome}`} /></td>
                     <td className="p-2">{l.s.nome}{l.s.codigo ? <span className="ml-1 font-mono text-xs text-muted-foreground">{l.s.codigo}</span> : null}</td>
-                    <td className="p-2 text-right">{formatCurrency(l.atual ?? 0)} <span className="text-xs text-red-400">({Math.abs(l.d ?? 0)}% abaixo)</span></td>
+                    <td className="p-2 text-right">{formatCurrency(l.atual ?? 0)} <span className="text-xs text-danger">({Math.abs(l.d ?? 0)}% abaixo)</span></td>
                     <td className="p-2 text-right text-muted-foreground">{formatCurrency(l.sugerido)}</td>
                     <td className="p-2 text-right font-medium">{formatCurrency(l.novo)}</td>
                   </tr>))}

@@ -39,8 +39,8 @@ function AssistenteHoraTecnica() {
         <CardContent className="grid grid-cols-2 gap-3 p-3 text-sm sm:grid-cols-4">
           <div><p className="text-xs text-muted-foreground">Custo da oficina / mês</p><p className="font-semibold tabular-nums">{n(custoMes, formatCurrency)}</p></div>
           <div><p className="text-xs text-muted-foreground">Horas produtivas / mês</p><p className="font-semibold tabular-nums">{n(p?.horas_produtivas, (x) => `${x.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Custo da hora técnica</p><p className="text-lg font-semibold tabular-nums text-amber-300">{n(p?.custo_hora, formatCurrency)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Preço de venda da hora</p><p className="text-lg font-semibold tabular-nums text-emerald-400">{n(p?.valor_venda_base, formatCurrency)}</p></div>
+          <div><p className="text-xs text-muted-foreground">Custo da hora técnica</p><p className="text-lg font-semibold tabular-nums text-warning-soft">{n(p?.custo_hora, formatCurrency)}</p></div>
+          <div><p className="text-xs text-muted-foreground">Preço de venda da hora</p><p className="text-lg font-semibold tabular-nums text-success">{n(p?.valor_venda_base, formatCurrency)}</p></div>
         </CardContent>
       </Card>
 
@@ -49,7 +49,7 @@ function AssistenteHoraTecnica() {
           <li key={x.titulo}>
             <button type="button" onClick={() => setPasso(i)} data-testid={`ht-passo-${i + 1}`}
               className={`flex w-full items-start gap-2 rounded-lg border p-3 text-left transition-colors ${i === passo ? "border-primary bg-primary/10" : "hover:bg-muted"}`}>
-              <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i < passo ? "bg-emerald-600 text-white" : i === passo ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+              <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i < passo ? "bg-success-solid text-white" : i === passo ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                 {i < passo ? <Check className="size-3.5" /> : i + 1}
               </span>
               <span><span className="block text-sm font-medium">{x.titulo}</span><span className="block text-xs text-muted-foreground">{x.ajuda}</span></span>

@@ -31,8 +31,8 @@ const STATUS_LABEL: Record<StatusReceber, string> = {
   atrasado: "Atrasado", cancelado: "Cancelado",
 };
 const STATUS_COLOR: Record<StatusReceber, string> = {
-  pendente: "bg-slate-500", pago: "bg-emerald-500", parcial: "bg-amber-500",
-  atrasado: "bg-red-500", cancelado: "bg-zinc-500",
+  pendente: "bg-slate-500", pago: "bg-success-strong", parcial: "bg-warning-strong",
+  atrasado: "bg-danger-strong", cancelado: "bg-zinc-500",
 };
 
 // Lógica de vencimento inline — sem depender de import que pode ser minificado
@@ -170,29 +170,29 @@ function ContasReceberPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <TrendingUp className="size-8 text-emerald-400 shrink-0" />
+            <TrendingUp className="size-8 text-success shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Total a Receber</p>
-              <p className="text-lg font-bold text-emerald-400">{moeda(saldo?.total)}</p>
+              <p className="text-lg font-bold text-success">{moeda(saldo?.total)}</p>
               <p className="text-xs text-muted-foreground">{saldo?.quantidade ?? 0} títulos</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <Clock className="size-8 text-amber-400 shrink-0" />
+            <Clock className="size-8 text-warning shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Vence Hoje</p>
-              <p className="text-lg font-bold text-amber-400">{moeda(saldo?.hoje)}</p>
+              <p className="text-lg font-bold text-warning">{moeda(saldo?.hoje)}</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <AlertTriangle className="size-8 text-red-400 shrink-0" />
+            <AlertTriangle className="size-8 text-danger shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Em Atraso</p>
-              <p className="text-lg font-bold text-red-400">{moeda(saldo?.atrasado)}</p>
+              <p className="text-lg font-bold text-danger">{moeda(saldo?.atrasado)}</p>
             </div>
           </CardContent>
         </Card>
@@ -242,8 +242,8 @@ function ContasReceberPage() {
               {rows.map((r) => {
                 const venc = calcVencimento(r.data_vencimento, r.status);
                 const vencColor =
-                  venc === "atrasado" ? "text-red-400" :
-                  venc === "hoje" ? "text-amber-400" :
+                  venc === "atrasado" ? "text-danger" :
+                  venc === "hoje" ? "text-warning" :
                   venc === "proximo" ? "text-blue-400" :
                   "text-muted-foreground";
                 const vencLabel =

@@ -32,8 +32,8 @@ const STATUS_LABEL: Record<StatusPagar, string> = {
   atrasado: "Atrasado", cancelado: "Cancelado",
 };
 const STATUS_COLOR: Record<StatusPagar, string> = {
-  pendente: "bg-slate-500", pago: "bg-emerald-500", parcial: "bg-amber-500",
-  atrasado: "bg-red-500", cancelado: "bg-zinc-500",
+  pendente: "bg-slate-500", pago: "bg-success-strong", parcial: "bg-warning-strong",
+  atrasado: "bg-danger-strong", cancelado: "bg-zinc-500",
 };
 const PERIODICIDADES = [
   { value: "mensal", label: "Mensal" },
@@ -294,20 +294,20 @@ function ContasPagarPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <TrendingDown className="size-8 text-red-400 shrink-0" />
+            <TrendingDown className="size-8 text-danger shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Total a Pagar</p>
-              <p className="text-lg font-bold text-red-400">{moeda(saldo?.total)}</p>
+              <p className="text-lg font-bold text-danger">{moeda(saldo?.total)}</p>
               <p className="text-xs text-muted-foreground">{saldo?.quantidade ?? 0} títulos</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <AlertTriangle className="size-8 text-red-400 shrink-0" />
+            <AlertTriangle className="size-8 text-danger shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Em Atraso</p>
-              <p className="text-lg font-bold text-red-400">{moeda(saldo?.atrasado)}</p>
+              <p className="text-lg font-bold text-danger">{moeda(saldo?.atrasado)}</p>
             </div>
           </CardContent>
         </Card>
@@ -363,8 +363,8 @@ function ContasPagarPage() {
               {rows.map((r) => {
                 const venc = calcVencimento(r.data_vencimento, r.status);
                 const vencColor =
-                  venc === "atrasado" ? "text-red-400" :
-                  venc === "hoje" ? "text-amber-400" : "";
+                  venc === "atrasado" ? "text-danger" :
+                  venc === "hoje" ? "text-warning" : "";
 
                 return (
                   <tr key={r.id} className="hover:bg-muted/30 transition-colors">
@@ -383,8 +383,8 @@ function ContasPagarPage() {
                     <td className="px-4 py-3">{r.favorecido}</td>
                     <td className="px-4 py-3">
                       <p className={vencColor}>{fmtData(r.data_vencimento)}</p>
-                      {venc === "atrasado" && <p className="text-xs text-red-400">Atrasado</p>}
-                      {venc === "hoje" && <p className="text-xs text-amber-400">Vence hoje</p>}
+                      {venc === "atrasado" && <p className="text-xs text-danger">Atrasado</p>}
+                      {venc === "hoje" && <p className="text-xs text-warning">Vence hoje</p>}
                     </td>
                     <td className="px-4 py-3 font-semibold">{moeda(r.valor_saldo)}</td>
                     <td className="px-4 py-3">

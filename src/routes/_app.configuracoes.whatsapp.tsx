@@ -83,7 +83,7 @@ function ConexaoWaha() {
 
       <Card data-testid="wa-status">
         <CardContent className="flex flex-wrap items-center gap-3 p-4">
-          {conectado ? <Wifi className="size-6 text-emerald-400" /> : <WifiOff className="size-6 text-muted-foreground" />}
+          {conectado ? <Wifi className="size-6 text-success" /> : <WifiOff className="size-6 text-muted-foreground" />}
           <div>
             <p className="font-medium">{conectado ? "Conectado" : wa.status ? `Status: ${wa.status}` : "Ainda sem contato do WAHA"}</p>
             <p className="text-xs text-muted-foreground">
@@ -131,10 +131,10 @@ function ConexaoWaha() {
             {podeChaves
               ? <Button onClick={gerarAssinatura} disabled={gravandoChave} data-testid="wa-gerar-chave"><KeyRound className="mr-1 size-4" /> {wa.waha_hmac_definida_em ? "Gerar nova chave de assinatura" : "Gerar chave de assinatura"}</Button>
               : <span className="text-xs text-muted-foreground">Só a gerência (super admin / gerencial) gera as chaves.</span>}
-            {wa.waha_hmac_definida_em && <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-400" /> chave definida em {dt(wa.waha_hmac_definida_em)}</span>}
+            {wa.waha_hmac_definida_em && <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-success" /> chave definida em {dt(wa.waha_hmac_definida_em)}</span>}
           </div>
           {chaveNova && (
-            <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3" data-testid="wa-chave-nova">
+            <div className="space-y-2 rounded-md border border-warning-strong/50 bg-warning-strong/10 p-3" data-testid="wa-chave-nova">
               <p className="font-medium">Copie agora e coloque no WAHA. Esta chave não aparece de novo.</p>
               <pre className="overflow-x-auto whitespace-pre rounded bg-background p-2 text-xs">{blocoEnv}</pre>
               <Button size="sm" variant="outline" onClick={() => copiar(blocoEnv, "Configuração copiada.")}><Copy className="mr-1 size-3.5" /> Copiar as 3 linhas</Button>
@@ -155,7 +155,7 @@ function ConexaoWaha() {
                 onClick={async () => { if (await definir("waha_api_key", apiKey.trim())) { setApiKey(""); toast.success("Chave da API guardada."); } }}>Guardar</Button>
             </div>
           ) : <p className="text-xs text-muted-foreground">Só a gerência grava esta chave.</p>}
-          {wa.waha_api_key_definida_em && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-400" /> definida em {dt(wa.waha_api_key_definida_em)}</p>}
+          {wa.waha_api_key_definida_em && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-success" /> definida em {dt(wa.waha_api_key_definida_em)}</p>}
         </CardContent>
       </Card>
 
@@ -203,7 +203,7 @@ function ConfigWhatsappPage() {
             className={`rounded-lg border p-4 text-left transition-colors ${provedor === o.id ? "border-primary bg-primary/10" : "hover:bg-muted"}`}>
             <p className="flex items-center gap-2 font-medium">
               <span className={`inline-block size-3.5 rounded-full border-2 ${provedor === o.id ? "border-primary bg-primary" : "border-muted-foreground"}`} />
-              {o.titulo}{o.selo && <span className="rounded-full bg-emerald-500/15 px-2 text-[11px] text-emerald-300">{o.selo}</span>}
+              {o.titulo}{o.selo && <span className="rounded-full bg-success-strong/15 px-2 text-[11px] text-success-soft">{o.selo}</span>}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{o.texto}</p>
           </button>
@@ -279,17 +279,17 @@ function ConexaoMeta() {
     if (r.ok) { toast.success(`Conectado: ${String(r["meta_nome_verificado"] ?? "")} ${String(r["meta_numero_exibicao"] ?? "")}`); void modelos.refetch(); }
     else toast.error(`A Meta respondeu: ${r.erro ?? "erro"}`);
   };
-  const ok = (v: string | null) => (v ? <span className="flex items-center gap-1 text-xs text-emerald-400"><CheckCircle2 className="size-3.5" /> {dt(v)}</span> : <span className="text-xs text-muted-foreground">pendente</span>);
+  const ok = (v: string | null) => (v ? <span className="flex items-center gap-1 text-xs text-success"><CheckCircle2 className="size-3.5" /> {dt(v)}</span> : <span className="text-xs text-muted-foreground">pendente</span>);
 
   return (
     <div className="space-y-4" data-testid="wa-meta">
       <Card data-testid="wa-meta-status">
         <CardContent className="flex flex-wrap items-center gap-3 p-4">
-          {conectado ? <BadgeCheck className="size-7 text-emerald-500" /> : wa.meta_status === "ERRO" ? <AlertTriangle className="size-7 text-amber-400" /> : <PlugZap className="size-7 text-muted-foreground" />}
+          {conectado ? <BadgeCheck className="size-7 text-success-strong" /> : wa.meta_status === "ERRO" ? <AlertTriangle className="size-7 text-warning" /> : <PlugZap className="size-7 text-muted-foreground" />}
           <div className="flex-1">
             <p className="font-medium">{conectado ? `Conectado · ${wa.meta_nome_verificado ?? ""} ${wa.meta_numero_exibicao ?? ""}` : wa.meta_status === "ERRO" ? "A Meta recusou a conexão" : "Ainda não conectado"}</p>
             <p className="text-xs text-muted-foreground">
-              {conectado ? <>Qualidade do número: <b className={wa.meta_qualidade === "GREEN" ? "text-emerald-400" : wa.meta_qualidade === "YELLOW" ? "text-amber-300" : wa.meta_qualidade === "RED" ? "text-red-400" : ""}>{QUALIDADE[wa.meta_qualidade ?? ""] ?? wa.meta_qualidade ?? "—"}</b>{wa.meta_limite ? ` · limite: ${limiteMeta(wa.meta_limite)}` : ""} · testado em {dt(wa.meta_status_em)}</> : wa.meta_erro ?? "Siga os passos abaixo e clique em “Testar conexão”."}
+              {conectado ? <>Qualidade do número: <b className={wa.meta_qualidade === "GREEN" ? "text-success" : wa.meta_qualidade === "YELLOW" ? "text-warning-soft" : wa.meta_qualidade === "RED" ? "text-danger" : ""}>{QUALIDADE[wa.meta_qualidade ?? ""] ?? wa.meta_qualidade ?? "—"}</b>{wa.meta_limite ? ` · limite: ${limiteMeta(wa.meta_limite)}` : ""} · testado em {dt(wa.meta_status_em)}</> : wa.meta_erro ?? "Siga os passos abaixo e clique em “Testar conexão”."}
               {wa.meta_ultimo_evento_em && <> · último evento recebido {dt(wa.meta_ultimo_evento_em)}</>}
             </p>
           </div>
@@ -344,7 +344,7 @@ function ConexaoMeta() {
               {ok(wa.meta_verify_token_definida_em)}
             </div>
             {verifyNovo && (
-              <div className="flex gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-2" data-testid="meta-verify-novo">
+              <div className="flex gap-2 rounded-md border border-warning-strong/50 bg-warning-strong/10 p-2" data-testid="meta-verify-novo">
                 <Input readOnly value={verifyNovo} className="font-mono text-xs" />
                 <Button size="sm" variant="outline" onClick={() => void copiar(verifyNovo, "Token copiado.")}><Copy className="size-3.5" /></Button>
               </div>
@@ -363,7 +363,7 @@ function ConexaoMeta() {
           </div>
           <div className="rounded-md bg-muted/40 p-2 text-xs">
             No painel da Meta (WhatsApp &gt; Configuração &gt; Webhook): cole a URL e o token de verificação, clique em <b>Verificar e salvar</b> e assine o campo <b>messages</b>.
-            <span className="ml-1">Webhook verificado: </span>{wa.meta_webhook_verificado_em ? <b className="text-emerald-400">sim, {dt(wa.meta_webhook_verificado_em)}</b> : <b>ainda não</b>}
+            <span className="ml-1">Webhook verificado: </span>{wa.meta_webhook_verificado_em ? <b className="text-success">sim, {dt(wa.meta_webhook_verificado_em)}</b> : <b>ainda não</b>}
           </div>
         </CardContent>
       </Card>
@@ -373,14 +373,14 @@ function ConexaoMeta() {
         <CardContent className="space-y-2 text-sm">
           <p className="text-muted-foreground">Fora da janela de 24 h (o cliente não falou com a oficina no último dia), a Meta só deixa enviar <b>modelos aprovados</b>. Crie-os no Gerenciador do WhatsApp; depois ligue cada campanha a um modelo em Marketing &gt; Campanhas e retorno.</p>
           {!conectado && <p className="text-xs text-muted-foreground">Aparecem aqui depois do teste de conexão (e com o ID da conta preenchido).</p>}
-          {modelos.isError && <p className="text-xs text-amber-300">{(modelos.error as Error).message}</p>}
+          {modelos.isError && <p className="text-xs text-warning-soft">{(modelos.error as Error).message}</p>}
           {modelos.data && (
             <div className="divide-y rounded-md border" data-testid="meta-modelos">
               {modelos.data.length === 0 && <p className="p-2 text-xs text-muted-foreground">Nenhum modelo na conta ainda.</p>}
               {modelos.data.map((m) => (
                 <div key={`${m.nome}-${m.idioma}`} className="p-2">
                   <p className="text-sm font-medium">{m.nome} <span className="text-xs font-normal text-muted-foreground">· {m.idioma} · {m.categoria}</span>
-                    <span className={`ml-2 rounded-full px-1.5 text-[10px] ${m.status === "APPROVED" ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>{m.status === "APPROVED" ? "aprovado" : m.status.toLowerCase()}</span></p>
+                    <span className={`ml-2 rounded-full px-1.5 text-[10px] ${m.status === "APPROVED" ? "bg-success-strong/15 text-success-soft" : "bg-warning-strong/15 text-warning-soft"}`}>{m.status === "APPROVED" ? "aprovado" : m.status.toLowerCase()}</span></p>
                   <p className="text-xs text-muted-foreground">{m.texto}</p>
                 </div>
               ))}

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 
 type Fatura = { id: string; competencia: string; descricao: string | null; valor_total: number; vencimento: string; status: string; link: string | null; pago_em: string | null };
-const COR: Record<string, string> = { paga: "text-emerald-400", aberta: "text-amber-400", atrasada: "text-red-400" };
+const COR: Record<string, string> = { paga: "text-success", aberta: "text-warning", atrasada: "text-danger" };
 const TXT: Record<string, string> = { paga: "paga", aberta: "em aberto", atrasada: "atrasada" };
 
 export function MinhasFaturas() {

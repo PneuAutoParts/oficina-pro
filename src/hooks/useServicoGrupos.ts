@@ -17,8 +17,8 @@ export interface SugestaoGrupo { palavra: string; servicos: Array<{ id: string; 
 export const AMOSTRAS_MIN_SUGESTAO = 30;
 
 export function confianca(amostras: number): { nivel: "alta" | "media" | "baixa"; rotulo: string; cor: string } {
-  if (amostras >= AMOSTRAS_MIN_SUGESTAO) return { nivel: "alta", rotulo: "confiança alta", cor: "bg-emerald-500/15 text-emerald-300" };
-  if (amostras >= 10) return { nivel: "media", rotulo: "confiança média", cor: "bg-amber-500/15 text-amber-300" };
+  if (amostras >= AMOSTRAS_MIN_SUGESTAO) return { nivel: "alta", rotulo: "confiança alta", cor: "bg-success-strong/15 text-success-soft" };
+  if (amostras >= 10) return { nivel: "media", rotulo: "confiança média", cor: "bg-warning-strong/15 text-warning-soft" };
   return { nivel: "baixa", rotulo: "pouco histórico", cor: "bg-muted text-muted-foreground" };
 }
 

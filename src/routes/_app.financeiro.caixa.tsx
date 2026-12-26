@@ -68,8 +68,8 @@ function ModalNovaMovimentacao({ onClose }: { onClose: () => void }) {
                 variant={form.tipo === t ? "default" : "outline"}
                 size="sm"
                 onClick={() => setForm((p) => ({ ...p, tipo: t }))}
-                className={form.tipo === t && t === "entrada" ? "bg-emerald-600 hover:bg-emerald-700" :
-                  form.tipo === t && t === "saida" ? "bg-red-600 hover:bg-red-700" : ""}
+                className={form.tipo === t && t === "entrada" ? "bg-success-solid hover:bg-emerald-700" :
+                  form.tipo === t && t === "saida" ? "bg-danger-solid hover:bg-red-700" : ""}
               >
                 {t === "entrada" ? "Entrada" : t === "saida" ? "Saída" : "Transferência"}
               </Button>
@@ -156,10 +156,10 @@ function CaixaPage() {
   const totalPages = Math.ceil(total / 30);
 
   const saldoCards = [
-    { label: "Saldo Caixa", value: saldo?.caixa ?? 0, icon: Wallet, color: "text-emerald-400" },
+    { label: "Saldo Caixa", value: saldo?.caixa ?? 0, icon: Wallet, color: "text-success" },
     { label: "Saldo Banco", value: saldo?.banco ?? 0, icon: Building2, color: "text-blue-400" },
     { label: "Saldo PIX", value: saldo?.pix ?? 0, icon: Smartphone, color: "text-purple-400" },
-    { label: "Saldo Total", value: saldo?.total ?? 0, icon: Wallet, color: "text-emerald-400" },
+    { label: "Saldo Total", value: saldo?.total ?? 0, icon: Wallet, color: "text-success" },
   ];
 
   return (
@@ -186,7 +186,7 @@ function CaixaPage() {
               <card.icon className={`size-7 ${card.color} shrink-0`} />
               <div>
                 <p className="text-xs text-muted-foreground">{card.label}</p>
-                <p className={`text-base font-bold ${card.value < 0 ? "text-red-400" : card.color}`}>
+                <p className={`text-base font-bold ${card.value < 0 ? "text-danger" : card.color}`}>
                   {moeda(card.value)}
                 </p>
               </div>
@@ -261,18 +261,18 @@ function CaixaPage() {
                   </td>
                   <td className="px-4 py-3">
                     {r.tipo === "entrada" ? (
-                      <span className="flex items-center gap-1 text-emerald-400 text-xs">
+                      <span className="flex items-center gap-1 text-success text-xs">
                         <ArrowUpCircle className="size-3" /> Entrada
                       </span>
                     ) : r.tipo === "saida" ? (
-                      <span className="flex items-center gap-1 text-red-400 text-xs">
+                      <span className="flex items-center gap-1 text-danger text-xs">
                         <ArrowDownCircle className="size-3" /> Saída
                       </span>
                     ) : (
                       <span className="text-xs text-muted-foreground">Transferência</span>
                     )}
                   </td>
-                  <td className={`px-4 py-3 font-semibold ${r.tipo === "entrada" ? "text-emerald-400" : r.tipo === "saida" ? "text-red-400" : ""}`}>
+                  <td className={`px-4 py-3 font-semibold ${r.tipo === "entrada" ? "text-success" : r.tipo === "saida" ? "text-danger" : ""}`}>
                     {r.tipo === "saida" ? "- " : r.tipo === "entrada" ? "+ " : ""}{moeda(r.valor)}
                   </td>
                 </tr>

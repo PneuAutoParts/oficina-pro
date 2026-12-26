@@ -51,9 +51,25 @@
   --color-diesel-foreground: var(--diesel-foreground);
   --color-leve: var(--leve);
   --color-leve-foreground: var(--leve-foreground);
-  --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  /* VISUAL-V3: cores com nome (sucesso, atenção, perigo, informação). Hoje = os mesmos tons das cores fixas que substituem;
+     no tema claro (V4) basta trocar os valores em :root/.light */
+  --color-success-soft: var(--success-soft);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-solid: var(--success-solid);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-solid: var(--danger-solid);
+  --color-info-soft: var(--info-soft);
   --color-info: var(--info);
+  --color-info-strong: var(--info-strong);
+  --color-info-solid: var(--info-solid);
   --color-surface: var(--surface);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -100,9 +116,7 @@
   --diesel-foreground: oklch(0.2 0.037 265.4);
   --leve: oklch(0.696 0.149 162.5);
   --leve-foreground: oklch(0.2 0.037 265.4);
-  --warning: oklch(0.769 0.166 70.1);
   --warning-foreground: oklch(0.2 0.037 265.4);
-  --info: #60a5fa;
   --surface: oklch(0.372 0.033 259.7);
   --chart-1: oklch(0.623 0.188 259.8);
   --chart-2: oklch(0.769 0.166 70.1);
@@ -117,16 +131,32 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(0.34 0.033 259.7);
   --sidebar-ring: #60a5fa;
+  /* VISUAL-V3: soft = tom 300 · normal = 400 (texto/ícone) · strong = 500 (fundo/borda) · solid = 600 (botão cheio) */
+  --success-soft: oklch(84.5% 0.143 164.978); /* emerald-300 */
+  --success: oklch(76.5% 0.177 163.223); /* emerald-400 */
+  --success-strong: oklch(69.6% 0.17 162.48); /* emerald-500 */
+  --success-solid: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --warning-soft: oklch(87.9% 0.169 91.605); /* amber-300 */
+  --warning: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --warning-strong: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --warning-solid: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --danger-soft: oklch(80.8% 0.114 19.571); /* red-300 */
+  --danger: oklch(70.4% 0.191 22.216); /* red-400 */
+  --danger-strong: oklch(63.7% 0.237 25.331); /* red-500 */
+  --danger-solid: oklch(57.7% 0.245 27.325); /* red-600 */
+  --info-soft: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --info: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --info-strong: oklch(68.5% 0.169 237.323); /* sky-500 */
+  --info-solid: oklch(58.8% 0.158 241.966); /* sky-600 */
 }
 
 /* A11Y-001: azul e vermelho usados como TEXTO usam o tom claro (fica fora das camadas do Tailwind para valer
    por cima de text-primary / text-destructive; os fundos bg-primary / bg-destructive continuam com o tom escuro) */
 .text-primary, .hover\:text-primary:hover, .group:hover .group-hover\:text-primary { color: var(--primary-text); }
 .text-destructive, .hover\:text-destructive:hover { color: var(--destructive-text); }
-.text-info { color: var(--info); }
 /* A11Y-001: etiqueta de fundo claro (verde/âmbar/laranja/…) com texto branco ficava ilegível (2,1–2,8:1) → texto escuro (≥7:1);
    azul-500 com texto branco (3,7:1) → azul-600 (5,2:1) */
-.text-white:is(.bg-emerald-400, .bg-emerald-500, .bg-green-400, .bg-green-500, .bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500,
+.text-white:is(.bg-success, .bg-success-strong, .bg-warning, .bg-warning-strong, .bg-info, .bg-info-strong, .bg-emerald-400, .bg-emerald-500, .bg-green-400, .bg-green-500, .bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500,
   .bg-orange-400, .bg-orange-500, .bg-lime-500, .bg-teal-500, .bg-cyan-500, .bg-sky-400, .bg-sky-500) { color: #0f172a; }
 .text-white.bg-blue-500 { background-color: #2563eb; }
 

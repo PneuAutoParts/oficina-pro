@@ -132,9 +132,9 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
               <p className="text-xs text-muted-foreground sm:col-span-2">Produtos {moeda(nota.totais.vProd)} · frete {moeda(nota.totais.vFrete)} · IPI {moeda(nota.totais.vIPI)} · ST {moeda(nota.totais.vST)} · desconto {moeda(nota.totais.vDesc)} · <b className="text-foreground">total {moeda(nota.totais.vNF)}</b> · ICMS destacado {moeda(nota.totais.vICMS)}</p>
             </div>
             <ul className="space-y-1" data-testid="xml-checagens">
-              {jaImportada && <li className="flex items-start gap-2 text-red-400"><XCircle className="mt-0.5 size-4 shrink-0" />{jaImportada}</li>}
+              {jaImportada && <li className="flex items-start gap-2 text-danger"><XCircle className="mt-0.5 size-4 shrink-0" />{jaImportada}</li>}
               {nota.checagens.map((c, i) => (
-                <li key={i} className={`flex items-start gap-2 ${c.gravidade === "erro" ? "text-red-400" : c.gravidade === "aviso" ? "text-amber-300" : "text-emerald-400"}`}>
+                <li key={i} className={`flex items-start gap-2 ${c.gravidade === "erro" ? "text-danger" : c.gravidade === "aviso" ? "text-warning-soft" : "text-success"}`}>
                   {c.gravidade === "erro" ? <XCircle className="mt-0.5 size-4 shrink-0" /> : c.gravidade === "aviso" ? <AlertTriangle className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" />}{c.texto}
                 </li>
               ))}
@@ -153,8 +153,8 @@ export function ImportarXmlNFe({ onClose }: { onClose: () => void }) {
                       </div>
                       <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
                         {l?.peca_id ? (
-                          <span className="rounded-full border border-emerald-600/40 px-2 py-0.5" data-testid="xml-ligado">→ {l.nome}{l.origem ? ` (${l.origem})` : ""}</span>
-                        ) : <span className="text-amber-300">sem peça (não entra no estoque)</span>}
+                          <span className="rounded-full border border-success-solid/40 px-2 py-0.5" data-testid="xml-ligado">→ {l.nome}{l.origem ? ` (${l.origem})` : ""}</span>
+                        ) : <span className="text-warning-soft">sem peça (não entra no estoque)</span>}
                         <Popover>
                           <PopoverTrigger asChild><Button size="sm" variant="outline" className="h-7 text-xs" data-testid="xml-trocar">{l?.peca_id ? "Trocar" : "Ligar a uma peça"}</Button></PopoverTrigger>
                           <PopoverContent className="w-[min(92vw,26rem)] p-0" align="end">

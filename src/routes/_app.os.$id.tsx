@@ -263,7 +263,7 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-semibold">{p.valor_venda.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
-                      <p className={cn("text-xs", semEstoque ? "text-destructive" : estoquebaixo ? "text-amber-400" : "text-emerald-400")}>
+                      <p className={cn("text-xs", semEstoque ? "text-destructive" : estoquebaixo ? "text-warning" : "text-success")}>
                         {semEstoque ? "Sem estoque" : `${p.quantidade_estoque} un.${estoquebaixo ? " ⚠️" : ""}`}
                       </p>
                     </div>
@@ -312,8 +312,8 @@ function ModalAdicionarPeca({ open, onClose, osId, os, onSucesso }: ModalPecaPro
 
           {/* ABA: Cadastrar Nova */}
           <TabsContent value="novo" className="space-y-3 pt-2">
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
-              <p className="text-xs text-amber-400">
+            <div className="rounded-lg border border-warning-strong/30 bg-warning-strong/5 px-3 py-2">
+              <p className="text-xs text-warning">
                 A peça será cadastrada no estoque e adicionada à OS automaticamente.
               </p>
             </div>
@@ -530,7 +530,7 @@ function OSDetalhePage() {
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             {principal && (
               <Button
-                className={`order-first h-11 w-full text-base sm:order-last sm:h-9 sm:w-auto sm:text-sm ${principal.status === "faturada" ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                className={`order-first h-11 w-full text-base sm:order-last sm:h-9 sm:w-auto sm:text-sm ${principal.status === "faturada" ? "bg-success-solid hover:bg-emerald-700" : ""}`}
                 onClick={() => handleMudarStatus(principal.status)}
                 disabled={atualizarStatus.isPending}
                 data-testid="os-acao-principal"
@@ -590,7 +590,7 @@ function OSDetalhePage() {
       {os.origem === "historico" && (
         <div
           className={`rounded-lg border px-4 py-3 text-sm ${
-            os.conferir_importacao ? "border-amber-500/30 bg-amber-500/10" : "border-border bg-muted/40"
+            os.conferir_importacao ? "border-warning-strong/30 bg-warning-strong/10" : "border-border bg-muted/40"
           }`}
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -598,7 +598,7 @@ function OSDetalhePage() {
             {os.numero_origem && <span className="text-muted-foreground">OS nº {os.numero_origem} no sistema antigo</span>}
             {os.tipo_atendimento && <span className="text-muted-foreground">· {os.tipo_atendimento}</span>}
             {os.conferir_importacao && (
-              <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30">Conferir importação</Badge>
+              <Badge className="bg-warning-strong/20 text-warning-strong border-warning-strong/30">Conferir importação</Badge>
             )}
           </div>
           {os.obs_importacao && <p className="mt-1 text-muted-foreground">{os.obs_importacao}</p>}
@@ -607,9 +607,9 @@ function OSDetalhePage() {
 
       {/* Alerta de peças avulsas */}
       {pecasAvulsas.length > 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-          <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-amber-400">
+        <div className="flex items-start gap-2 rounded-lg border border-warning-strong/30 bg-warning-strong/10 px-4 py-3">
+          <AlertTriangle className="size-4 text-warning shrink-0 mt-0.5" />
+          <p className="text-sm text-warning">
             <strong>{pecasAvulsas.length} peça(s) avulsa(s)</strong> nesta OS não estão vinculadas ao estoque.
             Cadastre-as no catálogo de peças para manter a integridade dos relatórios.
           </p>
@@ -733,7 +733,7 @@ function OSDetalhePage() {
             <CardTitle className="text-base flex items-center gap-2">
               <Package className="size-4" /> Peças ({pecas.length})
               {pecasAvulsas.length > 0 && (
-                <Badge variant="outline" className="text-amber-400 border-amber-400 text-xs">
+                <Badge variant="outline" className="text-warning border-warning text-xs">
                   {pecasAvulsas.length} avulsa(s)
                 </Badge>
               )}
@@ -752,7 +752,7 @@ function OSDetalhePage() {
               <div className="flex items-center gap-2">
                 <span>{p.nome_peca} × {p.quantidade}</span>
                 {p.avulso && (
-                  <Badge variant="outline" className="text-amber-400 border-amber-400 text-xs">avulsa</Badge>
+                  <Badge variant="outline" className="text-warning border-warning text-xs">avulsa</Badge>
                 )}
               </div>
               <div className="flex items-center gap-2">

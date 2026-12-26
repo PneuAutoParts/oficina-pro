@@ -74,14 +74,14 @@ function SatisfacaoPage() {
                 {m.respondidas === 0 ? <p className="text-sm text-muted-foreground">Sem respostas no período.</p> : (
                   <>
                     <div className="flex h-6 overflow-hidden rounded" data-testid="s-composicao">
-                      <div className="bg-red-600" style={{ width: `${pct(m.detratores, m.respondidas)}%` }} />
-                      <div className="bg-amber-500" style={{ width: `${pct(m.neutros, m.respondidas)}%` }} />
-                      <div className="bg-emerald-600" style={{ width: `${pct(m.promotores, m.respondidas)}%` }} />
+                      <div className="bg-danger-solid" style={{ width: `${pct(m.detratores, m.respondidas)}%` }} />
+                      <div className="bg-warning-strong" style={{ width: `${pct(m.neutros, m.respondidas)}%` }} />
+                      <div className="bg-success-solid" style={{ width: `${pct(m.promotores, m.respondidas)}%` }} />
                     </div>
                     <div className="grid grid-cols-3 text-center text-xs">
-                      <div><p className="font-semibold text-red-400">{m.detratores} detratores</p><p className="text-muted-foreground">notas 0–6 · {pct(m.detratores, m.respondidas)}%</p></div>
-                      <div><p className="font-semibold text-amber-500">{m.neutros} neutros</p><p className="text-muted-foreground">notas 7–8 · {pct(m.neutros, m.respondidas)}%</p></div>
-                      <div><p className="font-semibold text-emerald-500">{m.promotores} promotores</p><p className="text-muted-foreground">notas 9–10 · {pct(m.promotores, m.respondidas)}%</p></div>
+                      <div><p className="font-semibold text-danger">{m.detratores} detratores</p><p className="text-muted-foreground">notas 0–6 · {pct(m.detratores, m.respondidas)}%</p></div>
+                      <div><p className="font-semibold text-warning-strong">{m.neutros} neutros</p><p className="text-muted-foreground">notas 7–8 · {pct(m.neutros, m.respondidas)}%</p></div>
+                      <div><p className="font-semibold text-success-strong">{m.promotores} promotores</p><p className="text-muted-foreground">notas 9–10 · {pct(m.promotores, m.respondidas)}%</p></div>
                     </div>
                   </>
                 )}

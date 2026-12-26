@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_app/comissoes/")({
 
 const PAPEL: Record<string, string> = { mecanico: "Mão de obra", vendedor: "Peças", consultor: "Consultor" };
 const STATUS: Record<string, { rotulo: string; cls: string }> = {
-  pendente: { rotulo: "A pagar", cls: "bg-amber-500/15 text-amber-300" },
-  paga: { rotulo: "Paga", cls: "bg-emerald-500/15 text-emerald-300" },
+  pendente: { rotulo: "A pagar", cls: "bg-warning-strong/15 text-warning-soft" },
+  paga: { rotulo: "Paga", cls: "bg-success-strong/15 text-success-soft" },
   estornada: { rotulo: "Estornada", cls: "bg-muted text-muted-foreground line-through" },
 };
 const mesISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
@@ -114,8 +114,8 @@ function ComissoesPage() {
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Comissões do mês</p><p className="text-lg font-semibold" data-testid="com-total">{formatCurrency(total)}</p></CardContent></Card>
-        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">A pagar</p><p className="text-lg font-semibold text-amber-300">{formatCurrency(aPagar)}</p></CardContent></Card>
-        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Pagas</p><p className="text-lg font-semibold text-emerald-300">{formatCurrency(total - aPagar)}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">A pagar</p><p className="text-lg font-semibold text-warning-soft">{formatCurrency(aPagar)}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Pagas</p><p className="text-lg font-semibold text-success-soft">{formatCurrency(total - aPagar)}</p></CardContent></Card>
       </div>
       <p className="text-xs text-muted-foreground">Mês de competência = mês em que a OS foi faturada. Estornos de comissões já pagas aparecem com valor negativo e são descontados no próximo acerto.</p>
 
@@ -133,7 +133,7 @@ function ComissoesPage() {
                   <p className="text-xs text-muted-foreground">{p.os.size} OS · MO {formatCurrency(p.mo)} · peças {formatCurrency(p.pecas)} · consultor {formatCurrency(p.consultor)}</p>
                 </button>
                 <div className="flex items-center gap-3">
-                  <div className="text-right"><p className="text-lg font-semibold">{formatCurrency(p.total)}</p><p className="text-xs text-amber-300">a pagar {formatCurrency(p.pendente)}</p></div>
+                  <div className="text-right"><p className="text-lg font-semibold">{formatCurrency(p.total)}</p><p className="text-xs text-warning-soft">a pagar {formatCurrency(p.pendente)}</p></div>
                   {gestao && pend.length > 0 && <Button size="sm" onClick={() => void pagar(pend)} disabled={pagando} data-testid="com-pagar-pessoa"><CheckCheck className="mr-1 size-4" /> Pagar tudo</Button>}
                 </div>
               </div>

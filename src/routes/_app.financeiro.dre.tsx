@@ -49,7 +49,7 @@ function Linha({ label, valor, destaque = false, negativo = false, margem, sub =
       <span className={`text-sm ${destaque ? "font-semibold" : "text-muted-foreground"}`}>{label}</span>
       <div className="flex items-center gap-4">
         {margem != null && <span className="w-16 text-right text-xs text-muted-foreground">{pct(margem)}</span>}
-        <span className={`w-36 text-right text-sm font-medium ${destaque ? (v < 0 ? "text-red-400" : "text-emerald-400") : negativo && v > 0 ? "text-red-400" : ""}`}>
+        <span className={`w-36 text-right text-sm font-medium ${destaque ? (v < 0 ? "text-danger" : "text-success") : negativo && v > 0 ? "text-danger" : ""}`}>
           {negativo && v > 0 ? `(${moeda(v)})` : moeda(v)}
         </span>
       </div>
@@ -99,9 +99,9 @@ function DREPage() {
 
       <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 ${isFetching ? "opacity-60" : ""}`}>
         {[
-          { label: caixa ? "Recebido" : "Receita bruta", value: moeda(dre?.receita_bruta), icon: TrendingUp, color: "text-emerald-400" },
+          { label: caixa ? "Recebido" : "Receita bruta", value: moeda(dre?.receita_bruta), icon: TrendingUp, color: "text-success" },
           { label: "Lucro bruto", value: moeda(dre?.lucro_bruto), icon: BarChart3, color: "text-blue-400" },
-          { label: "Resultado", value: moeda(dre?.lucro_liquido), icon: DollarSign, color: (dre?.lucro_liquido ?? 0) >= 0 ? "text-emerald-400" : "text-red-400" },
+          { label: "Resultado", value: moeda(dre?.lucro_liquido), icon: DollarSign, color: (dre?.lucro_liquido ?? 0) >= 0 ? "text-success" : "text-danger" },
           { label: "Margem líquida", value: pct(dre?.margem_liquida), icon: TrendingDown, color: "text-purple-400" },
         ].map((c) => (
           <Card key={c.label}><CardContent className="p-4">
@@ -158,8 +158,8 @@ function DREPage() {
             )}
             {!caixa && <p className="flex gap-2 pt-2 text-xs text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0" />As notas de compra de peças (entrada de notas) não entram como despesa: o custo da peça aparece quando ela é vendida.</p>}
             {(dre.lucro_liquido ?? 0) < 0 && (
-              <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-                <p className="text-sm font-medium text-red-400">Resultado negativo no período</p>
+              <div className="mt-3 rounded-lg border border-danger-strong/30 bg-danger-strong/10 px-4 py-3">
+                <p className="text-sm font-medium text-danger">Resultado negativo no período</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">As despesas superaram o lucro bruto. Revise custos e precificação em Configurações.</p>
               </div>
             )}

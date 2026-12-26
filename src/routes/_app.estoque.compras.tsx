@@ -30,8 +30,8 @@ export const Route = createFileRoute("/_app/estoque/compras")({
 const STATUS_CLASS: Record<StatusItemCompra, string> = {
   sugerida: "bg-slate-500/20 text-slate-300",
   aprovada: "bg-blue-500/20 text-blue-300",
-  comprada: "bg-emerald-500/20 text-emerald-300",
-  descartada: "bg-red-500/15 text-red-300",
+  comprada: "bg-success-strong/20 text-success-soft",
+  descartada: "bg-danger-strong/15 text-danger-soft",
 };
 const fmtData = (d: string | null | undefined) => (d ? d.split("-").reverse().join("/") : "—");
 const qtdFinal = (i: ItemCompra) => i.quantidade_aprovada ?? i.quantidade_sugerida;
@@ -219,7 +219,7 @@ function ComprasPage() {
                           <div className="mt-1 flex flex-wrap gap-1">
                             <Badge variant="outline" className="text-[11px]">{MOTIVO_COMPRA_LABEL[i.motivo]}</Badge>
                             <Badge className={`text-[11px] ${STATUS_CLASS[i.status]}`}>{STATUS_COMPRA_LABEL[i.status]}</Badge>
-                            {i.status === "comprada" && <span className="text-[11px] text-emerald-400">comprado: {Number(i.quantidade_comprada)}</span>}
+                            {i.status === "comprada" && <span className="text-[11px] text-success">comprado: {Number(i.quantidade_comprada)}</span>}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">

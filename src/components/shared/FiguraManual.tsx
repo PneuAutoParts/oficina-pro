@@ -8,7 +8,7 @@ export function FiguraManual({ src, alt, titulo, itens, numerar = true }: { src:
       <ol className="space-y-1 text-sm">
         {itens.map((t, i) => (
           <li key={t} className="flex gap-2">
-            {numerar && <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-black">{i + 1}</span>}
+            {numerar && <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-warning-strong text-[11px] font-bold text-black">{i + 1}</span>}
             <span>{t}</span>
           </li>
         ))}

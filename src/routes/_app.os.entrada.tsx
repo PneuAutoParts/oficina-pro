@@ -195,7 +195,7 @@ function EntradaRapidaPage() {
       />
 
       {!podeAbrir && (
-        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">Seu perfil pode consultar a placa, mas não abrir OS.</p>
+        <p className="rounded-lg border border-warning-strong/40 bg-warning-strong/10 p-3 text-sm">Seu perfil pode consultar a placa, mas não abrir OS.</p>
       )}
 
       {/* ---------------------------------------------------------------- placa */}
@@ -251,7 +251,7 @@ function EntradaRapidaPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-amber-400">Veículo sem cliente vinculado: informe o cliente abaixo.</p>
+                  <p className="text-sm text-warning">Veículo sem cliente vinculado: informe o cliente abaixo.</p>
                 )}
                 {!!res.resumo?.total_os && (
                   <p className="text-xs text-muted-foreground">
@@ -262,7 +262,7 @@ function EntradaRapidaPage() {
               </>
             ) : (
               <div className="space-y-3">
-                <p className="flex items-center gap-2 font-medium"><Zap className="size-4 text-amber-500" /> Placa nova: <span className="font-mono tracking-widest">{res.placa}</span></p>
+                <p className="flex items-center gap-2 font-medium"><Zap className="size-4 text-warning-strong" /> Placa nova: <span className="font-mono tracking-widest">{res.placa}</span></p>
                 <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
                   <div className="space-y-1"><Label className="text-xs">Marca</Label><Input value={marca} onChange={(e) => setMarca(e.target.value.toUpperCase())} placeholder={consultandoApi ? "consultando…" : "opcional"} /></div>
                   <div className="space-y-1"><Label className="text-xs">Modelo</Label><Input value={modelo} onChange={(e) => setModelo(e.target.value.toUpperCase())} placeholder={consultandoApi ? "consultando…" : "opcional"} /></div>
@@ -306,9 +306,9 @@ function EntradaRapidaPage() {
 
           {/* ---------------------------------------------------------- OS em andamento */}
           {res.os_aberta && (
-            <section className="space-y-2 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4" data-testid="entrada-os-aberta">
+            <section className="space-y-2 rounded-xl border border-warning-strong/50 bg-warning-strong/10 p-4" data-testid="entrada-os-aberta">
               <p className="flex items-center gap-2 text-sm font-medium">
-                <AlertTriangle className="size-4 text-amber-500" />
+                <AlertTriangle className="size-4 text-warning-strong" />
                 Este veículo já tem a {res.os_aberta.numero} ({STATUS_LABEL[res.os_aberta.status] ?? res.os_aberta.status}) desde {data(res.os_aberta.data_abertura)}.
               </p>
               <div className="flex flex-wrap items-center gap-3">
@@ -325,7 +325,7 @@ function EntradaRapidaPage() {
                 <Label className="text-xs" htmlFor="entrada-km">KM de entrada</Label>
                 <NumericInput id="entrada-km" step={1} min={0} value={kmEntrada} onChange={(e) => setKmEntrada(e.target.value.replace(/\D/g, ""))}
                   placeholder={ultimoKm ? `último: ${ultimoKm.toLocaleString("pt-BR")}` : "opcional"} />
-                {kmMenor && <p className="text-[11px] text-amber-400">Menor que o último registrado ({km(ultimoKm)}). Confira o painel.</p>}
+                {kmMenor && <p className="text-[11px] text-warning">Menor que o último registrado ({km(ultimoKm)}). Confira o painel.</p>}
               </div>
               <div className="space-y-1">
                 <Label className="text-xs" htmlFor="entrada-previsao">Previsão de entrega</Label>

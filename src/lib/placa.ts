@@ -42,10 +42,10 @@ export const COMPLEXIDADES = ["basico", "intermediario", "avancado", "especializ
 export const CATEGORIA_SERVICO_CLASS: Record<string, string> = {
   motor: "bg-blue-500/15 text-blue-400 border-blue-500/30",
   transmissao: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  freios: "bg-red-500/15 text-red-400 border-red-500/30",
+  freios: "bg-danger-strong/15 text-danger border-danger-strong/30",
   suspensao: "bg-orange-500/15 text-orange-400 border-orange-500/30",
   eletrica: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
-  injecao: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  injecao: "bg-warning-strong/15 text-warning border-warning-strong/30",
   lubrificacao: "bg-green-500/15 text-green-400 border-green-500/30",
   arrefecimento: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
   outros: "bg-secondary text-secondary-foreground border-transparent",

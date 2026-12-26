@@ -17,7 +17,7 @@ import { ASPECTOS, classeNps, lerMarketingConfig, linkPesquisa } from "@/lib/mar
 export const Route = createFileRoute("/_app/marketing/pesquisas")({ component: PesquisasPage });
 
 const dt = (s: string | null) => (s ? new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
-const corNps = (n: number) => ({ promotor: "bg-emerald-600", neutro: "bg-amber-500", detrator: "bg-red-600" })[classeNps(n)];
+const corNps = (n: number) => ({ promotor: "bg-success-solid", neutro: "bg-warning-strong", detrator: "bg-danger-solid" })[classeNps(n)];
 
 function PesquisasPage() {
   const [aba, setAba] = useState<Aba>("pendente");
@@ -56,7 +56,7 @@ function PesquisasPage() {
         ))}
         <Button asChild size="sm" variant="ghost" className="ml-auto"><Link to="/marketing/satisfacao">Ver métricas</Link></Button>
       </div>
-      {!mkt.pesquisa.ativa && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm">A criação automática está desligada em <Link to="/configuracoes/marketing" className="underline">Configurações &gt; Marketing</Link>. Ainda dá para pedir avaliação pela OS.</p>}
+      {!mkt.pesquisa.ativa && <p className="rounded-md border border-warning-strong/40 bg-warning-strong/10 p-2 text-sm">A criação automática está desligada em <Link to="/configuracoes/marketing" className="underline">Configurações &gt; Marketing</Link>. Ainda dá para pedir avaliação pela OS.</p>}
 
       <div className="divide-y rounded-md border" data-testid="pq-lista">
         {isLoading && <p className="p-3 text-sm text-muted-foreground">Carregando…</p>}
@@ -89,14 +89,14 @@ function PesquisasPage() {
                 <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
                   {ASPECTOS.map((a) => {
                     const n = p[`nota_${a.k}` as const];
-                    return n ? <span key={a.k}>{a.nome}: {n}<Star className="ml-0.5 inline size-3 fill-amber-400 text-amber-400" /></span> : null;
+                    return n ? <span key={a.k}>{a.nome}: {n}<Star className="ml-0.5 inline size-3 fill-warning text-warning" /></span> : null;
                   })}
                 </p>
               )}
               {p.comentario && <p className="rounded bg-muted/50 p-2 text-sm">“{p.comentario}”</p>}
               {aba === "tratar" && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded px-1.5 text-xs ${p.tratamento === "aberto" ? "bg-red-600/20 text-red-400" : "bg-amber-500/20 text-amber-400"}`}>{p.tratamento === "aberto" ? "aberto" : "contatado"}</span>
+                  <span className={`rounded px-1.5 text-xs ${p.tratamento === "aberto" ? "bg-danger-solid/20 text-danger" : "bg-warning-strong/20 text-warning"}`}>{p.tratamento === "aberto" ? "aberto" : "contatado"}</span>
                   <Input className="h-8 min-w-48 flex-1 text-xs" placeholder="O que foi feito (ex.: liguei, ofereci revisão)" maxLength={1000}
                     value={obs[p.id] ?? p.tratamento_obs ?? ""} onChange={(e) => setObs({ ...obs, [p.id]: e.target.value })} />
                   {telefoneWhatsapp(p.clientes?.telefone, ddiEmpresa(config)) && (

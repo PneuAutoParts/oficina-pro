@@ -160,7 +160,7 @@ function InventarioPage() {
               const contado = i.quantidade_contada != null;
               const valor = rascunho[i.id] ?? "";
               return (
-                <li key={i.id} className={`rounded-xl border p-3 ${contado ? "border-emerald-500/30 bg-emerald-500/5" : "border-border bg-card"}`}>
+                <li key={i.id} className={`rounded-xl border p-3 ${contado ? "border-success-strong/30 bg-success-strong/5" : "border-border bg-card"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-medium leading-snug">{i.pecas?.nome}</p>
@@ -170,7 +170,7 @@ function InventarioPage() {
                       </p>
                     </div>
                     {contado && (
-                      <Badge className="shrink-0 bg-emerald-500/20 text-emerald-300">contado: {Number(i.quantidade_contada)}</Badge>
+                      <Badge className="shrink-0 bg-success-strong/20 text-success-soft">contado: {Number(i.quantidade_contada)}</Badge>
                     )}
                   </div>
                   {!finalizado && (
@@ -208,8 +208,8 @@ function InventarioPage() {
           <div className="grid gap-2 sm:grid-cols-4">
             <Resumo titulo="Contados" valor={`${contados} / ${todos.length}`} />
             <Resumo titulo="Para revisar" valor={String(revisar.length)} />
-            <Resumo titulo="Falta (a custo)" valor={formatCurrency(somaFalta)} cor="text-red-400" />
-            <Resumo titulo="Sobra (a custo)" valor={formatCurrency(somaSobra)} cor="text-emerald-400" />
+            <Resumo titulo="Falta (a custo)" valor={formatCurrency(somaFalta)} cor="text-danger" />
+            <Resumo titulo="Sobra (a custo)" valor={formatCurrency(somaSobra)} cor="text-success" />
           </div>
           <p className="text-xs text-muted-foreground">
             Não contados ({todos.length - contados}) ficam como estão — não são zerados.
@@ -230,13 +230,13 @@ function InventarioPage() {
                     </div>
                     <div className="shrink-0 text-right text-sm">
                       <p>{i.saldo_sistema_snapshot ?? "não inf."} → <strong>{Number(i.quantidade_contada)}</strong></p>
-                      <p className={div < 0 ? "text-red-400" : div > 0 ? "text-emerald-400" : "text-muted-foreground"}>
+                      <p className={div < 0 ? "text-danger" : div > 0 ? "text-success" : "text-muted-foreground"}>
                         {div > 0 ? `+${div}` : div} · {formatCurrency(valorDiv(i))}
                       </p>
                     </div>
                   </div>
                   {post && post.qtd_movimentos > 0 && (
-                    <p className="rounded bg-amber-500/10 px-2 py-1 text-xs text-amber-300">
+                    <p className="rounded bg-warning-strong/10 px-2 py-1 text-xs text-warning-soft">
                       {post.qtd_movimentos} movimento(s) depois do início (soma {Number(post.soma_delta) > 0 ? "+" : ""}{Number(post.soma_delta)}); saldo atual {post.saldo_atual ?? "não informado"}.
                     </p>
                   )}

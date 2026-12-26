@@ -114,7 +114,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
         {/* COBRANCA-001: pagamento atrasado (só quem cuida da conta vê) */}
         {statusPlano === "atrasada" && ["super_admin", "gerencial", "gestor", "financeiro"].includes(role ?? "") && !pathname.startsWith("/configuracoes/assinatura") && (
-          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-300 print:hidden" data-testid="faixa-atraso">
+          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-danger-strong/40 bg-danger-strong/10 px-4 py-2 text-sm text-danger-soft print:hidden" data-testid="faixa-atraso">
             Há fatura do sistema em atraso. Regularize para não ter o acesso limitado.
             <button type="button" className="font-semibold underline" onClick={() => navigate({ to: "/configuracoes/assinatura" })}>Ver faturas</button>
           </div>

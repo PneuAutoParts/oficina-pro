@@ -161,7 +161,7 @@ function OrigensPage() {
             Um link por canal (Instagram, Google, site, adesivo da van, panfleto…). O link abre o WhatsApp da oficina com uma mensagem pronta que traz o código;
             quando o cliente envia, o sistema reconhece o código e marca a origem sozinho.
           </p>
-          {!wa.numero && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm">Informe o número do WhatsApp da oficina em <Link to="/configuracoes/whatsapp" className="underline">Configurações &gt; WhatsApp (WAHA)</Link> para gerar os links.</p>}
+          {!wa.numero && <p className="rounded-md border border-warning-strong/40 bg-warning-strong/10 p-2 text-sm">Informe o número do WhatsApp da oficina em <Link to="/configuracoes/whatsapp" className="underline">Configurações &gt; WhatsApp (WAHA)</Link> para gerar os links.</p>}
           {ehGestao && (
             <div className="grid gap-2 rounded-md border p-3 md:grid-cols-[1fr_120px_2fr_auto]" data-testid="o-novo-link">
               <Input placeholder="Canal (ex.: Instagram)" maxLength={60} value={nome} onChange={(e) => { setNome(e.target.value); if (!codigo) setMensagem(""); }} aria-label="Nome do canal" />

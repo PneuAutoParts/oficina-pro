@@ -96,8 +96,8 @@ function FechamentoPage() {
               <Card key={c.conta}><CardContent className="space-y-1 p-3 text-sm">
                 <p className="font-medium">{NOME_CONTA[c.conta] ?? c.conta}</p>
                 <div className="flex justify-between text-xs text-muted-foreground"><span>Saldo anterior</span><span>{moeda(c.anterior)}</span></div>
-                <div className="flex justify-between text-xs text-emerald-400"><span>Entradas</span><span>+ {moeda(c.entradas)}</span></div>
-                <div className="flex justify-between text-xs text-red-400"><span>Saídas</span><span>− {moeda(c.saidas)}</span></div>
+                <div className="flex justify-between text-xs text-success"><span>Entradas</span><span>+ {moeda(c.entradas)}</span></div>
+                <div className="flex justify-between text-xs text-danger"><span>Saídas</span><span>− {moeda(c.saidas)}</span></div>
                 <div className="flex justify-between border-t pt-1 font-semibold"><span>Saldo do sistema</span><span data-testid={`fc-saldo-${c.conta}`}>{moeda(c.saldo)}</span></div>
               </CardContent></Card>
             ))}
@@ -105,11 +105,11 @@ function FechamentoPage() {
           <p className="text-xs text-muted-foreground">{r.lancamentos} lançamento(s) no dia.{Object.keys(r.categorias).length > 0 && " Por categoria: " + Object.entries(r.categorias).map(([k, v]) => `${k.startsWith("entrada") ? "+" : "−"} ${k.split(":")[1]} ${moeda(v)}`).join(" · ")}</p>
 
           {fechado ? (
-            <Card className="border-emerald-500/40" data-testid="fc-fechado">
-              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Lock className="size-4 text-emerald-400" /> Dia fechado</CardTitle></CardHeader>
+            <Card className="border-success-strong/40" data-testid="fc-fechado">
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Lock className="size-4 text-success" /> Dia fechado</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <p>Gaveta: sistema {moeda(r.fechamento!.saldo_final)} · contado {moeda(r.fechamento!.saldo_fisico_informado)} ·{" "}
-                  <b className={Math.abs(r.fechamento!.diferenca_caixa) > 0.009 ? "text-red-400" : "text-emerald-400"}>diferença {moeda(r.fechamento!.diferenca_caixa)}</b></p>
+                  <b className={Math.abs(r.fechamento!.diferenca_caixa) > 0.009 ? "text-danger" : "text-success"}>diferença {moeda(r.fechamento!.diferenca_caixa)}</b></p>
                 {r.fechamento!.data_fechado && <p className="text-xs text-muted-foreground">Fechado em {new Date(r.fechamento!.data_fechado).toLocaleString("pt-BR")}{r.fechamento!.observacoes ? ` · ${r.fechamento!.observacoes}` : ""}</p>}
                 {gestao && (
                   <div className="flex flex-wrap items-end gap-2 border-t pt-3">
@@ -125,7 +125,7 @@ function FechamentoPage() {
               <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
                 <div className="space-y-1"><Label>Dinheiro contado na gaveta *</Label><Input type="number" min={0} step="0.01" value={contado} onChange={(e) => setContado(e.target.value)} data-testid="fc-contado" /></div>
                 <div className="space-y-1"><Label>Sistema (gaveta)</Label><p className="h-9 py-2 font-semibold">{moeda(gaveta?.saldo)}</p></div>
-                <div className="space-y-1"><Label>Diferença</Label><p className={`h-9 py-2 font-semibold ${dif == null ? "" : Math.abs(dif) > 0.009 ? "text-red-400" : "text-emerald-400"}`} data-testid="fc-dif">{dif == null ? "—" : `${moeda(dif)}${dif > 0.009 ? " (sobra)" : dif < -0.009 ? " (falta)" : " (bateu)"}`}</p></div>
+                <div className="space-y-1"><Label>Diferença</Label><p className={`h-9 py-2 font-semibold ${dif == null ? "" : Math.abs(dif) > 0.009 ? "text-danger" : "text-success"}`} data-testid="fc-dif">{dif == null ? "—" : `${moeda(dif)}${dif > 0.009 ? " (sobra)" : dif < -0.009 ? " (falta)" : " (bateu)"}`}</p></div>
                 <div className="space-y-1 sm:col-span-3"><Label>Observação</Label><Textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: troco de R$ 100 deixado na gaveta" /></div>
                 <div className="sm:col-span-3 flex justify-end"><Button onClick={() => void fechar()} disabled={salvando} data-testid="fc-confirmar">{salvando ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Lock className="mr-1 size-4" />} Fechar o caixa</Button></div>
               </CardContent>
@@ -146,7 +146,7 @@ function FechamentoPage() {
                   <td className="px-3 py-2">{h.status === "fechado" ? "Fechado" : h.status === "reaberto" ? "Reaberto" : h.status}</td>
                   <td className="px-3 py-2 text-right">{moeda(h.saldo_final)}</td>
                   <td className="px-3 py-2 text-right">{moeda(h.saldo_fisico_informado)}</td>
-                  <td className={`px-3 py-2 text-right ${Math.abs(Number(h.diferenca_caixa ?? 0)) > 0.009 ? "text-red-400" : ""}`}>{moeda(h.diferenca_caixa)}</td>
+                  <td className={`px-3 py-2 text-right ${Math.abs(Number(h.diferenca_caixa ?? 0)) > 0.009 ? "text-danger" : ""}`}>{moeda(h.diferenca_caixa)}</td>
                 </tr>
               ))}
               {!historico.data?.length && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">Nenhum fechamento ainda.</td></tr>}

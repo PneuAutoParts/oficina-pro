@@ -19,7 +19,7 @@ function Variacao({ atual, anterior, inverso = false }: { atual: number; anterio
   const bom = inverso ? pct < 0 : pct > 0;
   const Icone = Math.abs(pct) < 0.5 ? Minus : pct > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-xs ${Math.abs(pct) < 0.5 ? "text-muted-foreground" : bom ? "text-emerald-400" : "text-red-400"}`}>
+    <span className={`inline-flex items-center gap-0.5 text-xs ${Math.abs(pct) < 0.5 ? "text-muted-foreground" : bom ? "text-success" : "text-danger"}`}>
       <Icone className="size-3.5" />{Math.abs(pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs. período anterior
     </span>
   );
@@ -43,13 +43,13 @@ const Linha = ({ rotulo, valor, destaque }: { rotulo: ReactNode; valor: ReactNod
 const Vazio = ({ children }: { children: ReactNode }) => <p className="py-3 text-center text-xs text-muted-foreground">{children}</p>;
 
 function Contas({ d, tipo }: { d: D; tipo: "receber" | "pagar" }) {
-  const cor = tipo === "receber" ? "text-emerald-400" : "text-red-400";
+  const cor = tipo === "receber" ? "text-success" : "text-danger";
   return (
     <>
       <p className={`text-2xl font-semibold tabular-nums ${cor}`}>{moeda(d.total)}</p>
       <p className="mb-2 text-xs text-muted-foreground">{num(d.qtd)} título(s) em aberto</p>
-      <Linha rotulo="Vencido" valor={`${moeda(d.vencido)} (${num(d.qtd_vencido)})`} destaque={Number(d.vencido) > 0 ? "text-red-400 font-medium" : undefined} />
-      <Linha rotulo="Vence hoje" valor={`${moeda(d.hoje)} (${num(d.qtd_hoje)})`} destaque={Number(d.hoje) > 0 ? "text-amber-300" : undefined} />
+      <Linha rotulo="Vencido" valor={`${moeda(d.vencido)} (${num(d.qtd_vencido)})`} destaque={Number(d.vencido) > 0 ? "text-danger font-medium" : undefined} />
+      <Linha rotulo="Vence hoje" valor={`${moeda(d.hoje)} (${num(d.qtd_hoje)})`} destaque={Number(d.hoje) > 0 ? "text-warning-soft" : undefined} />
       <Linha rotulo="Próximos 7 dias" valor={moeda(d.semana)} />
     </>
   );
@@ -58,11 +58,11 @@ function Contas({ d, tipo }: { d: D; tipo: "receber" | "pagar" }) {
 export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: string) => ReactNode }> = {
   fat_mes: { render: (d, t) => (
     <Bloco titulo={t} link="/relatorios/financeiro" linkTexto="Relatório" testid="fat_mes">
-      <p className="text-2xl font-semibold tabular-nums text-emerald-400">{moeda(d.faturamento)}</p>
+      <p className="text-2xl font-semibold tabular-nums text-success">{moeda(d.faturamento)}</p>
       <Variacao atual={Number(d.faturamento)} anterior={Number(d.anterior)} />
       {d.meta ? (() => { const pct = Math.min(100, (Number(d.faturamento) / Number(d.meta)) * 100); return (
         <div className="mt-2"><div className="mb-0.5 flex justify-between text-xs text-muted-foreground"><span>Meta {moeda(d.meta)}</span><span>{pct.toFixed(0)}%</span></div>
-          <div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-emerald-500" style={{ width: `${pct}%` }} /></div></div>); })()
+          <div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-success-strong" style={{ width: `${pct}%` }} /></div></div>); })()
         : <p className="mt-1 text-[11px] text-muted-foreground">Sem meta definida (Configurações → Painel).</p>}
       <div className="mt-2 border-t pt-2">
         <Linha rotulo="OS faturadas" valor={<>{num(d.qtd_os)} <span className="text-xs text-muted-foreground">(antes {num(d.qtd_os_anterior)})</span></>} />
@@ -71,7 +71,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     </Bloco>) },
   lucro: { render: (d, t) => (
     <Bloco titulo={t} link="/financeiro/dre" linkTexto="DRE" testid="lucro">
-      <p className={`text-2xl font-semibold tabular-nums ${Number(d.lucro_liquido) >= 0 ? "text-emerald-400" : "text-red-400"}`}>{moeda(d.lucro_liquido)}</p>
+      <p className={`text-2xl font-semibold tabular-nums ${Number(d.lucro_liquido) >= 0 ? "text-success" : "text-danger"}`}>{moeda(d.lucro_liquido)}</p>
       <Variacao atual={Number(d.lucro_liquido)} anterior={Number(d.lucro_liquido_anterior)} />
       <div className="mt-2 border-t pt-2">
         <Linha rotulo="Receita líquida" valor={moeda(d.receita_liquida)} />
@@ -82,9 +82,9 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     </Bloco>) },
   mix: { render: (d, t) => { const tot = Number(d.servicos) + Number(d.pecas); const ps = tot ? (Number(d.servicos) / tot) * 100 : 0; return (
     <Bloco titulo={t} testid="mix">
-      <div className="mb-2 flex h-3 overflow-hidden rounded bg-muted">{tot > 0 && <><div className="bg-sky-500" style={{ width: `${ps}%` }} /><div className="bg-amber-500" style={{ width: `${100 - ps}%` }} /></>}</div>
-      <Linha rotulo={<><span className="mr-1 inline-block size-2 rounded-full bg-sky-500" />Serviços</>} valor={`${moeda(d.servicos)} · ${ps.toFixed(0)}%`} />
-      <Linha rotulo={<><span className="mr-1 inline-block size-2 rounded-full bg-amber-500" />Peças</>} valor={`${moeda(d.pecas)} · ${tot ? (100 - ps).toFixed(0) : 0}%`} />
+      <div className="mb-2 flex h-3 overflow-hidden rounded bg-muted">{tot > 0 && <><div className="bg-info-strong" style={{ width: `${ps}%` }} /><div className="bg-warning-strong" style={{ width: `${100 - ps}%` }} /></>}</div>
+      <Linha rotulo={<><span className="mr-1 inline-block size-2 rounded-full bg-info-strong" />Serviços</>} valor={`${moeda(d.servicos)} · ${ps.toFixed(0)}%`} />
+      <Linha rotulo={<><span className="mr-1 inline-block size-2 rounded-full bg-warning-strong" />Peças</>} valor={`${moeda(d.pecas)} · ${tot ? (100 - ps).toFixed(0) : 0}%`} />
       <Linha rotulo="Custo das peças" valor={moeda(d.custo_pecas)} />
       <Linha rotulo="Margem nas peças" valor={d.margem_pecas == null ? "—" : `${Number(d.margem_pecas).toFixed(1)}%`} />
     </Bloco>); } },
@@ -92,7 +92,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     <Bloco titulo={t} testid="top_servicos">
       {!d.length ? <Vazio>Nenhuma OS faturada no período.</Vazio> : (() => { const max = Math.max(...d.map((x: D) => Number(x.valor))); return d.map((x: D) => (
         <div key={x.nome} className="py-0.5"><div className="flex justify-between gap-2 text-xs"><span className="truncate">{x.nome}</span><span className="tabular-nums">{moeda(x.valor)} · {num(x.qtd)}×</span></div>
-          <div className="h-1 rounded bg-muted"><div className="h-1 rounded bg-sky-500" style={{ width: `${(Number(x.valor) / max) * 100}%` }} /></div></div>)); })()}
+          <div className="h-1 rounded bg-muted"><div className="h-1 rounded bg-info-strong" style={{ width: `${(Number(x.valor) / max) * 100}%` }} /></div></div>)); })()}
     </Bloco>) },
   produtividade: { render: (d: D[], t) => (
     <Bloco titulo={t} link="/comissoes" linkTexto="Comissões" testid="produtividade">
@@ -102,12 +102,12 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     </Bloco>) },
   caixa: { render: (d, t) => (
     <Bloco titulo={t} link="/financeiro/fechamento" linkTexto="Fechamento" testid="caixa">
-      <p className={`text-2xl font-semibold tabular-nums ${Number(d.total) >= 0 ? "" : "text-red-400"}`}>{moeda(d.total)}</p>
+      <p className={`text-2xl font-semibold tabular-nums ${Number(d.total) >= 0 ? "" : "text-danger"}`}>{moeda(d.total)}</p>
       <p className="mb-2 text-xs text-muted-foreground">saldo pelas movimentações lançadas</p>
-      <Linha rotulo="Gaveta (dinheiro)" valor={moeda(d.caixa)} destaque={Number(d.caixa) < 0 ? "text-red-400" : undefined} />
+      <Linha rotulo="Gaveta (dinheiro)" valor={moeda(d.caixa)} destaque={Number(d.caixa) < 0 ? "text-danger" : undefined} />
       <Linha rotulo="Banco / PIX / cartão" valor={moeda(d.banco)} />
-      <Linha rotulo="Hoje" valor={<><span className="text-emerald-400">+{moeda(d.entradas_hoje)}</span> <span className="text-red-400">−{moeda(d.saidas_hoje)}</span></>} />
-      {Number(d.caixa) < 0 && <p className="mt-1 flex items-center gap-1 text-[11px] text-amber-300"><AlertTriangle className="size-3" />Gaveta negativa: confira saídas lançadas como dinheiro.</p>}
+      <Linha rotulo="Hoje" valor={<><span className="text-success">+{moeda(d.entradas_hoje)}</span> <span className="text-danger">−{moeda(d.saidas_hoje)}</span></>} />
+      {Number(d.caixa) < 0 && <p className="mt-1 flex items-center gap-1 text-[11px] text-warning-soft"><AlertTriangle className="size-3" />Gaveta negativa: confira saídas lançadas como dinheiro.</p>}
     </Bloco>) },
   receber: { render: (d, t) => <Bloco titulo={t} link="/financeiro/contas-receber" testid="receber"><Contas d={d} tipo="receber" /></Bloco> },
   pagar: { render: (d, t) => <Bloco titulo={t} link="/financeiro/contas-pagar" testid="pagar"><Contas d={d} tipo="pagar" /></Bloco> },
@@ -121,7 +121,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
             <Tooltip formatter={(v: number, n: string) => [moeda(Math.abs(v)), n === "a_receber" ? "A receber" : "A pagar"]} contentStyle={{ background: "#0f172a", border: "1px solid #334155", fontSize: 12 }} />
             <Bar dataKey="a_receber" fill="#10b981" stackId="s" /><Bar dataKey="a_pagar" fill="#ef4444" stackId="s" />
           </BarChart></ResponsiveContainer></div>)}
-      {d.length > 0 && <p className="text-xs text-muted-foreground">Saldo projetado ao fim: <b className={Number(d[d.length - 1].saldo_projetado) >= 0 ? "text-emerald-400" : "text-red-400"}>{moeda(d[d.length - 1].saldo_projetado)}</b></p>}
+      {d.length > 0 && <p className="text-xs text-muted-foreground">Saldo projetado ao fim: <b className={Number(d[d.length - 1].saldo_projetado) >= 0 ? "text-success" : "text-danger"}>{moeda(d[d.length - 1].saldo_projetado)}</b></p>}
     </Bloco>) },
   pendencias_fin: { render: (d, t) => { const itens: Array<[boolean, ReactNode, string]> = [
       [Number(d.dias_sem_fechar) > 0, `${num(d.dias_sem_fechar)} dia(s) com movimento sem fechamento de caixa (30 dias)`, "/financeiro/fechamento"],
@@ -130,7 +130,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     ]; const ativos = itens.filter((i) => i[0]); return (
     <Bloco titulo={t} testid="pendencias_fin">
       {!ativos.length ? <Vazio>Nada pendente. 👍</Vazio> : <ul className="space-y-1.5">{ativos.map(([, txt, to], i) => (
-        <li key={i}><Link to={to} className="flex items-start gap-1.5 hover:underline"><AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-300" />{txt}</Link></li>))}</ul>}
+        <li key={i}><Link to={to} className="flex items-start gap-1.5 hover:underline"><AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning-soft" />{txt}</Link></li>))}</ul>}
     </Bloco>); } },
   os_status: { render: (d: D[], t) => { const tot = d.reduce((s: number, x: D) => s + Number(x.qtd), 0); return (
     <Bloco titulo={t} link="/os/kanban" linkTexto="Pátio" testid="os_status">
@@ -142,7 +142,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
     <Bloco titulo={t} link="/atendimento" testid="os_atrasadas">
       {!d.length ? <Vazio>Nenhuma OS atrasada. 👍</Vazio> : <ul className="divide-y">{d.map((x: D) => (
         <li key={x.id}><Link to="/os/$id" params={{ id: x.id }} className="flex items-center justify-between gap-2 py-1 hover:underline">
-          <span className="truncate"><b>{x.numero}</b> · {x.placa ?? "—"} · {x.cliente ?? "—"}</span><span className="shrink-0 text-xs text-red-400">{num(x.dias)} dia(s)</span></Link></li>))}</ul>}
+          <span className="truncate"><b>{x.numero}</b> · {x.placa ?? "—"} · {x.cliente ?? "—"}</span><span className="shrink-0 text-xs text-danger">{num(x.dias)} dia(s)</span></Link></li>))}</ul>}
     </Bloco>) },
   entregas_hoje: { render: (d: D[], t) => (
     <Bloco titulo={t} link="/atendimento" testid="entregas_hoje">
@@ -157,7 +157,7 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
       {d.lista?.length > 0 && <ul className="mt-2 divide-y">{d.lista.map((x: D) => (
         <li key={x.id}><Link to="/orcamentos/$id" params={{ id: x.id }} className="flex items-center justify-between gap-2 py-1 hover:underline">
           <span className="truncate"><b>{x.numero}</b> · {x.cliente ?? "—"}</span>
-          <span className={`shrink-0 text-xs ${x.dias_validade != null && x.dias_validade < 0 ? "text-red-400" : x.dias_validade != null && x.dias_validade <= 2 ? "text-amber-300" : "text-muted-foreground"}`}>
+          <span className={`shrink-0 text-xs ${x.dias_validade != null && x.dias_validade < 0 ? "text-danger" : x.dias_validade != null && x.dias_validade <= 2 ? "text-warning-soft" : "text-muted-foreground"}`}>
             {x.dias_validade == null ? `${num(x.dias_parado)} dia(s) parado` : x.dias_validade < 0 ? "vencido" : `vence ${dataBR(x.data_validade)}`}</span></Link></li>))}</ul>}
     </Bloco>) },
   conversao: { render: (d, t) => { const dec = Number(d.aprovados) + Number(d.recusados); const taxa = dec ? (Number(d.aprovados) / dec) * 100 : null; return (
@@ -165,23 +165,23 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
       <p className="text-2xl font-semibold tabular-nums">{taxa == null ? "—" : `${taxa.toFixed(0)}%`}</p>
       <p className="mb-2 text-xs text-muted-foreground">aprovados entre os que já tiveram resposta</p>
       <Linha rotulo="Criados no período" valor={num(d.criados)} />
-      <Linha rotulo="Aprovados" valor={num(d.aprovados)} destaque="text-emerald-400" />
-      <Linha rotulo="Recusados / vencidos" valor={num(d.recusados)} destaque="text-red-400" />
+      <Linha rotulo="Aprovados" valor={num(d.aprovados)} destaque="text-success" />
+      <Linha rotulo="Recusados / vencidos" valor={num(d.recusados)} destaque="text-danger" />
       <Linha rotulo="Ainda em aberto" valor={num(d.abertos)} />
     </Bloco>); } },
   estoque_falta: { render: (d, t) => (
     <Bloco titulo={t} link="/catalogo/pecas" testid="estoque_falta">
       <p className="text-2xl font-semibold tabular-nums">{num(d.qtd)} <span className="text-sm font-normal text-muted-foreground">peça(s) · {num(d.zeradas)} zerada(s)</span></p>
       {d.lista?.length > 0 ? <ul className="mt-2 space-y-0.5 text-xs">{d.lista.map((x: D) => (
-        <li key={x.id} className="flex justify-between gap-2"><span className="truncate">{x.nome}</span><span className={`shrink-0 tabular-nums ${Number(x.quantidade_estoque) <= 0 ? "text-red-400" : "text-amber-300"}`}>{num(x.quantidade_estoque)} / mín. {num(x.quantidade_minima)}</span></li>))}</ul>
+        <li key={x.id} className="flex justify-between gap-2"><span className="truncate">{x.nome}</span><span className={`shrink-0 tabular-nums ${Number(x.quantidade_estoque) <= 0 ? "text-danger" : "text-warning-soft"}`}>{num(x.quantidade_estoque)} / mín. {num(x.quantidade_minima)}</span></li>))}</ul>
         : <Vazio>Nenhuma peça abaixo do mínimo (só contam peças com estoque mínimo cadastrado).</Vazio>}
     </Bloco>) },
   satisfacao: { render: (d, t) => (
     <Bloco titulo={t} link="/marketing/pesquisas" testid="satisfacao">
       {!Number(d.respostas) ? <Vazio>Nenhuma pesquisa respondida nos últimos 90 dias.</Vazio> : <>
-        <p className={`text-2xl font-semibold tabular-nums ${Number(d.nps) >= 50 ? "text-emerald-400" : Number(d.nps) >= 0 ? "text-amber-300" : "text-red-400"}`}>NPS {num(d.nps)}</p>
+        <p className={`text-2xl font-semibold tabular-nums ${Number(d.nps) >= 50 ? "text-success" : Number(d.nps) >= 0 ? "text-warning-soft" : "text-danger"}`}>NPS {num(d.nps)}</p>
         <p className="mb-2 text-xs text-muted-foreground">{num(d.respostas)} resposta(s) em 90 dias</p>
-        {Number(d.detratores_sem_tratar) > 0 && <p className="flex items-center gap-1 text-xs text-red-400"><AlertTriangle className="size-3.5" />{num(d.detratores_sem_tratar)} cliente(s) insatisfeito(s) sem retorno</p>}
+        {Number(d.detratores_sem_tratar) > 0 && <p className="flex items-center gap-1 text-xs text-danger"><AlertTriangle className="size-3.5" />{num(d.detratores_sem_tratar)} cliente(s) insatisfeito(s) sem retorno</p>}
       </>}
     </Bloco>) },
   minhas_os: { largura: 2, render: (d, t) => (
@@ -190,13 +190,13 @@ export const BLOCOS: Record<string, { largura?: 1 | 2; render: (d: D, titulo: st
         <ul className="divide-y">{d.lista.map((x: D) => (
           <li key={x.servico_id}><Link to="/os/$id" params={{ id: x.os_id }} className="flex items-center justify-between gap-2 py-1.5 hover:underline">
             <span className="min-w-0 truncate"><b>{x.numero}</b> · {x.placa ?? "—"} {x.veiculo ? `(${x.veiculo})` : ""} · {x.nome_servico}</span>
-            <span className={`shrink-0 rounded-full border px-2 text-xs ${x.status_servico === "em_execucao" ? "border-sky-500 text-sky-400" : x.status_servico === "pausado" ? "border-amber-500 text-amber-300" : "text-muted-foreground"}`}>
+            <span className={`shrink-0 rounded-full border px-2 text-xs ${x.status_servico === "em_execucao" ? "border-info-strong text-info" : x.status_servico === "pausado" ? "border-warning-strong text-warning-soft" : "text-muted-foreground"}`}>
               {x.status_servico === "em_execucao" ? "em execução" : x.status_servico}</span></Link></li>))}</ul>)}
     </Bloco>) },
   minha_comissao: { render: (d, t) => (
     <Bloco titulo={t} link="/comissoes" testid="minha_comissao">
       {!d.ativa ? <Vazio>A empresa não usa comissão, ou seu usuário não está ligado a um cadastro da equipe.</Vazio> : <>
-        <p className="text-2xl font-semibold tabular-nums text-emerald-400">{moeda(d.valor)}</p>
+        <p className="text-2xl font-semibold tabular-nums text-success">{moeda(d.valor)}</p>
         <p className="mb-2 text-xs text-muted-foreground">{num(d.itens)} lançamento(s) no período</p>
         <Linha rotulo="Já pago" valor={moeda(d.pago)} />
         <Linha rotulo="A receber" valor={moeda(Number(d.valor) - Number(d.pago))} />

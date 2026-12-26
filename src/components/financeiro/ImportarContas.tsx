@@ -123,19 +123,19 @@ export function ImportarContas({ tipo, onClose }: { tipo: Tipo; onClose: () => v
         </div>
         {linhas.length > 0 && (
           <>
-            <p className="text-sm" data-testid="imp-resumo"><b className="text-emerald-400">{validas.length} válida(s)</b>{linhas.length - validas.length > 0 && <> · <b className="text-red-400">{linhas.length - validas.length} com erro</b> (não serão importadas)</>}</p>
+            <p className="text-sm" data-testid="imp-resumo"><b className="text-success">{validas.length} válida(s)</b>{linhas.length - validas.length > 0 && <> · <b className="text-danger">{linhas.length - validas.length} com erro</b> (não serão importadas)</>}</p>
             <div className="max-h-72 overflow-auto rounded-md border text-xs">
               <table className="w-full">
                 <thead className="sticky top-0 bg-muted"><tr><th className="px-2 py-1 text-left">Linha</th><th className="px-2 py-1 text-left">{tipo === "pagar" ? "Favorecido" : "Cliente"}</th><th className="px-2 py-1 text-left">Descrição</th><th className="px-2 py-1 text-right">Valor</th><th className="px-2 py-1 text-left">Vencimento</th><th className="px-2 py-1 text-left">Situação</th></tr></thead>
                 <tbody className="divide-y">
                   {linhas.map((l) => (
-                    <tr key={l.n} className={l.ok ? "" : "bg-red-500/10"} data-testid="imp-linha">
+                    <tr key={l.n} className={l.ok ? "" : "bg-danger-strong/10"} data-testid="imp-linha">
                       <td className="px-2 py-1">{l.n}</td>
                       <td className="px-2 py-1">{String((tipo === "pagar" ? l.dados["favorecido"] : l.dados["cliente"]) ?? "")}</td>
                       <td className="px-2 py-1">{String(l.dados["descricao"] ?? "")}</td>
                       <td className="px-2 py-1 text-right">{l.dados["valor"] != null ? Number(l.dados["valor"]).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : ""}</td>
                       <td className="px-2 py-1">{l.dados["vencimento"] ? new Date(`${l.dados["vencimento"]}T12:00:00`).toLocaleDateString("pt-BR") : ""}</td>
-                      <td className="px-2 py-1">{l.ok ? <span className="text-emerald-400">ok</span> : <span className="text-red-400">{l.erros.join("; ")}</span>}</td>
+                      <td className="px-2 py-1">{l.ok ? <span className="text-success">ok</span> : <span className="text-danger">{l.erros.join("; ")}</span>}</td>
                     </tr>
                   ))}
                 </tbody>

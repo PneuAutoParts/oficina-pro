@@ -39,7 +39,7 @@ export function SemAcessoOS({ id }: { id: string }) {
   return (
     <Card className="mx-auto mt-10 max-w-md" data-testid="os-sem-acesso">
       <CardContent className="space-y-3 p-6 text-center">
-        <Lock className="mx-auto size-10 text-amber-500" />
+        <Lock className="mx-auto size-10 text-warning-strong" />
         <p className="text-lg font-semibold">Você não tem acesso à {i.numero}{i.placa ? ` (${i.placa})` : ""}</p>
         <p className="text-sm text-muted-foreground">
           {i.papel === "mecanico" && i.mecanico_ve_todas === false

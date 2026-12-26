@@ -199,7 +199,7 @@ function TabelaRank({ linhas }: { linhas: Array<{ k: string; a: string; b: strin
       {linhas.map((l) => (
         <li key={l.k} className="text-sm" title={`${l.a}: ${formatCurrency(l.v)}`}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className={`min-w-0 truncate ${l.destaque ? "font-semibold text-amber-500" : ""}`}>{l.a}</span>
+            <span className={`min-w-0 truncate ${l.destaque ? "font-semibold text-warning-strong" : ""}`}>{l.a}</span>
             <span className="shrink-0 font-medium tabular-nums">{formatCurrency(l.v)}</span>
           </div>
           <div className="flex items-center gap-2">

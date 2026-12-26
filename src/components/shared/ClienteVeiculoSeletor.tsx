@@ -296,11 +296,11 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
               {!travado && <Button size="sm" variant="ghost" className="h-7" aria-label="Tirar cliente" onClick={() => onChange(null, null)}><X className="size-3.5" /></Button>}
             </div>
             {(resumo.data?.os_abertas.length ?? 0) > 0 && (
-              <p className="flex flex-wrap items-center gap-1 text-xs text-amber-300" data-testid="cv-os-abertas"><AlertTriangle className="size-3.5" /> OS em aberto:
+              <p className="flex flex-wrap items-center gap-1 text-xs text-warning-soft" data-testid="cv-os-abertas"><AlertTriangle className="size-3.5" /> OS em aberto:
                 {resumo.data!.os_abertas.map((o) => <Link key={o.id} to="/os/$id" params={{ id: o.id }} className="underline">{o.numero}</Link>)}</p>
             )}
             {(resumo.data?.orcamentos_pendentes.length ?? 0) > 0 && (
-              <p className="flex flex-wrap items-center gap-1 text-xs text-sky-300" data-testid="cv-orc-pendentes">Orçamento(s) pendente(s):
+              <p className="flex flex-wrap items-center gap-1 text-xs text-info-soft" data-testid="cv-orc-pendentes">Orçamento(s) pendente(s):
                 {resumo.data!.orcamentos_pendentes.map((o) => <Link key={o.id} to="/orcamentos/$id" params={{ id: o.id }} className="underline">{o.numero} ({formatCurrency(Number(o.total) || 0)})</Link>)}</p>
             )}
 
@@ -311,13 +311,13 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
                   <Button key={v.id} size="sm" variant={veiculoId === v.id ? "default" : "outline"} className="h-7" disabled={travado && veiculoId !== v.id}
                     onClick={() => onChange(clienteId, v.id)} data-testid="cv-veiculo">{v.placa}<span className="ml-1 text-[11px] opacity-80">{v.modelo ?? ""}</span></Button>
                 ))}
-                {doCliente.length === 0 && <span className="text-xs text-amber-300">nenhum veículo cadastrado</span>}
+                {doCliente.length === 0 && <span className="text-xs text-warning-soft">nenhum veículo cadastrado</span>}
                 {!travado && <Button size="sm" variant="ghost" className="h-7" onClick={() => setNovoVeic({ ...VEICULO_VAZIO })} data-testid="cv-novo-veiculo"><Plus className="mr-1 size-3.5" /> Novo veículo</Button>}
               </div>
               {veiculo && (
                 <div className="text-xs text-muted-foreground" data-testid="cv-veiculo-info">
                   <p><Car className="mr-1 inline size-3.5" />{veiculo.placa} · {veiculo.marca} {veiculo.modelo}{veiculo.ano ? ` ${veiculo.ano}` : ""} · último km {km(ultimoKm)}{veiculo.tipo_veiculo ? ` · ${nomeTipo(veiculo.tipo_veiculo).toLowerCase()}` : ""}</p>
-                  {osAbertaVeic && <p className="text-amber-300">Este veículo já tem a <Link to="/os/$id" params={{ id: osAbertaVeic.id }} className="underline">{osAbertaVeic.numero}</Link> em aberto.</p>}
+                  {osAbertaVeic && <p className="text-warning-soft">Este veículo já tem a <Link to="/os/$id" params={{ id: osAbertaVeic.id }} className="underline">{osAbertaVeic.numero}</Link> em aberto.</p>}
                   {(hist.data?.historico?.length ?? 0) > 0 && (
                     <div className="mt-1 space-y-0.5" data-testid="cv-historico">
                       <p className="flex items-center gap-1"><History className="size-3.5" /> Últimas visitas:</p>
@@ -340,8 +340,8 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
           {novoCli && (
             <div className="space-y-3">
               {(duplicados.data?.length ?? 0) > 0 && (
-                <div className="space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 p-2 text-sm" data-testid="cv-duplicado">
-                  <p className="font-medium text-amber-300">Já existe cliente com {duplicados.data![0]!.motivo === "documento" ? "este CPF/CNPJ" : "este celular"}:</p>
+                <div className="space-y-1 rounded-md border border-warning-strong/50 bg-warning-strong/10 p-2 text-sm" data-testid="cv-duplicado">
+                  <p className="font-medium text-warning-soft">Já existe cliente com {duplicados.data![0]!.motivo === "documento" ? "este CPF/CNPJ" : "este celular"}:</p>
                   {duplicados.data!.map((d) => (
                     <div key={d.id} className="flex items-center gap-2">
                       <span className="flex-1">{d.nome} <span className="text-xs text-muted-foreground">· {d.telefone ?? ""} {d.cpf_cnpj ?? ""}</span></span>
@@ -363,11 +363,11 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
                 <div className="space-y-1"><Label htmlFor="cv-doc">{novoCli.tipo === "juridica" ? "CNPJ" : "CPF"}</Label>
                   <div className="flex gap-2">
                   <Input id="cv-doc" inputMode="numeric" value={novoCli.cpf_cnpj} onChange={(e) => setNovoCli({ ...novoCli, cpf_cnpj: maskDocumento(e.target.value, novoCli.tipo) })}
-                    className={novoCli.cpf_cnpj && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) ? "border-red-500" : ""} />
+                    className={novoCli.cpf_cnpj && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) ? "border-danger-strong" : ""} />
                   {/* INT-002: dados da Receita pelo CNPJ (plano Completo) */}
                   {novoCli.tipo === "juridica" && <BotaoBuscarCnpj cnpj={novoCli.cpf_cnpj} onDados={(d) => setNovoCli((p) => p && mesclarCnpj(p, d, maskTelefone, maskCEP))} />}
                   </div>
-                  {novoCli.cpf_cnpj && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && <p className="text-[11px] text-red-400" data-testid="cv-doc-invalido">Número inválido.</p>}
+                  {novoCli.cpf_cnpj && onlyDigits(novoCli.cpf_cnpj).length >= (novoCli.tipo === "juridica" ? 14 : 11) && !documentoValido(novoCli.cpf_cnpj, novoCli.tipo) && <p className="text-[11px] text-danger" data-testid="cv-doc-invalido">Número inválido.</p>}
                 </div>
                 <div className="space-y-1 sm:col-span-2"><Label htmlFor="cv-email">E-mail</Label><Input id="cv-email" type="email" value={novoCli.email} onChange={(e) => setNovoCli({ ...novoCli, email: e.target.value })} /></div>
                 <div className="space-y-1"><Label htmlFor="cv-cep">CEP</Label><Input id="cv-cep" inputMode="numeric" value={novoCli.cep}

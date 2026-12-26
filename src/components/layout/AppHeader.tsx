@@ -92,7 +92,7 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
             <DropdownMenuContent align="end" className="w-80">
               {avisosUso.map((a) => (
                 <DropdownMenuItem key={a.chave} asChild>
-                  <Link to="/configuracoes/assinatura" className={`flex flex-col items-start gap-0.5 ${a.nivel === "limite" ? "text-red-400" : "text-amber-400"}`} data-testid="sino-uso">
+                  <Link to="/configuracoes/assinatura" className={`flex flex-col items-start gap-0.5 ${a.nivel === "limite" ? "text-danger" : "text-warning"}`} data-testid="sino-uso">
                     <span className="text-sm font-medium">{a.nivel === "limite" ? "Limite do plano atingido" : "Perto do limite do plano"}</span>
                     <span className="text-xs text-muted-foreground">{a.texto}</span>
                   </Link>

@@ -168,7 +168,7 @@ function NovaOSPage() {
           <div className="space-y-1">
             <Label htmlFor="os-km">KM de entrada</Label>
             <Input id="os-km" inputMode="numeric" placeholder={info.ultimoKm ? `último: ${info.ultimoKm.toLocaleString("pt-BR")}` : ""} value={kmEntrada} onChange={(e) => setKmEntrada(onlyDigits(e.target.value).slice(0, 7))} />
-            {kmMenor && <p className="text-[11px] text-amber-400" data-testid="os-km-aviso">Menor que o último registrado ({info.ultimoKm!.toLocaleString("pt-BR")} km). Confira o painel.</p>}
+            {kmMenor && <p className="text-[11px] text-warning" data-testid="os-km-aviso">Menor que o último registrado ({info.ultimoKm!.toLocaleString("pt-BR")} km). Confira o painel.</p>}
           </div>
           <div className="space-y-1">
             <Label htmlFor="os-previsao">Previsão de entrega</Label>

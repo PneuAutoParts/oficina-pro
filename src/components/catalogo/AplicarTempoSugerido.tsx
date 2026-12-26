@@ -116,7 +116,7 @@ export function AplicarTempoSugerido({ servicos, estat, valorHora, cfg }: { serv
                     <td className="p-2">{l.s.nome}{l.s.codigo ? <span className="ml-1 font-mono text-xs text-muted-foreground">{l.s.codigo}</span> : null}</td>
                     <td className="p-2 text-right text-muted-foreground">{Number(l.s.tempo_padrao) > 0 ? <>{horas(Number(l.s.tempo_padrao))}{l.s.tempo_origem ? <span className="block text-[10px]">{ORIGEM_TEMPO[l.s.tempo_origem]}</span> : null}</> : "—"}</td>
                     <td className="p-2 text-right font-medium">{horas(l.sug!.horas)}</td>
-                    <td className={`p-2 text-xs ${l.sug!.origem === "real" ? "text-emerald-400" : "text-amber-400"}`}>{l.sug!.detalhe}</td>
+                    <td className={`p-2 text-xs ${l.sug!.origem === "real" ? "text-success" : "text-warning"}`}>{l.sug!.detalhe}</td>
                   </tr>))}
                 </tbody>
               </table>)}

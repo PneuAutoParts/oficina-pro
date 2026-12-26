@@ -149,7 +149,7 @@ export function EstoquePecaDialog({
                         {m.motivo && <p className="mt-1 text-xs text-muted-foreground">{m.motivo}</p>}
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className={m.quantidade_delta < 0 ? "font-semibold text-red-400" : "font-semibold text-emerald-400"}>
+                        <p className={m.quantidade_delta < 0 ? "font-semibold text-danger" : "font-semibold text-success"}>
                           {sinal(Number(m.quantidade_delta))}
                         </p>
                         <p className="text-xs text-muted-foreground">

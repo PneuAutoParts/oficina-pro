@@ -27,11 +27,11 @@ export const Route = createFileRoute("/_app/financeiro/notas-fiscais")({
 });
 
 const STATUS: Record<string, { texto: string; cls: string }> = {
-  rascunho: { texto: "falta informação", cls: "border-amber-500/50 text-amber-300" },
-  pronta: { texto: "pronta para transmitir", cls: "border-sky-500/50 text-sky-300" },
-  enviando: { texto: "transmitindo", cls: "border-sky-500/50 text-sky-300" },
-  autorizada: { texto: "autorizada", cls: "border-emerald-600/50 text-emerald-400" },
-  rejeitada: { texto: "rejeitada", cls: "border-red-500/50 text-red-400" },
+  rascunho: { texto: "falta informação", cls: "border-warning-strong/50 text-warning-soft" },
+  pronta: { texto: "pronta para transmitir", cls: "border-info-strong/50 text-info-soft" },
+  enviando: { texto: "transmitindo", cls: "border-info-strong/50 text-info-soft" },
+  autorizada: { texto: "autorizada", cls: "border-success-solid/50 text-success" },
+  rejeitada: { texto: "rejeitada", cls: "border-danger-strong/50 text-danger" },
   cancelada: { texto: "cancelada", cls: "text-muted-foreground" },
 };
 const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -108,22 +108,22 @@ function NotasFiscaisPage() {
         breadcrumbs={[{ label: "Financeiro" }, { label: "Notas fiscais" }]} />
 
       {provedor === "simulado" && (
-        <Card className="border-sky-500/40" data-testid="nf-aviso-simulado"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
-          <AlertTriangle className="size-4 text-sky-300" /> Modo de simulação: as notas "autorizadas" aqui não têm valor fiscal e nada é enviado à prefeitura nem à SEFAZ.
+        <Card className="border-info-strong/40" data-testid="nf-aviso-simulado"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
+          <AlertTriangle className="size-4 text-info-soft" /> Modo de simulação: as notas "autorizadas" aqui não têm valor fiscal e nada é enviado à prefeitura nem à SEFAZ.
           <Link to="/configuracoes/fiscal" className="text-primary underline">Trocar pelo provedor contratado</Link>
         </CardContent></Card>
       )}
       {provedor === "nenhum" && (
-        <Card className="border-amber-500/40" data-testid="nf-aviso-provedor"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
-          <AlertTriangle className="size-4 text-amber-300" /> O provedor de notas ainda não foi contratado: as notas ficam prontas e conferidas, e são transmitidas depois.
+        <Card className="border-warning-strong/40" data-testid="nf-aviso-provedor"><CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
+          <AlertTriangle className="size-4 text-warning-soft" /> O provedor de notas ainda não foi contratado: as notas ficam prontas e conferidas, e são transmitidas depois.
           <Link to="/configuracoes/fiscal" className="text-primary underline">Dados de emissão e provedor</Link>
         </CardContent></Card>
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Prontas para transmitir</p><p className="text-2xl font-semibold text-sky-300">{resumo.prontas}</p></CardContent></Card>
-        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Faltando informação</p><p className="text-2xl font-semibold text-amber-300">{resumo.faltando}</p></CardContent></Card>
-        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Autorizadas</p><p className="text-2xl font-semibold text-emerald-400">{resumo.autorizadas}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Prontas para transmitir</p><p className="text-2xl font-semibold text-info-soft">{resumo.prontas}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Faltando informação</p><p className="text-2xl font-semibold text-warning-soft">{resumo.faltando}</p></CardContent></Card>
+        <Card><CardContent className="p-3"><p className="text-xs text-muted-foreground">Autorizadas</p><p className="text-2xl font-semibold text-success">{resumo.autorizadas}</p></CardContent></Card>
       </div>
 
       <Card data-testid="nf-sem-nota">
@@ -159,7 +159,7 @@ function NotasFiscaisPage() {
                       {["rascunho", "pronta", "rejeitada"].includes(n.status) && <>
                         <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={ocupado === n.id} title="Refaz a partir do cadastro atual (cliente, peças, dados fiscais)"
                           onClick={() => void acao(n.id, "nf_revalidar", { p_id: n.id }, "Notas refeitas com os dados atuais.")} data-testid="nf-refazer"><RefreshCw className="mr-1 size-3.5" /> Refazer</Button>
-                        <Button size="sm" variant="ghost" className="h-7 text-xs text-red-400" disabled={ocupado === n.id}
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-danger" disabled={ocupado === n.id}
                           onClick={() => { if (window.confirm("Descartar esta nota? Ela não foi transmitida; dá para gerar de novo pela OS.")) void acao(n.id, "nf_descartar", { p_id: n.id }, "Nota descartada."); }}><Trash2 className="size-3.5" /></Button>
                       </>}
                       {n.status === "pronta" && <Button size="sm" className="h-7 text-xs" disabled={!podeTransmitir || erros.length > 0 || ocupado === n.id} title={!podeTransmitir ? motivoSemTransmitir : erros.length ? "Corrija as pendências antes" : "Enviar para a prefeitura / SEFAZ"}
@@ -168,19 +168,19 @@ function NotasFiscaisPage() {
                       {n.status === "autorizada" && <>
                         {n.pdf_url && <Button size="sm" variant="ghost" className="h-7 text-xs" asChild><a href={n.pdf_url} target="_blank" rel="noreferrer"><FileDown className="mr-1 size-3.5" /> PDF</a></Button>}
                         {n.xml_url && <Button size="sm" variant="ghost" className="h-7 text-xs" asChild><a href={n.xml_url} target="_blank" rel="noreferrer"><FileCode2 className="mr-1 size-3.5" /> XML</a></Button>}
-                        <Button size="sm" variant="ghost" className="h-7 text-xs text-red-400" disabled={ocupado === n.id} onClick={() => { setJustificativa(""); setCancelar(n); }} data-testid="nf-cancelar"><Ban className="mr-1 size-3.5" /> Cancelar</Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-danger" disabled={ocupado === n.id} onClick={() => { setJustificativa(""); setCancelar(n); }} data-testid="nf-cancelar"><Ban className="mr-1 size-3.5" /> Cancelar</Button>
                       </>}
                     </span>
                   </div>
                   {(n.numero || n.mensagem) && ["enviando", "autorizada", "rejeitada", "cancelada"].includes(n.status) && (
-                    <p className={`text-xs ${n.status === "rejeitada" ? "text-red-400" : "text-muted-foreground"}`} data-testid="nf-retorno">
+                    <p className={`text-xs ${n.status === "rejeitada" ? "text-danger" : "text-muted-foreground"}`} data-testid="nf-retorno">
                       {n.numero && <b>Nº {n.numero}{n.serie ? ` · série ${n.serie}` : ""} · </b>}{n.chave && <span className="font-mono">chave {n.chave} · </span>}{n.mensagem}
                     </p>)}
                   {n.status !== "autorizada" && n.status !== "cancelada" && n.pendencias.length > 0 && (
                     <ul className="space-y-0.5 pl-1 text-xs">{n.pendencias.map((p, i) => (
-                      <li key={i} className={`flex items-start gap-1 ${p.g === "erro" ? "text-red-400" : "text-muted-foreground"}`}>
+                      <li key={i} className={`flex items-start gap-1 ${p.g === "erro" ? "text-danger" : "text-muted-foreground"}`}>
                         {p.g === "erro" ? <XCircle className="mt-0.5 size-3 shrink-0" /> : <AlertTriangle className="mt-0.5 size-3 shrink-0" />}{p.t}</li>))}</ul>)}
-                  {!erros.length && n.status === "pronta" && <p className="flex items-center gap-1 text-xs text-emerald-400"><CheckCircle2 className="size-3" /> Dados conferidos.</p>}
+                  {!erros.length && n.status === "pronta" && <p className="flex items-center gap-1 text-xs text-success"><CheckCircle2 className="size-3" /> Dados conferidos.</p>}
                 </div>);
             })}</div>)}
           <p className="pt-3 text-[11px] text-muted-foreground">Corrigiu o cadastro do cliente, o NCM de uma peça ou os dados fiscais? Clique em <b>Refazer</b> para a nota pegar os dados novos.</p>

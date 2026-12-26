@@ -208,12 +208,12 @@ function ServicosPage() {
 
       {resumoPrecos.data && resumoPrecos.data.total > 0 && (
         <div className="grid gap-3 sm:grid-cols-4" data-testid="resumo-precos">
-          <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-3"><p className="text-xs text-muted-foreground">Abaixo do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-red-400">{resumoPrecos.data.abaixo}</p></div>
-          <div className="rounded-xl border border-emerald-600/30 bg-emerald-600/5 p-3"><p className="text-xs text-muted-foreground">Perto do sugerido</p><p className="text-2xl font-semibold text-emerald-400">{resumoPrecos.data.ok}</p></div>
-          <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3"><p className="text-xs text-muted-foreground">Acima do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-sky-400">{resumoPrecos.data.acima}</p></div>
+          <div className="rounded-xl border border-danger-strong/30 bg-danger-strong/5 p-3"><p className="text-xs text-muted-foreground">Abaixo do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-danger">{resumoPrecos.data.abaixo}</p></div>
+          <div className="rounded-xl border border-success-solid/30 bg-success-solid/5 p-3"><p className="text-xs text-muted-foreground">Perto do sugerido</p><p className="text-2xl font-semibold text-success">{resumoPrecos.data.ok}</p></div>
+          <div className="rounded-xl border border-info-strong/30 bg-info-strong/5 p-3"><p className="text-xs text-muted-foreground">Acima do sugerido (10% ou mais)</p><p className="text-2xl font-semibold text-info">{resumoPrecos.data.acima}</p></div>
           <div className="rounded-xl border border-border p-3"><p className="text-xs text-muted-foreground">Sem preço fixo (usam o sugerido)</p><p className="text-2xl font-semibold">{resumoPrecos.data.semFixo}</p></div>
           {resumoPrecos.data.semTempo > 0 && (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300 sm:col-span-4" data-testid="aviso-sem-tempo">
+            <p className="rounded-lg border border-warning-strong/40 bg-warning-strong/10 p-2 text-xs text-warning-soft sm:col-span-4" data-testid="aviso-sem-tempo">
               {resumoPrecos.data.semTempo} serviço(s) estão sem o tempo padrão. Sem o tempo não dá para calcular o preço sugerido nem comparar.
               {" "}Use "Aplicar o tempo sugerido" para preencher pelo que a oficina já fez, ou edite o serviço e informe o tempo.
             </p>
@@ -273,7 +273,7 @@ function ServicosPage() {
                 <TableCell data-testid="tempo-celula">{(() => { // TEMPO-001: tempo + origem; sem tempo → sugestão
                   if (Number(servico.tempo_padrao) > 0) return <>{servico.tempo_padrao}h{servico.tempo_origem && servico.tempo_origem !== "informado" ? <span className="block text-[10px] text-muted-foreground">{ORIGEM_TEMPO[servico.tempo_origem]}</span> : null}</>;
                   const sug = tempoSugerido(servico, estat.data, valorHora, cfgPreco);
-                  return sug ? <span className="text-xs text-amber-400" title={sug.detalhe}>≈ {sug.horas}h sugerido</span> : <span className="text-xs text-muted-foreground">—</span>;
+                  return sug ? <span className="text-xs text-warning" title={sug.detalhe}>≈ {sug.horas}h sugerido</span> : <span className="text-xs text-muted-foreground">—</span>;
                 })()}</TableCell>
                 <TableCell>{servico.complexidade ? titleCase(servico.complexidade) : "—"}</TableCell>
                 {(() => { // PRECO-001: cobrado × sugerido (carro); passa o mouse para ver os outros tipos
@@ -282,9 +282,9 @@ function ServicosPage() {
                   const porTipo = TIPOS_VEICULO.map((t) => `${t.curto}: ${formatCurrency(precoServico(servico, t.id, valorHora, cfgPreco).aplicado)}`).join(" · ");
                   return <>
                     <TableCell className="font-medium" title={porTipo}>{p.fixo != null ? formatCurrency(p.fixo) : <span className="text-xs text-muted-foreground">usa o sugerido</span>}</TableCell>
-                    <TableCell title={porTipo}>{Number(servico.tempo_padrao) > 0 ? formatCurrency(p.sugerido) : <span className="text-xs text-amber-400">informe o tempo</span>}</TableCell>
+                    <TableCell title={porTipo}>{Number(servico.tempo_padrao) > 0 ? formatCurrency(p.sugerido) : <span className="text-xs text-warning">informe o tempo</span>}</TableCell>
                     <TableCell data-testid="preco-diferenca">{d == null ? "—" : (
-                      <Badge variant="outline" className={d <= -10 ? "border-red-500/50 text-red-400" : d >= 10 ? "border-sky-500/50 text-sky-400" : "border-emerald-600/50 text-emerald-400"}>
+                      <Badge variant="outline" className={d <= -10 ? "border-danger-strong/50 text-danger" : d >= 10 ? "border-info-strong/50 text-info" : "border-success-solid/50 text-success"}>
                         {d === 0 ? "igual" : d < 0 ? `${Math.abs(d)}% abaixo` : `${d}% acima`}
                       </Badge>)}
                     </TableCell>

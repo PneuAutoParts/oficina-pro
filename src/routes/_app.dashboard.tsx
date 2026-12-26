@@ -67,7 +67,7 @@ function PainelPage() {
         }
       />
       {meus.isLoading || (dados.isLoading && (meus.data?.length ?? 0) > 0) ? <LoadingSkeleton cards={6} /> :
-        dados.error ? <Card><CardContent className="p-4 text-sm text-red-400">Não foi possível carregar o painel: {(dados.error as Error).message}</CardContent></Card> :
+        dados.error ? <Card><CardContent className="p-4 text-sm text-danger">Não foi possível carregar o painel: {(dados.error as Error).message}</CardContent></Card> :
         !blocos.length ? (
           <Card><CardContent className="p-6 text-center text-sm text-muted-foreground" data-testid="painel-vazio">
             Nenhum bloco está ligado para o seu perfil. {podeConfigurar ? <Link to="/configuracoes/painel" className="text-primary underline">Escolher os blocos</Link> : "Peça ao administrador para configurar o painel."}

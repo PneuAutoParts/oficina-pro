@@ -101,7 +101,7 @@ function SecaoServico({ servicoId, nome, veiculoId, jaIncluidas, aberta, alterna
                       <p className="text-xs sm:text-[11px] text-muted-foreground">
                         {ja ? "já incluída · " : ""}em {p.vezes} de {p.base} ({String(p.pct).replace(".", ",")}%) {ORIGEM[p.origem]}
                         {p.ultima_vez ? ` · última ${formatDate(p.ultima_vez)}` : ""} · estoque {Number(p.estoque ?? 0).toLocaleString("pt-BR")}
-                        {semEstoque && <span className="ml-1 font-medium text-amber-400">(insuficiente)</span>}
+                        {semEstoque && <span className="ml-1 font-medium text-warning">(insuficiente)</span>}
                       </p>
                     </div>
                     <input type="number" min={1} step={1} value={q1} disabled={ja} aria-label={`Quantidade de ${p.nome}`}
@@ -155,7 +155,7 @@ export function KitSugerido({ servicos, veiculoId, pecasJaIncluidas, onAdicionar
   return (
     <Card data-testid="kit-sugerido">
       <CardContent className="space-y-2 p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-amber-500" /> {titulo}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-warning-strong" /> {titulo}</p>
         <p className="text-xs sm:text-[11px] text-muted-foreground">
           Pelo histórico de OS: primeiro o que este veículo já usou nesse serviço, depois o mesmo modelo. Confira antes de adicionar.
           {!veiculoId && " Selecione o veículo para sugestões mais precisas."}

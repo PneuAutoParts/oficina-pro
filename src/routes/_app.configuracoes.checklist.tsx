@@ -89,7 +89,7 @@ function ConfigChecklistPage() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={salvar} disabled={salvando || !alterado} data-testid="ckcfg-salvar">{salvando ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Save className="mr-1 h-4 w-4" />} Salvar modelo</Button>
         <Button variant="outline" onClick={() => { setM(CHECKLIST_PADRAO); setAlterado(true); }}><RotateCcw className="mr-1 h-4 w-4" /> Voltar ao padrão</Button>
-        {alterado && <span className="self-center text-xs text-amber-400">Alterações não salvas</span>}
+        {alterado && <span className="self-center text-xs text-warning">Alterações não salvas</span>}
       </div>
 
       <Card>

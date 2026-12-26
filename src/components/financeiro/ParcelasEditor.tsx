@@ -72,7 +72,7 @@ export function ParcelasEditor({ total, config, onConfig, parcelas, onParcelas, 
           </div>
         ))}
       </div>
-      <p className={`text-xs ${Math.abs(dif) > 0.009 ? "font-semibold text-red-400" : "text-muted-foreground"}`} data-testid="parc-soma">
+      <p className={`text-xs ${Math.abs(dif) > 0.009 ? "font-semibold text-danger" : "text-muted-foreground"}`} data-testid="parc-soma">
         Soma das parcelas: {soma.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
         {Math.abs(dif) > 0.009 && ` · faltam ${dif.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} para o total`}
       </p>

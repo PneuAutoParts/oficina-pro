@@ -60,7 +60,7 @@ function IntegracoesPage() {
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><i.icone className="size-4" /></span>
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="flex flex-wrap items-center gap-2 font-medium">{i.titulo}
-                  <Badge variant="outline" className={i.situacao.tom === "ok" ? "border-emerald-600/50 text-emerald-400" : i.situacao.tom === "pendente" ? "border-amber-500/50 text-amber-300" : ""}>{i.situacao.texto}</Badge></p>
+                  <Badge variant="outline" className={i.situacao.tom === "ok" ? "border-success-solid/50 text-success" : i.situacao.tom === "pendente" ? "border-warning-strong/50 text-warning-soft" : ""}>{i.situacao.texto}</Badge></p>
                 <p className="text-xs text-muted-foreground"><b className="text-foreground">Para quê:</b> {i.para}</p>
                 <p className="text-xs text-muted-foreground"><b className="text-foreground">Hoje:</b> {i.hoje}</p>
                 {i.link && <Link to={i.link.to} className="text-xs text-primary underline">{i.link.texto}</Link>}

@@ -84,7 +84,7 @@ function ConfigFiscalPage() {
         <CardHeader className="pb-2"><CardTitle className="text-base">Empresa</CardTitle></CardHeader>
         <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="space-y-1"><Label htmlFor="fx-cnpj">CNPJ</Label><Input id="fx-cnpj" value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
-            {cnpjDig && !cnpjValido(cnpjDig) && <p className="text-[11px] text-red-400">CNPJ inválido</p>}</div>
+            {cnpjDig && !cnpjValido(cnpjDig) && <p className="text-[11px] text-danger">CNPJ inválido</p>}</div>
           <div className="space-y-1"><Label htmlFor="fx-uf">UF</Label>
             <select id="fx-uf" className="h-9 w-full rounded-md border bg-background px-2" value={uf} onChange={(e) => setUf(e.target.value)}><option value="">—</option>{UFS.map((u) => <option key={u}>{u}</option>)}</select></div>
           <div className="space-y-1"><Label>Ambiente da SEFAZ</Label>
@@ -101,14 +101,14 @@ function ConfigFiscalPage() {
         <CardContent className="space-y-3 text-sm">
           {f?.cert_valido_ate ? (
             <div className="space-y-1 rounded-md border p-3" data-testid="fx-cert-atual">
-              <p className="flex flex-wrap items-center gap-2"><CheckCircle2 className="size-4 text-emerald-400" /> <b>{f.cert_titular}</b>
+              <p className="flex flex-wrap items-center gap-2"><CheckCircle2 className="size-4 text-success" /> <b>{f.cert_titular}</b>
                 {dias != null && <Badge variant={dias < 30 ? "destructive" : "outline"}>{dias < 0 ? "vencido" : `vence em ${dias} dia(s)`}</Badge>}</p>
               <p className="text-xs text-muted-foreground">CNPJ {fmtCnpj(f.cert_cnpj) || "—"} · emitido por {f.cert_emissor || "—"} · válido de {new Date(f.cert_valido_de!).toLocaleDateString("pt-BR")} até {new Date(f.cert_valido_ate).toLocaleDateString("pt-BR")}</p>
-              {cnpjDiferente && <p className="flex items-center gap-1 text-xs text-red-400" data-testid="fx-cnpj-diferente"><AlertTriangle className="size-3.5" /> O CNPJ do certificado é diferente do CNPJ da empresa informado acima.</p>}
-              {dias != null && dias >= 0 && dias < 30 && <p className="text-xs text-amber-300">Renove o certificado com a certificadora antes do vencimento e envie o novo aqui.</p>}
-              <div className="flex justify-end"><Button size="sm" variant="ghost" className="text-red-400" onClick={() => void remover()} disabled={!!salvando} data-testid="fx-remover"><Trash2 className="mr-1 size-3.5" /> Remover</Button></div>
+              {cnpjDiferente && <p className="flex items-center gap-1 text-xs text-danger" data-testid="fx-cnpj-diferente"><AlertTriangle className="size-3.5" /> O CNPJ do certificado é diferente do CNPJ da empresa informado acima.</p>}
+              {dias != null && dias >= 0 && dias < 30 && <p className="text-xs text-warning-soft">Renove o certificado com a certificadora antes do vencimento e envie o novo aqui.</p>}
+              <div className="flex justify-end"><Button size="sm" variant="ghost" className="text-danger" onClick={() => void remover()} disabled={!!salvando} data-testid="fx-remover"><Trash2 className="mr-1 size-3.5" /> Remover</Button></div>
             </div>
-          ) : <p className="flex items-center gap-2 text-amber-300" data-testid="fx-sem-cert"><AlertTriangle className="size-4" /> Nenhum certificado configurado. A importação pelo XML funciona sem ele; para baixar notas direto da SEFAZ pela chave, é preciso o certificado.</p>}
+          ) : <p className="flex items-center gap-2 text-warning-soft" data-testid="fx-sem-cert"><AlertTriangle className="size-4" /> Nenhum certificado configurado. A importação pelo XML funciona sem ele; para baixar notas direto da SEFAZ pela chave, é preciso o certificado.</p>}
           <div className="grid gap-2 sm:grid-cols-[1fr_200px_auto] sm:items-end">
             <div className="space-y-1"><Label>{f?.cert_valido_ate ? "Trocar o certificado" : "Arquivo do certificado (.pfx ou .p12)"}</Label>
               <label className="flex h-9 cursor-pointer items-center rounded-md border px-3 hover:bg-muted"><Upload className="mr-2 size-4" />{arquivo?.name ?? "Escolher arquivo"}

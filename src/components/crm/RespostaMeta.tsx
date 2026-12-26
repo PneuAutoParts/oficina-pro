@@ -52,8 +52,8 @@ export function RespostaMeta({ contato, mensagens }: { contato: ContatoWA; mensa
         </>
       ) : (
         <div className="space-y-2" data-testid="wa-resposta-modelo">
-          <p className="text-xs text-amber-300">O cliente não falou com a oficina nas últimas 24 h: pela regra da Meta, só modelo aprovado.</p>
-          {modelos.isError && <p className="text-xs text-red-300">{(modelos.error as Error).message}</p>}
+          <p className="text-xs text-warning-soft">O cliente não falou com a oficina nas últimas 24 h: pela regra da Meta, só modelo aprovado.</p>
+          {modelos.isError && <p className="text-xs text-danger-soft">{(modelos.error as Error).message}</p>}
           <div className="flex flex-wrap gap-2">
             <select aria-label="Modelo aprovado" className="h-9 min-w-56 flex-1 rounded-md border bg-background px-2 text-sm" value={modelo}
               onChange={(e) => { setModelo(e.target.value); setParams([]); }}>

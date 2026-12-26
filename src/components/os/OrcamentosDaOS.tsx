@@ -54,7 +54,7 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
                   <Link to="/orcamentos/$id" params={{ id: o.id }} className="font-medium hover:underline">{o.numero}</Link>
                   <span className="text-xs text-muted-foreground">{formatDate(o.created_at)} · {formatCurrency(Number(o.total_geral ?? 0))}</span>
                   <span className="text-xs">
-                    <span className="text-emerald-400">{ap.length} aprovado(s) {formatCurrency(soma(ap))}</span> ·{" "}
+                    <span className="text-success">{ap.length} aprovado(s) {formatCurrency(soma(ap))}</span> ·{" "}
                     <span className="text-destructive">{rc.length} recusado(s)</span> · <span className="text-muted-foreground">{pe.length} pendente(s)</span>
                   </span>
                   <StatusBadge status={o.status} />
@@ -64,7 +64,7 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
           </ul>
         )}
         {recusados.length > 0 && (
-          <div className="space-y-1 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3" data-testid="oportunidades">
+          <div className="space-y-1 rounded-lg border border-warning-strong/40 bg-warning-strong/5 p-3" data-testid="oportunidades">
             <p className="flex items-center gap-2 text-xs font-semibold"><RotateCcw className="size-3.5" /> Recusados pelo cliente: oportunidade de retorno ({formatCurrency(soma(recusados))})</p>
             <ul className="text-xs text-muted-foreground">
               {recusados.map((i) => <li key={i.id}>• {i.nome_servico} — {formatCurrency(Number(i.subtotal ?? 0))} <span className="opacity-70">({i.orc})</span></li>)}

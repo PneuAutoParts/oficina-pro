@@ -86,7 +86,7 @@ function ServicosQueVoltamPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Veículos que já passaram do prazo típico</p><p className="text-2xl font-semibold">{totais.vencidos.toLocaleString("pt-BR")}</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Serviços com histórico e sem regra</p><p className="text-2xl font-semibold">{totais.semRegra}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Regras com prazo diferente do real</p><p className={`text-2xl font-semibold ${totais.desalinhadas ? "text-amber-300" : ""}`}>{totais.desalinhadas}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Regras com prazo diferente do real</p><p className={`text-2xl font-semibold ${totais.desalinhadas ? "text-warning-soft" : ""}`}>{totais.desalinhadas}</p></CardContent></Card>
       </div>
 
       {/* inteligência */}
@@ -122,7 +122,7 @@ function ServicosQueVoltamPage() {
                       {l.km_mediana != null && l.km_amostras >= 10 && <> · ~<b className="text-foreground">{Number(l.km_mediana).toLocaleString("pt-BR")} km</b> entre uma vez e outra</>}
                       {" "}· {l.amostras} repetições observadas · ticket médio {formatCurrency(l.ticket_medio)}
                     </p>
-                    {l.generico && <p className="mt-0.5 text-xs text-amber-300">Parece um serviço genérico: ele distorce a análise. Ignore se não for um serviço que se repete.</p>}
+                    {l.generico && <p className="mt-0.5 text-xs text-warning-soft">Parece um serviço genérico: ele distorce a análise. Ignore se não for um serviço que se repete.</p>}
                   </div>
                   <div className="text-right text-sm">
                     <p className="text-lg font-semibold leading-none">{l.vencidos_agora.toLocaleString("pt-BR")}</p>
@@ -131,11 +131,11 @@ function ServicosQueVoltamPage() {
                   <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                     {l.regra_id ? (
                       desal != null ? (
-                        <span className="flex items-center gap-1 text-xs text-amber-300" data-testid="sv-desalinhada">
+                        <span className="flex items-center gap-1 text-xs text-warning-soft" data-testid="sv-desalinhada">
                           <AlertTriangle className="size-3.5" /> Regra em {l.regra_dias} dias; o histórico indica ~{desal}
                           {ehGestao && <Button size="sm" variant="outline" className="ml-1 h-7" onClick={() => ajustarRegra(l, desal)}>Ajustar</Button>}
                         </span>
-                      ) : <span className="text-xs text-emerald-300">Regra ativa · {l.regra_km ? `${l.regra_km.toLocaleString("pt-BR")} km ou ${l.regra_dias} dias` : `${l.regra_dias} dias`}</span>
+                      ) : <span className="text-xs text-success-soft">Regra ativa · {l.regra_km ? `${l.regra_km.toLocaleString("pt-BR")} km ou ${l.regra_dias} dias` : `${l.regra_dias} dias`}</span>
                     ) : ehGestao && !l.generico ? (
                       <Button size="sm" variant={sug ? "default" : "outline"} onClick={() => criarRegra(l)} data-testid="sv-criar-regra">
                         <Plus className="mr-1 size-3.5" /> Criar regra{sug ? ` (${kmSugerido(l) ? `${kmSugerido(l)!.toLocaleString("pt-BR")} km ou ` : ""}${sug} dias)` : ""}

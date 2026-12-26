@@ -74,7 +74,7 @@ function ConversasPage() {
     <div className="space-y-4">
       <PageHeader title="Conversas (WhatsApp)" description="Mensagens recebidas pelo WhatsApp da oficina, em tempo real, com a origem de cada contato." />
       {naoConfigurado && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+        <div className="rounded-md border border-warning-strong/40 bg-warning-strong/10 p-3 text-sm">
           WhatsApp ainda não conectado. A gerência configura em <Link to="/configuracoes/whatsapp" className="font-medium underline">Configurações &gt; WhatsApp (WAHA)</Link>.
         </div>
       )}
@@ -108,7 +108,7 @@ function ConversasPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-sm font-medium">{nomeContato(c, ddi)}</span>
-                    {!c.ja_era_cliente && <Badge className="h-4 bg-emerald-600 px-1.5 text-[10px] hover:bg-emerald-600">novo</Badge>}
+                    {!c.ja_era_cliente && <Badge className="h-4 bg-success-solid px-1.5 text-[10px] hover:bg-success-solid">novo</Badge>}
                     <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{hora(c.ultimo_contato_em)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -167,7 +167,7 @@ function ConversasPage() {
                       <p className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${m.direcao === "saida" ? "text-white/70" : "text-muted-foreground"}`}>
                         {new Date(m.enviada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                         {m.direcao === "saida" && m.ack === -1 && <span className="text-red-200" title={m.erro ?? ""}>não entregue</span>}
-                        {m.direcao === "saida" && m.ack !== -1 && (m.ack != null && m.ack >= 3 ? <CheckCheck className="size-3 text-sky-300" /> : m.ack != null && m.ack >= 2 ? <CheckCheck className="size-3" /> : <Check className="size-3" />)}
+                        {m.direcao === "saida" && m.ack !== -1 && (m.ack != null && m.ack >= 3 ? <CheckCheck className="size-3 text-info-soft" /> : m.ack != null && m.ack >= 2 ? <CheckCheck className="size-3" /> : <Check className="size-3" />)}
                       </p>
                     </div>
                   </div>

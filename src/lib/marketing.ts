@@ -92,10 +92,10 @@ export const classeNps = (n: number) => (n >= 9 ? "promotor" : n >= 7 ? "neutro"
 export const indiceNps = (prom: number, det: number, total: number) => (total > 0 ? Math.round(((prom - det) / total) * 100) : null);
 export function faixaNps(v: number | null): { rotulo: string; cor: string } {
   if (v == null) return { rotulo: "sem respostas", cor: "text-muted-foreground" };
-  if (v >= 75) return { rotulo: "excelente", cor: "text-emerald-500" };
-  if (v >= 50) return { rotulo: "muito bom", cor: "text-emerald-500" };
-  if (v >= 0) return { rotulo: "razoável — dá para melhorar", cor: "text-amber-500" };
-  return { rotulo: "crítico", cor: "text-red-500" };
+  if (v >= 75) return { rotulo: "excelente", cor: "text-success-strong" };
+  if (v >= 50) return { rotulo: "muito bom", cor: "text-success-strong" };
+  if (v >= 0) return { rotulo: "razoável — dá para melhorar", cor: "text-warning-strong" };
+  return { rotulo: "crítico", cor: "text-danger-strong" };
 }
 export const ASPECTOS = [
   { k: "atendimento", nome: "Atendimento" },

@@ -50,13 +50,13 @@ export function PecaFormCampos({ valores, set }: { valores: Valores; set: (patch
           <Input list="lista-grupos" value={valores.categoria ?? ""} placeholder="Escolha ou digite um grupo"
             onChange={(e) => set({ categoria: e.target.value || null })} />
           <datalist id="lista-grupos">{grupos.map((g) => <option key={g} value={g} />)}</datalist>
-          {grupoNovo && <p className="text-[11px] text-amber-400">Grupo novo — será criado com este nome exato.</p>}
+          {grupoNovo && <p className="text-[11px] text-warning">Grupo novo — será criado com este nome exato.</p>}
         </div>
         <div className="space-y-1.5">
           <Label>Área</Label>
           <div className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
             {area ? area.nome : valores.categoria ? (
-              <span className="text-amber-400">
+              <span className="text-warning">
                 Sem área{podeGerirEstoque(role) && <> · <Link to="/estoque/grupos-sem-area" className="underline">atribuir</Link></>}
               </span>
             ) : <span className="text-muted-foreground">definida pelo grupo</span>}

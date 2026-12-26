@@ -112,10 +112,10 @@ function RelatorioFinanceiroPage() {
 
       <div className={`grid grid-cols-2 gap-3 lg:grid-cols-5 ${carregando ? "opacity-60" : ""}`}>
         {[
-          { l: "Faturado", v: moeda(tot.faturado), s: `${tot.os} OS · ticket ${moeda(dre.data?.ticket_medio)}`, i: TrendingUp, c: "text-emerald-400" },
-          { l: "Custo das peças", v: moeda(tot.cmv), s: tot.faturado ? `${((tot.cmv / tot.faturado) * 100).toFixed(1)}% do faturado` : "", i: TrendingDown, c: "text-amber-400" },
-          { l: "Despesas", v: moeda(tot.despesas), s: "contas com vencimento no período", i: TrendingDown, c: "text-red-400" },
-          { l: "Resultado", v: moeda(tot.resultado), s: tot.faturado ? `margem ${((tot.resultado / Math.max(1, tot.faturado - tot.descontos)) * 100).toFixed(1)}%` : "", i: DollarSign, c: tot.resultado >= 0 ? "text-emerald-400" : "text-red-400" },
+          { l: "Faturado", v: moeda(tot.faturado), s: `${tot.os} OS · ticket ${moeda(dre.data?.ticket_medio)}`, i: TrendingUp, c: "text-success" },
+          { l: "Custo das peças", v: moeda(tot.cmv), s: tot.faturado ? `${((tot.cmv / tot.faturado) * 100).toFixed(1)}% do faturado` : "", i: TrendingDown, c: "text-warning" },
+          { l: "Despesas", v: moeda(tot.despesas), s: "contas com vencimento no período", i: TrendingDown, c: "text-danger" },
+          { l: "Resultado", v: moeda(tot.resultado), s: tot.faturado ? `margem ${((tot.resultado / Math.max(1, tot.faturado - tot.descontos)) * 100).toFixed(1)}%` : "", i: DollarSign, c: tot.resultado >= 0 ? "text-success" : "text-danger" },
           { l: "Caixa: recebido − pago", v: moeda(tot.recebido - tot.pago), s: `${moeda(tot.recebido)} − ${moeda(tot.pago)}`, i: Wallet, c: "text-blue-400" },
         ].map((k) => (
           <Card key={k.l}><CardContent className="p-4">
@@ -144,7 +144,7 @@ function RelatorioFinanceiroPage() {
             {categorias.map(([c, v]) => (
               <div key={c}>
                 <div className="flex justify-between"><span>{CATEGORIA[c] ?? c}</span><span>{moeda(v)}</span></div>
-                <div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-red-400" style={{ width: `${Math.min(100, (v / Math.max(1, categorias[0]![1])) * 100)}%` }} /></div>
+                <div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-danger" style={{ width: `${Math.min(100, (v / Math.max(1, categorias[0]![1])) * 100)}%` }} /></div>
               </div>
             ))}
             {!categorias.length && <p className="text-muted-foreground">Sem despesas no período.</p>}
@@ -165,7 +165,7 @@ function RelatorioFinanceiroPage() {
                   <td className="px-3 py-1.5">{((t) => t.charAt(0).toUpperCase() + t.slice(1))(new Date(`${m.mes}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }))}</td>
                   <td className="px-3 py-1.5 text-right">{m.qtd_os}</td><td className="px-3 py-1.5 text-right">{moeda(m.faturado)}</td><td className="px-3 py-1.5 text-right">{moeda(m.descontos)}</td>
                   <td className="px-3 py-1.5 text-right">{moeda(m.custo_pecas)}</td><td className="px-3 py-1.5 text-right">{moeda(m.despesas)}</td>
-                  <td className={`px-3 py-1.5 text-right font-medium ${m.resultado < 0 ? "text-red-400" : "text-emerald-400"}`}>{moeda(m.resultado)}</td>
+                  <td className={`px-3 py-1.5 text-right font-medium ${m.resultado < 0 ? "text-danger" : "text-success"}`}>{moeda(m.resultado)}</td>
                   <td className="px-3 py-1.5 text-right">{moeda(m.recebido)}</td><td className="px-3 py-1.5 text-right">{moeda(m.pago)}</td>
                 </tr>
               ))}
@@ -187,10 +187,10 @@ function RelatorioFinanceiroPage() {
         <CardContent className="space-y-3">
           <p className="text-xs text-muted-foreground">Parte do saldo atual de todas as contas (caixa, banco, PIX) e soma o que vence a receber e a pagar em cada semana. Títulos vencidos entram na primeira linha.</p>
           {atrasado && (atrasado.a_receber > 0 || atrasado.a_pagar > 0) && (
-            <p className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm"><AlertTriangle className="size-4 text-amber-400" />
+            <p className="flex items-center gap-2 rounded-md border border-warning-strong/30 bg-warning-strong/10 px-3 py-2 text-sm"><AlertTriangle className="size-4 text-warning" />
               Vencidos e em aberto: a receber {moeda(atrasado.a_receber)} · a pagar {moeda(atrasado.a_pagar)}</p>
           )}
-          {menorSaldo.saldo_projetado < 0 && <p className="text-sm text-red-400" data-testid="rf-alerta-saldo">Atenção: o saldo projetado fica negativo ({moeda(menorSaldo.saldo_projetado)}) na semana de {dataBR(menorSaldo.semana_inicio)}.</p>}
+          {menorSaldo.saldo_projetado < 0 && <p className="text-sm text-danger" data-testid="rf-alerta-saldo">Atenção: o saldo projetado fica negativo ({moeda(menorSaldo.saldo_projetado)}) na semana de {dataBR(menorSaldo.semana_inicio)}.</p>}
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={semanas.filter((s) => !s.atrasado).map((s) => ({ semana: dataBR(s.semana_inicio).slice(0, 5), "A receber": s.a_receber, "A pagar": s.a_pagar, Saldo: s.saldo_projetado }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" /><XAxis dataKey="semana" fontSize={11} /><YAxis tickFormatter={curto} fontSize={11} />

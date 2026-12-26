@@ -15,7 +15,7 @@ export function BotaoBuscarCnpj({ cnpj, onDados }: { cnpj: string; onDados: (d: 
   if (plano && plano !== "completo") {
     return (
       <Button type="button" variant="outline" size="sm" asChild title="Consulta automática no plano Completo" data-testid="cnpj-bloqueado">
-        <Link to="/configuracoes/assinatura" search={{ plano: "completo" }}><Lock className="mr-1 size-3.5 text-amber-500" /> Buscar dados</Link>
+        <Link to="/configuracoes/assinatura" search={{ plano: "completo" }}><Lock className="mr-1 size-3.5 text-warning-strong" /> Buscar dados</Link>
       </Button>
     );
   }

@@ -21,7 +21,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const souAdmin = useQuery({ queryKey: ["sou_admin_plataforma"], enabled: role === "super_admin", staleTime: 10 * 60_000,
     queryFn: async () => Boolean((await supabase.rpc("sou_admin_plataforma" as never)).data) });
   const { libera } = usePlano(); // PLANO-GATE-001: fora do plano aparece com cadeado (abre o aviso do plano)
-  const cadeado = (to: string) => (libera(to) ? null : <Lock className="ml-auto size-3.5 shrink-0 text-amber-500/80" aria-label="fora do plano" data-testid="menu-cadeado" />);
+  const cadeado = (to: string) => (libera(to) ? null : <Lock className="ml-auto size-3.5 shrink-0 text-warning-strong/80" aria-label="fora do plano" data-testid="menu-cadeado" />);
   const pode = (to: string) => podeAcessar(to, role) && (to !== "/plataforma" || souAdmin.data === true);
   // INF-001: só mostra o que o papel do usuário pode abrir
   const itens = NAV_ITEMS.flatMap((item) => {

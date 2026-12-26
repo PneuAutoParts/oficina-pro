@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_app/configuracoes/assinatura")({
 });
 
 const STATUS: Record<string, [string, string]> = {
-  teste: ["Em teste", "bg-sky-500/15 text-sky-400"], ativa: ["Ativa", "bg-emerald-500/15 text-emerald-400"],
-  atrasada: ["Pagamento atrasado", "bg-amber-500/15 text-amber-400"], cancelada: ["Cancelada", "bg-red-500/15 text-red-400"],
+  teste: ["Em teste", "bg-info-strong/15 text-info"], ativa: ["Ativa", "bg-success-strong/15 text-success"],
+  atrasada: ["Pagamento atrasado", "bg-warning-strong/15 text-warning"], cancelada: ["Cancelada", "bg-danger-strong/15 text-danger"],
 };
 
 function MeuPlanoPage() {
@@ -77,7 +77,7 @@ function MeuPlanoPage() {
         {PLANOS.map((p) => {
           const atual = p.id === data.plano, acima = nivelPlano(p.id) > nivelPlano(data.plano);
           return (
-            <Card key={p.id} data-testid={`mp-plano-${p.id}`} className={atual ? "border-primary ring-1 ring-primary" : sugerido === p.id ? "border-amber-500" : ""}>
+            <Card key={p.id} data-testid={`mp-plano-${p.id}`} className={atual ? "border-primary ring-1 ring-primary" : sugerido === p.id ? "border-warning-strong" : ""}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center justify-between text-base">{p.nome}{atual && <Badge>Seu plano</Badge>}</CardTitle>
                 <p className="text-xs text-muted-foreground">{p.resumo}</p>
@@ -107,8 +107,8 @@ function MeuPlanoPage() {
                 return [
                   cab && <tr key={`g-${grupo}`}><td colSpan={5} className="pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-primary">{grupo}</td></tr>,
                   <tr key={item} className="border-t border-border/50">
-                    <td className="py-1.5">{item}{obs && <span className="ml-2 text-[11px] text-amber-500">({obs})</span>}</td>
-                    {ORDEM.map((id) => <td key={id} className="text-center">{incluiNoPlano(minimo, id) ? <Check className="mx-auto size-4 text-emerald-500" /> : <Minus className="mx-auto size-3.5 text-muted-foreground/40" />}</td>)}
+                    <td className="py-1.5">{item}{obs && <span className="ml-2 text-[11px] text-warning-strong">({obs})</span>}</td>
+                    {ORDEM.map((id) => <td key={id} className="text-center">{incluiNoPlano(minimo, id) ? <Check className="mx-auto size-4 text-success-strong" /> : <Minus className="mx-auto size-3.5 text-muted-foreground/40" />}</td>)}
                   </tr>,
                 ];
               })}

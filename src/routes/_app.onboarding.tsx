@@ -31,7 +31,7 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
       {Array.from({ length: total }).map((_, i) => (
         <div key={i} className={`h-2 rounded-full transition-all duration-300 ${
           i + 1 === step ? "w-8 bg-primary" :
-          i + 1 < step ? "w-2 bg-emerald-500" : "w-2 bg-muted"
+          i + 1 < step ? "w-2 bg-success-strong" : "w-2 bg-muted"
         }`} />
       ))}
     </div>
@@ -293,8 +293,8 @@ function OnboardingPage() {
         {step === 4 && (
           <Card>
             <CardContent className="pt-8 pb-6 text-center space-y-6">
-              <div className="inline-flex items-center justify-center size-16 rounded-full bg-emerald-500/10 mb-2">
-                <CheckCircle className="size-9 text-emerald-400" />
+              <div className="inline-flex items-center justify-center size-16 rounded-full bg-success-strong/10 mb-2">
+                <CheckCircle className="size-9 text-success" />
               </div>
               <div>
                 <h2 className="text-xl font-bold">Tudo pronto!</h2>
@@ -315,7 +315,7 @@ function OnboardingPage() {
                 <Button variant="outline" className="flex-1" onClick={voltar} disabled={salvando}>
                   <ChevronLeft className="mr-2 size-4" /> Revisar
                 </Button>
-                <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={handleConcluir} disabled={salvando}>
+                <Button className="flex-1 bg-success-solid hover:bg-emerald-700" onClick={handleConcluir} disabled={salvando}>
                   {salvando ? "Salvando..." : "Ir para o Dashboard"}
                 </Button>
               </div>

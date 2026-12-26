@@ -102,8 +102,8 @@ const CONTA_LABEL: Record<string, string> = {
   pendente: "A pagar", pago: "Paga", parcial: "Parcial", atrasado: "Atrasada", cancelado: "Cancelada",
 };
 const CONTA_COLOR: Record<string, string> = {
-  pendente: "bg-slate-500", pago: "bg-emerald-500", parcial: "bg-amber-500",
-  atrasado: "bg-red-500", cancelado: "bg-zinc-500",
+  pendente: "bg-slate-500", pago: "bg-success-strong", parcial: "bg-warning-strong",
+  atrasado: "bg-danger-strong", cancelado: "bg-zinc-500",
 };
 
 function EntradaNotasPage() {
@@ -445,7 +445,7 @@ function EntradaNotasPage() {
                       {index === 0 && <Label className="text-xs">Descrição</Label>}
                       <Input value={item.descricao} onChange={(e) => setItem(index, { descricao: e.target.value })} />
                       {item.peca_id ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] text-emerald-400">
+                        <span className="inline-flex items-center gap-1 rounded bg-success-strong/15 px-1.5 py-0.5 text-[11px] text-success">
                           <Boxes className="size-3" /> Estoque: {item.codigo ?? "peça"}
                           <button type="button" aria-label="Desvincular peça" onClick={() => setItem(index, { peca_id: null, codigo: null })}>
                             <X className="size-3" />
@@ -518,7 +518,7 @@ function EntradaNotasPage() {
                 <TableRow key={i}>
                   <TableCell>
                     {item.descricao}
-                    {item.peca_id && <span className="ml-1 text-[11px] text-emerald-400">· estoque {item.codigo ?? ""}</span>}
+                    {item.peca_id && <span className="ml-1 text-[11px] text-success">· estoque {item.codigo ?? ""}</span>}
                   </TableCell>
                   <TableCell className="text-right">{item.quantidade}</TableCell>
                   <TableCell className="text-right">{moeda(item.valor_unitario)}</TableCell>

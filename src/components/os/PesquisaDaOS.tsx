@@ -43,11 +43,11 @@ export function PesquisaDaOS({ os }: { os: { id: string; cliente_id: string | nu
     } catch (e) { toast.error((e as Error).message); } finally { setOcupado(false); }
   };
 
-  const cor = p?.nps != null ? { promotor: "text-emerald-500", neutro: "text-amber-500", detrator: "text-red-400" }[classeNps(p.nps)] : "";
+  const cor = p?.nps != null ? { promotor: "text-success-strong", neutro: "text-warning-strong", detrator: "text-danger" }[classeNps(p.nps)] : "";
   return (
     <Card data-testid="pesquisa-da-os">
       <CardContent className="flex flex-wrap items-center gap-3 p-4">
-        <Star className="size-5 text-amber-400" />
+        <Star className="size-5 text-warning" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">Avaliação do cliente</p>
           <p className="text-xs text-muted-foreground">

@@ -77,7 +77,7 @@ function IdentidadePage() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">Pode enviar só um: o sistema usa o outro formato no lugar. A imagem é ajustada ao formato e o fundo transparente é mantido (PNG, JPG, WEBP ou SVG). É o mesmo logo da tela de etiquetas.</p>
-          {!podeEditar && <p className="text-xs text-amber-300">Só a gestão pode trocar o logo.</p>}
+          {!podeEditar && <p className="text-xs text-warning-soft">Só a gestão pode trocar o logo.</p>}
         </CardContent>
       </Card>
 

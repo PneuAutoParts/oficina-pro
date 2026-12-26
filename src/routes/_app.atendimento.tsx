@@ -124,11 +124,11 @@ function AtendimentoPage() {
         {[
           { label: "OS em aberto", value: d.abertas.length, color: "text-blue-400", icon: Clock },
           { label: "Prontas p/ faturar", value: d.prontas.length, color: "text-violet-400", icon: Receipt },
-          { label: "Concluídas hoje", value: d.concluidas.length, color: "text-emerald-400", icon: CheckCircle },
-          { label: "Atrasadas", value: atrasadas.length, color: "text-red-400", icon: AlertTriangle },
-          { label: "A receber hoje", value: d.vencendoHoje.length, color: "text-amber-400", icon: Wallet },
+          { label: "Concluídas hoje", value: d.concluidas.length, color: "text-success", icon: CheckCircle },
+          { label: "Atrasadas", value: atrasadas.length, color: "text-danger", icon: AlertTriangle },
+          { label: "A receber hoje", value: d.vencendoHoje.length, color: "text-warning", icon: Wallet },
         ].map((c) => (
-          <Card key={c.label} className={c.value > 0 && c.color === "text-red-400" ? "border-red-500/30" : ""}>
+          <Card key={c.label} className={c.value > 0 && c.color === "text-danger" ? "border-danger-strong/30" : ""}>
             <CardContent className="flex items-center gap-3 p-4">
               <c.icon className={`size-7 shrink-0 ${c.color}`} />
               <div><p className="text-xs text-muted-foreground">{c.label}</p><p className={`text-2xl font-bold ${c.color}`}>{c.value}</p></div>
@@ -138,12 +138,12 @@ function AtendimentoPage() {
       </div>
 
       {d.vencendoHoje.length > 0 && (
-        <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-amber-400"><Clock className="size-4" /> {d.vencendoHoje.length} título(s) vencendo hoje</p>
+        <div className="space-y-2 rounded-lg border border-warning-strong/30 bg-warning-strong/10 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-warning"><Clock className="size-4" /> {d.vencendoHoje.length} título(s) vencendo hoje</p>
           {d.vencendoHoje.map((t) => (
             <div key={t.id} className="flex items-center justify-between text-sm">
-              <span className="text-amber-300">{(t.clientes as { nome?: string } | null)?.nome} — {moeda(t.valor_saldo)}</span>
-              <Button size="sm" variant="ghost" className="h-6 text-xs text-amber-400" onClick={() => navigate({ to: "/financeiro/contas-receber" })}>Receber <ArrowRight className="ml-1 size-3" /></Button>
+              <span className="text-warning-soft">{(t.clientes as { nome?: string } | null)?.nome} — {moeda(t.valor_saldo)}</span>
+              <Button size="sm" variant="ghost" className="h-6 text-xs text-warning" onClick={() => navigate({ to: "/financeiro/contas-receber" })}>Receber <ArrowRight className="ml-1 size-3" /></Button>
             </div>
           ))}
         </div>
@@ -161,12 +161,12 @@ function AtendimentoPage() {
 
       {d.concluidas.length > 0 && (
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CheckCircle className="size-4 text-emerald-400" /> Concluídas hoje ({d.concluidas.length}) — {moeda(d.concluidas.reduce((s, c) => s + Number(c.total_geral ?? 0), 0))}</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-sm"><CheckCircle className="size-4 text-success" /> Concluídas hoje ({d.concluidas.length}) — {moeda(d.concluidas.reduce((s, c) => s + Number(c.total_geral ?? 0), 0))}</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {d.concluidas.map((os) => (
               <button key={os.id} onClick={() => navigate({ to: "/os/$id", params: { id: os.id } })}
-                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-left text-sm transition-colors hover:bg-emerald-500/20">
-                <span className="font-medium text-emerald-400">{os.numero}</span><span className="ml-2 text-muted-foreground">{(os.clientes as { nome?: string } | null)?.nome}</span>
+                className="rounded-lg border border-success-strong/30 bg-success-strong/10 px-3 py-1.5 text-left text-sm transition-colors hover:bg-success-strong/20">
+                <span className="font-medium text-success">{os.numero}</span><span className="ml-2 text-muted-foreground">{(os.clientes as { nome?: string } | null)?.nome}</span>
               </button>
             ))}
           </CardContent>
@@ -242,9 +242,9 @@ function TabelaOS({ titulo, linhas, configs, statusOS, atrasada, fases, onAbrir,
               <tr key={o.id} className="cursor-pointer hover:bg-muted/30" onClick={() => onAbrir(o.id)} data-testid={`${testid}-linha`}>
                 <td className="px-3 py-2 font-medium">{o.numero}{o.prioridade === "urgente" && <Badge variant="destructive" className="ml-1 px-1 text-[10px]">Urgente</Badge>}</td>
                 <td className="px-3 py-2">{o.clientes?.nome ?? "—"}</td>
-                <td className="px-3 py-2"><span className="flex items-center gap-1 text-xs">{o.veiculos?.is_diesel_leve ? <Truck className="size-3 text-amber-400" /> : <Car className="size-3 text-emerald-400" />}{o.veiculos?.placa} · {o.veiculos?.modelo}</span></td>
+                <td className="px-3 py-2"><span className="flex items-center gap-1 text-xs">{o.veiculos?.is_diesel_leve ? <Truck className="size-3 text-warning" /> : <Car className="size-3 text-success" />}{o.veiculos?.placa} · {o.veiculos?.modelo}</span></td>
                 <td className="px-3 py-2"><BadgeStatus st={statusOS(o)} fallback={o.status} /></td>
-                <td className={`px-3 py-2 text-xs ${atrasada(o) ? "font-semibold text-red-400" : "text-muted-foreground"}`}>{o.data_prevista ? new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}{atrasada(o) && " · atrasada"}</td>
+                <td className={`px-3 py-2 text-xs ${atrasada(o) ? "font-semibold text-danger" : "text-muted-foreground"}`}>{o.data_prevista ? new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}{atrasada(o) && " · atrasada"}</td>
                 <td className="px-3 py-2 text-right font-semibold">{moeda(o.total_geral)}</td>
                 <td className="px-3 py-2 text-right text-xs text-muted-foreground">{Number(o.tempo_total_estimado ?? 0).toFixed(1)}h</td>
               </tr>

@@ -180,7 +180,7 @@ function PecasPage() {
       />
 
       {gestor && (semArea.data?.length ?? 0) > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm">
+        <div className="rounded-lg border border-warning-strong/30 bg-warning-strong/10 px-4 py-2 text-sm">
           {semArea.data!.length} grupo(s) sem área ({semArea.data!.reduce((t, g) => t + Number(g.pecas), 0)} peças).{" "}
           <Link to="/estoque/grupos-sem-area" className="font-medium underline">Atribuir área</Link>
         </div>
@@ -279,7 +279,7 @@ function PecasPage() {
                     {/* celular: estoque e preço visíveis sem rolar a tabela */}
                     <p className="mt-1 text-xs sm:hidden">
                       <button type="button" onClick={() => { setEstoqueAba("ajustar"); setEstoquePeca(peca); }}
-                        className={`underline underline-offset-2 ${semEstoque ? "text-red-400" : "text-leve"}`}>
+                        className={`underline underline-offset-2 ${semEstoque ? "text-danger" : "text-leve"}`}>
                         {peca.quantidade_estoque == null ? "Estoque não informado" : semEstoque ? "Sem estoque" : `${qtd} em estoque`}
                       </button>
                       {peca.marca ? <span className="text-muted-foreground"> · {peca.marca}</span> : null}
@@ -291,7 +291,7 @@ function PecasPage() {
                   <TableCell className="text-right">
                     <button type="button" title="Estoque: ajustar / histórico"
                       onClick={() => { setEstoqueAba("historico"); setEstoquePeca(peca); }}
-                      className={`underline-offset-2 hover:underline ${semEstoque ? "font-semibold text-red-400" : estoqueBaixo ? "font-semibold text-amber-400" : ""}`}>
+                      className={`underline-offset-2 hover:underline ${semEstoque ? "font-semibold text-danger" : estoqueBaixo ? "font-semibold text-warning" : ""}`}>
                       {peca.quantidade_estoque ?? "—"}
                     </button>
                   </TableCell>
@@ -306,9 +306,9 @@ function PecasPage() {
                     ) : semEstoque ? (
                       <Badge variant="destructive" className="text-xs">Sem estoque</Badge>
                     ) : estoqueBaixo ? (
-                      <Badge className="bg-amber-500 text-white text-xs">Estoque baixo</Badge>
+                      <Badge className="bg-warning-strong text-white text-xs">Estoque baixo</Badge>
                     ) : (
-                      <Badge className="bg-emerald-500 text-white text-xs">OK</Badge>
+                      <Badge className="bg-success-strong text-white text-xs">OK</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">

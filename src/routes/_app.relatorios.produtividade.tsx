@@ -139,7 +139,7 @@ function RelatorioProdutividadePage() {
           { label: "Serviços Executados", value: `${d.concluidos}`, icon: User, color: "text-blue-400" },
           { label: "Horas Estimadas", value: fmtH(d.totalEst), icon: Clock, color: "text-muted-foreground" },
           { label: "Horas Reais", value: fmtH(d.totalReal), icon: Clock, color: "text-muted-foreground" },
-          { label: "Eficiência", value: pct(d.eficiencia), icon: Zap, color: d.eficiencia >= 80 ? "text-emerald-400" : d.eficiencia >= 60 ? "text-amber-400" : "text-red-400" },
+          { label: "Eficiência", value: pct(d.eficiencia), icon: Zap, color: d.eficiencia >= 80 ? "text-success" : d.eficiencia >= 60 ? "text-warning" : "text-danger" },
         ].map((c) => (
           <Card key={c.label}>
             <CardContent className="p-4 flex items-center gap-3">
@@ -154,8 +154,8 @@ function RelatorioProdutividadePage() {
       </div>
 
       {d.desvios > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-          <p className="text-sm text-amber-400 font-medium">
+        <div className="rounded-lg border border-warning-strong/30 bg-warning-strong/10 px-4 py-3">
+          <p className="text-sm text-warning font-medium">
             ⚠️ {d.desvios} serviço(s) com desvio acima de 20% do tempo estimado
           </p>
         </div>
@@ -192,7 +192,7 @@ function RelatorioProdutividadePage() {
                     <span className="text-muted-foreground truncate max-w-[55%]">{r.nome}</span>
                     <div className="flex items-center gap-3 shrink-0">
                       <span className="text-xs text-muted-foreground">{fmtH(r.est)} → {fmtH(r.real)}</span>
-                      <span className={`text-xs font-semibold ${r.desvio > 50 ? "text-red-400" : "text-amber-400"}`}>
+                      <span className={`text-xs font-semibold ${r.desvio > 50 ? "text-danger" : "text-warning"}`}>
                         +{r.desvio.toFixed(0)}%
                       </span>
                     </div>

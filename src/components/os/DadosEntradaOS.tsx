@@ -125,7 +125,7 @@ export function DadosEntradaOS({ os, podeEditar }: Props) {
               <div className="sm:col-span-3"><dt className="text-xs text-muted-foreground">O que o cliente relatou / pediu</dt><dd className="whitespace-pre-wrap">{os.observacoes}</dd></div>
             )}
             {os.observacoes_internas && (
-              <div className="sm:col-span-3 rounded-md bg-amber-500/10 p-2" data-testid="os-obs-internas"><dt className="text-xs text-amber-300">Observações internas (só a equipe vê)</dt><dd className="whitespace-pre-wrap">{os.observacoes_internas}</dd></div>
+              <div className="sm:col-span-3 rounded-md bg-warning-strong/10 p-2" data-testid="os-obs-internas"><dt className="text-xs text-warning-soft">Observações internas (só a equipe vê)</dt><dd className="whitespace-pre-wrap">{os.observacoes_internas}</dd></div>
             )}
           </dl>
         )}

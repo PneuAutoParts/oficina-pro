@@ -9,7 +9,7 @@ export function PlanoBloqueado({ minimo, atual }: { minimo: PlanoId; atual: Plan
   return (
     <div className="mx-auto mt-10 max-w-lg space-y-4 rounded-xl border border-border bg-card p-6" data-testid="plano-bloqueado">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-full bg-amber-500/15 text-amber-500"><Lock className="size-5" /></span>
+        <span className="flex size-10 items-center justify-center rounded-full bg-warning-strong/15 text-warning-strong"><Lock className="size-5" /></span>
         <div>
           <p className="text-lg font-semibold">Disponível no plano {nomePlano(minimo)}</p>
           <p className="text-sm text-muted-foreground">
@@ -21,7 +21,7 @@ export function PlanoBloqueado({ minimo, atual }: { minimo: PlanoId; atual: Plan
       {p && (
         <ul className="space-y-1.5 text-sm">
           {p.inclui.filter((i) => !i.startsWith("Tudo do plano")).slice(0, 6).map((i) => (
-            <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-emerald-500" />{i}</li>
+            <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success-strong" />{i}</li>
           ))}
         </ul>
       )}
