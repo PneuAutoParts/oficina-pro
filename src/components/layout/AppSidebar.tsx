@@ -69,7 +69,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                   active && "bg-primary/15 text-primary",
                 )}
               >
-                <span aria-hidden>{item.icon}</span>
+                <item.icon aria-hidden className="size-4 shrink-0" />
                 {item.label}
                 {cadeado(item.to)}
               </Link>
@@ -86,7 +86,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                   groupActive && "text-foreground",
                 )}
               >
-                <span aria-hidden>{item.icon}</span>
+                <item.icon aria-hidden className="size-4 shrink-0" />
                 {item.label}
                 <ChevronDown
                   className={cn("ml-auto size-4 transition-transform", open && "rotate-180")}

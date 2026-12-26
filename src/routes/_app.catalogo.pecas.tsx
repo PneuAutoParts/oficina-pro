@@ -219,9 +219,9 @@ function PecasPage() {
         </div>
         <Tabs value={filtro} onValueChange={(v) => { setFiltro(v as FilterTab); setPage(0); }}>
           <TabsList>
-            <TabsTrigger value="todas">Todas</TabsTrigger>
-            <TabsTrigger value="ativas">Ativas</TabsTrigger>
-            <TabsTrigger value="zeradas">Zeradas</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="todas">Todas</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="ativas">Ativas</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="zeradas">Zeradas</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>

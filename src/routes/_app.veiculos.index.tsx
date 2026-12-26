@@ -112,8 +112,8 @@ function VeiculosPage() {
         </div>
         <Tabs value={filtro} onValueChange={(value) => { setFiltro(value); setPage(0); }}>
           <TabsList>
-            <TabsTrigger value="todos">Todos</TabsTrigger>
-            {TIPOS_VEICULO.map((t) => <TabsTrigger key={t.id} value={t.id} data-testid={`filtro-${t.id}`}>{t.curto}</TabsTrigger>)}
+            <TabsTrigger aria-controls={undefined} value="todos">Todos</TabsTrigger>
+            {TIPOS_VEICULO.map((t) => <TabsTrigger aria-controls={undefined} key={t.id} value={t.id} data-testid={`filtro-${t.id}`}>{t.curto}</TabsTrigger>)}
           </TabsList>
         </Tabs>
       </div>

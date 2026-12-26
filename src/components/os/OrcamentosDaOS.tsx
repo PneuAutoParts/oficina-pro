@@ -54,7 +54,7 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
                   <Link to="/orcamentos/$id" params={{ id: o.id }} className="font-medium hover:underline">{o.numero}</Link>
                   <span className="text-xs text-muted-foreground">{formatDate(o.created_at)} · {formatCurrency(Number(o.total_geral ?? 0))}</span>
                   <span className="text-xs">
-                    <span className="text-emerald-600">{ap.length} aprovado(s) {formatCurrency(soma(ap))}</span> ·{" "}
+                    <span className="text-emerald-400">{ap.length} aprovado(s) {formatCurrency(soma(ap))}</span> ·{" "}
                     <span className="text-destructive">{rc.length} recusado(s)</span> · <span className="text-muted-foreground">{pe.length} pendente(s)</span>
                   </span>
                   <StatusBadge status={o.status} />

@@ -661,7 +661,7 @@ function OSDetalhePage() {
                 <div className="flex items-center gap-2">
                   <TimerButton  servico={s}  osId={id}  osStatus={os.status}  temOutroAtivo={temOutroAtivo}  onIniciar={() => setServicoAtivoId(s.id)}/>
                   {podeRemover && (
-                    <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive size-7" onClick={() => handleRemoverServico(s.id, s.subtotal)}>
+                    <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive size-7" aria-label={`Remover ${s.nome_servico}`} onClick={() => handleRemoverServico(s.id, s.subtotal)}>
                       <Trash2 className="size-3" />
                     </Button>
                   )}

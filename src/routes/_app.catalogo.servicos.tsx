@@ -196,7 +196,7 @@ function ServicosPage() {
           />
         </div>
         <Select value={categoria} onValueChange={(value) => { setCategoria(value); setPage(0); }}>
-          <SelectTrigger className="sm:w-56"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="sm:w-56" aria-label="Filtrar por categoria"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todas">Todas as categorias</SelectItem>
             {CATEGORIAS_SERVICO.map((item) => (
@@ -291,13 +291,13 @@ function ServicosPage() {
                   </>;
                 })()}
                 <TableCell>
-                  <Switch checked={servico.ativo} onCheckedChange={() => toggleAtivo.mutate(servico)} />
+                  <Switch checked={servico.ativo} onCheckedChange={() => toggleAtivo.mutate(servico)} aria-label={`${servico.nome} ativo`} />
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(servico)}>
+                  <Button variant="ghost" size="icon" aria-label={`Editar ${servico.nome}`} onClick={() => setEditing(servico)}>
                     <Pencil className="size-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" onClick={() => setTarget(servico)}>
+                  <Button variant="ghost" size="icon" aria-label={`Excluir ${servico.nome}`} onClick={() => setTarget(servico)}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </TableCell>

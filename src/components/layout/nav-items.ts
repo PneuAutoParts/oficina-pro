@@ -1,17 +1,19 @@
+import { BarChart3, Car, ClipboardList, FileText, Home, MessageCircle, Package, Settings, Star, Tags, Users, Wallet, Wrench, type LucideIcon } from "lucide-react";
+
 export interface NavItem {
   label: string;
   to: string;
-  icon: string;
+  icon: LucideIcon; // A11Y-001: ícones de linha (antes emojis), iguais ao resto do app
   children?: { label: string; to: string }[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Painel", to: "/dashboard", icon: "🏠" },
-  { label: "Atendimento", to: "/atendimento", icon: "📋" },
+  { label: "Painel", to: "/dashboard", icon: Home },
+  { label: "Atendimento", to: "/atendimento", icon: ClipboardList },
   {
     label: "OS",
     to: "/os/kanban",
-    icon: "🔧",
+    icon: Wrench,
     children: [
       { label: "Entrada rápida", to: "/os/entrada" },
       { label: "Pátio", to: "/os/kanban" },
@@ -19,13 +21,13 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Nova OS", to: "/os/nova" },
     ],
   },
-  { label: "Orçamentos", to: "/orcamentos", icon: "📄" },
-  { label: "Clientes", to: "/clientes", icon: "👥" },
-  { label: "Veículos", to: "/veiculos", icon: "🚗" },
+  { label: "Orçamentos", to: "/orcamentos", icon: FileText },
+  { label: "Clientes", to: "/clientes", icon: Users },
+  { label: "Veículos", to: "/veiculos", icon: Car },
   {
     label: "Catálogo",
     to: "/catalogo/servicos",
-    icon: "📦",
+    icon: Package,
     children: [
       { label: "Serviços", to: "/catalogo/servicos" },
       { label: "Peças", to: "/catalogo/pecas" },
@@ -34,7 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Estoque",
     to: "/estoque/inventario",
-    icon: "🏷️",
+    icon: Tags,
     children: [
       { label: "Peças", to: "/catalogo/pecas" },
       { label: "Inventário", to: "/estoque/inventario" },
@@ -47,7 +49,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Financeiro",
     to: "/financeiro/contas-receber",
-    icon: "💰",
+    icon: Wallet,
     children: [
       { label: "Contas a receber", to: "/financeiro/contas-receber" },
       { label: "Contas a pagar", to: "/financeiro/contas-pagar" },
@@ -62,7 +64,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "CRM",
     to: "/crm/conversas",
-    icon: "💬",
+    icon: MessageCircle,
     children: [
       { label: "Conversas (WhatsApp)", to: "/crm/conversas" },
       { label: "Origem dos contatos", to: "/crm/origens" },
@@ -72,7 +74,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Marketing",
     to: "/marketing",
-    icon: "⭐",
+    icon: Star,
     children: [
       { label: "Painel", to: "/marketing" },
       { label: "Clientes novos", to: "/marketing/clientes-novos" },
@@ -86,7 +88,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Relatórios",
     to: "/relatorios/os",
-    icon: "📊",
+    icon: BarChart3,
     children: [
       { label: "OS", to: "/relatorios/os" },
       { label: "Análise de OS", to: "/relatorios/analise" },
@@ -101,7 +103,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Configurações",
     to: "/configuracoes",
-    icon: "⚙️",
+    icon: Settings,
     // CFG-HUB-001: a Central reúne todas as configurações agrupadas; aqui ficam só os atalhos mais usados
     children: [
       { label: "Central de configurações", to: "/configuracoes" },
@@ -117,8 +119,8 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const BOTTOM_NAV = [
-  { label: "OS", to: "/os/kanban", icon: "🔧" },
-  { label: "Clientes", to: "/clientes", icon: "👥" },
-  { label: "Financeiro", to: "/financeiro/caixa", icon: "💰" },
-  { label: "Config", to: "/configuracoes/oficina", icon: "⚙️" },
+  { label: "OS", to: "/os/kanban", icon: Wrench },
+  { label: "Clientes", to: "/clientes", icon: Users },
+  { label: "Financeiro", to: "/financeiro/caixa", icon: Wallet },
+  { label: "Config", to: "/configuracoes/oficina", icon: Settings },
 ];

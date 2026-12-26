@@ -74,5 +74,9 @@ export function etapasDaFase(configs: StatusConfig[] | undefined, tipo: TipoStat
 export function corTexto(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111827" : "#ffffff";
+  // A11Y-001: escolhe branco ou escuro pelo contraste real (WCAG), não por brilho aproximado
+  const lin = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const comBranco = 1.05 / (L + 0.05), comEscuro = (L + 0.05) / (0.0137 + 0.05); // #111827 tem luminância ≈ 0,0137
+  return comEscuro >= comBranco ? "#111827" : "#ffffff";
 }

@@ -267,6 +267,7 @@ const SidebarTrigger = React.forwardRef<
     <Button
       ref={ref}
       data-sidebar="trigger"
+      aria-label="Abrir ou fechar o menu"
       variant="ghost"
       size="icon"
       className={cn("h-7 w-7", className)}

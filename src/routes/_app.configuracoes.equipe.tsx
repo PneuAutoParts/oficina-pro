@@ -250,6 +250,7 @@ function SliderField({
         <span className="text-sm font-medium text-primary">{value}%</span>
       </div>
       <Slider
+        aria-label={label}
         value={[value]}
         max={max}
         min={0}

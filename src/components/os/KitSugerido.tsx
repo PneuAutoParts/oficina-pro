@@ -101,7 +101,7 @@ function SecaoServico({ servicoId, nome, veiculoId, jaIncluidas, aberta, alterna
                       <p className="text-[11px] text-muted-foreground">
                         {ja ? "já incluída · " : ""}em {p.vezes} de {p.base} ({String(p.pct).replace(".", ",")}%) {ORIGEM[p.origem]}
                         {p.ultima_vez ? ` · última ${formatDate(p.ultima_vez)}` : ""} · estoque {Number(p.estoque ?? 0).toLocaleString("pt-BR")}
-                        {semEstoque && <span className="ml-1 font-medium text-amber-600">(insuficiente)</span>}
+                        {semEstoque && <span className="ml-1 font-medium text-amber-400">(insuficiente)</span>}
                       </p>
                     </div>
                     <input type="number" min={1} step={1} value={q1} disabled={ja} aria-label={`Quantidade de ${p.nome}`}

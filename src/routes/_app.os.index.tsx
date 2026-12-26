@@ -284,14 +284,14 @@ function CartaoPatio({ o, atrasada, agora, etapas, mover }: { o: OSPatio; atrasa
           )}
           {o.clientes && <div className="flex items-center gap-1 truncate text-xs text-muted-foreground"><User className="size-3 shrink-0" /><span className="truncate">{o.clientes.nome}</span></div>}
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className={`flex items-center gap-1 rounded px-1.5 py-0.5 ${t.horas >= 72 ? "bg-red-500/15 text-red-500" : t.horas >= 24 ? "bg-amber-500/15 text-amber-600" : "bg-muted text-muted-foreground"}`} data-tempo title="Tempo neste status">
+            <span className={`flex items-center gap-1 rounded px-1.5 py-0.5 ${t.horas >= 72 ? "bg-red-500/15 text-red-400" : t.horas >= 24 ? "bg-amber-500/15 text-amber-400" : "bg-muted text-muted-foreground"}`} data-tempo title="Tempo neste status">
               <Clock className="size-3" />{t.texto}
             </span>
             {o.prioridade === "urgente" && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]"><Flame className="mr-0.5 size-3" />Urgente</Badge>}
             {validos > 0 && <span className="flex items-center gap-1 text-muted-foreground"><Wrench className="size-3" />{feitos}/{validos}</span>}
           </div>
           {o.data_prevista && (
-            <p className={`flex items-center gap-1 text-[11px] ${atrasada ? "font-medium text-red-500" : "text-muted-foreground"}`}>
+            <p className={`flex items-center gap-1 text-[11px] ${atrasada ? "font-medium text-red-400" : "text-muted-foreground"}`}>
               {atrasada && <AlertTriangle className="size-3" />}Entrega {new Date(o.data_prevista).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
             </p>
           )}

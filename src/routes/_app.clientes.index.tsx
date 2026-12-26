@@ -129,9 +129,9 @@ function ClientesPage() {
           }}
         >
           <TabsList>
-            <TabsTrigger value="todos">Todos</TabsTrigger>
-            <TabsTrigger value="fisica">PF</TabsTrigger>
-            <TabsTrigger value="juridica">PJ</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="todos">Todos</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="fisica">PF</TabsTrigger>
+            <TabsTrigger aria-controls={undefined} value="juridica">PJ</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>

@@ -227,7 +227,7 @@ function CaixaPage() {
 
       {/* Extrato */}
       <div className="rounded-lg border border-border overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Movimentos do caixa">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 border-b border-border">
               <tr>

@@ -48,7 +48,7 @@ function ManualPage() {
       <Secao n={2} titulo="NPS — Net Promoter Score (lealdade)">
         <p><b>Pergunta:</b> “De 0 a 10, quanto você recomendaria a oficina a um amigo?”</p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <div className="rounded-md border border-red-600/40 p-2"><p className="font-semibold text-red-500">0 a 6 · Detratores</p><p className="text-xs text-muted-foreground">Insatisfeitos. Podem falar mal e não voltar.</p></div>
+          <div className="rounded-md border border-red-600/40 p-2"><p className="font-semibold text-red-400">0 a 6 · Detratores</p><p className="text-xs text-muted-foreground">Insatisfeitos. Podem falar mal e não voltar.</p></div>
           <div className="rounded-md border border-amber-500/40 p-2"><p className="font-semibold text-amber-500">7 a 8 · Neutros</p><p className="text-xs text-muted-foreground">Satisfeitos, mas trocam de oficina por preço ou prazo.</p></div>
           <div className="rounded-md border border-emerald-600/40 p-2"><p className="font-semibold text-emerald-500">9 a 10 · Promotores</p><p className="text-xs text-muted-foreground">Fiéis. Voltam e indicam.</p></div>
         </div>

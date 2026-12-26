@@ -178,7 +178,7 @@ export function UsuariosCard() {
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{fmtAcesso(u.ultimo_acesso)}</TableCell>
                   <TableCell>
-                    <Switch checked={u.ativo} disabled={bloqueado} onCheckedChange={(v) => void atualizarPerfil(u, { ativo: v })} />
+                    <Switch checked={u.ativo} disabled={bloqueado} aria-label="Acesso ativo" onCheckedChange={(v) => void atualizarPerfil(u, { ativo: v })} />
                   </TableCell>
                   <TableCell className="text-right">
                     {podeEditar && !proprio && (

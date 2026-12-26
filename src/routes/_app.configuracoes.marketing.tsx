@@ -55,7 +55,7 @@ function ConfigMarketingPage() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={salvar} disabled={salvando || !alterado} data-testid="mkt-salvar">{salvando ? <Loader2 className="mr-1 size-4 animate-spin" /> : <Save className="mr-1 size-4" />} Salvar</Button>
         <Button asChild variant="outline"><Link to="/marketing/como-funciona">Como funciona (manual)</Link></Button>
-        {alterado && <span className="self-center text-xs text-amber-600">Alterações não salvas</span>}
+        {alterado && <span className="self-center text-xs text-amber-400">Alterações não salvas</span>}
       </div>
 
       <Card>

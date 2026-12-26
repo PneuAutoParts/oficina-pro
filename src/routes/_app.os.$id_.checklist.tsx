@@ -160,7 +160,7 @@ function ChecklistEntradaPage() {
 
         {concluido && (
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm" data-testid="checklist-concluido">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             <span>Concluído com a ciência de <b>{checklist?.ciencia_nome}</b> em {checklist?.concluido_em ? new Date(checklist.concluido_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}.</span>
             {ehGestao
               ? <Button size="sm" variant="outline" className="ml-auto" onClick={reabrir} disabled={salvando}><RotateCcw className="mr-1 h-3.5 w-3.5" /> Reabrir para editar</Button>
@@ -208,7 +208,7 @@ function ChecklistEntradaPage() {
                   const on = r.luzes.includes(l);
                   return (
                     <button key={l} type="button" aria-pressed={on} onClick={() => mudar({ luzes: on ? r.luzes.filter((x) => x !== l) : [...r.luzes, l], sem_luzes: false })}
-                      className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-amber-500 bg-amber-500/15 font-medium text-amber-700 dark:text-amber-300" : "border-border"}`}>{l}</button>
+                      className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-amber-500 bg-amber-500/15 font-medium text-amber-400 dark:text-amber-300" : "border-border"}`}>{l}</button>
                   );
                 })}
                 <button type="button" aria-pressed={r.sem_luzes} onClick={() => mudar({ sem_luzes: !r.sem_luzes, luzes: [] })} data-testid="ck-sem-luzes"

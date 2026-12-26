@@ -43,7 +43,7 @@ export function PesquisaDaOS({ os }: { os: { id: string; cliente_id: string | nu
     } catch (e) { toast.error((e as Error).message); } finally { setOcupado(false); }
   };
 
-  const cor = p?.nps != null ? { promotor: "text-emerald-500", neutro: "text-amber-500", detrator: "text-red-500" }[classeNps(p.nps)] : "";
+  const cor = p?.nps != null ? { promotor: "text-emerald-500", neutro: "text-amber-500", detrator: "text-red-400" }[classeNps(p.nps)] : "";
   return (
     <Card data-testid="pesquisa-da-os">
       <CardContent className="flex flex-wrap items-center gap-3 p-4">

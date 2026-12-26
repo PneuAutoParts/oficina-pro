@@ -79,7 +79,7 @@ function SatisfacaoPage() {
                       <div className="bg-emerald-600" style={{ width: `${pct(m.promotores, m.respondidas)}%` }} />
                     </div>
                     <div className="grid grid-cols-3 text-center text-xs">
-                      <div><p className="font-semibold text-red-500">{m.detratores} detratores</p><p className="text-muted-foreground">notas 0–6 · {pct(m.detratores, m.respondidas)}%</p></div>
+                      <div><p className="font-semibold text-red-400">{m.detratores} detratores</p><p className="text-muted-foreground">notas 0–6 · {pct(m.detratores, m.respondidas)}%</p></div>
                       <div><p className="font-semibold text-amber-500">{m.neutros} neutros</p><p className="text-muted-foreground">notas 7–8 · {pct(m.neutros, m.respondidas)}%</p></div>
                       <div><p className="font-semibold text-emerald-500">{m.promotores} promotores</p><p className="text-muted-foreground">notas 9–10 · {pct(m.promotores, m.respondidas)}%</p></div>
                     </div>

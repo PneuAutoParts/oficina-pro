@@ -83,7 +83,7 @@ function ConexaoWaha() {
 
       <Card data-testid="wa-status">
         <CardContent className="flex flex-wrap items-center gap-3 p-4">
-          {conectado ? <Wifi className="size-6 text-emerald-600" /> : <WifiOff className="size-6 text-muted-foreground" />}
+          {conectado ? <Wifi className="size-6 text-emerald-400" /> : <WifiOff className="size-6 text-muted-foreground" />}
           <div>
             <p className="font-medium">{conectado ? "Conectado" : wa.status ? `Status: ${wa.status}` : "Ainda sem contato do WAHA"}</p>
             <p className="text-xs text-muted-foreground">
@@ -131,7 +131,7 @@ function ConexaoWaha() {
             {podeChaves
               ? <Button onClick={gerarAssinatura} disabled={gravandoChave} data-testid="wa-gerar-chave"><KeyRound className="mr-1 size-4" /> {wa.waha_hmac_definida_em ? "Gerar nova chave de assinatura" : "Gerar chave de assinatura"}</Button>
               : <span className="text-xs text-muted-foreground">Só a gerência (super admin / gerencial) gera as chaves.</span>}
-            {wa.waha_hmac_definida_em && <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-600" /> chave definida em {dt(wa.waha_hmac_definida_em)}</span>}
+            {wa.waha_hmac_definida_em && <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-400" /> chave definida em {dt(wa.waha_hmac_definida_em)}</span>}
           </div>
           {chaveNova && (
             <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3" data-testid="wa-chave-nova">
@@ -155,7 +155,7 @@ function ConexaoWaha() {
                 onClick={async () => { if (await definir("waha_api_key", apiKey.trim())) { setApiKey(""); toast.success("Chave da API guardada."); } }}>Guardar</Button>
             </div>
           ) : <p className="text-xs text-muted-foreground">Só a gerência grava esta chave.</p>}
-          {wa.waha_api_key_definida_em && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-600" /> definida em {dt(wa.waha_api_key_definida_em)}</p>}
+          {wa.waha_api_key_definida_em && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-400" /> definida em {dt(wa.waha_api_key_definida_em)}</p>}
         </CardContent>
       </Card>
 

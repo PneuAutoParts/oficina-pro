@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type React from "react";
 import { FATORES_PADRAO, TIPOS_VEICULO, fatorDoTipo, type TipoVeiculo } from "@/lib/tipoVeiculo";
 import { COMPLEXIDADES_INFO, fatorComplexidade, type ConfigPreco } from "@/lib/precoServico";
@@ -199,12 +199,14 @@ function SliderInput({
   suffix?: string;
   onChange: (value: number) => void;
 }) {
+  const idCampo = useId(); // A11Y-001: rótulo ligado ao campo e ao controle deslizante
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <Label>{label}</Label>
+        <Label htmlFor={idCampo}>{label}</Label>
         <div className="flex items-center gap-1">
           <Input
+            id={idCampo}
             className="w-24"
             type="number"
             min={min}
@@ -217,6 +219,7 @@ function SliderInput({
         </div>
       </div>
       <Slider
+        aria-label={label}
         value={[value]}
         min={min}
         max={max}

@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useColaboradores } from "@/hooks/useComissoes";
-import { statusEfetivo, useStatusConfig, type StatusConfig } from "@/hooks/useStatusConfig";
+import { statusEfetivo, useStatusConfig, type StatusConfig, corTexto } from "@/hooks/useStatusConfig";
 import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/_app/atendimento")({
@@ -36,7 +36,7 @@ interface ServLinha {
 }
 
 function BadgeStatus({ st, fallback }: { st: StatusConfig | null; fallback: string }) {
-  return <Badge className="text-xs text-white" style={{ background: st?.cor ?? "#64748b" }}>{st?.nome ?? fallback}</Badge>;
+  return <Badge className="text-xs" style={{ background: st?.cor ?? "#64748b", color: corTexto(st?.cor ?? "#64748b") }}>{st?.nome ?? fallback}</Badge>;
 }
 
 function AtendimentoPage() {

@@ -14,7 +14,7 @@ import { Link } from "@tanstack/react-router";
 import { useOrdensBusca, PAGE_SIZE } from "@/hooks/useOrdensBusca";
 import type { FiltrosOS, TipoItem, CampoData, CampoOrdemOS } from "@/hooks/useOrdensBusca";
 import { CabecalhoColuna, FiltroFaixa, FiltroOpcoes, FiltroTexto, type Ordem } from "@/components/shared/ColunaTabela";
-import { statusEfetivo, useStatusConfig } from "@/hooks/useStatusConfig";
+import { statusEfetivo, useStatusConfig, corTexto } from "@/hooks/useStatusConfig";
 import type { OSStatus } from "@/hooks/useOrdens";
 import { useAreas, useGruposEMarcas } from "@/hooks/useTaxonomiaPecas";
 import { CATEGORIAS_SERVICO, titleCase } from "@/lib/placa";
@@ -321,7 +321,7 @@ function OSListaPage() {
                     </td>
                     <td className="px-4 py-3">
                       {(() => { const st = statusEfetivo(configs.data, "os", r.status, (r as { status_config_id?: string | null }).status_config_id);
-                        return st ? <Badge className="text-xs text-white" style={{ background: st.cor }}>{st.nome}</Badge>
+                        return st ? <Badge className="text-xs" style={{ background: st.cor, color: corTexto(st.cor) }}>{st.nome}</Badge>
                           : <Badge className={`${STATUS_COLOR[r.status]} text-white text-xs`}>{STATUS_LABEL[r.status]}</Badge>; })()}
                     </td>
                     <td className="px-4 py-3 font-semibold">{moeda(r.total_geral)}</td>

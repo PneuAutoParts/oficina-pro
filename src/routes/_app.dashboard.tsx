@@ -58,10 +58,10 @@ function PainelPage() {
         action={
           <div className="flex items-center gap-2">
             <Select value={periodo} onValueChange={setPeriodo}>
-              <SelectTrigger className="w-52" data-testid="painel-periodo"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-52" data-testid="painel-periodo" aria-label="Período do painel"><SelectValue /></SelectTrigger>
               <SelectContent>{opcoes.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
             </Select>
-            <Button variant="outline" size="icon" title="Atualizar" onClick={() => void dados.refetch()}><RefreshCw className={`size-4 ${dados.isFetching ? "animate-spin" : ""}`} /></Button>
+            <Button variant="outline" size="icon" title="Atualizar" aria-label="Atualizar" onClick={() => void dados.refetch()}><RefreshCw className={`size-4 ${dados.isFetching ? "animate-spin" : ""}`} /></Button>
             {podeConfigurar && <Button variant="outline" asChild><Link to="/configuracoes/painel" data-testid="painel-configurar"><Settings2 className="mr-1 size-4" /> Configurar</Link></Button>}
           </div>
         }

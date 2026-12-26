@@ -78,26 +78,31 @@
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.28 0.036 259.6);
   --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.623 0.188 259.8);
-  --primary-foreground: oklch(0.99 0.005 250);
+  /* A11Y-001: azul de FUNDO mais escuro (#2563eb, branco 5,2:1; antes 3,6:1) e azul de TEXTO mais claro (#60a5fa, 5,8:1 no cartão) */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --primary-text: #60a5fa;
   --secondary: oklch(0.372 0.033 259.7);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.372 0.033 259.7);
-  --muted-foreground: oklch(0.711 0.043 257);
+  --muted-foreground: #a8b5c8; /* A11Y-001: 5,0:1 em área cinza (antes 4,0:1) */
   --accent: oklch(0.372 0.033 259.7);
   --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.637 0.208 25.3);
-  --destructive-foreground: oklch(0.99 0.005 250);
-  --border: oklch(0.372 0.033 259.7);
-  --input: oklch(0.372 0.033 259.7);
-  --ring: oklch(0.623 0.188 259.8);
+  /* A11Y-001: vermelho de FUNDO #dc2626 (branco 4,8:1) e de TEXTO #f87171 (5,3:1 no cartão) */
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #f87171;
+  /* A11Y-001: borda de CAMPO visível (#64748b, 3,1:1 no cartão; antes 1,4:1); divisórias um pouco mais visíveis */
+  --border: #3f4b5e;
+  --input: #64748b;
+  --ring: #60a5fa;
   --diesel: oklch(0.769 0.166 70.1);
   --diesel-foreground: oklch(0.2 0.037 265.4);
   --leve: oklch(0.696 0.149 162.5);
   --leve-foreground: oklch(0.2 0.037 265.4);
   --warning: oklch(0.769 0.166 70.1);
   --warning-foreground: oklch(0.2 0.037 265.4);
-  --info: oklch(0.623 0.188 259.8);
+  --info: #60a5fa;
   --surface: oklch(0.372 0.033 259.7);
   --chart-1: oklch(0.623 0.188 259.8);
   --chart-2: oklch(0.769 0.166 70.1);
@@ -106,13 +111,24 @@
   --chart-5: oklch(0.637 0.208 25.3);
   --sidebar: oklch(0.24 0.037 264);
   --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.623 0.188 259.8);
-  --sidebar-primary-foreground: oklch(0.99 0.005 250);
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.32 0.036 260);
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(0.34 0.033 259.7);
-  --sidebar-ring: oklch(0.623 0.188 259.8);
+  --sidebar-ring: #60a5fa;
 }
+
+/* A11Y-001: azul e vermelho usados como TEXTO usam o tom claro (fica fora das camadas do Tailwind para valer
+   por cima de text-primary / text-destructive; os fundos bg-primary / bg-destructive continuam com o tom escuro) */
+.text-primary, .hover\:text-primary:hover, .group:hover .group-hover\:text-primary { color: var(--primary-text); }
+.text-destructive, .hover\:text-destructive:hover { color: var(--destructive-text); }
+.text-info { color: var(--info); }
+/* A11Y-001: etiqueta de fundo claro (verde/âmbar/laranja/…) com texto branco ficava ilegível (2,1–2,8:1) → texto escuro (≥7:1);
+   azul-500 com texto branco (3,7:1) → azul-600 (5,2:1) */
+.text-white:is(.bg-emerald-400, .bg-emerald-500, .bg-green-400, .bg-green-500, .bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500,
+  .bg-orange-400, .bg-orange-500, .bg-lime-500, .bg-teal-500, .bg-cyan-500, .bg-sky-400, .bg-sky-500) { color: #0f172a; }
+.text-white.bg-blue-500 { background-color: #2563eb; }
 
 
 /* FEAT-ENVIO-DOC-001: folha clonada para gerar PDF/imagem — mesmas cores claras do papel */

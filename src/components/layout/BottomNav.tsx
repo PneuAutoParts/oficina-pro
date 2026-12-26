@@ -16,9 +16,7 @@ export function BottomNav() {
             pathname.startsWith(item.to.split("/").slice(0, 2).join("/")) && "text-primary",
           )}
         >
-          <span aria-hidden className="text-base">
-            {item.icon}
-          </span>
+          <item.icon aria-hidden className="size-5" />
           {item.label}
         </Link>
       ))}

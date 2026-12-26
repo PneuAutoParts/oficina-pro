@@ -251,7 +251,7 @@ function EntradaRapidaPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-amber-600">Veículo sem cliente vinculado: informe o cliente abaixo.</p>
+                  <p className="text-sm text-amber-400">Veículo sem cliente vinculado: informe o cliente abaixo.</p>
                 )}
                 {!!res.resumo?.total_os && (
                   <p className="text-xs text-muted-foreground">
@@ -325,7 +325,7 @@ function EntradaRapidaPage() {
                 <Label className="text-xs" htmlFor="entrada-km">KM de entrada</Label>
                 <NumericInput id="entrada-km" step={1} min={0} value={kmEntrada} onChange={(e) => setKmEntrada(e.target.value.replace(/\D/g, ""))}
                   placeholder={ultimoKm ? `último: ${ultimoKm.toLocaleString("pt-BR")}` : "opcional"} />
-                {kmMenor && <p className="text-[11px] text-amber-600">Menor que o último registrado ({km(ultimoKm)}). Confira o painel.</p>}
+                {kmMenor && <p className="text-[11px] text-amber-400">Menor que o último registrado ({km(ultimoKm)}). Confira o painel.</p>}
               </div>
               <div className="space-y-1">
                 <Label className="text-xs" htmlFor="entrada-previsao">Previsão de entrega</Label>
