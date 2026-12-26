@@ -34,6 +34,7 @@ import { ModalFaturar } from "@/components/os/ModalFaturar";
 import { ResponsaveisOS } from "@/components/os/ResponsaveisOS";
 import { EtapaStatus } from "@/components/os/EtapaStatus";
 import { KitSugerido } from "@/components/os/KitSugerido";
+import { HistoricoOS } from "@/components/os/HistoricoOS";
 import { OrcamentosDaOS } from "@/components/os/OrcamentosDaOS";
 import { ImpressaoOS } from "@/components/os/ImpressaoOS";
 import { ChecklistDaOS } from "@/components/os/ChecklistDaOS";
@@ -650,6 +651,8 @@ function OSDetalhePage() {
       {os.origem !== "historico" && (
         <OrcamentosDaOS osId={os.id} podeCriar={podeOrcar && ["aberta", "aguardando_aprovacao", "em_execucao", "aguardando_peca"].includes(os.status)} />
       )}
+      {/* FE-009: quem mudou o quê, quando e quanto (registrado pelo banco) */}
+      {os.origem !== "historico" && <HistoricoOS osId={os.id} />}
 
       {/* Serviços */}
       <Card>
