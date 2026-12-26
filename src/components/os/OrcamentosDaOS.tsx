@@ -10,14 +10,14 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 
 interface OrcItem { id: string; nome_servico: string; subtotal: number | null; decisao: string | null; tipo: string | null }
-interface Orc { id: string; numero: string; status: string; created_at: string; total_geral: number | null; orcamento_itens: OrcItem[] }
+interface Orc { id: string; numero: string; status: string; created_at: string; total_geral: number | null; aprovacao_respondida_em: string | null; aprovacao_token: string | null; orcamento_itens: OrcItem[] }
 
 export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: boolean }) {
   const q = useQuery({
     queryKey: ["os-orcamentos", osId],
     queryFn: async () => {
       const { data, error } = await supabase.from("orcamentos")
-        .select("id,numero,status,created_at,total_geral,orcamento_itens(id,nome_servico,subtotal,decisao,tipo)")
+        .select("id,numero,status,created_at,total_geral,aprovacao_respondida_em,aprovacao_token,orcamento_itens(id,nome_servico,subtotal,decisao,tipo)")
         .eq("os_id", osId).order("created_at", { ascending: false });
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as Orc[];
@@ -41,7 +41,7 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
         </div>
         {lista.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Depois do diagnóstico, monte o orçamento e marque o que o cliente aprovar ou recusar. Ao lançar, os itens entram nesta OS (os recusados ficam fora). A OS fica “Aguardando aprovação” no pátio enquanto isso.
+            Depois do diagnóstico, monte o orçamento e mande o link de aprovação ao cliente (ou marque você mesmo o que ele aprovar ou recusar). Ao lançar, os itens entram nesta OS (os recusados ficam fora). A OS fica “Aguardando aprovação” no pátio enquanto isso.
           </p>
         ) : (
           <ul className="divide-y divide-border text-sm">
@@ -57,6 +57,9 @@ export function OrcamentosDaOS({ osId, podeCriar }: { osId: string; podeCriar: b
                     <span className="text-success">{ap.length} aprovado(s) {formatCurrency(soma(ap))}</span> ·{" "}
                     <span className="text-destructive">{rc.length} recusado(s)</span> · <span className="text-muted-foreground">{pe.length} pendente(s)</span>
                   </span>
+                  {/* FEAT-ORC-OS-001 4b: resposta pelo link */}
+                  {o.aprovacao_respondida_em ? <span className="text-xs font-medium text-info" data-testid="os-orc-respondeu">cliente respondeu pelo link</span>
+                    : o.aprovacao_token ? <span className="text-xs text-muted-foreground">link enviado</span> : null}
                   <StatusBadge status={o.status} />
                 </li>
               );

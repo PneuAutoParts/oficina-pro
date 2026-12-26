@@ -16,6 +16,7 @@ import { Route as AppAtendimentoRouteImport } from './routes/_app.atendimento'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppPlataformaRouteImport } from './routes/_app.plataforma'
+import { Route as AprovarTokenRouteImport } from './routes/aprovar.$token'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as SiteIndexRouteImport } from './routes/site.index'
 import { Route as SiteAppRouteImport } from './routes/site.app'
@@ -127,6 +128,11 @@ const AppPlataformaRoute = AppPlataformaRouteImport.update({
   id: '/plataforma',
   path: '/plataforma',
   getParentRoute: () => AppRoute,
+} as any)
+const AprovarTokenRoute = AprovarTokenRouteImport.update({
+  id: '/aprovar/$token',
+  path: '/aprovar/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AvaliacaoTokenRoute = AvaliacaoTokenRouteImport.update({
   id: '/avaliacao/$token',
@@ -543,6 +549,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
   '/plataforma': typeof AppPlataformaRoute
+  '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
   '/site/planos': typeof SitePlanosRoute
@@ -628,6 +635,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
   '/plataforma': typeof AppPlataformaRoute
+  '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
   '/site/planos': typeof SitePlanosRoute
@@ -715,6 +723,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/plataforma': typeof AppPlataformaRoute
+  '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
   '/site/planos': typeof SitePlanosRoute
@@ -802,6 +811,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/plataforma'
+    | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
     | '/site/planos'
@@ -887,6 +897,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/plataforma'
+    | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
     | '/site/planos'
@@ -973,6 +984,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/onboarding'
     | '/_app/plataforma'
+    | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
     | '/site/planos'
@@ -1056,6 +1068,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  AprovarTokenRoute: typeof AprovarTokenRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
   SiteAppRoute: typeof SiteAppRoute
   SitePlanosRoute: typeof SitePlanosRoute
@@ -1113,6 +1126,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/plataforma'
       preLoaderRoute: typeof AppPlataformaRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/aprovar/$token': {
+      id: '/aprovar/$token'
+      path: '/aprovar/$token'
+      fullPath: '/aprovar/$token'
+      preLoaderRoute: typeof AprovarTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/avaliacao/$token': {
       id: '/avaliacao/$token'
@@ -1820,6 +1840,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  AprovarTokenRoute: AprovarTokenRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
   SiteAppRoute: SiteAppRoute,
   SitePlanosRoute: SitePlanosRoute,

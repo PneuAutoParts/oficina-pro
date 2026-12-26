@@ -20,6 +20,12 @@ export interface OrcamentoRow {
   veiculos?: { id: string; placa: string; marca: string | null; modelo: string | null; is_diesel_leve: boolean; tipo_veiculo?: string | null } | null;
   /** FEAT-ORC-OS-001: OS de origem (orçamento feito a partir do diagnóstico) */
   os_id?: string | null;
+  /** FEAT-ORC-OS-001 4b: link de aprovação enviado ao cliente e a resposta dele */
+  aprovacao_token?: string | null;
+  aprovacao_expira_em?: string | null;
+  aprovacao_respondida_em?: string | null;
+  aprovacao_nome?: string | null;
+  aprovacao_comentario?: string | null;
 }
 
 export interface OrcamentoItemRow {

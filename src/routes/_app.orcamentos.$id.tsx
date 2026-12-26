@@ -31,6 +31,7 @@ import { PecaSeletor } from "@/components/pecas/PecaSeletor";
 import { KitSugerido } from "@/components/os/KitSugerido";
 import { DocumentoImpresso } from "@/components/impressao/DocumentoImpresso";
 import { EnviarDocumento } from "@/components/impressao/EnviarDocumento";
+import { LinkAprovacao } from "@/components/orcamentos/LinkAprovacao";
 import { lerImpressaoConfig } from "@/lib/impressao";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -377,6 +378,10 @@ function OrcamentoDetalhe() {
           oficinaNome={config?.nome_oficina}
           margemMm={lerImpressaoConfig(config?.impressao_config).aplicar_orcamento ? 0 : 12}
         />
+        {/* FEAT-ORC-OS-001 4b: o cliente aprova/recusa cada item pelo link, no celular */}
+        {!STATUS_BLOQUEADOS.includes(orcamento.status) && itens.length > 0 && (
+          <LinkAprovacao orcamentoId={orcamento.id} numero={orcamento.numero} clienteNome={orcamento.clientes?.nome} telefone={orcamento.clientes?.telefone} />
+        )}
         <Button variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-1 size-4" /> Imprimir
         </Button>
@@ -745,6 +750,16 @@ function OrcamentoDetalhe() {
           {/* FEAT-ORC-OS-001: resposta do cliente */}
           <div className="mt-2 space-y-1 rounded-lg border border-border p-2 print:hidden" data-testid="resposta-cliente">
             <p className="text-xs font-medium">Resposta do cliente</p>
+            {orcamento.aprovacao_respondida_em && (
+              <p className="text-[11px] text-info" data-testid="resposta-pelo-link">
+                Respondido pelo cliente no link em {new Date(orcamento.aprovacao_respondida_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                {orcamento.aprovacao_nome ? ` por ${orcamento.aprovacao_nome}` : ""}.
+                {orcamento.aprovacao_comentario ? ` Recado: "${orcamento.aprovacao_comentario}"` : ""}
+              </p>
+            )}
+            {!orcamento.aprovacao_respondida_em && orcamento.aprovacao_token && (
+              <p className="text-[11px] text-muted-foreground" data-testid="aguardando-link">Link enviado: aguardando a resposta do cliente.</p>
+            )}
             <div className="flex justify-between text-emerald-600"><span>Aprovado ({aprovados.length})</span><span>{formatCurrency(soma(aprovados))}</span></div>
             <div className="flex justify-between text-destructive"><span>Recusado ({recusados.length})</span><span>{formatCurrency(soma(recusados))}</span></div>
             <div className="flex justify-between text-muted-foreground"><span>Pendente ({pendentes.length})</span><span>{formatCurrency(soma(pendentes))}</span></div>
