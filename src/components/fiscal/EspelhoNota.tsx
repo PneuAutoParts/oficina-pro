@@ -22,7 +22,7 @@ export const EspelhoNota = forwardRef<HTMLDivElement, { nota: NotaEmissao; emite
           {emitente.logo && <img src={emitente.logo} alt="" style={{ height: 48, maxWidth: 180, objectFit: "contain" }} />}
           <div><b className="text-[14px]">{emitente.nome}</b><br />CNPJ {doc(emitente.cnpj ?? undefined)}{servico ? ` · IM ${emitente.im ?? "—"}` : ` · IE ${emitente.ie ?? "—"}`}<br />{emitente.endereco ?? ""} {emitente.telefone ? `· ${emitente.telefone}` : ""}</div>
         </div>
-        <div className="text-right"><b className="text-[13px]">{servico ? "NOTA FISCAL DE SERVIÇO ELETRÔNICA" : "NOTA FISCAL ELETRÔNICA — PEÇAS"}</b><br />{servico ? "NFS-e" : "NF-e"} nº {nota.numero ?? "(definido na emissão)"} · série {nota.serie ?? "—"}<br />{nota.os ? `Referente à ${nota.os.numero}` : ""}</div>
+        <div className="text-right"><b className="text-[13px]">{servico ? "NOTA FISCAL DE SERVIÇO ELETRÔNICA" : nota.tipo === "nfce" ? "NOTA FISCAL DE CONSUMIDOR ELETRÔNICA" : "NOTA FISCAL ELETRÔNICA — PEÇAS"}</b><br />{servico ? "NFS-e" : nota.tipo === "nfce" ? "NFC-e" : "NF-e"} nº {nota.numero ?? "(definido na emissão)"} · série {nota.serie ?? "—"}<br />{nota.os ? `Referente à ${nota.os.numero}` : ""}</div>
       </div>
       <div className="my-2 rounded border-2 border-dashed border-red-600 p-1 text-center text-[11px] font-bold text-red-700">ESPELHO — SEM VALOR FISCAL {nota.ambiente === "homologacao" ? "· AMBIENTE DE HOMOLOGAÇÃO" : ""}</div>
       <div className="mb-3 border border-gray-400 p-2">

@@ -100,4 +100,22 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
     relacionados: ["config-checklist", "os-detalhe"],
     irPara: { rota: "/os/lista", rotulo: "Escolher a OS" },
   },
+  {
+    id: "venda-balcao", titulo: "Venda balcão (PDV)", modulo: "Vendas no balcão", rotas: ["/vendas/balcao"],
+    ondeFica: "Menu › Vendas › Venda balcão (ou o atalho no Atendimento)",
+    resumo: "Venda direta de peças e produtos, sem abrir OS de serviço. Ao finalizar, o estoque baixa, o pagamento entra no caixa ou no contas a receber, a venda aparece no histórico do cliente, no DRE e no relatório de vendas. Cliente é opcional (consumidor final).",
+    tarefas: [
+      { titulo: "Fazer uma venda", passos: ["Busque o produto pelo código, código de barras, nome ou aplicação e toque nele para pôr no carrinho.", "Ajuste a quantidade e, se precisar, o preço.", "Identifique o cliente (opcional) e escolha o vendedor.", "Informe o desconto, a forma de pagamento e as parcelas.", "Toque em Finalizar venda."] },
+      { titulo: "Vender algo sem cadastro", passos: ["Toque em Item avulso.", "Escreva a descrição e o preço.", "O item avulso não baixa estoque."] },
+      { titulo: "Imprimir o cupom e gerar a NFC-e", passos: ["Depois de finalizar, toque em Imprimir cupom (80 mm): é o comprovante não fiscal, para impressora térmica.", "Para a nota do consumidor, informe o CPF/CNPJ se o cliente quiser e toque em Gerar NFC-e.", "A transmissão para a SEFAZ está em implantação: a nota fica pronta e é enviada quando o provedor de notas estiver contratado."] },
+      { titulo: "Calcular o troco", passos: ["Com pagamento em dinheiro em uma parcela, informe o Valor recebido.", "O troco aparece embaixo e no cupom."] },
+    ],
+    perguntas: ["vender peça no balcão", "pdv", "venda direta", "venda sem os", "cupom fiscal", "imprimir cupom", "nfc-e", "nota do consumidor", "cpf na nota", "troco", "consumidor final", "vender sem estoque"],
+    problemas: [
+      { problema: "Aparece \"Estoque insuficiente\" ao finalizar.", solucao: "O estoque registrado é menor que a quantidade. Ajuste a quantidade ou toque em \"Vender sem baixar o estoque\" no item, e depois confira o estoque no inventário." },
+      { problema: "O cupom não abriu.", solucao: "O navegador bloqueou a janela. Permita pop-ups para o sistema e toque de novo em Imprimir cupom." },
+      { problema: "A NFC-e ficou como rascunho.", solucao: "Falta algo no cadastro, como NCM da peça ou dados fiscais da empresa. A lista aparece logo abaixo; a gestão corrige em Notas fiscais." },
+    ],
+    relacionados: ["relatorio-vendas", "pecas", "caixa", "notas-fiscais"],
+  },
 ];

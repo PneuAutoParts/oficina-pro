@@ -90,8 +90,10 @@ import { Route as AppRelatoriosOportunidadesRouteImport } from './routes/_app.re
 import { Route as AppRelatoriosOsRouteImport } from './routes/_app.relatorios.os'
 import { Route as AppRelatoriosProdutividadeRouteImport } from './routes/_app.relatorios.produtividade'
 import { Route as AppRelatoriosVeiculosRouteImport } from './routes/_app.relatorios.veiculos'
+import { Route as AppRelatoriosVendasRouteImport } from './routes/_app.relatorios.vendas'
 import { Route as AppVeiculosIndexRouteImport } from './routes/_app.veiculos.index'
 import { Route as AppVeiculosNovoRouteImport } from './routes/_app.veiculos.novo'
+import { Route as AppVendasBalcaoRouteImport } from './routes/_app.vendas.balcao'
 import { Route as AppClientesIdIndexRouteImport } from './routes/_app.clientes.$id.index'
 import { Route as AppClientesIdEditarRouteImport } from './routes/_app.clientes.$id.editar'
 import { Route as AppEstoqueInventarioIndexRouteImport } from './routes/_app.estoque.inventario.index'
@@ -525,6 +527,11 @@ const AppRelatoriosVeiculosRoute = AppRelatoriosVeiculosRouteImport.update({
   path: '/relatorios/veiculos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRelatoriosVendasRoute = AppRelatoriosVendasRouteImport.update({
+  id: '/relatorios/vendas',
+  path: '/relatorios/vendas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppVeiculosIndexRoute = AppVeiculosIndexRouteImport.update({
   id: '/veiculos/',
   path: '/veiculos/',
@@ -533,6 +540,11 @@ const AppVeiculosIndexRoute = AppVeiculosIndexRouteImport.update({
 const AppVeiculosNovoRoute = AppVeiculosNovoRouteImport.update({
   id: '/veiculos/novo',
   path: '/veiculos/novo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVendasBalcaoRoute = AppVendasBalcaoRouteImport.update({
+  id: '/vendas/balcao',
+  path: '/vendas/balcao',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClientesIdIndexRoute = AppClientesIdIndexRouteImport.update({
@@ -647,7 +659,9 @@ export interface FileRoutesByFullPath {
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
+  '/relatorios/vendas': typeof AppRelatoriosVendasRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/vendas/balcao': typeof AppVendasBalcaoRoute
   '/clientes/': typeof AppClientesIndexRoute
   '/comissoes/': typeof AppComissoesIndexRoute
   '/configuracoes/': typeof AppConfiguracoesIndexRoute
@@ -738,7 +752,9 @@ export interface FileRoutesByTo {
   '/relatorios/os': typeof AppRelatoriosOsRoute
   '/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
+  '/relatorios/vendas': typeof AppRelatoriosVendasRoute
   '/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/vendas/balcao': typeof AppVendasBalcaoRoute
   '/clientes': typeof AppClientesIndexRoute
   '/comissoes': typeof AppComissoesIndexRoute
   '/configuracoes': typeof AppConfiguracoesIndexRoute
@@ -831,7 +847,9 @@ export interface FileRoutesById {
   '/_app/relatorios/os': typeof AppRelatoriosOsRoute
   '/_app/relatorios/produtividade': typeof AppRelatoriosProdutividadeRoute
   '/_app/relatorios/veiculos': typeof AppRelatoriosVeiculosRoute
+  '/_app/relatorios/vendas': typeof AppRelatoriosVendasRoute
   '/_app/veiculos/novo': typeof AppVeiculosNovoRoute
+  '/_app/vendas/balcao': typeof AppVendasBalcaoRoute
   '/_app/clientes/': typeof AppClientesIndexRoute
   '/_app/comissoes/': typeof AppComissoesIndexRoute
   '/_app/configuracoes/': typeof AppConfiguracoesIndexRoute
@@ -924,7 +942,9 @@ export interface FileRouteTypes {
     | '/relatorios/os'
     | '/relatorios/produtividade'
     | '/relatorios/veiculos'
+    | '/relatorios/vendas'
     | '/veiculos/novo'
+    | '/vendas/balcao'
     | '/clientes/'
     | '/comissoes/'
     | '/configuracoes/'
@@ -1015,7 +1035,9 @@ export interface FileRouteTypes {
     | '/relatorios/os'
     | '/relatorios/produtividade'
     | '/relatorios/veiculos'
+    | '/relatorios/vendas'
     | '/veiculos/novo'
+    | '/vendas/balcao'
     | '/clientes'
     | '/comissoes'
     | '/configuracoes'
@@ -1107,7 +1129,9 @@ export interface FileRouteTypes {
     | '/_app/relatorios/os'
     | '/_app/relatorios/produtividade'
     | '/_app/relatorios/veiculos'
+    | '/_app/relatorios/vendas'
     | '/_app/veiculos/novo'
+    | '/_app/vendas/balcao'
     | '/_app/clientes/'
     | '/_app/comissoes/'
     | '/_app/configuracoes/'
@@ -1710,6 +1734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRelatoriosVeiculosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/relatorios/vendas': {
+      id: '/_app/relatorios/vendas'
+      path: '/relatorios/vendas'
+      fullPath: '/relatorios/vendas'
+      preLoaderRoute: typeof AppRelatoriosVendasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/veiculos/': {
       id: '/_app/veiculos/'
       path: '/veiculos'
@@ -1722,6 +1753,13 @@ declare module '@tanstack/react-router' {
       path: '/veiculos/novo'
       fullPath: '/veiculos/novo'
       preLoaderRoute: typeof AppVeiculosNovoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/vendas/balcao': {
+      id: '/_app/vendas/balcao'
+      path: '/vendas/balcao'
+      fullPath: '/vendas/balcao'
+      preLoaderRoute: typeof AppVendasBalcaoRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/clientes/$id/': {
@@ -1838,7 +1876,9 @@ interface AppRouteChildren {
   AppRelatoriosOsRoute: typeof AppRelatoriosOsRoute
   AppRelatoriosProdutividadeRoute: typeof AppRelatoriosProdutividadeRoute
   AppRelatoriosVeiculosRoute: typeof AppRelatoriosVeiculosRoute
+  AppRelatoriosVendasRoute: typeof AppRelatoriosVendasRoute
   AppVeiculosNovoRoute: typeof AppVeiculosNovoRoute
+  AppVendasBalcaoRoute: typeof AppVendasBalcaoRoute
   AppClientesIndexRoute: typeof AppClientesIndexRoute
   AppComissoesIndexRoute: typeof AppComissoesIndexRoute
   AppConfiguracoesIndexRoute: typeof AppConfiguracoesIndexRoute
@@ -1917,7 +1957,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppRelatoriosOsRoute: AppRelatoriosOsRoute,
   AppRelatoriosProdutividadeRoute: AppRelatoriosProdutividadeRoute,
   AppRelatoriosVeiculosRoute: AppRelatoriosVeiculosRoute,
+  AppRelatoriosVendasRoute: AppRelatoriosVendasRoute,
   AppVeiculosNovoRoute: AppVeiculosNovoRoute,
+  AppVendasBalcaoRoute: AppVendasBalcaoRoute,
   AppClientesIndexRoute: AppClientesIndexRoute,
   AppComissoesIndexRoute: AppComissoesIndexRoute,
   AppConfiguracoesIndexRoute: AppConfiguracoesIndexRoute,

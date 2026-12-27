@@ -150,7 +150,7 @@ function NotasFiscaisPage() {
                 <div key={n.id} className="space-y-1 py-2" data-testid="nf-item">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{n.tipo === "nfse" ? "NFS-e · serviço" : "NF-e · peças"}</Badge>
+                      <Badge variant="secondary">{n.tipo === "nfse" ? "NFS-e · serviço" : n.tipo === "nfce" ? "NFC-e · balcão" : "NF-e · peças"}</Badge>
                       <b>{n.os?.numero ?? "—"}</b> · {n.tomador?.nome ?? "—"} · {formatCurrency(valorNota(n))}
                       <Badge variant="outline" className={st.cls}>{st.texto}</Badge>
                     </span>

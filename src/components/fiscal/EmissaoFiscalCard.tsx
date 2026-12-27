@@ -16,8 +16,8 @@ import { supabase, SUPABASE_URL } from "@/lib/supabase";
 
 const REGIMES = [["mei", "MEI"], ["simples", "Simples Nacional"], ["presumido", "Lucro Presumido"], ["real", "Lucro Real"]] as const;
 const PROVEDORES = [["nenhum", "Ainda não contratado"], ["simulado", "Simulação (teste, sem valor fiscal)"], ["focus_nfe", "Focus NFe"], ["nfe_io", "NFE.io (em breve)"], ["plugnotas", "PlugNotas (em breve)"], ["outro", "Outro"]] as const;
-type Form = Record<"regime_tributario" | "inscricao_estadual" | "inscricao_municipal" | "cnae" | "codigo_municipio" | "nfse_item_lista" | "nfse_codigo_municipal" | "nfse_aliquota_iss" | "nfse_serie" | "nfe_serie" | "nfe_cfop_padrao" | "nfe_csosn_padrao" | "provedor", string> & { nfse_iss_retido: boolean };
-const VAZIO: Form = { regime_tributario: "", inscricao_estadual: "", inscricao_municipal: "", cnae: "", codigo_municipio: "", nfse_item_lista: "14.01", nfse_codigo_municipal: "", nfse_aliquota_iss: "", nfse_serie: "1", nfe_serie: "1", nfe_cfop_padrao: "5102", nfe_csosn_padrao: "102", provedor: "nenhum", nfse_iss_retido: false };
+type Form = Record<"regime_tributario" | "inscricao_estadual" | "inscricao_municipal" | "cnae" | "codigo_municipio" | "nfse_item_lista" | "nfse_codigo_municipal" | "nfse_aliquota_iss" | "nfse_serie" | "nfe_serie" | "nfce_serie" | "nfe_cfop_padrao" | "nfe_csosn_padrao" | "provedor", string> & { nfse_iss_retido: boolean };
+const VAZIO: Form = { regime_tributario: "", inscricao_estadual: "", inscricao_municipal: "", cnae: "", codigo_municipio: "", nfse_item_lista: "14.01", nfse_codigo_municipal: "", nfse_aliquota_iss: "", nfse_serie: "1", nfe_serie: "1", nfce_serie: "1", nfe_cfop_padrao: "5102", nfe_csosn_padrao: "102", provedor: "nenhum", nfse_iss_retido: false };
 
 export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
   const qc = useQueryClient();
@@ -67,7 +67,7 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
         regime_tributario: f.regime_tributario || null, inscricao_estadual: f.inscricao_estadual.trim() || null, inscricao_municipal: f.inscricao_municipal.trim() || null,
         cnae: f.cnae.replace(/\D/g, "") || null, codigo_municipio: f.codigo_municipio || null, nfse_item_lista: f.nfse_item_lista.trim() || null,
         nfse_codigo_municipal: f.nfse_codigo_municipal.trim() || null, nfse_aliquota_iss: aliq, nfse_iss_retido: f.nfse_iss_retido,
-        nfse_serie: f.nfse_serie.trim() || null, nfe_serie: f.nfe_serie.trim() || null, nfe_cfop_padrao: f.nfe_cfop_padrao || null,
+        nfse_serie: f.nfse_serie.trim() || null, nfe_serie: f.nfe_serie.trim() || null, nfce_serie: f.nfce_serie.trim() || null, nfe_cfop_padrao: f.nfe_cfop_padrao || null,
         nfe_csosn_padrao: f.nfe_csosn_padrao.trim() || null, provedor: f.provedor, updated_at: new Date().toISOString(),
       };
       const { error } = cfg.data ? await supabase.from("fiscal_config").update(dados as never).eq("filial_id", filial!)
@@ -111,6 +111,7 @@ export function EmissaoFiscalCard({ podeEditar }: { podeEditar: boolean }) {
             {campo("nfe_cfop_padrao", "CFOP padrão", "5102 venda; 5405 com substituição tributária.", { inputMode: "numeric", maxLength: "4" })}
             {campo("nfe_csosn_padrao", "CSOSN / CST padrão", "Simples: 102 ou 500.")}
             {campo("nfe_serie", "Série da NF-e")}
+            {campo("nfce_serie", "Série da NFC-e (balcão)")}
           </div>
           <p className="text-[11px] text-muted-foreground">O NCM de cada peça vem do cadastro da peça.</p>
         </div>

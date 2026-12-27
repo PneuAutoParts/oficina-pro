@@ -6,7 +6,7 @@
 
 export type ModuloAjuda =
   | "Primeiros passos" | "OS e pátio" | "Orçamentos" | "Clientes e veículos" | "Catálogo e estoque"
-  | "Financeiro" | "Notas fiscais" | "WhatsApp e CRM" | "Marketing" | "Relatórios" | "Comissões"
+  | "Vendas no balcão" | "Financeiro" | "Notas fiscais" | "WhatsApp e CRM" | "Marketing" | "Relatórios" | "Comissões"
   | "Configurações" | "Plataforma";
 
 export interface TarefaAjuda { titulo: string; passos: string[] }

@@ -71,4 +71,14 @@ export const ARTIGOS_RELATORIOS: ArtigoAjuda[] = [
     perguntas: ["comissão do mecânico", "pagar comissão", "rateio de comissão", "comissão do vendedor", "percentual de comissão", "dividir comissão"],
     relacionados: ["config-comissoes", "os-detalhe"],
   },
+  {
+    id: "relatorio-vendas", titulo: "Relatório de vendas (balcão)", modulo: "Relatórios", rotas: ["/relatorios/vendas"],
+    ondeFica: "Menu › Vendas › Relatório de vendas (ou Relatórios › Vendas)",
+    resumo: "Vendas do balcão no período: quantidade de vendas, faturamento, ticket médio, custo e margem, formas de pagamento, produtos mais vendidos, vendedores, clientes que mais compraram e as últimas vendas.",
+    tarefas: [
+      { titulo: "Ver os produtos mais vendidos", passos: ["Escolha o período (ou Hoje, 7 dias, Este mês, 90 dias).", "Veja a tabela Produtos mais vendidos.", "Marque \"Somar as peças vendidas nas OS\" para ver o total da oficina, balcão e OS juntos.", "Toque em CSV para exportar."] },
+    ],
+    perguntas: ["produto mais vendido", "relatório de vendas", "vendas do dia", "vendas por vendedor", "margem das vendas", "quanto vendi no balcão"],
+    relacionados: ["venda-balcao", "relatorio-estoque", "dre"],
+  },
 ];

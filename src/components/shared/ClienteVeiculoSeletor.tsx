@@ -52,7 +52,7 @@ export function ClienteVeiculoSeletor({ clienteId, veiculoId, onChange, onInfo, 
   /** cliente e veículo vindos de outro documento (ex.: orçamento feito a partir da OS): não mudam */
   travado?: boolean;
   /** de onde o cadastro foi feito (guardado no cliente) */
-  origem: "nova_os" | "orcamento";
+  origem: "nova_os" | "orcamento" | "balcao";
 }) {
   const qc = useQueryClient();
   const { config } = useConfigOficina();

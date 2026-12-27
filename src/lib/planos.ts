@@ -121,6 +121,7 @@ const ROTA_PLANO: Array<[string, PlanoId]> = [
   ["/configuracoes/fiscal", "fiscal"],
   ["/catalogo/pecas", "gestao"],
   ["/estoque", "gestao"],
+  ["/vendas", "gestao"], // PDV-001: venda balcão mexe no estoque
   ["/financeiro", "gestao"],
   ["/comissoes", "gestao"],
   ["/configuracoes/comissoes", "gestao"],

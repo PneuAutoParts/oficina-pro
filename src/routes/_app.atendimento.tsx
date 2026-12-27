@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, Car, CheckCircle, ClipboardList, Clock, FilePlus2, LayoutGrid, Receipt, RefreshCw, Search, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, Car, CheckCircle, ClipboardList, Clock, FilePlus2, LayoutGrid, Receipt, RefreshCw, Search, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { CabecalhoColuna, FiltroFaixa, FiltroOpcoes, FiltroTexto, normalizar, ordenar, type Ordem } from "@/components/shared/ColunaTabela";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -15,6 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useColaboradores } from "@/hooks/useComissoes";
 import { statusEfetivo, useStatusConfig, type StatusConfig, corTexto } from "@/hooks/useStatusConfig";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/context/AuthContext";
+import { podeAcessar } from "@/lib/permissoes";
 
 export const Route = createFileRoute("/_app/atendimento")({
   head: () => ({ meta: [{ title: "Atendimento | OficinaCalc Pro" }] }),
@@ -40,6 +42,7 @@ function BadgeStatus({ st, fallback }: { st: StatusConfig | null; fallback: stri
 }
 
 function AtendimentoPage() {
+  const { role } = useAuth();
   const navigate = useNavigate();
   const configs = useStatusConfig();
   const { lista: colaboradores } = useColaboradores();
@@ -118,6 +121,8 @@ function AtendimentoPage() {
         <Button asChild size="sm" variant="outline"><Link to="/os/nova"><ClipboardList className="mr-1 size-4" /> Nova OS</Link></Button>
         <Button asChild size="sm" variant="outline"><Link to="/orcamentos/novo"><FilePlus2 className="mr-1 size-4" /> Novo orçamento</Link></Button>
         <Button asChild size="sm" variant="outline"><Link to="/os/kanban"><LayoutGrid className="mr-1 size-4" /> Pátio</Link></Button>
+        {/* PDV-001: venda direta no balcão (o mecânico não vende) */}
+        {podeAcessar("/vendas/balcao", role) && <Button asChild size="sm" variant="outline"><Link to="/vendas/balcao"><ShoppingCart className="mr-1 size-4" /> Venda balcão</Link></Button>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">

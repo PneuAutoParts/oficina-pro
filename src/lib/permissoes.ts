@@ -24,6 +24,7 @@ const ACESSO: Array<[string, UserRole[]]> = [
   ["/os/entrada", [...GESTAO, "atendente"]],
   ["/os/nova", [...GESTAO, "atendente"]],
   ["/os", [...GESTAO, "atendente", "mecanico"]],
+  ["/vendas", [...GESTAO, "atendente"]], // PDV-001: o banco deixa vender quem movimenta estoque
   ["/orcamentos", [...GESTAO, "atendente"]],
   ["/clientes", [...GESTAO, "atendente"]],
   ["/veiculos", [...GESTAO, "atendente"]],

@@ -1,6 +1,6 @@
 // F5 — parcelas de um recebimento (faturar OS ou título avulso): forma, nº de parcelas, 1º vencimento e intervalo;
 // valores divididos igualmente (o centavo que sobra vai para a 1ª) e editáveis; "recebido agora" para pagamento na hora.
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,9 +33,12 @@ export function gerarParcelas(total: number, c: ConfigParcelas): Parcela[] {
   }));
 }
 
-export function ParcelasEditor({ total, config, onConfig, parcelas, onParcelas, permitirRecebido = true }: {
+export function ParcelasEditor({ total, config, onConfig, parcelas, onParcelas, permitirRecebido = true, compacto = false }: {
   total: number; config: ConfigParcelas; onConfig: (c: ConfigParcelas) => void; parcelas: Parcela[]; onParcelas: (p: Parcela[]) => void; permitirRecebido?: boolean;
+  /** coluna estreita (PDV): campos em 2 colunas e cada parcela em duas linhas */
+  compacto?: boolean;
 }) {
+  const uid = useId();
   // regenera quando muda a configuração ou o total
   useEffect(() => { onParcelas(gerarParcelas(total, config)); }, [total, config.forma, config.qtd, config.primeiro, config.intervalo]); // eslint-disable-line react-hooks/exhaustive-deps
   const soma = Math.round(parcelas.reduce((s, p) => s + p.valor, 0) * 100) / 100;
@@ -43,27 +46,27 @@ export function ParcelasEditor({ total, config, onConfig, parcelas, onParcelas, 
   const mudar = (i: number, patch: Partial<Parcela>) => onParcelas(parcelas.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   return (
     <div className="space-y-3 text-sm" data-testid="parcelas-editor">
-      <div className="grid gap-2 sm:grid-cols-4">
-        <div className="space-y-1"><Label className="text-xs">Forma</Label>
-          <select className="h-9 w-full rounded-md border bg-background px-2" value={config.forma} onChange={(e) => onConfig({ ...config, forma: e.target.value as Forma })} data-testid="parc-forma">
+      <div className={`grid gap-2 ${compacto ? "grid-cols-2" : "sm:grid-cols-4"}`}>
+        <div className="space-y-1"><Label className="text-xs" htmlFor={`${uid}-forma`}>Forma</Label>
+          <select id={`${uid}-forma`} className="h-9 w-full rounded-md border bg-background px-2" value={config.forma} onChange={(e) => onConfig({ ...config, forma: e.target.value as Forma })} data-testid="parc-forma">
             {FORMAS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
           </select></div>
-        <div className="space-y-1"><Label className="text-xs">Parcelas</Label>
-          <Input type="number" min={1} max={24} value={config.qtd} onChange={(e) => onConfig({ ...config, qtd: Math.max(1, Math.min(24, Number(e.target.value) || 1)) })} data-testid="parc-qtd" /></div>
-        <div className="space-y-1"><Label className="text-xs">1º vencimento</Label>
-          <Input type="date" value={config.primeiro} onChange={(e) => e.target.value && onConfig({ ...config, primeiro: e.target.value })} data-testid="parc-primeiro" /></div>
-        <div className="space-y-1"><Label className="text-xs">Intervalo</Label>
-          <select className="h-9 w-full rounded-md border bg-background px-2" value={config.intervalo} onChange={(e) => onConfig({ ...config, intervalo: Number(e.target.value) })}>
+        <div className="space-y-1"><Label className="text-xs" htmlFor={`${uid}-qtd`}>Parcelas</Label>
+          <Input id={`${uid}-qtd`} type="number" min={1} max={24} value={config.qtd} onChange={(e) => onConfig({ ...config, qtd: Math.max(1, Math.min(24, Number(e.target.value) || 1)) })} data-testid="parc-qtd" /></div>
+        <div className="space-y-1"><Label className="text-xs" htmlFor={`${uid}-prim`}>1º vencimento</Label>
+          <Input id={`${uid}-prim`} type="date" value={config.primeiro} onChange={(e) => e.target.value && onConfig({ ...config, primeiro: e.target.value })} data-testid="parc-primeiro" /></div>
+        <div className="space-y-1"><Label className="text-xs" htmlFor={`${uid}-int`}>Intervalo</Label>
+          <select id={`${uid}-int`} className="h-9 w-full rounded-md border bg-background px-2" value={config.intervalo} onChange={(e) => onConfig({ ...config, intervalo: Number(e.target.value) })}>
             <option value={30}>Mensal</option><option value={15}>15 dias</option><option value={7}>Semanal</option><option value={28}>28 dias</option>
           </select></div>
       </div>
       <div className="divide-y rounded-md border">
         {parcelas.map((p, i) => (
-          <div key={i} className="grid items-center gap-2 px-2 py-1.5 sm:grid-cols-[40px_1fr_1fr_1fr_auto]" data-testid="parc-linha">
+          <div key={i} className={`grid items-center gap-2 px-2 py-1.5 ${compacto ? "grid-cols-[28px_1fr_1fr]" : "sm:grid-cols-[40px_1fr_1fr_1fr_auto]"}`} data-testid="parc-linha">
             <span className="text-xs text-muted-foreground">{i + 1}/{parcelas.length}</span>
-            <Input type="date" className="h-8" value={p.vencimento} onChange={(e) => e.target.value && mudar(i, { vencimento: e.target.value })} />
-            <Input type="number" className="h-8" min={0.01} step="0.01" value={p.valor} onChange={(e) => mudar(i, { valor: Number(e.target.value) || 0 })} />
-            <select className="h-8 rounded-md border bg-background px-1 text-xs" value={p.forma} onChange={(e) => mudar(i, { forma: e.target.value as Forma })}>
+            <Input aria-label={`Vencimento da parcela ${i + 1}`} type="date" className="h-8" value={p.vencimento} onChange={(e) => e.target.value && mudar(i, { vencimento: e.target.value })} />
+            <Input aria-label={`Valor da parcela ${i + 1}`} type="number" className="h-8" min={0.01} step="0.01" value={p.valor} onChange={(e) => mudar(i, { valor: Number(e.target.value) || 0 })} />
+            <select aria-label={`Forma da parcela ${i + 1}`} className={`h-8 rounded-md border bg-background px-1 text-xs ${compacto ? "col-span-2" : ""}`} value={p.forma} onChange={(e) => mudar(i, { forma: e.target.value as Forma })}>
               {FORMAS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
             </select>
             {permitirRecebido ? (

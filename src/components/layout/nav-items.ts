@@ -1,4 +1,4 @@
-import { BarChart3, Car, ClipboardList, FileText, Home, MessageCircle, Package, Settings, Star, Tags, Users, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BarChart3, Car, ClipboardList, FileText, Home, MessageCircle, Package, Settings, ShoppingCart, Star, Tags, Users, Wallet, Wrench, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -19,6 +19,16 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Pátio", to: "/os/kanban" },
       { label: "Lista", to: "/os/lista" },
       { label: "Nova OS", to: "/os/nova" },
+    ],
+  },
+  // PDV-001: venda direta no balcão (baixa estoque, caixa, relatório de vendas)
+  {
+    label: "Vendas",
+    to: "/vendas/balcao",
+    icon: ShoppingCart,
+    children: [
+      { label: "Venda balcão", to: "/vendas/balcao" },
+      { label: "Relatório de vendas", to: "/relatorios/vendas" },
     ],
   },
   { label: "Orçamentos", to: "/orcamentos", icon: FileText },
@@ -95,6 +105,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Oportunidades de retorno", to: "/relatorios/oportunidades" },
       { label: "Financeiro", to: "/relatorios/financeiro" },
       { label: "Produtividade", to: "/relatorios/produtividade" },
+      { label: "Vendas (balcão)", to: "/relatorios/vendas" },
       { label: "Comissões", to: "/comissoes" },
       { label: "Comissões: como funciona", to: "/comissoes/manual" },
       { label: "Estoque (grupo/área/marca)", to: "/relatorios/estoque" },
