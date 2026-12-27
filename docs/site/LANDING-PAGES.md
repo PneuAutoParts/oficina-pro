@@ -27,7 +27,7 @@ Use links com UTM nos anúncios. Exemplo:
 - **Onde ver:** em Plataforma › Contatos do site, com o resumo "por página, fonte e campanha" e a coluna Origem. Passe o mouse para ver o meio, a palavra-chave e o anúncio.
 - **Google Ads:** com a marcação automática ligada, o gclid já chega sozinho. Mesmo assim, coloque `utm_campaign` para ver o nome da campanha.
 - **Meta:** em "Parâmetros de URL" do anúncio, use `utm_source=meta&utm_medium=pago&utm_campaign={{campaign.name}}&utm_content={{ad.name}}`.
-- **Banco:** migration 109. Enquanto ela não estiver aplicada, o formulário envia o contato sem a origem, e nenhum contato se perde.
+- **Banco:** migration 109, aplicada em 27/12/2026. Se a função antiga voltar por algum motivo, o formulário envia o contato sem a origem, e nenhum contato se perde.
 
 ## Por que essas seis (80/20)
 São as perguntas que todo dono de oficina faz e que pesam no bolso:
