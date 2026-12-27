@@ -5,6 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Ban, CheckCircle2, Eye, FileCode2, FileDown, FilePlus2, Loader2, Printer, RefreshCw, Send, Trash2, XCircle } from "lucide-react";
 import { nfAcao } from "@/lib/nfTransmissao";
+import { imprimirDanfe, type NotaNfce } from "@/lib/danfeNfce";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { EspelhoNota, imprimirEspelho, type NotaEmissao } from "@/components/fiscal/EspelhoNota";
@@ -104,7 +105,7 @@ function NotasFiscaisPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Notas fiscais" description="Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). Confira o que falta e veja o espelho antes de transmitir."
+      <PageHeader title="Notas fiscais" description="Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). A NFC-e das vendas balcão também aparece aqui. Confira o que falta e veja o espelho antes de transmitir."
         breadcrumbs={[{ label: "Financeiro" }, { label: "Notas fiscais" }]} />
 
       {provedor === "simulado" && (
@@ -155,7 +156,9 @@ function NotasFiscaisPage() {
                       <Badge variant="outline" className={st.cls}>{st.texto}</Badge>
                     </span>
                     <span className="flex gap-1">
-                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setVer(n)} data-testid="nf-ver"><Eye className="mr-1 size-3.5" /> Espelho</Button>
+                      {n.tipo === "nfce"
+                        ? <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void imprimirDanfe(n as unknown as NotaNfce).then((m) => m && toast.error(m))} data-testid="nf-danfe"><Eye className="mr-1 size-3.5" /> {n.status === "autorizada" ? "DANFE NFC-e" : "Prévia da DANFE"}</Button>
+                        : <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setVer(n)} data-testid="nf-ver"><Eye className="mr-1 size-3.5" /> Espelho</Button>}
                       {["rascunho", "pronta", "rejeitada"].includes(n.status) && <>
                         <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={ocupado === n.id} title="Refaz a partir do cadastro atual (cliente, peças, dados fiscais)"
                           onClick={() => void acao(n.id, "nf_revalidar", { p_id: n.id }, "Notas refeitas com os dados atuais.")} data-testid="nf-refazer"><RefreshCw className="mr-1 size-3.5" /> Refazer</Button>

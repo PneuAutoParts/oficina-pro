@@ -54,11 +54,14 @@ export function htmlCupom(d: CupomDados): string {
 }
 
 /** abre o cupom numa janela e imprime; devolve false se o navegador bloqueou a janela */
-export function imprimirCupom(d: CupomDados): boolean {
+export function imprimirCupom(d: CupomDados): boolean { return imprimirHtml(htmlCupom(d)); }
+
+/** abre um documento de bobina (cupom, DANFE NFC-e) numa janela e imprime; false se o navegador bloqueou a janela */
+export function imprimirHtml(html: string): boolean {
   const w = window.open("", "_blank", "width=420,height=640");
   if (!w) return false;
   w.document.open();
-  w.document.write(htmlCupom(d));
+  w.document.write(html);
   w.document.close();
   const imprimir = () => { w.focus(); w.print(); };
   if (w.document.readyState === "complete") setTimeout(imprimir, 250); else w.addEventListener("load", () => setTimeout(imprimir, 150));

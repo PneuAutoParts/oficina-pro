@@ -74,9 +74,10 @@ export const ARTIGOS_FINANCEIRO: ArtigoAjuda[] = [
   {
     id: "notas-fiscais", titulo: "Notas fiscais da OS (NFS-e e NF-e)", modulo: "Notas fiscais", rotas: ["/financeiro/notas-fiscais"],
     ondeFica: "Menu › Financeiro › Notas fiscais",
-    resumo: "Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). Confira o que falta, veja o espelho e transmita. Precisa do plano Fiscal ou acima e do provedor configurado.",
+    resumo: "Gere as notas da OS: nota de serviço (NFS-e) para a mão de obra e nota de peças (NF-e). A NFC-e das vendas balcão também fica aqui. Confira o que falta, veja o espelho e transmita. Precisa do plano Fiscal ou acima e do provedor configurado.",
     tarefas: [
       { titulo: "Emitir a nota de uma OS", passos: ["Em OS concluídas ou faturadas sem nota, escolha a OS.", "Confira as pendências apontadas (dados do cliente, NCM das peças...).", "Veja o espelho e transmita.", "Depois, baixe o PDF ou o XML."] },
+      { titulo: "NFC-e da venda balcão", passos: ["A NFC-e é gerada na própria Venda balcão e aparece aqui com o selo NFC-e · balcão.", "Toque em Transmitir quando estiver pronta.", "Toque em DANFE NFC-e para imprimir na bobina de 80 mm (com a chave de acesso e o QR Code)."] },
     ],
     perguntas: ["emitir nota fiscal", "nota de serviço", "nfse", "nfe de peças", "espelho da nota", "baixar xml da nota", "cancelar nota fiscal"],
     problemas: [{ problema: "Não aparece o botão de transmitir.", solucao: "A emissão depende do plano Fiscal ou Completo e do provedor e certificado A1 cadastrados em Configurações › Fiscal." }],

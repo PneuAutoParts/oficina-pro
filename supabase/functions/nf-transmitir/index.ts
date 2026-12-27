@@ -8,6 +8,8 @@
 //   cancelar   { id, justificativa } → cancela nota autorizada (15 a 255 caracteres)
 //   salvar_chave { chave } / remover_chave → chave do provedor no cofre (só super_admin e gerencial)
 // Provedores: "simulado" (homologação, sem valor fiscal) e "focus_nfe" (Focus NFe, API v2). Os demais: ainda não ligados.
+// PDV-002: NFC-e (modelo 65, venda balcão) também é transmitida; na autorização grava o QR Code e a URL de consulta
+// (para a DANFE NFC-e). O atendente pode transmitir a NFC-e do balcão (a leitura da nota com a sessão dele confere).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -25,7 +27,7 @@ interface Nota { id: string; filial_id: string; tipo: "nfse" | "nfe" | "nfce"; s
 interface Fiscal { cnpj: string | null; uf: string | null; ambiente: string | null; inscricao_municipal: string | null; inscricao_estadual: string | null;
   codigo_municipio: string | null; regime_tributario: string | null; provedor: string | null; nfse_item_lista: string | null; nfse_codigo_municipal: string | null; nfse_iss_retido: boolean | null }
 type Resultado = { status: "enviando" | "autorizada" | "rejeitada" | "cancelada"; numero?: string | null; serie?: string | null; chave?: string | null; protocolo?: string | null;
-  codigo_verificacao?: string | null; xml_url?: string | null; pdf_url?: string | null; mensagem?: string | null };
+  codigo_verificacao?: string | null; xml_url?: string | null; pdf_url?: string | null; mensagem?: string | null; qrcode_url?: string | null; url_consulta?: string | null };
 
 // ── Focus NFe (https://focusnfe.com.br/doc) ───────────────────────────────────────────────────────────
 const focusBase = (amb: string) => amb === "producao" ? "https://api.focusnfe.com.br" : "https://homologacao.focusnfe.com.br";
@@ -64,7 +66,7 @@ async function payloadFocus(n: Nota, f: Fiscal): Promise<Obj> {
       },
     };
   }
-  // NF-e (peças)
+  // NF-e (peças) e NFC-e (balcão): mesmos itens
   const descTotal = Number(n.totais.desconto ?? 0), bruto = n.itens.reduce((s, i) => s + Number(i.valor_total ?? 0), 0);
   let descRest = Math.round(descTotal * 100);
   const items = n.itens.map((i, k) => {
@@ -79,6 +81,23 @@ async function payloadFocus(n: Nota, f: Fiscal): Promise<Obj> {
       icms_situacao_tributaria: t(i.csosn) || "102", pis_situacao_tributaria: "07", cofins_situacao_tributaria: "07",
     };
   });
+  if (n.tipo === "nfce") {
+    // forma de pagamento (tPag): 01 dinheiro, 02 cheque, 03 crédito, 04 débito, 05 crédito loja, 15 boleto, 17 PIX, 18 transferência
+    const TPAG: Record<string, string> = { dinheiro: "01", cheque: "02", credito: "03", debito: "04", parcelado: "05", boleto: "15", pix: "17", transferencia: "18" };
+    const pags = (Array.isArray(n.totais.pagamentos) ? n.totais.pagamentos as Obj[] : []).filter((p) => Number(p.valor ?? 0) > 0);
+    const total = Number(n.totais.valor_total ?? 0);
+    const formas = (pags.length ? pags : [{ forma: "dinheiro", valor: total }]).map((p) => {
+      const cod = TPAG[t(p.forma)] ?? "99";
+      return { forma_pagamento: cod, valor_pagamento: Number(Number(p.valor ?? 0).toFixed(2)), ...(["03", "04", "17"].includes(cod) ? { tipo_integracao: 2 } : {}) };
+    });
+    return {
+      natureza_operacao: "Venda ao consumidor", data_emissao: agora, tipo_documento: 1, finalidade_emissao: 1, local_destino: 1,
+      consumidor_final: 1, presenca_comprador: 1, modalidade_frete: 9, cnpj_emitente: d(f.cnpj), ...(n.serie ? { serie: n.serie } : {}),
+      ...(doc.length === 14 ? { cnpj_destinatario: doc } : doc.length === 11 ? { cpf_destinatario: doc } : {}),
+      ...(doc && t(tom.nome) ? { nome_destinatario: t(tom.nome) } : {}),
+      indicador_inscricao_estadual_destinatario: 9, items, formas_pagamento: formas,
+    };
+  }
   return {
     natureza_operacao: "Venda de mercadoria", data_emissao: agora, tipo_documento: 1, finalidade_emissao: 1,
     local_destino: t(tom.uf) && t(f.uf) && t(tom.uf) !== t(f.uf) ? 2 : 1, consumidor_final: 1, presenca_comprador: 1, modalidade_frete: 9,
@@ -99,6 +118,7 @@ function lerFocus(n: Nota, amb: string, j: Obj): Resultado {
     chave: n.tipo === "nfse" ? null : (j.chave_nfe ? String(j.chave_nfe).replace(/^NFe/, "") : null),
     protocolo: j.protocolo ? String(j.protocolo) : null, codigo_verificacao: j.codigo_verificacao ? String(j.codigo_verificacao) : null,
     xml_url: url(j.caminho_xml_nota_fiscal), pdf_url: n.tipo === "nfse" ? (j.url ? String(j.url) : url(j.caminho_pdf_nota_fiscal)) : url(j.caminho_danfe),
+    ...(n.tipo === "nfce" ? { qrcode_url: j.qrcode_url ? String(j.qrcode_url) : null, url_consulta: j.url_consulta_nf ? String(j.url_consulta_nf) : null } : {}),
     mensagem: t(j.mensagem_sefaz) || "Autorizada.",
   };
   if (st === "cancelado") return { status: "cancelada", mensagem: "Cancelada no provedor." };
@@ -110,13 +130,20 @@ function lerFocus(n: Nota, amb: string, j: Obj): Resultado {
 async function simulado(admin: SupabaseClient, n: Nota): Promise<Resultado> {
   const { count } = await admin.from("nf_emissoes").select("id", { count: "exact", head: true })
     .eq("filial_id", n.filial_id).eq("tipo", n.tipo).eq("provedor", "simulado").not("numero", "is", null);
-  return { status: "autorizada", numero: `SIM-${String((count ?? 0) + 1).padStart(4, "0")}`, serie: n.serie ?? "1",
+  const numero = `SIM-${String((count ?? 0) + 1).padStart(4, "0")}`;
+  if (n.tipo === "nfce") { // chave e QR Code de mentira, só para conferir a DANFE (não são válidos na SEFAZ)
+    const chave = Array.from({ length: 44 }, () => Math.floor(Math.random() * 10)).join("");
+    return { status: "autorizada", numero, serie: n.serie ?? "1", chave, protocolo: `SIMULACAO${Date.now()}`,
+      qrcode_url: `SIMULACAO-SEM-VALOR-FISCAL?chave=${chave}`, url_consulta: "(simulação: sem consulta na SEFAZ)",
+      mensagem: "SIMULAÇÃO em homologação: sem valor fiscal. Nada foi enviado à SEFAZ." };
+  }
+  return { status: "autorizada", numero, serie: n.serie ?? "1",
     mensagem: "SIMULAÇÃO em homologação: sem valor fiscal. Nada foi enviado à prefeitura nem à SEFAZ." };
 }
 
 async function gravar(admin: SupabaseClient, id: string, r: Resultado, extra: Obj = {}) {
   const campos: Obj = { status: r.status, mensagem: r.mensagem ?? null, updated_at: new Date().toISOString(), ...extra };
-  for (const k of ["numero", "serie", "chave", "protocolo", "codigo_verificacao", "xml_url", "pdf_url"] as const) if (r[k] !== undefined && r[k] !== null) campos[k] = r[k];
+  for (const k of ["numero", "serie", "chave", "protocolo", "codigo_verificacao", "xml_url", "pdf_url", "qrcode_url", "url_consulta"] as const) if (r[k] !== undefined && r[k] !== null) campos[k] = r[k];
   if (r.status === "autorizada") campos.emitida_em = new Date().toISOString();
   if (r.status === "cancelada") campos.cancelada_em = new Date().toISOString();
   const { error } = await admin.from("nf_emissoes").update(campos).eq("id", id);
@@ -175,7 +202,6 @@ Deno.serve(async (req) => {
     if (acao === "transmitir") {
       if (n.status !== "pronta") return resposta(400, { erro: "Só nota pronta pode ser transmitida." });
       if ((n.pendencias ?? []).some((p) => p.g === "erro")) return resposta(400, { erro: "Corrija as pendências da nota antes de transmitir." });
-      if (n.tipo === "nfce") return resposta(400, { erro: "NFC-e ainda não é transmitida pelo sistema." });
       // trava: marca "enviando" só se ainda estiver "pronta" (evita envio duplo por dois cliques)
       const { data: trava } = await admin.from("nf_emissoes").update({ status: "enviando", provedor, provedor_ref: n.id, ambiente: amb, mensagem: "Enviando…", updated_at: new Date().toISOString() })
         .eq("id", n.id).eq("status", "pronta").select("id");

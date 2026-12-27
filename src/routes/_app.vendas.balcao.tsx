@@ -22,6 +22,9 @@ import { useColaboradores } from "@/hooks/useComissoes";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { usePecasEstoque, type PecaEstoque } from "@/hooks/useOrdens";
 import { imprimirCupom, type CupomDados } from "@/lib/cupom";
+import { imprimirDanfeDaVenda } from "@/lib/danfeNfce";
+import { nfAcao } from "@/lib/nfTransmissao";
+import { CancelarVenda } from "@/components/vendas/CancelarVenda";
 import { formatCurrency } from "@/lib/format";
 import { logoOficina } from "@/lib/logoOficina";
 import { maskDocumento, onlyDigits } from "@/lib/masks";
@@ -58,7 +61,9 @@ function VendaBalcao() {
   const [feita, setFeita] = useState<{ id: string; numero: string; cupom: CupomDados } | null>(null);
   const [cpfNota, setCpfNota] = useState("");
   const [gerandoNota, setGerandoNota] = useState(false);
-  const [notaGerada, setNotaGerada] = useState<{ pendencias: Array<{ g: string; t: string }> } | null>(null);
+  const [notaGerada, setNotaGerada] = useState<{ id: string; pendencias: Array<{ g: string; t: string }>; status?: string; mensagem?: string | null } | null>(null);
+  const [transmitindo, setTransmitindo] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
 
   const vendedorId = vendedor || eu?.id || "";
   const subtotal = r2(itens.reduce((s, i) => s + r2(i.quantidade * i.valor_unitario), 0));
@@ -124,9 +129,21 @@ function VendaBalcao() {
     const { data, error } = await rpc("nf_gerar_nfce", { p_os: feita.id, p_cpf: doc || null });
     setGerandoNota(false);
     if (error) { toast.error(error.message); return; }
-    setNotaGerada(data as { pendencias: Array<{ g: string; t: string }> });
+    setNotaGerada(data as { id: string; pendencias: Array<{ g: string; t: string }> });
   };
 
+  const transmitir = async () => {
+    if (!notaGerada) return;
+    setTransmitindo(true);
+    const r = await nfAcao("transmitir", { id: notaGerada.id });
+    setTransmitindo(false);
+    if (!r.ok) { toast.error(r.erro); return; }
+    const st = r.resultado?.status ?? "enviando";
+    setNotaGerada({ ...notaGerada, status: st, mensagem: r.resultado?.mensagem ?? null });
+    if (st === "autorizada") toast.success("NFC-e autorizada."); else if (st === "rejeitada") toast.error(`NFC-e rejeitada: ${r.resultado?.mensagem ?? ""}`);
+  };
+  const danfe = async () => { if (feita) { const m = await imprimirDanfeDaVenda(feita.id); if (m) toast.error(m); } };
+  const podeCancelar = role === "super_admin" || role === "gerencial" || role === "gestor";
   const verNotas = role !== "atendente";
   const linhasResultado = useMemo(() => (busca.trim() ? (pecas.data ?? []).slice(0, 12) : []), [busca, pecas.data]);
 
@@ -277,8 +294,11 @@ function VendaBalcao() {
         </DialogContent>
       </Dialog>
 
+      <CancelarVenda venda={cancelando && feita ? { id: feita.id, numero: feita.numero, total: feita.cupom.total } : null}
+        onFechar={() => setCancelando(false)} onCancelada={() => { setCancelando(false); limpar(); void qc.invalidateQueries({ queryKey: ["pecas-estoque"] }); }} />
+
       {/* venda feita */}
-      <Dialog open={!!feita} onOpenChange={(o) => !o && limpar()}>
+      <Dialog open={!!feita && !cancelando} onOpenChange={(o) => !o && limpar()}>
         <DialogContent data-testid="pdv-feita">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><CheckCircle2 className="size-5 text-success" aria-hidden /> Venda {feita?.numero} finalizada</DialogTitle>
             <DialogDescription>Total {formatCurrency(feita?.cupom.total ?? 0)}. O estoque e o financeiro já foram atualizados.</DialogDescription></DialogHeader>
@@ -291,8 +311,17 @@ function VendaBalcao() {
               <p className="flex items-center gap-2 font-medium"><Receipt className="size-4" aria-hidden /> NFC-e (nota do consumidor)</p>
               {notaGerada ? (
                 <div className="space-y-1 text-xs" data-testid="pdv-nfce-ok">
-                  <p>NFC-e gerada{notaGerada.pendencias.some((p) => p.g === "erro") ? " como rascunho: corrija o que falta abaixo." : " e pronta para transmitir."}</p>
-                  {notaGerada.pendencias.map((p, k) => <p key={k} className={p.g === "erro" ? "text-danger" : "text-muted-foreground"}>• {p.t}</p>)}
+                  {notaGerada.status === "autorizada" ? <p className="font-medium text-success">NFC-e autorizada.</p>
+                    : notaGerada.status === "rejeitada" ? <p className="text-danger">NFC-e rejeitada: {notaGerada.mensagem}</p>
+                    : notaGerada.status === "enviando" ? <p>NFC-e em processamento no provedor. Veja em Notas fiscais daqui a pouco.</p>
+                    : <p>NFC-e gerada{notaGerada.pendencias.some((p) => p.g === "erro") ? " como rascunho: corrija o que falta abaixo." : " e pronta para transmitir."}</p>}
+                  {!notaGerada.status && notaGerada.pendencias.map((p, k) => <p key={k} className={p.g === "erro" ? "text-danger" : "text-muted-foreground"}>• {p.t}</p>)}
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {!notaGerada.status && !notaGerada.pendencias.some((p) => p.g === "erro") && (
+                      <Button size="sm" onClick={() => void transmitir()} disabled={transmitindo} data-testid="pdv-transmitir">{transmitindo && <Loader2 className="mr-1 size-4 animate-spin" />} Transmitir NFC-e</Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={() => void danfe()} data-testid="pdv-danfe"><Printer className="mr-1 size-4" aria-hidden /> {notaGerada.status === "autorizada" ? "Imprimir DANFE NFC-e" : "Ver prévia da DANFE"}</Button>
+                  </div>
                   {verNotas && <Link to="/financeiro/notas-fiscais" className="underline">Abrir em Notas fiscais</Link>}
                 </div>
               ) : (
@@ -305,7 +334,10 @@ function VendaBalcao() {
               )}
             </div>
           </div>
-          <DialogFooter><Button onClick={limpar} data-testid="pdv-nova">Nova venda</Button></DialogFooter>
+          <DialogFooter className="gap-2 sm:justify-between">
+            {podeCancelar ? <Button variant="ghost" className="text-danger" onClick={() => setCancelando(true)} data-testid="pdv-cancelar">Cancelar esta venda</Button> : <span />}
+            <Button onClick={limpar} data-testid="pdv-nova">Nova venda</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
