@@ -14,6 +14,7 @@ O formulário de cada página grava uma **origem** própria. Em Plataforma → C
 | Financeiro e DRE | `/site/financeiro` | `lp-financeiro` | "lucro da oficina", "controle financeiro oficina", "comissão mecânico" |
 | Estoque parado | `/site/estoque` | `lp-estoque` | "estoque de autopeças parado", "controle de estoque oficina" |
 | Diesel, vans e frotas | `/site/diesel-frotas` | `lp-diesel-frotas` | "sistema oficina diesel", "oficina de vans", "manutenção de frota" |
+| Venda balcão e NFC-e | `/site/balcao` | `lp-balcao` | "pdv para oficina", "venda de peças no balcão", "nfc-e para autopeças", "cupom fiscal oficina" |
 | Preço certo (já existia) | `/site/precificacao` | `precificacao` | "quanto cobrar hora técnica", "preço de serviço oficina" |
 
 ## De qual anúncio veio cada contato (SITE-004)
@@ -105,3 +106,16 @@ O resto do sistema (checklist, pátio, etiquetas, NF) aparece dentro dessas pág
 - **UTM:** guardar `utm_source` e `utm_campaign` junto com a origem do contato, para separar Google de Instagram.
 - **Novas páginas:** checklist e entrega sem discussão; oficina de diesel e frotas (vans, caminhões); quando o Mercado Livre sair, uma página só dele.
 - **Prints:** refazer quando a oficina real tiver comissões e DRE do mês lançados.
+
+## Venda balcão (`/site/balcao`, SITE-006)
+- **Título:** Vendeu no balcão? O estoque baixa e o dinheiro cai no caixa na hora.
+- **Subtítulo:** Venda de peças sem abrir OS: busque pelo código, ponha no carrinho, receba e imprima o cupom. A venda entra no estoque, no caixa, no histórico do cliente e no relatório de produtos mais vendidos, no mesmo sistema da oficina.
+- **CTA:** Quero ver uma venda no balcão
+- **Honestidade:** NFC-e com "transmissão em implantação", como as outras notas. A DANFE do print é da oficina de demonstração, em homologação e sem valor fiscal.
+- **Plano:** a venda balcão é do plano Gestão; a NFC-e, do plano Fiscal.
+
+| Opção | Título | Tom | Melhor para |
+|---|---|---|---|
+| A | Vendeu no balcão? O estoque baixa e o dinheiro cai no caixa na hora. | Prático | Página (atual) |
+| B | Peça vendida no balcão que não sai do estoque é dinheiro perdido. | Dor | Anúncio Meta |
+| C | PDV da oficina: cupom, NFC-e e estoque juntos. | Curto | Google Ads |

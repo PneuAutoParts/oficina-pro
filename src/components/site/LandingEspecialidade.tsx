@@ -6,7 +6,7 @@ import { CheckCircle2, type LucideIcon } from "lucide-react";
 import { FormContato, SiteLayout } from "@/components/site/SiteLayout";
 
 export interface Recurso { icone: LucideIcon; titulo: string; texto: string; selo?: string }
-export interface Tela { img: string; titulo: string; texto: string; celular?: boolean }
+export interface Tela { img: string; titulo: string; texto: string; celular?: boolean; bobina?: boolean }
 export interface LandingProps {
   origem: string;
   selo: string;
@@ -20,11 +20,13 @@ export interface LandingProps {
   passos?: Array<[string, string]>;
   faq: Array<[string, string]>;
   fechamento: { titulo: string; texto: string };
+  /** legenda abaixo das telas (padrão: telas reais com dados pessoais borrados) */
+  notaTelas?: string;
 }
 
 const OUTRAS: Array<[string, string]> = [
   ["/site/marketing", "Marketing e WhatsApp"], ["/site/os-rapida", "OS rápida e consultas"], ["/site/financeiro", "Financeiro e DRE"],
-  ["/site/estoque", "Estoque parado"], ["/site/diesel-frotas", "Diesel, vans e frotas"], ["/site/precificacao", "Preço certo da mão de obra"],
+  ["/site/estoque", "Estoque parado"], ["/site/balcao", "Venda balcão e NFC-e"], ["/site/diesel-frotas", "Diesel, vans e frotas"], ["/site/precificacao", "Preço certo da mão de obra"],
 ];
 
 export function LandingEspecialidade(p: LandingProps) {
@@ -76,12 +78,12 @@ export function LandingEspecialidade(p: LandingProps) {
             {p.telas.map((t, i) => (
               <figure key={t.img} className={`grid items-center gap-6 md:grid-cols-5 ${i % 2 ? "md:[&>img]:order-2" : ""}`}>
                 <img src={`/site/telas/lp/${t.img}.jpg`} alt={t.titulo} loading="lazy"
-                  className={t.celular ? "mx-auto w-64 rounded-[2rem] border-4 border-slate-800 shadow-xl md:col-span-2" : "w-full rounded-xl border border-slate-200 shadow-lg md:col-span-3"} />
-                <figcaption className={t.celular ? "md:col-span-3" : "md:col-span-2"}><p className="text-xl font-semibold">{t.titulo}</p><p className="mt-2 text-slate-600">{t.texto}</p></figcaption>
+                  className={t.celular ? "mx-auto w-64 rounded-[2rem] border-4 border-slate-800 shadow-xl md:col-span-2" : t.bobina ? "mx-auto w-60 rounded-sm bg-white shadow-xl ring-1 ring-slate-200 md:col-span-2" : "w-full rounded-xl border border-slate-200 shadow-lg md:col-span-3"} />
+                <figcaption className={t.celular || t.bobina ? "md:col-span-3" : "md:col-span-2"}><p className="text-xl font-semibold">{t.titulo}</p><p className="mt-2 text-slate-600">{t.texto}</p></figcaption>
               </figure>
             ))}
           </div>
-          <p className="mt-8 text-center text-xs text-slate-500">Telas reais do sistema. Nomes, placas, telefones e documentos foram borrados.</p>
+          <p className="mt-8 text-center text-xs text-slate-500">{p.notaTelas ?? "Telas reais do sistema. Nomes, placas, telefones e documentos foram borrados."}</p>
         </div>
       </section>
 

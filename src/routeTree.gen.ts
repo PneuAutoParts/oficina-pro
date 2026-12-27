@@ -20,6 +20,7 @@ import { Route as AprovarTokenRouteImport } from './routes/aprovar.$token'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as SiteIndexRouteImport } from './routes/site.index'
 import { Route as SiteAppRouteImport } from './routes/site.app'
+import { Route as SiteBalcaoRouteImport } from './routes/site.balcao'
 import { Route as SiteDieselFrotasRouteImport } from './routes/site.diesel-frotas'
 import { Route as SiteEstoqueRouteImport } from './routes/site.estoque'
 import { Route as SiteFinanceiroRouteImport } from './routes/site.financeiro'
@@ -154,6 +155,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const SiteAppRoute = SiteAppRouteImport.update({
   id: '/site/app',
   path: '/site/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteBalcaoRoute = SiteBalcaoRouteImport.update({
+  id: '/site/balcao',
+  path: '/site/balcao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteDieselFrotasRoute = SiteDieselFrotasRouteImport.update({
@@ -594,6 +600,7 @@ export interface FileRoutesByFullPath {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/balcao': typeof SiteBalcaoRoute
   '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
@@ -687,6 +694,7 @@ export interface FileRoutesByTo {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/balcao': typeof SiteBalcaoRoute
   '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
@@ -782,6 +790,7 @@ export interface FileRoutesById {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/balcao': typeof SiteBalcaoRoute
   '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
@@ -877,6 +886,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/balcao'
     | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
@@ -970,6 +980,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/balcao'
     | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
@@ -1064,6 +1075,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/balcao'
     | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
@@ -1155,6 +1167,7 @@ export interface RootRouteChildren {
   AprovarTokenRoute: typeof AprovarTokenRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
   SiteAppRoute: typeof SiteAppRoute
+  SiteBalcaoRoute: typeof SiteBalcaoRoute
   SiteDieselFrotasRoute: typeof SiteDieselFrotasRoute
   SiteEstoqueRoute: typeof SiteEstoqueRoute
   SiteFinanceiroRoute: typeof SiteFinanceiroRoute
@@ -1242,6 +1255,13 @@ declare module '@tanstack/react-router' {
       path: '/site/app'
       fullPath: '/site/app'
       preLoaderRoute: typeof SiteAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/balcao': {
+      id: '/site/balcao'
+      path: '/site/balcao'
+      fullPath: '/site/balcao'
+      preLoaderRoute: typeof SiteBalcaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/site/diesel-frotas': {
@@ -1985,6 +2005,7 @@ const rootRouteChildren: RootRouteChildren = {
   AprovarTokenRoute: AprovarTokenRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
   SiteAppRoute: SiteAppRoute,
+  SiteBalcaoRoute: SiteBalcaoRoute,
   SiteDieselFrotasRoute: SiteDieselFrotasRoute,
   SiteEstoqueRoute: SiteEstoqueRoute,
   SiteFinanceiroRoute: SiteFinanceiroRoute,

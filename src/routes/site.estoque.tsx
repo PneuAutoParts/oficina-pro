@@ -25,6 +25,7 @@ export const Route = createFileRoute("/site/estoque")({
       recursos={{ titulo: "Estoque que paga as contas", itens: [
         { icone: AlertTriangle, titulo: "Ruptura e parado", texto: "O que zerou e vende, o que não vende há 180 dias e o capital parado, em reais." },
         { icone: ShoppingCart, titulo: "Sugestão de compra", texto: "O que comprar, por fornecedor, considerando consumo e prazo de entrega." },
+        { icone: Store, titulo: "Venda balcão", texto: "Vendeu a peça no balcão, o estoque baixou: cupom de 80 mm, NFC-e e relatório dos produtos mais vendidos." },
         { icone: Store, titulo: "Marketplace de autopeças", texto: "As peças paradas com estoque podem aparecer no marketplace para venda.", selo: "liberado por oficina" },
         { icone: ShoppingBag, titulo: "Publicar no Mercado Livre", texto: "Anuncie a peça parada no Mercado Livre direto do estoque.", selo: "em desenvolvimento" },
         { icone: Barcode, titulo: "Busca que acha a peça", texto: "Por código, referência do fabricante, código de barras ou descrição." },

@@ -67,8 +67,13 @@ const GRUPOS: Array<{ nome: string; itens: Item[] }> = [
     { icone: RefreshCcw, titulo: "Cliente que volta", texto: "Lembretes de revisão por tempo ou por quilometragem, orçamento recusado e cliente sumido." },
     { icone: Star, titulo: "Pesquisa de satisfação", texto: "Nota do cliente depois do serviço e convite para avaliar no Google." },
   ] },
+  { nome: "Venda balcão", itens: [
+    { icone: ShoppingCart, titulo: "Venda sem abrir OS", texto: "Peças vendidas no balcão baixam o estoque, entram no caixa e no histórico do cliente. Cupom de 80 mm, troco e devolução de um item só." },
+    { icone: LineChart, titulo: "Produtos mais vendidos", texto: "Relatório do balcão com margem, formas de pagamento e vendedores." },
+  ] },
   { nome: "Notas fiscais", itens: [
     { icone: Receipt, titulo: "Notas da OS", texto: "NFS-e da mão de obra e NF-e das peças geradas da OS, conferidas antes de emitir.", selo: "transmissão em implantação" },
+    { icone: Receipt, titulo: "NFC-e do balcão", texto: "A nota do consumidor sai pronta da venda balcão, com CPF na nota e DANFE de 80 mm com QR Code.", selo: "transmissão em implantação" },
   ] },
 ];
 
