@@ -20,6 +20,10 @@ import { Route as AprovarTokenRouteImport } from './routes/aprovar.$token'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as SiteIndexRouteImport } from './routes/site.index'
 import { Route as SiteAppRouteImport } from './routes/site.app'
+import { Route as SiteEstoqueRouteImport } from './routes/site.estoque'
+import { Route as SiteFinanceiroRouteImport } from './routes/site.financeiro'
+import { Route as SiteMarketingRouteImport } from './routes/site.marketing'
+import { Route as SiteOsRapidaRouteImport } from './routes/site.os-rapida'
 import { Route as SitePlanosRouteImport } from './routes/site.planos'
 import { Route as SitePrecificacaoRouteImport } from './routes/site.precificacao'
 import { Route as AppCatalogoPecasRouteImport } from './routes/_app.catalogo.pecas'
@@ -147,6 +151,26 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const SiteAppRoute = SiteAppRouteImport.update({
   id: '/site/app',
   path: '/site/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteEstoqueRoute = SiteEstoqueRouteImport.update({
+  id: '/site/estoque',
+  path: '/site/estoque',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteFinanceiroRoute = SiteFinanceiroRouteImport.update({
+  id: '/site/financeiro',
+  path: '/site/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteMarketingRoute = SiteMarketingRouteImport.update({
+  id: '/site/marketing',
+  path: '/site/marketing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteOsRapidaRoute = SiteOsRapidaRouteImport.update({
+  id: '/site/os-rapida',
+  path: '/site/os-rapida',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitePlanosRoute = SitePlanosRouteImport.update({
@@ -552,6 +576,10 @@ export interface FileRoutesByFullPath {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/estoque': typeof SiteEstoqueRoute
+  '/site/financeiro': typeof SiteFinanceiroRoute
+  '/site/marketing': typeof SiteMarketingRoute
+  '/site/os-rapida': typeof SiteOsRapidaRoute
   '/site/planos': typeof SitePlanosRoute
   '/site/precificacao': typeof SitePrecificacaoRoute
   '/site/': typeof SiteIndexRoute
@@ -638,6 +666,10 @@ export interface FileRoutesByTo {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/estoque': typeof SiteEstoqueRoute
+  '/site/financeiro': typeof SiteFinanceiroRoute
+  '/site/marketing': typeof SiteMarketingRoute
+  '/site/os-rapida': typeof SiteOsRapidaRoute
   '/site/planos': typeof SitePlanosRoute
   '/site/precificacao': typeof SitePrecificacaoRoute
   '/site': typeof SiteIndexRoute
@@ -726,6 +758,10 @@ export interface FileRoutesById {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/estoque': typeof SiteEstoqueRoute
+  '/site/financeiro': typeof SiteFinanceiroRoute
+  '/site/marketing': typeof SiteMarketingRoute
+  '/site/os-rapida': typeof SiteOsRapidaRoute
   '/site/planos': typeof SitePlanosRoute
   '/site/precificacao': typeof SitePrecificacaoRoute
   '/site/': typeof SiteIndexRoute
@@ -814,6 +850,10 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/estoque'
+    | '/site/financeiro'
+    | '/site/marketing'
+    | '/site/os-rapida'
     | '/site/planos'
     | '/site/precificacao'
     | '/site/'
@@ -900,6 +940,10 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/estoque'
+    | '/site/financeiro'
+    | '/site/marketing'
+    | '/site/os-rapida'
     | '/site/planos'
     | '/site/precificacao'
     | '/site'
@@ -987,6 +1031,10 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/estoque'
+    | '/site/financeiro'
+    | '/site/marketing'
+    | '/site/os-rapida'
     | '/site/planos'
     | '/site/precificacao'
     | '/site/'
@@ -1071,6 +1119,10 @@ export interface RootRouteChildren {
   AprovarTokenRoute: typeof AprovarTokenRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
   SiteAppRoute: typeof SiteAppRoute
+  SiteEstoqueRoute: typeof SiteEstoqueRoute
+  SiteFinanceiroRoute: typeof SiteFinanceiroRoute
+  SiteMarketingRoute: typeof SiteMarketingRoute
+  SiteOsRapidaRoute: typeof SiteOsRapidaRoute
   SitePlanosRoute: typeof SitePlanosRoute
   SitePrecificacaoRoute: typeof SitePrecificacaoRoute
   SiteIndexRoute: typeof SiteIndexRoute
@@ -1153,6 +1205,34 @@ declare module '@tanstack/react-router' {
       path: '/site/app'
       fullPath: '/site/app'
       preLoaderRoute: typeof SiteAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/estoque': {
+      id: '/site/estoque'
+      path: '/site/estoque'
+      fullPath: '/site/estoque'
+      preLoaderRoute: typeof SiteEstoqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/financeiro': {
+      id: '/site/financeiro'
+      path: '/site/financeiro'
+      fullPath: '/site/financeiro'
+      preLoaderRoute: typeof SiteFinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/marketing': {
+      id: '/site/marketing'
+      path: '/site/marketing'
+      fullPath: '/site/marketing'
+      preLoaderRoute: typeof SiteMarketingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/os-rapida': {
+      id: '/site/os-rapida'
+      path: '/site/os-rapida'
+      fullPath: '/site/os-rapida'
+      preLoaderRoute: typeof SiteOsRapidaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/site/planos': {
@@ -1843,6 +1923,10 @@ const rootRouteChildren: RootRouteChildren = {
   AprovarTokenRoute: AprovarTokenRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
   SiteAppRoute: SiteAppRoute,
+  SiteEstoqueRoute: SiteEstoqueRoute,
+  SiteFinanceiroRoute: SiteFinanceiroRoute,
+  SiteMarketingRoute: SiteMarketingRoute,
+  SiteOsRapidaRoute: SiteOsRapidaRoute,
   SitePlanosRoute: SitePlanosRoute,
   SitePrecificacaoRoute: SitePrecificacaoRoute,
   SiteIndexRoute: SiteIndexRoute,

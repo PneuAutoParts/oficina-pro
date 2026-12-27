@@ -4,6 +4,7 @@ Páginas públicas do OficinaCalc Pro, publicadas com o próprio sistema (mesma 
 
 - `/site` — landing page (código: `src/routes/site.index.tsx`)
 - `/site/app` — apresentação do app (código: `src/routes/site.app.tsx`)
+- landing pages por especialidade (`/site/marketing`, `/site/os-rapida`, `/site/financeiro`, `/site/estoque`): `src/components/site/LandingEspecialidade.tsx`, copy em `docs/site/LANDING-PAGES.md`, telas em `telas/lp/` (oficina real com dados pessoais borrados)
 - layout e formulário de contato: `src/components/site/SiteLayout.tsx`
 - copy (fonte dos textos): `docs/site/COPY.md`
 
