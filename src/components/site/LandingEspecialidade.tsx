@@ -24,7 +24,7 @@ export interface LandingProps {
 
 const OUTRAS: Array<[string, string]> = [
   ["/site/marketing", "Marketing e WhatsApp"], ["/site/os-rapida", "OS rápida e consultas"], ["/site/financeiro", "Financeiro e DRE"],
-  ["/site/estoque", "Estoque parado"], ["/site/precificacao", "Preço certo da mão de obra"],
+  ["/site/estoque", "Estoque parado"], ["/site/diesel-frotas", "Diesel, vans e frotas"], ["/site/precificacao", "Preço certo da mão de obra"],
 ];
 
 export function LandingEspecialidade(p: LandingProps) {

@@ -1,13 +1,34 @@
 // SITE-001 — layout do site de apresentação (/site e /site/app): claro, independente do tema escuro do sistema.
 // Textos: docs/site/COPY.md (fonte da copy; altere lá e aqui juntos).
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, Menu, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { MARCA } from "@/lib/marca";
 
+// SITE-004 — de qual anúncio veio a visita: guarda na sessão do navegador os parâmetros UTM, a plataforma do clique
+// (gclid = Google, fbclid = Meta...), a página de chegada e o site de onde veio. Vale o primeiro anúncio da visita:
+// se a pessoa navega para outra página do site, a origem não se perde. Não guarda o id do clique, só a plataforma.
+const CHAVE_ANUNCIO = "oc_origem_anuncio";
+const CLIQUES: Array<[string, string]> = [["gclid", "google"], ["gbraid", "google"], ["wbraid", "google"], ["fbclid", "meta"], ["msclkid", "microsoft"], ["ttclid", "tiktok"]];
+function guardarOrigemAnuncio() {
+  try {
+    if (sessionStorage.getItem(CHAVE_ANUNCIO)) return;
+    const q = new URLSearchParams(window.location.search); const o: Record<string, string> = {};
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) { const v = q.get(k); if (v) o[k] = v.slice(0, 150); }
+    const c = CLIQUES.find(([k]) => q.has(k)); if (c) o["clique"] = c[1];
+    o["pagina"] = window.location.pathname.slice(0, 200);
+    if (document.referrer) { try { const h = new URL(document.referrer).hostname; if (h && h !== window.location.hostname) o["veio_de"] = h.slice(0, 120); } catch { /* referrer inválido */ } }
+    sessionStorage.setItem(CHAVE_ANUNCIO, JSON.stringify(o));
+  } catch { /* navegador sem sessionStorage: segue sem a origem */ }
+}
+function lerOrigemAnuncio(): Record<string, string> | null {
+  try { const v = sessionStorage.getItem(CHAVE_ANUNCIO); return v ? (JSON.parse(v) as Record<string, string>) : null; } catch { return null; }
+}
+
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
+  useEffect(() => { guardarOrigemAnuncio(); }, []);
   const links: Array<[string, string]> = [["/site#funcionalidades", "Funcionalidades"], ["/site#como-funciona", "Como funciona"], ["/site/precificacao", "Preço certo"], ["/site/app", "O app"], ["/site/planos", "Planos"], ["/site#contato", "Contato"]];
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased" style={{ colorScheme: "light" }}>
@@ -32,7 +53,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
           <div><img src="/site/logo.png" alt={MARCA.NOME} className="h-9 w-auto" /><p className="mt-2">Sistema de gestão para oficinas de carros, vans, utilitários e caminhões.</p></div>
-          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/precificacao" className="block hover:text-slate-900">Preço certo pelo custo</a><a href="/site/marketing" className="block hover:text-slate-900">Marketing e WhatsApp</a><a href="/site/os-rapida" className="block hover:text-slate-900">OS rápida pela placa</a><a href="/site/financeiro" className="block hover:text-slate-900">Financeiro e DRE</a><a href="/site/estoque" className="block hover:text-slate-900">Estoque parado</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
+          <div className="space-y-1"><p className="font-semibold text-slate-800">Conheça</p><a href="/site#funcionalidades" className="block hover:text-slate-900">Funcionalidades</a><a href="/site/app" className="block hover:text-slate-900">O app</a><a href="/site/precificacao" className="block hover:text-slate-900">Preço certo pelo custo</a><a href="/site/marketing" className="block hover:text-slate-900">Marketing e WhatsApp</a><a href="/site/os-rapida" className="block hover:text-slate-900">OS rápida pela placa</a><a href="/site/financeiro" className="block hover:text-slate-900">Financeiro e DRE</a><a href="/site/estoque" className="block hover:text-slate-900">Estoque parado</a><a href="/site/diesel-frotas" className="block hover:text-slate-900">Diesel, vans e frotas</a><a href="/site/planos" className="block hover:text-slate-900">Planos e preços</a><a href="/site#perguntas" className="block hover:text-slate-900">Perguntas frequentes</a></div>
           <div className="space-y-1"><p className="font-semibold text-slate-800">Já é cliente?</p><Link to="/login" className="block hover:text-slate-900">Entrar no sistema</Link></div>
         </div>
         <p className="pb-6 text-center text-xs text-slate-500">© {new Date().getFullYear()} {MARCA.NOME}</p>
@@ -58,9 +79,11 @@ export function FormContato({ origem, plano }: { origem: string; plano?: string 
     if (f.nome.trim().length < 2) { setErro("Informe seu nome."); return; }
     if (!f.telefone.trim() && !f.email.trim()) { setErro("Informe um telefone ou e-mail para a gente falar com você."); return; }
     setEstado("enviando");
-    const { error } = await (supabase.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>)("site_lead_registrar", {
-      p_nome: f.nome, p_oficina: f.oficina, p_telefone: f.telefone, p_email: f.email, p_cidade: f.cidade, p_mensagem: f.mensagem, p_origem: origem, p_site: f.site,
-    });
+    const chamar = (a: Record<string, unknown>) => (supabase.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string; code?: string } | null }>)("site_lead_registrar", a);
+    const base = { p_nome: f.nome, p_oficina: f.oficina, p_telefone: f.telefone, p_email: f.email, p_cidade: f.cidade, p_mensagem: f.mensagem, p_origem: origem, p_site: f.site };
+    let { error } = await chamar({ ...base, p_utm: lerOrigemAnuncio() });
+    // banco ainda sem a origem do anúncio (migration 109): envia o contato sem ela, para nunca perder um contato
+    if (error && (error.code === "PGRST202" || error.message.includes("p_utm"))) ({ error } = await chamar(base));
     if (error) { setEstado("livre"); setErro(error.message.includes("inválid") || error.message.startsWith("Informe") ? error.message : "Não foi possível enviar agora. Confira os dados e tente de novo."); return; }
     setEstado("ok");
   };

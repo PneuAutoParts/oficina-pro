@@ -20,6 +20,7 @@ import { Route as AprovarTokenRouteImport } from './routes/aprovar.$token'
 import { Route as AvaliacaoTokenRouteImport } from './routes/avaliacao.$token'
 import { Route as SiteIndexRouteImport } from './routes/site.index'
 import { Route as SiteAppRouteImport } from './routes/site.app'
+import { Route as SiteDieselFrotasRouteImport } from './routes/site.diesel-frotas'
 import { Route as SiteEstoqueRouteImport } from './routes/site.estoque'
 import { Route as SiteFinanceiroRouteImport } from './routes/site.financeiro'
 import { Route as SiteMarketingRouteImport } from './routes/site.marketing'
@@ -151,6 +152,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const SiteAppRoute = SiteAppRouteImport.update({
   id: '/site/app',
   path: '/site/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteDieselFrotasRoute = SiteDieselFrotasRouteImport.update({
+  id: '/site/diesel-frotas',
+  path: '/site/diesel-frotas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteEstoqueRoute = SiteEstoqueRouteImport.update({
@@ -576,6 +582,7 @@ export interface FileRoutesByFullPath {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
   '/site/marketing': typeof SiteMarketingRoute
@@ -666,6 +673,7 @@ export interface FileRoutesByTo {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
   '/site/marketing': typeof SiteMarketingRoute
@@ -758,6 +766,7 @@ export interface FileRoutesById {
   '/aprovar/$token': typeof AprovarTokenRoute
   '/avaliacao/$token': typeof AvaliacaoTokenRoute
   '/site/app': typeof SiteAppRoute
+  '/site/diesel-frotas': typeof SiteDieselFrotasRoute
   '/site/estoque': typeof SiteEstoqueRoute
   '/site/financeiro': typeof SiteFinanceiroRoute
   '/site/marketing': typeof SiteMarketingRoute
@@ -850,6 +859,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
     | '/site/marketing'
@@ -940,6 +950,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
     | '/site/marketing'
@@ -1031,6 +1042,7 @@ export interface FileRouteTypes {
     | '/aprovar/$token'
     | '/avaliacao/$token'
     | '/site/app'
+    | '/site/diesel-frotas'
     | '/site/estoque'
     | '/site/financeiro'
     | '/site/marketing'
@@ -1119,6 +1131,7 @@ export interface RootRouteChildren {
   AprovarTokenRoute: typeof AprovarTokenRoute
   AvaliacaoTokenRoute: typeof AvaliacaoTokenRoute
   SiteAppRoute: typeof SiteAppRoute
+  SiteDieselFrotasRoute: typeof SiteDieselFrotasRoute
   SiteEstoqueRoute: typeof SiteEstoqueRoute
   SiteFinanceiroRoute: typeof SiteFinanceiroRoute
   SiteMarketingRoute: typeof SiteMarketingRoute
@@ -1205,6 +1218,13 @@ declare module '@tanstack/react-router' {
       path: '/site/app'
       fullPath: '/site/app'
       preLoaderRoute: typeof SiteAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/diesel-frotas': {
+      id: '/site/diesel-frotas'
+      path: '/site/diesel-frotas'
+      fullPath: '/site/diesel-frotas'
+      preLoaderRoute: typeof SiteDieselFrotasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/site/estoque': {
@@ -1923,6 +1943,7 @@ const rootRouteChildren: RootRouteChildren = {
   AprovarTokenRoute: AprovarTokenRoute,
   AvaliacaoTokenRoute: AvaliacaoTokenRoute,
   SiteAppRoute: SiteAppRoute,
+  SiteDieselFrotasRoute: SiteDieselFrotasRoute,
   SiteEstoqueRoute: SiteEstoqueRoute,
   SiteFinanceiroRoute: SiteFinanceiroRoute,
   SiteMarketingRoute: SiteMarketingRoute,

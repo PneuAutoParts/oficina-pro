@@ -104,7 +104,12 @@ function PlataformaPage() {
 }
 
 // SITE-001 — contatos deixados no formulário do site (/site). Só o administrador da plataforma lê (RLS em site_leads).
-type Lead = { id: string; nome: string; oficina: string | null; telefone: string | null; email: string | null; cidade: string | null; mensagem: string | null; origem: string | null; atendido: boolean; created_at: string };
+type Lead = { id: string; nome: string; oficina: string | null; telefone: string | null; email: string | null; cidade: string | null; mensagem: string | null; origem: string | null; atendido: boolean; created_at: string;
+  utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_term?: string | null; utm_content?: string | null; clique?: string | null; pagina_entrada?: string | null; veio_de?: string | null };
+// SITE-004 — de onde veio o contato: anúncio (UTM ou clique do Google/Meta), site que mandou ou direto
+const NOME_CLIQUE: Record<string, string> = { google: "Google Ads", meta: "Meta (Facebook/Instagram)", microsoft: "Microsoft Ads", tiktok: "TikTok" };
+const fonteLead = (l: Lead) => l.utm_source ?? (l.clique ? NOME_CLIQUE[l.clique] ?? l.clique : null) ?? (l.veio_de ? `site: ${l.veio_de}` : "direto");
+const chaveCampanha = (l: Lead) => `${l.origem ?? "site"} · ${fonteLead(l)}${l.utm_campaign ? ` · ${l.utm_campaign}` : ""}`;
 function ContatosSite() {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({
@@ -121,6 +126,7 @@ function ContatosSite() {
     void qc.invalidateQueries({ queryKey: ["site_leads"] });
   };
   const pendentes = data.filter((l) => !l.atendido).length;
+  const porCampanha = Object.entries(data.reduce<Record<string, number>>((acc, l) => { const k = chaveCampanha(l); acc[k] = (acc[k] ?? 0) + 1; return acc; }, {})).sort((a, b) => b[1] - a[1]);
   return (
     <Card data-testid="pl-contatos-site">
       <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base">Contatos do site {pendentes > 0 && <Badge>{pendentes} para atender</Badge>}</CardTitle></CardHeader>
@@ -128,9 +134,14 @@ function ContatosSite() {
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : data.length === 0 ? (
           <p className="text-muted-foreground">Nenhum contato ainda. Quem pedir demonstração em <a href="/site" target="_blank" rel="noreferrer" className="underline">/site</a> aparece aqui.</p>
         ) : (
+          <>
+          <div className="mb-3 rounded-lg border border-border p-2 text-xs" data-testid="pl-contatos-campanhas">
+            <p className="font-medium">Contatos por página, fonte e campanha (últimos 200)</p>
+            <ul className="mt-1 flex flex-wrap gap-1.5">{porCampanha.map(([k, n]) => <li key={k} className="rounded-full bg-muted px-2 py-0.5">{k}: <b>{n}</b></li>)}</ul>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Data</th><th className="pr-2">Nome / oficina</th><th className="pr-2">Contato</th><th className="pr-2">Cidade</th><th className="pr-2">Mensagem</th><th /></tr></thead>
+              <thead className="text-muted-foreground"><tr><th className="py-1 pr-2">Data</th><th className="pr-2">Nome / oficina</th><th className="pr-2">Contato</th><th className="pr-2">Cidade</th><th className="pr-2">Origem</th><th className="pr-2">Mensagem</th><th /></tr></thead>
               <tbody>
                 {data.map((l) => (
                   <tr key={l.id} className={`border-t align-top ${l.atendido ? "opacity-50" : ""}`}>
@@ -138,6 +149,9 @@ function ContatosSite() {
                     <td className="pr-2"><b>{l.nome}</b>{l.oficina && <><br />{l.oficina}</>}</td>
                     <td className="pr-2">{l.telefone}{l.telefone && l.email && <br />}{l.email}</td>
                     <td className="pr-2">{l.cidade ?? "—"}</td>
+                    <td className="pr-2" title={[l.utm_medium && `meio: ${l.utm_medium}`, l.utm_term && `palavra: ${l.utm_term}`, l.utm_content && `anúncio: ${l.utm_content}`, l.pagina_entrada && `chegou em: ${l.pagina_entrada}`].filter(Boolean).join(" · ")}>
+                      {l.origem ?? "site"}<br /><span className="text-muted-foreground">{fonteLead(l)}{l.utm_campaign ? ` · ${l.utm_campaign}` : ""}</span>
+                    </td>
                     <td className="max-w-xs pr-2 whitespace-pre-line">{l.mensagem ?? "—"}</td>
                     <td><Button size="sm" variant="outline" onClick={() => void marcar(l)}>{l.atendido ? "Reabrir" : "Atendido"}</Button></td>
                   </tr>
@@ -145,6 +159,7 @@ function ContatosSite() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </CardContent>
     </Card>

@@ -13,15 +13,30 @@ O formulário de cada página grava uma **origem** própria. Em Plataforma → C
 | OS rápida e consultas | `/site/os-rapida` | `lp-os-rapida` | "ordem de serviço pelo celular", "sistema para oficina rápido" |
 | Financeiro e DRE | `/site/financeiro` | `lp-financeiro` | "lucro da oficina", "controle financeiro oficina", "comissão mecânico" |
 | Estoque parado | `/site/estoque` | `lp-estoque` | "estoque de autopeças parado", "controle de estoque oficina" |
+| Diesel, vans e frotas | `/site/diesel-frotas` | `lp-diesel-frotas` | "sistema oficina diesel", "oficina de vans", "manutenção de frota" |
 | Preço certo (já existia) | `/site/precificacao` | `precificacao` | "quanto cobrar hora técnica", "preço de serviço oficina" |
 
-## Por que essas cinco (80/20)
+## De qual anúncio veio cada contato (SITE-004)
+Use links com UTM nos anúncios. Exemplo:
+
+`/site/marketing?utm_source=google&utm_medium=cpc&utm_campaign=revisao-vencida&utm_content=titulo-443`
+
+- **O que o site guarda:** ao chegar, guarda na sessão do navegador `utm_source`, `utm_medium`, `utm_campaign`, `utm_term` e `utm_content`. Também guarda a plataforma do clique (gclid ou gbraid = Google Ads, fbclid = Meta, msclkid = Microsoft, ttclid = TikTok), a página de chegada e o site de onde a pessoa veio.
+- **Vale o primeiro anúncio da visita:** se a pessoa navega para outra página antes de preencher, a origem continua a mesma.
+- **O que não guarda:** o código do clique em si, só de qual plataforma ele veio.
+- **Onde ver:** em Plataforma › Contatos do site, com o resumo "por página, fonte e campanha" e a coluna Origem. Passe o mouse para ver o meio, a palavra-chave e o anúncio.
+- **Google Ads:** com a marcação automática ligada, o gclid já chega sozinho. Mesmo assim, coloque `utm_campaign` para ver o nome da campanha.
+- **Meta:** em "Parâmetros de URL" do anúncio, use `utm_source=meta&utm_medium=pago&utm_campaign={{campaign.name}}&utm_content={{ad.name}}`.
+- **Banco:** migration 109. Enquanto ela não estiver aplicada, o formulário envia o contato sem a origem, e nenhum contato se perde.
+
+## Por que essas seis (80/20)
 São as perguntas que todo dono de oficina faz e que pesam no bolso:
 1. Quanto cobrar.
 2. Como fazer o cliente voltar.
 3. Como atender rápido.
 4. Quanto sobra no fim do mês.
 5. Quanto dinheiro está parado na prateleira.
+6. Oficina de diesel e vans: o sistema entende van, caminhão e frota (a oficina real atende mais vans que carros).
 
 O resto do sistema (checklist, pátio, etiquetas, NF) aparece dentro dessas páginas como apoio, não como página própria.
 
