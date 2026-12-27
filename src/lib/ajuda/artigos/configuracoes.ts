@@ -124,7 +124,8 @@ export const ARTIGOS_CONFIG: ArtigoAjuda[] = [
   {
     id: "plataforma", titulo: "Plataforma (cadastro de oficinas)", modulo: "Plataforma", rotas: ["/plataforma"],
     ondeFica: "Configurações › Plataforma (só para quem administra o sistema)",
-    resumo: "Para quem administra o sistema: cadastrar oficinas, definir o plano de cada uma, ver o uso e configurar a cobrança das assinaturas.",
-    perguntas: ["cadastrar nova oficina", "plano da oficina", "uso das oficinas", "cobrança das assinaturas"],
+    resumo: "Para quem administra o sistema: cadastrar oficinas, definir o plano de cada uma, ver o uso, configurar a cobrança das assinaturas e ligar a IA da ajuda.",
+    tarefas: [{ titulo: "Ligar a IA da ajuda", passos: ["No quadro IA da ajuda, cole a chave da API da Anthropic e clique em Conferir e guardar.", "Escolha o modelo, o plano a partir do qual a IA fica liberada e os limites de perguntas.", "Marque IA ligada e salve: o botão Perguntar à IA aparece na ajuda das oficinas desse plano."] }],
+    perguntas: ["cadastrar nova oficina", "plano da oficina", "uso das oficinas", "cobrança das assinaturas", "ligar a ia da ajuda", "chave da anthropic"],
   },
 ];

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase, SUPABASE_URL } from "@/lib/supabase";
 import { ORDEM, nomePlano, type PlanoId } from "@/lib/planos";
+import { IAPlataforma } from "@/components/plataforma/IAPlataforma";
 
 export const Route = createFileRoute("/_app/plataforma")({
   head: () => ({ meta: [{ title: "Plataforma | OficinaCalc Pro" }] }),
@@ -95,6 +96,8 @@ function PlataformaPage() {
       <PlanosOficinas />
       <UsoOficinas />
       <CobrancaPlataforma />
+      {/* AJUDA-002: IA da ajuda (chave, modelo, plano, limites e uso) */}
+      <IAPlataforma />
       <ContatosSite />
     </div>
   );

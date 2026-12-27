@@ -12,6 +12,7 @@ import { usePlano } from "@/hooks/usePlano";
 import { podeAcessar } from "@/lib/permissoes";
 import { planoLiberaRota } from "@/lib/planos";
 import { supabase } from "@/lib/supabase";
+import { PerguntarIA } from "@/components/ajuda/PerguntarIA";
 import { ARTIGOS, artigoDaRota, artigoPorId, buscarArtigos, linkDaTela, normalizarRota, rotaParaChecar, type ArtigoAjuda } from "@/lib/ajuda";
 
 const registrar = (tipo: "sem_resultado" | "ajudou" | "nao_ajudou", pergunta: string | null, artigo: string | null, rota: string | null) => {
@@ -91,7 +92,12 @@ function PainelAjuda({ aberto, onFechar }: { aberto: boolean; onFechar: () => vo
               votou={votou[aberta.id]} onVotar={(ok) => { setVotou({ ...votou, [aberta.id]: ok }); registrar(ok ? "ajudou" : "nao_ajudou", q.trim() || null, aberta.id, rotaAtual); }}
               onFechar={onFechar} />
           ) : q.trim() ? (
-            resultados.length === 0 && deOutroPerfil ? (
+            <>
+            {!deOutroPerfil && (
+              <PerguntarIA pergunta={q} rotaAtual={rotaAtual} visiveis={visiveis} onFechar={onFechar}
+                candidatos={resultados.length ? resultados.map((r) => r.artigo) : daTela && visiveis.includes(daTela) ? [daTela] : []} />
+            )}
+            {resultados.length === 0 && deOutroPerfil ? (
               <div className="rounded-lg border border-dashed border-border p-4 text-muted-foreground" data-testid="ajuda-outro-perfil">
                 Esse assunto é de uma tela que o seu perfil não abre. Se precisar, fale com o responsável da oficina.
               </div>
@@ -122,7 +128,8 @@ function PainelAjuda({ aberto, onFechar }: { aberto: boolean; onFechar: () => vo
                   );
                 })}
               </ul>
-            )
+            )}
+            </>
           ) : (
             <>
               {daTela && visiveis.includes(daTela) && (

@@ -15,3 +15,4 @@
 - Ao criar, mudar ou remover uma tela, atualize o artigo dela no mesmo commit.
 - `npm run ajuda:cobertura` acusa tela sem artigo e artigo apontando para tela que não existe.
 - Conteúdo: só "como usar". Nada sobre segurança interna, acessos ou como contornar regras do sistema.
+- Depois de mudar artigos: `npm run ajuda:exportar` (atualiza `supabase/functions/ajuda-ia/hashes.json`) e publique a função `ajuda-ia` de novo; senão a IA descarta os artigos alterados.
