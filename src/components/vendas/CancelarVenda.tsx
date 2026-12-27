@@ -23,8 +23,8 @@ export function CancelarVenda({ venda, onFechar, onCancelada }: {
       "venda_balcao_cancelar", { p_os: venda.id, p_motivo: motivo.trim(), p_devolver_estoque: devolver });
     setSalvando(false);
     if (error) { toast.error(error.message); return; }
-    const r = data as { estornado: number; pecas_devolvidas: number };
-    toast.success(`Venda ${venda.numero} cancelada.${r.estornado > 0 ? ` Estorno de ${formatCurrency(r.estornado)} lançado no caixa.` : ""}${r.pecas_devolvidas > 0 ? " Peças de volta ao estoque." : ""}`);
+    const r = data as { estornado: number; pecas_devolvidas: number; custo_perda?: number };
+    toast.success(`Venda ${venda.numero} cancelada.${r.estornado > 0 ? ` Estorno de ${formatCurrency(r.estornado)} lançado no caixa.` : ""}${r.pecas_devolvidas > 0 ? " Peças de volta ao estoque." : ""}${r.custo_perda ? ` Perda de ${formatCurrency(r.custo_perda)} registrada no DRE.` : ""}`);
     setMotivo(""); setDevolver(true); onCancelada();
   };
   return (
@@ -42,7 +42,7 @@ export function CancelarVenda({ venda, onFechar, onCancelada }: {
             <Textarea id="cv-motivo" rows={2} maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: cliente devolveu, peça errada" /></div>
           <label className="flex min-h-9 items-center gap-2"><input type="checkbox" checked={devolver} onChange={(e) => setDevolver(e.target.checked)} data-testid="cv-devolver" />
             Devolver as peças ao estoque</label>
-          {!devolver && <p className="text-xs text-warning">As peças não voltam ao estoque (ex.: peça com defeito que vai para garantia).</p>}
+          {!devolver && <p className="text-xs text-warning">As peças não voltam ao estoque (ex.: peça com defeito que vai para garantia): o custo delas fica como perda no DRE.</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onFechar}>Manter a venda</Button>

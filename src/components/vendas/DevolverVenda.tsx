@@ -57,8 +57,10 @@ export function DevolverVenda({ venda, onFechar, onDevolvida }: {
     });
     setSalvando(false);
     if (error) { toast.error(error.message); return; }
-    const r = data as { valor: number; abatido_titulos: number; estornado_caixa: number; aviso: string | null };
+    const r = data as { valor: number; abatido_titulos: number; estornado_caixa: number; estorno_cartao?: number; custo_perda?: number; aviso: string | null };
     toast.success(`Devolução de ${formatCurrency(r.valor)} feita.${r.abatido_titulos > 0 ? ` ${formatCurrency(r.abatido_titulos)} abatidos das parcelas em aberto.` : ""}${r.estornado_caixa > 0 ? ` Devolver ${formatCurrency(r.estornado_caixa)} ao cliente (lançado no caixa).` : ""}`);
+    if (r.estorno_cartao && r.estorno_cartao > 0) toast.warning(`Faça o estorno de ${formatCurrency(r.estorno_cartao)} na maquininha do cartão.`, { duration: 15000 });
+    if (r.custo_perda && r.custo_perda > 0) toast.info(`As peças não voltaram ao estoque: ${formatCurrency(r.custo_perda)} de custo ficaram como perda no DRE.`, { duration: 10000 });
     if (r.aviso) toast.info(r.aviso, { duration: 10000 });
     onDevolvida();
   };
@@ -91,10 +93,11 @@ export function DevolverVenda({ venda, onFechar, onDevolvida }: {
               <select id="dv-forma" className="h-9 w-full rounded-md border border-input bg-background px-2" value={forma} onChange={(e) => setForma(e.target.value)}>
                 {FORMAS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
-              <p className="text-[11px] text-muted-foreground">Se ainda há parcelas em aberto, o valor abate delas primeiro; só o que sobrar sai do caixa.</p></div>
+              <p className="text-[11px] text-muted-foreground">Se o cliente ainda deve parcelas (boleto, crediário), o valor abate delas primeiro; o que sobrar sai do caixa. Parcelas no cartão só são abatidas quando a devolução é estorno no cartão.</p></div>
             <div className="space-y-1"><Label htmlFor="dv-motivo">Motivo</Label>
               <Textarea id="dv-motivo" rows={2} maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: peça não serviu no carro" /></div>
             <label className="flex min-h-9 items-center gap-2"><input type="checkbox" checked={devolverEstoque} onChange={(e) => setDevolverEstoque(e.target.checked)} data-testid="dv-estoque" /> Devolver as peças ao estoque</label>
+            {!devolverEstoque && <p className="text-xs text-warning">As peças não voltam ao estoque: o custo delas fica como perda no DRE (ex.: peça com defeito que vai para a garantia).</p>}
           </div>
         )}
         <DialogFooter>
