@@ -36,6 +36,7 @@ export const ARTIGOS_ORC_CAD: ArtigoAjuda[] = [
       { problema: "O botão de lançar não aparece.", solucao: "Orçamento já lançado ou convertido não lança de novo. Se a oficina só lança aprovados, marque ao menos um item como aprovado." },
     ],
     relacionados: ["os-detalhe", "oportunidades"],
+    irPara: { rota: "/orcamentos", rotulo: "Escolher o orçamento" },
   },
   {
     id: "clientes", titulo: "Clientes: cadastro, histórico e veículos", modulo: "Clientes e veículos",

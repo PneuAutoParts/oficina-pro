@@ -56,9 +56,9 @@ function PainelPage() {
         description={role ? `Visão de ${ROLE_LABEL[role]}. ${p.label}: ${new Date(`${p.inicio}T12:00:00`).toLocaleDateString("pt-BR")} a ${new Date(`${p.fim}T12:00:00`).toLocaleDateString("pt-BR")}.` : undefined}
         breadcrumbs={[{ label: "Painel" }]}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Select value={periodo} onValueChange={setPeriodo}>
-              <SelectTrigger className="w-52" data-testid="painel-periodo" aria-label="Período do painel"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="min-w-0 flex-1 sm:w-52 sm:flex-none" data-testid="painel-periodo" aria-label="Período do painel"><SelectValue /></SelectTrigger>
               <SelectContent>{opcoes.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
             </Select>
             <Button variant="outline" size="icon" title="Atualizar" aria-label="Atualizar" onClick={() => void dados.refetch()}><RefreshCw className={`size-4 ${dados.isFetching ? "animate-spin" : ""}`} /></Button>
@@ -73,7 +73,7 @@ function PainelPage() {
             Nenhum bloco está ligado para o seu perfil. {podeConfigurar ? <Link to="/configuracoes/painel" className="text-primary underline">Escolher os blocos</Link> : "Peça ao administrador para configurar o painel."}
           </CardContent></Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="painel-blocos">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="painel-blocos">
             {blocos.map((b) => {
               const def = BLOCOS[b]!;
               return <div key={b} className={def.largura === 2 ? "md:col-span-2" : ""}>{def.render(dados.data![b], titulos[b] ?? b)}</div>;

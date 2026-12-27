@@ -99,7 +99,7 @@ function ComissoesPage() {
           <span className="w-44 text-center font-medium">{rotuloMes}</span>
           <Button size="icon" variant="outline" aria-label="Próximo mês" onClick={() => mudarMes(1)}><ChevronRight className="size-4" /></Button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild><Link to="/comissoes/manual">Como funciona</Link></Button>
           {podeAcessar("/configuracoes/comissoes", role) && <Button variant="outline" asChild><Link to="/configuracoes/comissoes">Regras e equipe</Link></Button>}
           <Button variant="outline" onClick={exportar} disabled={!linhas.length}><Download className="mr-1 size-4" /> CSV</Button>

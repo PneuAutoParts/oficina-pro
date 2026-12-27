@@ -28,6 +28,8 @@ export interface ArtigoAjuda {
   /** palavras extras para a busca (sinônimos, siglas) */
   palavras?: string;
   relacionados?: string[];
+  /** para telas que dependem de um registro (ex.: uma OS): para onde o botão "Ir para a tela" leva */
+  irPara?: { rota: string; rotulo: string };
   /** tela ainda mudando: artigo curto, completar quando estabilizar */
   emConstrucao?: boolean;
 }

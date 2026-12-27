@@ -86,6 +86,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
       { problema: "Mecânico não vê a OS.", solucao: "Depende da configuração da oficina (todas as OS ou só as dele). A tela mostra o motivo e quem executa." },
     ],
     relacionados: ["checklist", "orcamento-detalhe", "contas-receber", "comissoes", "pesquisas"],
+    irPara: { rota: "/os/lista", rotulo: "Escolher a OS" },
   },
   {
     id: "checklist", titulo: "Checklist de entrada (vistoria)", modulo: "OS e pátio", rotas: ["/os/$id/checklist"],
@@ -97,5 +98,6 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
     ],
     perguntas: ["vistoria do carro", "tirar foto da avaria", "checklist na chegada", "assinatura do cliente", "imprimir checklist"],
     relacionados: ["config-checklist", "os-detalhe"],
+    irPara: { rota: "/os/lista", rotulo: "Escolher a OS" },
   },
 ];

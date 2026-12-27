@@ -150,7 +150,7 @@ function ClientesNovosPage() {
       </div>
 
       {/* resumo */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="cn-resumo">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="cn-resumo">
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Clientes novos {mes != null ? `em ${MESES[mes]}` : `em ${ano}`}</p><p className="text-2xl font-semibold">{resumo.novos}</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Voltaram (2+ visitas)</p><p className="text-2xl font-semibold">{resumo.voltaram} <span className="text-base font-normal text-muted-foreground">· {resumo.pct}%</span></p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Receita desses clientes</p><p className="text-2xl font-semibold">{formatCurrency(resumo.receita)}</p>

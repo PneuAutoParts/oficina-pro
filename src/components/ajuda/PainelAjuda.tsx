@@ -3,7 +3,7 @@
 // plano aparecem com o aviso. Busca sem resultado e "isso ajudou?" ficam registrados para melhorar a base.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, HelpCircle, Lock, Search, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, HelpCircle, Lock, Search, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -102,14 +102,25 @@ function PainelAjuda({ aberto, onFechar }: { aberto: boolean; onFechar: () => vo
               </div>
             ) : (
               <ul className="space-y-2" data-testid="ajuda-resultados">
-                {resultados.map(({ artigo }) => (
-                  <li key={artigo.id}>
-                    <button type="button" onClick={() => abrir(artigo)} className="w-full rounded-lg border border-border p-3 text-left hover:bg-accent">
-                      <span className="flex items-center gap-1 font-medium">{artigo.titulo}{!doPlano(artigo) && <Lock className="size-3.5 text-muted-foreground" aria-label="outro plano" />}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{artigo.resumo}</span>
-                    </button>
-                  </li>
-                ))}
+                {resultados.map(({ artigo }) => {
+                  const ir = linkDaTela(artigo);
+                  const jaEsta = ir != null && rotaAtual === ir.rota;
+                  return (
+                    <li key={artigo.id} className="rounded-lg border border-border p-3" data-artigo={artigo.id}>
+                      <p className="flex items-center gap-1 font-medium">{artigo.titulo}{!doPlano(artigo) && <Lock className="size-3.5 text-muted-foreground" aria-label="outro plano" />}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{artigo.resumo}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {ir && doPlano(artigo) && !jaEsta && (
+                          <Button asChild size="sm" onClick={onFechar}>
+                            <Link to={ir.rota as never} data-testid="ajuda-ir"><ArrowRight className="mr-1 size-4" aria-hidden /> {ir.rotulo}</Link>
+                          </Button>
+                        )}
+                        {jaEsta && <span className="self-center text-xs text-muted-foreground">Você já está nesta tela.</span>}
+                        <Button size="sm" variant="outline" onClick={() => abrir(artigo)} data-testid="ajuda-ver-mais">Ver mais</Button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )
           ) : (
@@ -127,7 +138,19 @@ function PainelAjuda({ aberto, onFechar }: { aberto: boolean; onFechar: () => vo
                   <details key={mod} className="rounded-lg border border-border">
                     <summary className="cursor-pointer px-3 py-2 font-medium">{mod} <span className="text-xs font-normal text-muted-foreground">({lista.length})</span></summary>
                     <ul className="space-y-1 px-3 pb-3">
-                      {lista.map((a) => <li key={a.id}><button type="button" onClick={() => abrir(a)} className="text-left text-primary hover:underline">{a.titulo}</button></li>)}
+                      {lista.map((a) => {
+                        const ir = linkDaTela(a);
+                        return (
+                          <li key={a.id} className="flex items-center justify-between gap-2">
+                            <button type="button" onClick={() => abrir(a)} className="min-h-9 text-left text-primary hover:underline">{a.titulo}</button>
+                            {ir && doPlano(a) && rotaAtual !== ir.rota && (
+                              <Link to={ir.rota as never} onClick={onFechar} className="flex shrink-0 items-center rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent" aria-label={`${ir.rotulo}: ${a.titulo}`}>
+                                Ir <ChevronRight className="size-3.5" aria-hidden />
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </details>
                 ))}
@@ -145,7 +168,7 @@ function ArtigoView({ a, rotaAtual, doPlano, onVoltar, onAbrirId, visiveis, voto
   visiveis: ArtigoAjuda[]; votou: boolean | undefined; onVotar: (ok: boolean) => void; onFechar: () => void;
 }) {
   const link = linkDaTela(a);
-  const nestaTela = rotaAtual != null && a.rotas.some((r) => normalizarRota(r) === rotaAtual);
+  const nestaTela = rotaAtual != null && (a.rotas.some((r) => normalizarRota(r) === rotaAtual) || link?.rota === rotaAtual);
   const rel = (a.relacionados ?? []).map(artigoPorId).filter((x): x is ArtigoAjuda => !!x && visiveis.includes(x));
   return (
     <article className="space-y-4" data-testid="ajuda-artigo" data-artigo={a.id}>
@@ -158,7 +181,7 @@ function ArtigoView({ a, rotaAtual, doPlano, onVoltar, onAbrirId, visiveis, voto
       {a.emConstrucao && <p className="rounded-md bg-muted p-2 text-xs">Esta tela está sendo melhorada: o texto pode estar resumido.</p>}
       <p>{a.resumo}</p>
       {link && !nestaTela && doPlano && (
-        <Button asChild size="sm" variant="outline" onClick={onFechar}><Link to={link as never}><ExternalLink className="mr-1 size-4" /> Abrir esta tela</Link></Button>
+        <Button asChild size="sm" onClick={onFechar}><Link to={link.rota as never} data-testid="ajuda-artigo-ir"><ArrowRight className="mr-1 size-4" aria-hidden /> {link.rotulo}</Link></Button>
       )}
       {(a.tarefas ?? []).map((t) => (
         <section key={t.titulo} className="space-y-1">

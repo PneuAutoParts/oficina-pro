@@ -25,10 +25,16 @@ for (const f of readdirSync(dir)) {
   }
 }
 
+// destinos do botão "Ir para a tela" de telas que dependem de um registro
+const destinos = [];
+for (const f of readdirSync(dir)) for (const m of readFileSync(join(dir, f), "utf8").matchAll(/irPara: \{ rota: "([^"]+)"/g)) destinos.push([norm(m[1]), f]);
+const destinoRuim = destinos.filter(([r]) => !telas.has(r));
+if (destinoRuim.length) console.log("Botão 'Ir para a tela' apontando para tela que NÃO existe:\n  " + destinoRuim.map(([r, f]) => `${r} (${f})`).join("\n  "));
+
 const semArtigo = [...telas.keys()].filter((t) => !cobertas.has(t));
 const orfaos = [...cobertas.keys()].filter((r) => !telas.has(r));
 console.log(`Ajuda: ${telas.size} telas, ${new Set(cobertas.values()).size} artigos ligados a telas.`);
 if (semArtigo.length) console.log("Telas SEM artigo:\n  " + semArtigo.map((t) => `${t}  (${telas.get(t)})`).join("\n  "));
 if (orfaos.length) console.log("Artigos apontando para tela que NÃO existe:\n  " + orfaos.map((r) => `${r}  ← ${cobertas.get(r)}`).join("\n  "));
-if (semArtigo.length || orfaos.length) process.exit(1);
+if (semArtigo.length || orfaos.length || destinoRuim.length) process.exit(1);
 console.log("Cobertura OK: toda tela tem artigo e nenhum artigo aponta para tela inexistente.");

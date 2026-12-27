@@ -32,10 +32,11 @@ export function artigoDaRota(routeId: string | undefined): ArtigoAjuda | undefin
 
 export const artigoPorId = (id: string) => ARTIGOS.find((a) => a.id === id);
 
-/** caminho para abrir a tela (só telas sem parâmetro, como /os/lista) */
-export function linkDaTela(a: ArtigoAjuda): string | null {
+/** para onde o botão "Ir para a tela" leva: a própria tela, ou (se ela depende de uma OS/orçamento) a lista para escolher */
+export function linkDaTela(a: ArtigoAjuda): { rota: string; rotulo: string } | null {
   const r = a.rotas.map(normalizarRota).find((x) => !x.includes("$"));
-  return r ?? null;
+  if (r) return { rota: r, rotulo: "Ir para a tela" };
+  return a.irPara ?? null;
 }
 
 /** rota "de exemplo" para conferir perfil e plano (troca parâmetros por um valor qualquer) */

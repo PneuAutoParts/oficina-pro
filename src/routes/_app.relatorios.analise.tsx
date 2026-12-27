@@ -138,7 +138,8 @@ function AnalisePage() {
               {mensal.length > 0 && (
                 <details className="mt-2 text-xs">
                   <summary className="cursor-pointer text-muted-foreground">Ver tabela mês a mês</summary>
-                  <table className="mt-2 w-full">
+                  <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela mês a mês">
+                  <table className="w-full whitespace-nowrap">
                     <thead className="text-muted-foreground"><tr>{["Mês", "OS", "Mão de obra", "Peças", "Faturamento", "Ticket médio"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
                     <tbody>{mensal.map((m) => (
                       <tr key={m.mes} className="border-t border-border">
@@ -147,12 +148,13 @@ function AnalisePage() {
                         <td className="px-2 py-1 font-medium">{formatCurrency(m.faturamento)}</td><td className="px-2 py-1">{formatCurrency(m.ticket_medio)}</td>
                       </tr>))}</tbody>
                   </table>
+                  </div>
                 </details>
               )}
             </CardContent>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-sm">Tipo de atendimento</CardTitle></CardHeader>
               <CardContent className="space-y-2" data-testid="analise-tipos">
