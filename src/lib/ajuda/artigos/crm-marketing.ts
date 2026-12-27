@@ -1,0 +1,91 @@
+import type { ArtigoAjuda } from "../tipos";
+
+export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
+  {
+    id: "whatsapp-conectar", titulo: "Conectar o WhatsApp da oficina", modulo: "WhatsApp e CRM", rotas: ["/configuracoes/whatsapp", "/crm/manual"],
+    ondeFica: "Configurações › WhatsApp (manual completo em CRM › Manual)",
+    resumo: "Duas formas de ligar o WhatsApp: a API oficial da Meta (recomendada para campanhas) ou o WAHA (servidor próprio). Depois de conectar, as conversas chegam no sistema com a origem de cada contato.",
+    tarefas: [
+      { titulo: "Pela API oficial da Meta", passos: ["Crie o aplicativo no painel de desenvolvedores da Meta e o número do WhatsApp Business.", "Em Configurações › WhatsApp, preencha o ID do número de telefone e o ID da conta do WhatsApp Business.", "Copie a URL de retorno (Callback URL) e o token de verificação para o painel da Meta.", "Cole a chave secreta do aplicativo e o token: as chaves ficam guardadas no cofre do servidor.", "Para campanhas, cadastre os modelos de mensagem aprovados pela Meta."] },
+      { titulo: "Pelo WAHA", passos: ["Tenha o WAHA rodando num endereço HTTPS.", "Preencha o endereço do WAHA, o nome da sessão e o número da oficina.", "Copie a URL do webhook para o WAHA e salve a chave."] },
+    ],
+    perguntas: ["instalar whatsapp", "conectar whatsapp", "configurar whatsapp", "api oficial da meta", "waha", "webhook do whatsapp", "token do whatsapp", "modelo de mensagem"],
+    problemas: [{ problema: "As mensagens não chegam.", solucao: "Confira se a URL de retorno/webhook copiada é a mesma do painel da Meta ou do WAHA e se a chave foi salva. O manual (CRM › Manual) tem o passo a passo com imagens." }],
+    relacionados: ["conversas", "origens"],
+  },
+  {
+    id: "conversas", titulo: "Conversas do WhatsApp", modulo: "WhatsApp e CRM", rotas: ["/crm/conversas"],
+    ondeFica: "Menu › CRM › Conversas",
+    resumo: "Mensagens recebidas no WhatsApp da oficina, em tempo real, com a origem do contato. Dá para abrir o cadastro do cliente e responder.",
+    tarefas: [{ titulo: "Responder um cliente", passos: ["Escolha a conversa na lista.", "Veja o cadastro (se já é cliente) em Cadastro.", "Clique em Responder no WhatsApp."] }],
+    perguntas: ["ver mensagens do whatsapp", "responder cliente", "conversas", "quem mandou mensagem"],
+    relacionados: ["whatsapp-conectar", "origens"],
+  },
+  {
+    id: "origens", titulo: "Origem dos contatos", modulo: "WhatsApp e CRM", rotas: ["/crm/origens"],
+    ondeFica: "Menu › CRM › Origem dos contatos",
+    resumo: "De onde vêm as pessoas que chamam no WhatsApp (Google, Instagram, indicação...), quantas são novas e quantas viram cliente e OS. Crie links com origem para cada canal.",
+    tarefas: [{ titulo: "Criar um link de origem", passos: ["Dê um nome à origem (ex.: Instagram) e clique em Criar.", "Copie o link e use no canal: quem chamar por ele fica marcado com essa origem."] }],
+    perguntas: ["de onde vêm os clientes", "link do instagram", "origem do contato", "quantos viraram cliente"],
+    relacionados: ["conversas"],
+  },
+  {
+    id: "marketing-painel", titulo: "Painel de marketing", modulo: "Marketing", rotas: ["/marketing/"],
+    ondeFica: "Menu › Marketing › Painel",
+    resumo: "Clientes novos, campanhas, serviços que voltam e avaliações num lugar só, com os próximos passos sugeridos.",
+    perguntas: ["marketing da oficina", "próximos passos do marketing", "como trazer cliente de volta"],
+    relacionados: ["clientes-novos", "retorno", "satisfacao"],
+  },
+  {
+    id: "marketing-manual", titulo: "Como funciona o marketing (manual)", modulo: "Marketing", rotas: ["/marketing/como-funciona"],
+    ondeFica: "Menu › Marketing › Como funciona",
+    resumo: "Manual da pesquisa de satisfação (NPS, CES e notas por aspecto), das ações de retorno de clientes e da análise de serviços que voltam.",
+    perguntas: ["o que é nps", "o que é ces", "manual do marketing", "como funciona a pesquisa"],
+    relacionados: ["pesquisas", "retorno"],
+  },
+  {
+    id: "clientes-novos", titulo: "Clientes novos", modulo: "Marketing", rotas: ["/marketing/clientes-novos"],
+    ondeFica: "Menu › Marketing › Clientes novos",
+    resumo: "Quem veio pela primeira vez (por ano e mês), quantos voltaram em 1, 3 e 6 meses e quem chamar agora. Envie um por vez pelo WhatsApp ou exporte a lista.",
+    tarefas: [{ titulo: "Chamar quem não voltou", passos: ["Escolha o ano e o mês (ou Ano todo).", "Escolha o público e a mensagem.", "Envie um por vez pelo WhatsApp, ou clique em Criar campanha com este filtro."] }],
+    perguntas: ["clientes novos do mês", "primeira visita", "cliente que não voltou", "exportar clientes"],
+    relacionados: ["retorno"],
+  },
+  {
+    id: "retorno", titulo: "Campanhas e retorno de clientes", modulo: "Marketing", rotas: ["/marketing/retorno"],
+    ondeFica: "Menu › Marketing › Campanhas e retorno",
+    resumo: "Quem chamar agora: revisão vencida (por tempo ou por quilometragem), orçamento recusado, cliente novo que não voltou e clientes sumidos. Envio um por vez e resultado de quem voltou em até 60 dias.",
+    tarefas: [
+      { titulo: "Criar uma regra de retorno", passos: ["Clique para nova regra.", "Escolha o público e os serviços (ou grupo de serviço).", "Defina o prazo em dias e, se quiser, a quilometragem.", "Escreva a mensagem e salve a regra."] },
+      { titulo: "Chamar os clientes da fila", passos: ["Abra a regra e envie um por vez pelo WhatsApp.", "Quem não deve ser chamado agora: Tirar da lista."] },
+    ],
+    perguntas: ["campanha de revisão", "lembrete de troca de óleo", "chamar cliente de volta", "orçamento recusado", "cliente sumido", "retorno por km", "regra de retorno"],
+    relacionados: ["servicos-voltam", "oportunidades"],
+  },
+  {
+    id: "servicos-voltam", titulo: "Serviços que voltam", modulo: "Marketing", rotas: ["/marketing/servicos-que-voltam"],
+    ondeFica: "Menu › Marketing › Serviços que voltam",
+    resumo: "De quanto em quanto tempo os veículos repetem cada serviço, quem já passou do prazo e quais regras de retorno criar, com o histórico da sua oficina. Agrupe serviços parecidos em grupos.",
+    tarefas: [{ titulo: "Ajustar o prazo de uma regra", passos: ["Veja o intervalo real de cada serviço.", "Clique em Ajustar para trazer o prazo da regra para o que acontece na prática."] }],
+    perguntas: ["intervalo entre serviços", "grupo de serviço", "quando o cliente volta", "ajustar prazo da revisão"],
+    relacionados: ["retorno"],
+  },
+  {
+    id: "pesquisas", titulo: "Pesquisas de satisfação (enviar)", modulo: "Marketing", rotas: ["/marketing/pesquisas"],
+    ondeFica: "Menu › Marketing › Pesquisas de satisfação",
+    resumo: "Depois do serviço, envie a pesquisa ao cliente pelo WhatsApp. Ele responde no celular; notas baixas aparecem para a equipe tratar.",
+    tarefas: [
+      { titulo: "Enviar a pesquisa", passos: ["Na lista de OS concluídas, clique em enviar.", "O WhatsApp abre com a mensagem e o link."] },
+      { titulo: "Tratar uma nota baixa", passos: ["Clique em Falar para contatar o cliente.", "Marque como Contatado depois de conversar."] },
+    ],
+    perguntas: ["enviar pesquisa", "pesquisa de satisfação", "avaliação do cliente", "nota baixa", "avaliação no google"],
+    relacionados: ["satisfacao", "config-marketing"],
+  },
+  {
+    id: "satisfacao", titulo: "Satisfação dos clientes (NPS e CES)", modulo: "Marketing", rotas: ["/marketing/satisfacao"],
+    ondeFica: "Menu › Marketing › Satisfação",
+    resumo: "Resultado das pesquisas: NPS (lealdade), CES (facilidade) e notas por aspecto, por mês, por mecânico e por serviço.",
+    perguntas: ["resultado da pesquisa", "nps da oficina", "nota por mecânico", "satisfação"],
+    relacionados: ["pesquisas"],
+  },
+];

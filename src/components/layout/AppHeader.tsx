@@ -7,6 +7,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useOSAtrasadas } from "@/hooks/useOrdens";
 import { podeAcessar } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
+import { BotaoAjuda } from "@/components/ajuda/PainelAjuda";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -79,6 +80,8 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
       <h2 className="truncate text-base font-semibold sm:text-lg">{title}</h2>
 
       <div className="ml-auto flex items-center gap-2">
+        {/* AJUDA-001: ajuda da tela atual e busca "Como faço…?" */}
+        <BotaoAjuda />
         {(veOS || avisosUso.length > 0) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
