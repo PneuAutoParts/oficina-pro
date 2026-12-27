@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Printer, ShoppingCart, XCircle } from "lucide-react";
+import { Download, Printer, Receipt, ShoppingCart, Undo2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { CancelarVenda } from "@/components/vendas/CancelarVenda";
+import { DevolverVenda } from "@/components/vendas/DevolverVenda";
 import { imprimirDanfeDaVenda } from "@/lib/danfeNfce";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/_app/relatorios/vendas")({
 });
 
 interface Rel {
-  resumo: { vendas: number; canceladas?: number; faturamento: number; descontos: number; ticket_medio: number; itens: number; custo: number; sem_custo: number; consumidor_final: number };
+  resumo: { vendas: number; canceladas?: number; devolucoes?: { quantidade: number; valor: number }; faturamento: number; descontos: number; ticket_medio: number; itens: number; custo: number; sem_custo: number; consumidor_final: number };
   por_forma: Array<{ forma: string; vendas: number; valor: number }>;
   produtos: Array<{ peca_id: string | null; codigo: string | null; nome: string; marca: string | null; quantidade: number; valor: number; custo: number; vendas: number; no_balcao: number; estoque: number | null }>;
   por_vendedor: Array<{ nome: string; vendas: number; valor: number }>;
@@ -50,6 +51,7 @@ function RelatorioVendas() {
   const [ate, setAte] = useState(iso(hoje));
   const [comOS, setComOS] = useState(false);
   const [cancelar, setCancelar] = useState<{ id: string; numero: string; total: number } | null>(null);
+  const [devolver, setDevolver] = useState<{ id: string; numero: string } | null>(null);
   const atalho = (dias: number | "mes") => {
     const h = new Date();
     if (dias === "mes") { setDe(iso(new Date(h.getFullYear(), h.getMonth(), 1))); setAte(iso(h)); return; }
@@ -91,7 +93,7 @@ function RelatorioVendas() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="rv-resumo">
             {[
               ["Vendas", n(r.resumo.vendas), `${r.resumo.consumidor_final} para consumidor final${r.resumo.canceladas ? ` · ${r.resumo.canceladas} cancelada(s)` : ""}`],
-              ["Faturamento", formatCurrency(r.resumo.faturamento), r.resumo.descontos > 0 ? `descontos ${formatCurrency(r.resumo.descontos)}` : "sem descontos"],
+              ["Faturamento", formatCurrency(r.resumo.faturamento), [r.resumo.descontos > 0 ? `descontos ${formatCurrency(r.resumo.descontos)}` : "sem descontos", r.resumo.devolucoes?.quantidade ? `${r.resumo.devolucoes.quantidade} devolução(ões) de ${formatCurrency(r.resumo.devolucoes.valor)}` : ""].filter(Boolean).join(" · ")],
               ["Ticket médio", formatCurrency(r.resumo.ticket_medio), `${n(r.resumo.itens)} itens vendidos`],
               ["Custo das peças", formatCurrency(r.resumo.custo), r.resumo.sem_custo > 0 ? `${r.resumo.sem_custo} item(ns) sem custo (avulsos)` : "pelo custo de cada baixa"],
               ["Margem", pct(margem), formatCurrency(r.resumo.faturamento - r.resumo.custo)],
@@ -165,10 +167,18 @@ function RelatorioVendas() {
                       <span className="min-w-0 flex-1 truncate">{u.cliente}</span>
                       <span className="text-xs text-muted-foreground">{u.nfce ? `NFC-e: ${u.nfce}` : "sem NFC-e"}</span>
                       <span className="font-semibold">{formatCurrency(u.total)}</span>
+                      {!u.nfce && (
+                        <Button size="sm" variant="ghost" className="h-8" data-testid="rv-gerar-nfce" onClick={() => void (async () => {
+                          const { error } = await (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>)("nf_gerar_nfce", { p_os: u.id, p_cpf: null });
+                          if (error) toast.error(error.message); else { toast.success("NFC-e gerada: transmita em Notas fiscais."); void q.refetch(); }
+                        })()}><Receipt className="mr-1 size-4" aria-hidden /> Gerar NFC-e</Button>
+                      )}
                       {u.nfce === "autorizada" && (
                         <Button size="sm" variant="ghost" className="h-8" aria-label={`Imprimir DANFE NFC-e da venda ${u.numero}`}
                           onClick={() => void imprimirDanfeDaVenda(u.id).then((m) => m && toast.error(m))}><Printer className="size-4" /></Button>
                       )}
+                      <Button size="sm" variant="ghost" className="h-8" onClick={() => setDevolver({ id: u.id, numero: u.numero })} data-testid="rv-devolver">
+                        <Undo2 className="mr-1 size-4" aria-hidden /> Devolver</Button>
                       <Button size="sm" variant="ghost" className="h-8 text-danger" onClick={() => setCancelar({ id: u.id, numero: u.numero, total: u.total })} data-testid="rv-cancelar">
                         <XCircle className="mr-1 size-4" aria-hidden /> Cancelar</Button>
                     </li>
@@ -180,6 +190,7 @@ function RelatorioVendas() {
         </>
       )}
       <CancelarVenda venda={cancelar} onFechar={() => setCancelar(null)} onCancelada={() => { setCancelar(null); void q.refetch(); }} />
+      <DevolverVenda venda={devolver} onFechar={() => setDevolver(null)} onDevolvida={() => { setDevolver(null); void q.refetch(); }} />
     </div>
   );
 }

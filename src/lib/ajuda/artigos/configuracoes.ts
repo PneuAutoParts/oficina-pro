@@ -10,6 +10,20 @@ export const ARTIGOS_CONFIG: ArtigoAjuda[] = [
     relacionados: ["central-config", "hora-tecnica", "usuarios"],
   },
   {
+    id: "novidades", titulo: "O que há de novo no sistema", modulo: "Primeiros passos", rotas: [],
+    ondeFica: "Ajuda (botão ?) › Primeiros passos",
+    resumo: "As funções mais novas: venda balcão (PDV) com cupom e NFC-e, cancelamento e devolução de venda, relatório de vendas e o botão Perguntar à IA na ajuda.",
+    tarefas: [
+      { titulo: "Venda balcão (PDV)", passos: ["Menu › Vendas › Venda balcão, ou o atalho no Atendimento.", "Busque a peça, ponha no carrinho, informe pagamento e finalize: o estoque baixa e o dinheiro entra no caixa.", "Imprima o cupom de 80 mm e, se quiser, gere e transmita a NFC-e (nota do consumidor) e imprima a DANFE com QR Code."] },
+      { titulo: "Cancelar ou devolver uma venda", passos: ["Relatório de vendas › Últimas vendas.", "Devolver: só alguns itens; o valor abate parcelas em aberto e o resto sai do caixa.", "Cancelar: desfaz a venda inteira (estoque, caixa, títulos e comissão).", "As duas coisas são da gestão e pedem o motivo."] },
+      { titulo: "Relatório de vendas", passos: ["Menu › Vendas › Relatório de vendas.", "Veja os produtos mais vendidos (dá para somar as peças das OS), as formas de pagamento, os vendedores e os clientes que mais compraram, e exporte em CSV."] },
+      { titulo: "Perguntar à IA", passos: ["No botão ? do topo, escreva a dúvida com as suas palavras.", "Quando a oficina tiver a IA liberada, aparece Perguntar à IA: a resposta vem só da ajuda do sistema, com o atalho para a tela certa."] },
+    ],
+    perguntas: ["o que há de novo", "novidades", "funções novas", "o que mudou no sistema", "novo recurso"],
+    relacionados: ["venda-balcao", "relatorio-vendas", "notas-fiscais"],
+    irPara: { rota: "/vendas/balcao", rotulo: "Abrir a Venda balcão" },
+  },
+  {
     id: "central-config", titulo: "Central de configurações", modulo: "Configurações", rotas: ["/configuracoes/"],
     ondeFica: "Menu › Configurações",
     resumo: "Tudo o que dá para ajustar, agrupado por assunto. Cada cartão abre a tela correspondente; cada perfil vê só o que pode mudar.",
@@ -125,7 +139,8 @@ export const ARTIGOS_CONFIG: ArtigoAjuda[] = [
     id: "plataforma", titulo: "Plataforma (cadastro de oficinas)", modulo: "Plataforma", rotas: ["/plataforma"],
     ondeFica: "Configurações › Plataforma (só para quem administra o sistema)",
     resumo: "Para quem administra o sistema: cadastrar oficinas, definir o plano de cada uma, ver o uso, configurar a cobrança das assinaturas e ligar a IA da ajuda.",
-    tarefas: [{ titulo: "Ligar a IA da ajuda", passos: ["No quadro IA da ajuda, cole a chave da API da Anthropic e clique em Conferir e guardar.", "Escolha o modelo, o plano a partir do qual a IA fica liberada e os limites de perguntas.", "Marque IA ligada e salve: o botão Perguntar à IA aparece na ajuda das oficinas desse plano."] }],
-    perguntas: ["cadastrar nova oficina", "plano da oficina", "uso das oficinas", "cobrança das assinaturas", "ligar a ia da ajuda", "chave da anthropic"],
+    tarefas: [{ titulo: "Ver de qual anúncio veio cada contato do site", passos: ["Em Contatos do site, veja o resumo por página, fonte e campanha.", "A coluna Origem mostra a página do site, a fonte (Google Ads, Meta, outro site ou direto) e a campanha.", "Para a campanha aparecer, use links com utm_source e utm_campaign nos anúncios."] },
+      { titulo: "Ligar a IA da ajuda", passos: ["No quadro IA da ajuda, cole a chave da API da Anthropic e clique em Conferir e guardar.", "Escolha o modelo, o plano a partir do qual a IA fica liberada e os limites de perguntas.", "Marque IA ligada e salve: o botão Perguntar à IA aparece na ajuda das oficinas desse plano."] }],
+    perguntas: ["cadastrar nova oficina", "plano da oficina", "uso das oficinas", "cobrança das assinaturas", "ligar a ia da ajuda", "chave da anthropic", "contatos do site", "origem do anúncio", "utm", "lead da landing page"],
   },
 ];

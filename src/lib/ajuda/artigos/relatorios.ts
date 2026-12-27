@@ -77,9 +77,9 @@ export const ARTIGOS_RELATORIOS: ArtigoAjuda[] = [
     resumo: "Vendas do balcão no período: quantidade de vendas, faturamento, ticket médio, custo e margem, formas de pagamento, produtos mais vendidos, vendedores, clientes que mais compraram e as últimas vendas.",
     tarefas: [
       { titulo: "Ver os produtos mais vendidos", passos: ["Escolha o período (ou Hoje, 7 dias, Este mês, 90 dias).", "Veja a tabela Produtos mais vendidos.", "Marque \"Somar as peças vendidas nas OS\" para ver o total da oficina, balcão e OS juntos.", "Toque em CSV para exportar."] },
-      { titulo: "Cancelar uma venda ou reimprimir a DANFE", passos: ["Em Últimas vendas, toque em Cancelar na venda (só a gestão): informe o motivo e se as peças voltam ao estoque.", "Venda com NFC-e autorizada tem o botão de imprimir a DANFE NFC-e."] },
+      { titulo: "Devolver, cancelar, gerar a NFC-e ou reimprimir a DANFE", passos: ["Em Últimas vendas, toque em Devolver para devolver só alguns itens (só a gestão).", "Toque em Cancelar para desfazer a venda inteira (só a gestão): informe o motivo e se as peças voltam ao estoque.", "Venda sem NFC-e tem o botão Gerar NFC-e; depois transmita em Notas fiscais.", "Venda com NFC-e autorizada tem o botão de imprimir a DANFE NFC-e."] },
     ],
-    perguntas: ["produto mais vendido", "relatório de vendas", "vendas do dia", "vendas por vendedor", "margem das vendas", "quanto vendi no balcão", "cancelar venda do balcão", "imprimir danfe da venda"],
+    perguntas: ["produto mais vendido", "relatório de vendas", "vendas do dia", "vendas por vendedor", "margem das vendas", "quanto vendi no balcão", "cancelar venda do balcão", "imprimir danfe da venda", "devolução de venda", "quanto foi devolvido"],
     relacionados: ["venda-balcao", "relatorio-estoque", "dre"],
   },
 ];
