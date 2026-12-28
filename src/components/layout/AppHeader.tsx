@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useUso, avisosDeUso } from "@/hooks/useUso";
-import { Bell, Check, KeyRound, Loader2, LogOut, Menu, Monitor, Moon, Sun } from "lucide-react";
+import { Bell, Check, KeyRound, Loader2, LogOut, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { TEMAS, useTema } from "@/lib/tema";
 import { toast } from "sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -82,6 +82,14 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
       <div className="ml-auto flex items-center gap-2">
         {/* AJUDA-001: ajuda da tela atual e busca "Como faço…?" */}
         <BotaoAjuda />
+        {/* MENU-001: Configurações saiu da lista do menu e abre por aqui (a Central mostra só o que o perfil pode mexer) */}
+        {podeAcessar("/configuracoes", role) && (
+          <Button variant="ghost" size="icon" asChild>
+            <Link to="/configuracoes" aria-label="Configurações" title="Configurações" data-testid="btn-config">
+              <Settings className="size-5" />
+            </Link>
+          </Button>
+        )}
         {(veOS || avisosUso.length > 0) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

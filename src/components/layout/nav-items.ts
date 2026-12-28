@@ -1,4 +1,5 @@
-import { BarChart3, Car, ClipboardList, FileText, Home, MessageCircle, Package, Settings, ShoppingCart, Star, Tags, Users, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import { BarChart3, ClipboardList, HelpCircle, Home, LayoutDashboard, Megaphone, Package, Percent, ShoppingCart, Users, Wallet, Wrench, type LucideIcon } from "lucide-react";
+import type { UserRole } from "@/types/database";
 
 export interface NavItem {
   label: string;
@@ -7,53 +8,54 @@ export interface NavItem {
   children?: { label: string; to: string }[];
 }
 
+// MENU-001 (28/12/2026): menu em 8 grupos, na ordem do dia da oficina. Cada tela aparece UMA vez e com nome único.
+// Os endereços das telas não mudaram. Configurações saiu da lista e abre pela engrenagem do topo (AppHeader);
+// os manuais abrem pelo botão "?" e pelos botões das próprias telas; "Grupos sem área" é aviso na tela de Peças
+// e cartão na Central de configurações. Mudou o menu? Atualize os campos ondeFica da ajuda
+// (npm run ajuda:cobertura confere) e docs/mapa-mental/MAPA-MENTAL.md.
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Painel", to: "/dashboard", icon: Home },
-  { label: "Atendimento", to: "/atendimento", icon: ClipboardList },
   {
-    label: "OS",
+    label: "Início",
+    to: "/dashboard",
+    icon: Home,
+    children: [
+      { label: "Painel", to: "/dashboard" },
+      { label: "Atendimento", to: "/atendimento" },
+    ],
+  },
+  {
+    label: "Oficina",
     to: "/os/kanban",
     icon: Wrench,
     children: [
       { label: "Entrada rápida", to: "/os/entrada" },
       { label: "Pátio", to: "/os/kanban" },
-      { label: "Lista", to: "/os/lista" },
+      { label: "Lista de OS", to: "/os/lista" },
       { label: "Nova OS", to: "/os/nova" },
+      { label: "Orçamentos", to: "/orcamentos" },
     ],
   },
-  // PDV-001: venda direta no balcão (baixa estoque, caixa, relatório de vendas)
+  { label: "Venda balcão", to: "/vendas/balcao", icon: ShoppingCart },
   {
-    label: "Vendas",
-    to: "/vendas/balcao",
-    icon: ShoppingCart,
+    label: "Clientes e veículos",
+    to: "/clientes",
+    icon: Users,
     children: [
-      { label: "Venda balcão", to: "/vendas/balcao" },
-      { label: "Relatório de vendas", to: "/relatorios/vendas" },
+      { label: "Clientes", to: "/clientes" },
+      { label: "Veículos", to: "/veiculos" },
     ],
   },
-  { label: "Orçamentos", to: "/orcamentos", icon: FileText },
-  { label: "Clientes", to: "/clientes", icon: Users },
-  { label: "Veículos", to: "/veiculos", icon: Car },
   {
-    label: "Catálogo",
-    to: "/catalogo/servicos",
+    label: "Catálogo e estoque",
+    to: "/catalogo/pecas",
     icon: Package,
     children: [
+      { label: "Peças", to: "/catalogo/pecas" },
       { label: "Serviços", to: "/catalogo/servicos" },
-      { label: "Peças", to: "/catalogo/pecas" },
-    ],
-  },
-  {
-    label: "Estoque",
-    to: "/estoque/inventario",
-    icon: Tags,
-    children: [
-      { label: "Peças", to: "/catalogo/pecas" },
       { label: "Inventário", to: "/estoque/inventario" },
       { label: "Etiquetas", to: "/estoque/etiquetas" },
       { label: "Ruptura e parado", to: "/estoque/inteligencia" },
       { label: "Sugestão de compra", to: "/estoque/compras" },
-      { label: "Grupos sem área", to: "/estoque/grupos-sem-area" },
     ],
   },
   {
@@ -72,27 +74,18 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    label: "CRM",
-    to: "/crm/conversas",
-    icon: MessageCircle,
-    children: [
-      { label: "Conversas (WhatsApp)", to: "/crm/conversas" },
-      { label: "Origem dos contatos", to: "/crm/origens" },
-      { label: "Manual (uso e conexão)", to: "/crm/manual" },
-    ],
-  },
-  {
     label: "Marketing",
     to: "/marketing",
-    icon: Star,
+    icon: Megaphone,
     children: [
-      { label: "Painel", to: "/marketing" },
+      { label: "Conversas do WhatsApp", to: "/crm/conversas" },
+      { label: "Origem dos contatos", to: "/crm/origens" },
+      { label: "Resumo do marketing", to: "/marketing" },
       { label: "Clientes novos", to: "/marketing/clientes-novos" },
       { label: "Campanhas e retorno", to: "/marketing/retorno" },
       { label: "Serviços que voltam", to: "/marketing/servicos-que-voltam" },
-      { label: "Pesquisas de satisfação", to: "/marketing/pesquisas" },
-      { label: "Satisfação (NPS e CES)", to: "/marketing/satisfacao" },
-      { label: "Como funciona", to: "/marketing/como-funciona" },
+      { label: "Pesquisas: enviar", to: "/marketing/pesquisas" },
+      { label: "Satisfação: resultados", to: "/marketing/satisfacao" },
     ],
   },
   {
@@ -103,35 +96,56 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "OS", to: "/relatorios/os" },
       { label: "Análise de OS", to: "/relatorios/analise" },
       { label: "Oportunidades de retorno", to: "/relatorios/oportunidades" },
-      { label: "Financeiro", to: "/relatorios/financeiro" },
+      { label: "Resultado financeiro", to: "/relatorios/financeiro" },
       { label: "Produtividade", to: "/relatorios/produtividade" },
-      { label: "Vendas (balcão)", to: "/relatorios/vendas" },
+      { label: "Vendas do balcão", to: "/relatorios/vendas" },
       { label: "Comissões", to: "/comissoes" },
-      { label: "Comissões: como funciona", to: "/comissoes/manual" },
-      { label: "Estoque (grupo/área/marca)", to: "/relatorios/estoque" },
-    ],
-  },
-  {
-    label: "Configurações",
-    to: "/configuracoes",
-    icon: Settings,
-    // CFG-HUB-001: a Central reúne todas as configurações agrupadas; aqui ficam só os atalhos mais usados
-    children: [
-      { label: "Central de configurações", to: "/configuracoes" },
-      { label: "Dados da oficina", to: "/configuracoes/oficina" },
-      { label: "Logo e identidade", to: "/configuracoes/identidade" },
-      { label: "Usuários e permissões", to: "/configuracoes/usuarios" },
-      { label: "Status e pátio", to: "/configuracoes/status" },
-      { label: "Impressão (OS e orçamento)", to: "/configuracoes/impressao" },
-      { label: "Meu plano", to: "/configuracoes/assinatura" },
-      { label: "Plataforma (oficinas)", to: "/plataforma" },
+      { label: "Estoque por grupo e marca", to: "/relatorios/estoque" },
     ],
   },
 ];
 
-export const BOTTOM_NAV = [
-  { label: "OS", to: "/os/kanban", icon: Wrench },
-  { label: "Clientes", to: "/clientes", icon: Users },
+// Telas fora do menu: nome no topo da página (as de Configurações ficam em AppLayout)
+export const TITULOS_FORA_DO_MENU: Record<string, string> = {
+  "/crm/manual": "Marketing · Manual do WhatsApp",
+  "/marketing/como-funciona": "Marketing · Como funciona",
+  "/comissoes/manual": "Relatórios · Comissões: como funciona",
+  "/estoque/grupos-sem-area": "Catálogo e estoque · Grupos sem área",
+  "/plataforma": "Plataforma · Oficinas",
+};
+
+// MENU-001: barra de baixo do celular por perfil (até 5 atalhos; quem não pode abrir não vê — MobileNav confere)
+export interface AtalhoCelular { label: string; to: string | null; icon: LucideIcon } // to null = abre a ajuda
+const AJUDA: AtalhoCelular = { label: "Ajuda", to: null, icon: HelpCircle };
+const GESTAO_CEL: AtalhoCelular[] = [
+  { label: "Painel", to: "/dashboard", icon: LayoutDashboard },
+  { label: "Pátio", to: "/os/kanban", icon: Wrench },
+  { label: "Balcão", to: "/vendas/balcao", icon: ShoppingCart },
   { label: "Financeiro", to: "/financeiro/caixa", icon: Wallet },
-  { label: "Config", to: "/configuracoes/oficina", icon: Settings },
+  { label: "Relatórios", to: "/relatorios/os", icon: BarChart3 },
 ];
+export const BARRA_CELULAR: Record<UserRole, AtalhoCelular[]> = {
+  super_admin: GESTAO_CEL,
+  gerencial: GESTAO_CEL,
+  gestor: GESTAO_CEL,
+  atendente: [
+    { label: "Atendimento", to: "/atendimento", icon: ClipboardList },
+    { label: "Pátio", to: "/os/kanban", icon: Wrench },
+    { label: "Balcão", to: "/vendas/balcao", icon: ShoppingCart },
+    { label: "Clientes", to: "/clientes", icon: Users },
+    AJUDA,
+  ],
+  mecanico: [
+    { label: "Pátio", to: "/os/kanban", icon: Wrench },
+    { label: "Lista de OS", to: "/os/lista", icon: ClipboardList },
+    { label: "Comissões", to: "/comissoes", icon: Percent },
+    AJUDA,
+  ],
+  financeiro: [
+    { label: "Painel", to: "/dashboard", icon: LayoutDashboard },
+    { label: "Caixa", to: "/financeiro/caixa", icon: Wallet },
+    { label: "A receber", to: "/financeiro/contas-receber", icon: ClipboardList },
+    { label: "Relatórios", to: "/relatorios/financeiro", icon: BarChart3 },
+    AJUDA,
+  ],
+};

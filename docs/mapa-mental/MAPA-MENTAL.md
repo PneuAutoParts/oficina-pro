@@ -1,10 +1,11 @@
 # OficinaCalc Pro — mapa mental
 
-O app inteiro em um mapa. Tema central; ramos de nível 1 = itens do **menu lateral**, na mesma ordem e com os
-mesmos nomes; nível 2 = itens de cada menu; nível 3 = recursos dentro dessas telas. Depois vêm as ligações entre
-ramos. Fora do menu existe ainda o botão **?** do topo (ajuda, com o Perguntar à IA), que aparece em todas as telas.
+O app inteiro em um mapa. Tema central; ramos de nível 1 = grupos do **menu lateral** (MENU-001, 28/12/2026),
+na mesma ordem e com os mesmos nomes, mais as **Configurações**, que abrem pela engrenagem do topo; nível 2 = itens
+de cada grupo; nível 3 = recursos dentro dessas telas. Depois vêm as ligações entre ramos. O botão **?** do topo
+(ajuda, com o Perguntar à IA) aparece em todas as telas.
 
-Quando o menu mudar (`src/components/layout/nav-items.ts`), atualize este mapa. Atualizado em 28/12/2026.
+Quando o menu mudar (`src/components/layout/nav-items.ts`), atualize este mapa.
 
 Os blocos Mermaid abrem no GitHub, no Notion (bloco de código "Mermaid") e no mermaid.live.
 
@@ -13,54 +14,44 @@ Os blocos Mermaid abrem no GitHub, no Notion (bloco de código "Mermaid") e no m
 ```mermaid
 mindmap
   root((OficinaCalc Pro))
-    Painel
-      Resumo do dia
-        Pátio, atrasadas e faturamento
-      Blocos por perfil
-    Atendimento
-      Atalhos da recepção
-        Abrir OS pela placa
-        Fazer orçamento
-      Lista do que está em andamento
-    OS
+    Início
+      Painel
+        Resumo do dia por perfil
+      Atendimento
+        Atalhos da recepção
+    Oficina
       Entrada rápida
         Histórico, KM e últimas visitas
       Pátio
         Status configuráveis
-      Lista
+      Lista de OS
       Nova OS
         Cliente e veículo sem sair da tela
+      Orçamentos
+        Link de aprovação ao cliente
+        Kits de serviço sugeridos
       Dentro da OS
         Checklist de entrada com fotos
         Orçamento com aprovação por item
         Controle de alterações
         Impressão e envio em PDF
-    Vendas
-      Venda balcão
-        Cupom 80 mm e NFC-e
-        Devolução e cancelamento
-      Relatório de vendas
-        Mais vendidos e margem
-    Orçamentos
-      Link de aprovação ao cliente
-      Kits de serviço sugeridos
-    Clientes
-      Preenche pelo CNPJ
-      Histórico do cliente
-    Veículos
-      Placa e KM
-    Catálogo
+    Venda balcão
+      Cupom 80 mm e NFC-e
+      Devolução e cancelamento
+    Clientes e veículos
+      Clientes
+        Preenche pelo CNPJ
+      Veículos
+        Placa e KM
+    Catálogo e estoque
+      Peças
+        Aviso de grupos sem área
       Serviços
         Hora técnica e preço
-      Peças
-        Busca por código e aplicação
-    Estoque
-      Peças
       Inventário
       Etiquetas
       Ruptura e parado
       Sugestão de compra
-      Grupos sem área
     Financeiro
       Contas a receber
       Contas a pagar
@@ -72,54 +63,51 @@ mindmap
       Notas fiscais
         NFS-e, NF-e e NFC-e
       DRE
-    CRM
-      Conversas WhatsApp
-        WAHA ou API oficial da Meta
-      Origem dos contatos
-      Manual de uso e conexão
     Marketing
-      Painel
+      Conversas do WhatsApp
+        Manual de uso e conexão
+      Origem dos contatos
+      Resumo do marketing
+        Como funciona
       Clientes novos
       Campanhas e retorno
         Revisão, KM, inativo e recusado
       Serviços que voltam
-      Pesquisas de satisfação
-      Satisfação NPS e CES
-      Como funciona
+      Pesquisas: enviar
+      Satisfação: resultados
     Relatórios
       OS
       Análise de OS
       Oportunidades de retorno
-      Financeiro
+      Resultado financeiro
       Produtividade
-      Vendas balcão
+      Vendas do balcão
       Comissões
         Como funciona
-      Estoque por grupo, área e marca
-    Configurações
-      Central de configurações
-      Dados da oficina
-      Logo e identidade
+      Estoque por grupo e marca
+    Configurações na engrenagem do topo
+      Dados da oficina e logo
       Usuários e permissões
-      Status e pátio
-      Impressão
+      Status, checklist e impressão
+      Hora técnica e precificação
+      Fiscal e integrações
       Meu plano
-      Plataforma
-        Oficinas, planos e IA da ajuda
+      Oficinas cadastradas
+        IA da ajuda
 ```
 
 ## Ligações entre ramos
 
 ```mermaid
 flowchart LR
-  placa[OS: Entrada rápida] -->|mostra| hist[Veículos: placa e KM]
-  placa -->|abre| os[OS]
-  hist -->|alimenta| ret[Marketing: Campanhas e retorno]
-  orc[Orçamentos] -->|aprovado vira| os
+  placa[Oficina: Entrada rápida] -->|mostra| hist[Clientes e veículos: Veículos]
+  placa -->|abre| os[Oficina: OS]
+  hist -->|KM alimenta| ret[Marketing: Campanhas e retorno]
+  orc[Oficina: Orçamentos] -->|aprovado vira| os
   orc -->|recusado vira| ret
-  os -->|baixa| est[Estoque]
-  pdv[Vendas: Venda balcão] -->|baixa| est
-  est -->|consumo gera| comp[Estoque: Sugestão de compra]
+  os -->|baixa| est[Catálogo e estoque: Peças]
+  pdv[Venda balcão] -->|baixa| est
+  est -->|consumo gera| comp[Catálogo e estoque: Sugestão de compra]
   ent[Financeiro: Entrada de notas] -->|repõe| est
   ent -->|gera| cp[Financeiro: Contas a pagar]
   os -->|faturar gera| cr[Financeiro: Contas a receber e Caixa]
@@ -131,65 +119,55 @@ flowchart LR
   pdv -->|vendedor| com
   os -->|emite| nf[Financeiro: Notas fiscais]
   pdv -->|emite NFC-e| nf
-  os -->|concluída envia| pesq[Marketing: Pesquisas de satisfação]
+  os -->|concluída envia| pesq[Marketing: Pesquisas: enviar]
   sv[Marketing: Serviços que voltam] -->|cria regra| ret
-  ret -->|envia por| wpp[CRM: Conversas WhatsApp]
-  wpp -->|cataloga| orig[CRM: Origem dos contatos]
-  cli[Clientes] -->|histórico| os
+  ret -->|envia por| wpp[Marketing: Conversas do WhatsApp]
+  wpp -->|cataloga| orig[Marketing: Origem dos contatos]
+  cli[Clientes e veículos: Clientes] -->|histórico| os
   plano[Configurações: Meu plano] -. libera .-> pdv
 ```
 
 ## Árvore em tópicos
 
 - **OficinaCalc Pro**
-  - **Painel**
-    - Resumo do dia
-      - Pátio, atrasadas e faturamento
-    - Blocos por perfil
-  - **Atendimento**
-    - Atalhos da recepção
-      - Abrir OS pela placa
-      - Fazer orçamento
-    - Lista do que está em andamento
-  - **OS**
+  - **Início**
+    - Painel
+      - Resumo do dia por perfil
+    - Atendimento
+      - Atalhos da recepção
+  - **Oficina**
     - Entrada rápida
       - Histórico, KM e últimas visitas
     - Pátio
       - Status configuráveis
-    - Lista
+    - Lista de OS
     - Nova OS
       - Cliente e veículo sem sair da tela
+    - Orçamentos
+      - Link de aprovação ao cliente
+      - Kits de serviço sugeridos
     - Dentro da OS
       - Checklist de entrada com fotos
       - Orçamento com aprovação por item
       - Controle de alterações
       - Impressão e envio em PDF
-  - **Vendas**
-    - Venda balcão
-      - Cupom 80 mm e NFC-e
-      - Devolução e cancelamento
-    - Relatório de vendas
-      - Mais vendidos e margem
-  - **Orçamentos**
-    - Link de aprovação ao cliente
-    - Kits de serviço sugeridos
-  - **Clientes**
-    - Preenche pelo CNPJ
-    - Histórico do cliente
-  - **Veículos**
-    - Placa e KM
-  - **Catálogo**
+  - **Venda balcão**
+    - Cupom 80 mm e NFC-e
+    - Devolução e cancelamento
+  - **Clientes e veículos**
+    - Clientes
+      - Preenche pelo CNPJ
+    - Veículos
+      - Placa e KM
+  - **Catálogo e estoque**
+    - Peças
+      - Aviso de grupos sem área
     - Serviços
       - Hora técnica e preço
-    - Peças
-      - Busca por código e aplicação
-  - **Estoque**
-    - Peças
     - Inventário
     - Etiquetas
     - Ruptura e parado
     - Sugestão de compra
-    - Grupos sem área
   - **Financeiro**
     - Contas a receber
     - Contas a pagar
@@ -201,37 +179,34 @@ flowchart LR
     - Notas fiscais
       - NFS-e, NF-e e NFC-e
     - DRE
-  - **CRM**
-    - Conversas WhatsApp
-      - WAHA ou API oficial da Meta
-    - Origem dos contatos
-    - Manual de uso e conexão
   - **Marketing**
-    - Painel
+    - Conversas do WhatsApp
+      - Manual de uso e conexão
+    - Origem dos contatos
+    - Resumo do marketing
+      - Como funciona
     - Clientes novos
     - Campanhas e retorno
       - Revisão, KM, inativo e recusado
     - Serviços que voltam
-    - Pesquisas de satisfação
-    - Satisfação NPS e CES
-    - Como funciona
+    - Pesquisas: enviar
+    - Satisfação: resultados
   - **Relatórios**
     - OS
     - Análise de OS
     - Oportunidades de retorno
-    - Financeiro
+    - Resultado financeiro
     - Produtividade
-    - Vendas balcão
+    - Vendas do balcão
     - Comissões
       - Como funciona
-    - Estoque por grupo, área e marca
-  - **Configurações**
-    - Central de configurações
-    - Dados da oficina
-    - Logo e identidade
+    - Estoque por grupo e marca
+  - **Configurações na engrenagem do topo**
+    - Dados da oficina e logo
     - Usuários e permissões
-    - Status e pátio
-    - Impressão
+    - Status, checklist e impressão
+    - Hora técnica e precificação
+    - Fiscal e integrações
     - Meu plano
-    - Plataforma
-      - Oficinas, planos e IA da ajuda
+    - Oficinas cadastradas
+      - IA da ajuda

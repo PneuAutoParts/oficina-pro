@@ -31,10 +31,28 @@ for (const f of readdirSync(dir)) for (const m of readFileSync(join(dir, f), "ut
 const destinoRuim = destinos.filter(([r]) => !telas.has(r));
 if (destinoRuim.length) console.log("Botão 'Ir para a tela' apontando para tela que NÃO existe:\n  " + destinoRuim.map(([r, f]) => `${r} (${f})`).join("\n  "));
 
+// MENU-001: todo "Menu › Grupo › Item" da ajuda precisa existir no menu de verdade (src/components/layout/nav-items.ts)
+const navSrc = readFileSync(join(raiz, "src/components/layout/nav-items.ts"), "utf8");
+const navBloco = navSrc.slice(navSrc.indexOf("export const NAV_ITEMS"), navSrc.indexOf("\n];", navSrc.indexOf("export const NAV_ITEMS")));
+const caminhos = new Set(); let grupo = null;
+for (const l of navBloco.split("\n")) {
+  let m;
+  if ((m = l.match(/^  \{ label: "([^"]+)", to:/))) { grupo = null; caminhos.add(m[1]); }
+  else if ((m = l.match(/^    label: "([^"]+)",/))) { grupo = m[1]; caminhos.add(m[1]); }
+  else if ((m = l.match(/^      \{ label: "([^"]+)", to:/)) && grupo) caminhos.add(`${grupo} › ${m[1]}`);
+}
+const menuRuim = [];
+for (const f of readdirSync(dir)) for (const m of readFileSync(join(dir, f), "utf8").matchAll(/Menu › ([^"(,.]+)/g)) {
+  const partes = m[1].trim().split(" › ");
+  const caminho = partes.slice(0, 2).join(" › ");
+  if (!caminhos.has(caminho)) menuRuim.push(`Menu › ${m[1].trim()} (${f})`);
+}
+if (menuRuim.length) console.log("Ajuda citando caminho que NÃO existe no menu:\n  " + [...new Set(menuRuim)].join("\n  "));
+
 const semArtigo = [...telas.keys()].filter((t) => !cobertas.has(t));
 const orfaos = [...cobertas.keys()].filter((r) => !telas.has(r));
 console.log(`Ajuda: ${telas.size} telas, ${new Set(cobertas.values()).size} artigos ligados a telas.`);
 if (semArtigo.length) console.log("Telas SEM artigo:\n  " + semArtigo.map((t) => `${t}  (${telas.get(t)})`).join("\n  "));
 if (orfaos.length) console.log("Artigos apontando para tela que NÃO existe:\n  " + orfaos.map((r) => `${r}  ← ${cobertas.get(r)}`).join("\n  "));
-if (semArtigo.length || orfaos.length || destinoRuim.length) process.exit(1);
-console.log("Cobertura OK: toda tela tem artigo e nenhum artigo aponta para tela inexistente.");
+if (semArtigo.length || orfaos.length || destinoRuim.length || menuRuim.length) process.exit(1);
+console.log(`Cobertura OK: toda tela tem artigo, nenhum artigo aponta para tela inexistente e os ${caminhos.size} caminhos do menu citados na ajuda existem.`);

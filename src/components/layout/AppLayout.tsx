@@ -8,7 +8,7 @@ import { MobileNav } from "./MobileNav"; // FE-014: substitui o BottomNav (5 ata
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { podeAcessar, rotaInicial } from "@/lib/permissoes";
 import { Button } from "@/components/ui/button";
-import { NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS, TITULOS_FORA_DO_MENU } from "./nav-items";
 import { usePlano } from "@/hooks/usePlano";
 import { planoMinimoDaRota } from "@/lib/planos";
 import { PlanoBloqueado } from "@/components/plano/PlanoBloqueado";
@@ -19,11 +19,14 @@ const TITULOS_CONFIG: Record<string, string> = {
   "/configuracoes/precificacao": "Precificação", "/configuracoes/hora-tecnica": "Hora técnica", "/configuracoes/usuarios": "Usuários e permissões",
   "/configuracoes/comissoes": "Equipe e comissões", "/configuracoes/checklist": "Checklist de entrada", "/configuracoes/marketing": "Links e pesquisa",
   "/configuracoes/whatsapp": "WhatsApp", "/configuracoes/painel": "Painel por perfil", "/configuracoes/fiscal": "Fiscal e certificado", "/configuracoes/identidade": "Logo e identidade", "/configuracoes/integracoes": "Integrações", "/configuracoes/assinatura": "Meu plano",
+  "/configuracoes/oficina": "Dados da oficina", "/configuracoes/status": "Status e pátio", "/configuracoes/impressao": "Impressão",
 };
 
 function resolveTitle(pathname: string) {
   const cfg = TITULOS_CONFIG[pathname.replace(/\/$/, "") || "/"];
   if (cfg) return `Configurações · ${cfg}`;
+  const fora = TITULOS_FORA_DO_MENU[pathname.replace(/\/$/, "")];
+  if (fora) return fora;
   for (const item of NAV_ITEMS) {
     // o filho mais específico (ex.: /marketing/clientes-novos antes do painel /marketing)
     const child = (item.children ?? [])

@@ -21,8 +21,17 @@ const registrar = (tipo: "sem_resultado" | "ajudou" | "nao_ajudou", pergunta: st
     { p_tipo: tipo, p_pergunta: pergunta, p_artigo: artigo, p_rota: rota }).then(() => undefined, () => undefined);
 };
 
+// MENU-001: outros lugares (ex.: barra de baixo do celular) abrem o mesmo painel
+const EVENTO_ABRIR = "oc:abrir-ajuda";
+export function abrirAjuda() { window.dispatchEvent(new Event(EVENTO_ABRIR)); }
+
 export function BotaoAjuda() {
   const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    const abrir = () => setAberto(true);
+    window.addEventListener(EVENTO_ABRIR, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR, abrir);
+  }, []);
   return (
     <>
       <Button variant="ghost" size="icon" onClick={() => setAberto(true)} aria-label="Ajuda" data-testid="btn-ajuda">

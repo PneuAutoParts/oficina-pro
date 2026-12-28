@@ -2,7 +2,7 @@
 // Responder: com a API oficial da Meta conectada (FEAT-CRM-002), pelo próprio sistema; com o WAHA, pelo WhatsApp (botão abre a conversa).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, CheckCheck, ExternalLink, MessageCircle, Search, UserRound } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, CheckCheck, ExternalLink, MessageCircle, Search, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +72,8 @@ function ConversasPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Conversas (WhatsApp)" description="Mensagens recebidas pelo WhatsApp da oficina, em tempo real, com a origem de cada contato." />
+      <PageHeader title="Conversas (WhatsApp)" description="Mensagens recebidas pelo WhatsApp da oficina, em tempo real, com a origem de cada contato."
+        action={<Button asChild variant="outline"><Link to="/crm/manual"><BookOpen className="mr-1 size-4" /> Manual</Link></Button>} />
       {naoConfigurado && (
         <div className="rounded-md border border-warning-strong/40 bg-warning-strong/10 p-3 text-sm">
           WhatsApp ainda não conectado. A gerência configura em <Link to="/configuracoes/whatsapp" className="font-medium underline">Configurações &gt; WhatsApp (WAHA)</Link>.

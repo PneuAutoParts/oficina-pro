@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa mental do OficinaCalc Pro</title>
-<meta name="claude:search" content="Mapa mental de um sistema de gestão para oficinas mecânicas: tema central, ramos iguais ao menu (painel, atendimento, OS, vendas, orçamentos, clientes, veículos, catálogo, estoque, financeiro, CRM, marketing, relatórios, configurações) e subtópicos. Mostra o mapa desenhado em Mermaid, um diagrama das ligações entre módulos, a árvore em tópicos e o código Mermaid para copiar.">
+<meta name="claude:search" content="Mapa mental de um sistema de gestão para oficinas mecânicas: tema central, ramos iguais ao menu (início, oficina, venda balcão, clientes e veículos, catálogo e estoque, financeiro, marketing, relatórios) e configurações e subtópicos. Mostra o mapa desenhado em Mermaid, um diagrama das ligações entre módulos, a árvore em tópicos e o código Mermaid para copiar.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0a2540;--bg2:#0f3157;--ink:#ffffff;--sub:#b9d4ec;--sky:#8fd3ff;--pink:#ff5c8a}
@@ -33,7 +33,7 @@ footer{max-width:1240px;margin:24px auto 40px;padding:0 20px;color:var(--sub);fo
 </style></head><body>
 <header>
 <h1>OficinaCalc Pro em um mapa</h1>
-<p>Cada ramo é um item do menu do app, com os mesmos nomes e na mesma ordem. Em <b>Ligações</b>, como os módulos se conversam: a OS baixa o estoque, gera o caixa e vai para o DRE.</p>
+<p>Cada ramo é um grupo do menu do app, com os mesmos nomes e na mesma ordem, mais as Configurações da engrenagem. Em <b>Ligações</b>, como os módulos se conversam: a OS baixa o estoque, gera o caixa e vai para o DRE.</p>
 <nav aria-label="Vistas">
 <button data-v="mapa" aria-pressed="true">Mapa</button>
 <button data-v="ligacoes" aria-pressed="false">Ligações</button>
@@ -54,54 +54,44 @@ footer{max-width:1240px;margin:24px auto 40px;padding:0 20px;color:var(--sub);fo
 <footer>Fonte: menu do app e docs/mapa-mental/MAPA-MENTAL.md, atualizado em 28/12/2026.</footer>
 <script type="text/plain" id="src-mapa">mindmap
   root((OficinaCalc Pro))
-    Painel
-      Resumo do dia
-        Pátio, atrasadas e faturamento
-      Blocos por perfil
-    Atendimento
-      Atalhos da recepção
-        Abrir OS pela placa
-        Fazer orçamento
-      Lista do que está em andamento
-    OS
+    Início
+      Painel
+        Resumo do dia por perfil
+      Atendimento
+        Atalhos da recepção
+    Oficina
       Entrada rápida
         Histórico, KM e últimas visitas
       Pátio
         Status configuráveis
-      Lista
+      Lista de OS
       Nova OS
         Cliente e veículo sem sair da tela
+      Orçamentos
+        Link de aprovação ao cliente
+        Kits de serviço sugeridos
       Dentro da OS
         Checklist de entrada com fotos
         Orçamento com aprovação por item
         Controle de alterações
         Impressão e envio em PDF
-    Vendas
-      Venda balcão
-        Cupom 80 mm e NFC-e
-        Devolução e cancelamento
-      Relatório de vendas
-        Mais vendidos e margem
-    Orçamentos
-      Link de aprovação ao cliente
-      Kits de serviço sugeridos
-    Clientes
-      Preenche pelo CNPJ
-      Histórico do cliente
-    Veículos
-      Placa e KM
-    Catálogo
+    Venda balcão
+      Cupom 80 mm e NFC-e
+      Devolução e cancelamento
+    Clientes e veículos
+      Clientes
+        Preenche pelo CNPJ
+      Veículos
+        Placa e KM
+    Catálogo e estoque
+      Peças
+        Aviso de grupos sem área
       Serviços
         Hora técnica e preço
-      Peças
-        Busca por código e aplicação
-    Estoque
-      Peças
       Inventário
       Etiquetas
       Ruptura e parado
       Sugestão de compra
-      Grupos sem área
     Financeiro
       Contas a receber
       Contas a pagar
@@ -113,50 +103,47 @@ footer{max-width:1240px;margin:24px auto 40px;padding:0 20px;color:var(--sub);fo
       Notas fiscais
         NFS-e, NF-e e NFC-e
       DRE
-    CRM
-      Conversas WhatsApp
-        WAHA ou API oficial da Meta
-      Origem dos contatos
-      Manual de uso e conexão
     Marketing
-      Painel
+      Conversas do WhatsApp
+        Manual de uso e conexão
+      Origem dos contatos
+      Resumo do marketing
+        Como funciona
       Clientes novos
       Campanhas e retorno
         Revisão, KM, inativo e recusado
       Serviços que voltam
-      Pesquisas de satisfação
-      Satisfação NPS e CES
-      Como funciona
+      Pesquisas: enviar
+      Satisfação: resultados
     Relatórios
       OS
       Análise de OS
       Oportunidades de retorno
-      Financeiro
+      Resultado financeiro
       Produtividade
-      Vendas balcão
+      Vendas do balcão
       Comissões
         Como funciona
-      Estoque por grupo, área e marca
-    Configurações
-      Central de configurações
-      Dados da oficina
-      Logo e identidade
+      Estoque por grupo e marca
+    Configurações na engrenagem do topo
+      Dados da oficina e logo
       Usuários e permissões
-      Status e pátio
-      Impressão
+      Status, checklist e impressão
+      Hora técnica e precificação
+      Fiscal e integrações
       Meu plano
-      Plataforma
-        Oficinas, planos e IA da ajuda
+      Oficinas cadastradas
+        IA da ajuda
 </script>
 <script type="text/plain" id="src-lig">flowchart LR
-  placa[OS: Entrada rápida] -->|mostra| hist[Veículos: placa e KM]
-  placa -->|abre| os[OS]
-  hist -->|alimenta| ret[Marketing: Campanhas e retorno]
-  orc[Orçamentos] -->|aprovado vira| os
+  placa[Oficina: Entrada rápida] -->|mostra| hist[Clientes e veículos: Veículos]
+  placa -->|abre| os[Oficina: OS]
+  hist -->|KM alimenta| ret[Marketing: Campanhas e retorno]
+  orc[Oficina: Orçamentos] -->|aprovado vira| os
   orc -->|recusado vira| ret
-  os -->|baixa| est[Estoque]
-  pdv[Vendas: Venda balcão] -->|baixa| est
-  est -->|consumo gera| comp[Estoque: Sugestão de compra]
+  os -->|baixa| est[Catálogo e estoque: Peças]
+  pdv[Venda balcão] -->|baixa| est
+  est -->|consumo gera| comp[Catálogo e estoque: Sugestão de compra]
   ent[Financeiro: Entrada de notas] -->|repõe| est
   ent -->|gera| cp[Financeiro: Contas a pagar]
   os -->|faturar gera| cr[Financeiro: Contas a receber e Caixa]
@@ -168,11 +155,11 @@ footer{max-width:1240px;margin:24px auto 40px;padding:0 20px;color:var(--sub);fo
   pdv -->|vendedor| com
   os -->|emite| nf[Financeiro: Notas fiscais]
   pdv -->|emite NFC-e| nf
-  os -->|concluída envia| pesq[Marketing: Pesquisas de satisfação]
+  os -->|concluída envia| pesq[Marketing: Pesquisas: enviar]
   sv[Marketing: Serviços que voltam] -->|cria regra| ret
-  ret -->|envia por| wpp[CRM: Conversas WhatsApp]
-  wpp -->|cataloga| orig[CRM: Origem dos contatos]
-  cli[Clientes] -->|histórico| os
+  ret -->|envia por| wpp[Marketing: Conversas do WhatsApp]
+  wpp -->|cataloga| orig[Marketing: Origem dos contatos]
+  cli[Clientes e veículos: Clientes] -->|histórico| os
   plano[Configurações: Meu plano] -. libera .-> pdv
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>

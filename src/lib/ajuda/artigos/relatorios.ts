@@ -24,7 +24,7 @@ export const ARTIGOS_RELATORIOS: ArtigoAjuda[] = [
   },
   {
     id: "relatorio-financeiro", titulo: "Relatório financeiro", modulo: "Relatórios", rotas: ["/relatorios/financeiro"],
-    ondeFica: "Menu › Relatórios › Financeiro",
+    ondeFica: "Menu › Relatórios › Resultado financeiro",
     resumo: "Faturamento, custos, despesas, resultado e fluxo de caixa previsto das próximas 12 semanas, mês a mês (mesma base do DRE). Exporte em CSV.",
     tarefas: [{ titulo: "Filtrar e exportar", passos: ["Escolha o período.", "Veja mês a mês, despesas por categoria e o fluxo previsto.", "Clique em CSV para levar para a planilha."] }],
     perguntas: ["fluxo de caixa", "despesas por categoria", "relatório financeiro", "exportar financeiro", "previsão de caixa"],
@@ -55,14 +55,14 @@ export const ARTIGOS_RELATORIOS: ArtigoAjuda[] = [
   },
   {
     id: "relatorio-estoque", titulo: "Estoque por grupo, área e marca", modulo: "Relatórios", rotas: ["/relatorios/estoque"],
-    ondeFica: "Menu › Relatórios › Estoque",
+    ondeFica: "Menu › Relatórios › Estoque por grupo e marca",
     resumo: "Itens, saldo e valor a custo das peças ativas, por grupo, área ou marca, e os de maior valor. Estoque não informado é contado à parte.",
     perguntas: ["valor do estoque", "estoque por marca", "estoque por área"],
     relacionados: ["estoque-parado", "grupos-sem-area"],
   },
   {
     id: "comissoes", titulo: "Comissões", modulo: "Comissões", rotas: ["/comissoes/", "/comissoes/manual"],
-    ondeFica: "Menu › Relatórios › Comissões (manual em Comissões: como funciona)",
+    ondeFica: "Menu › Relatórios › Comissões (manual no botão Como funciona)",
     resumo: "Comissão de mecânicos (serviços), vendedores (peças) e consultor (OS), gerada quando a OS é faturada, com rateio quando mais de um mecânico faz o serviço. Cada empresa decide se usa e os percentuais.",
     tarefas: [
       { titulo: "Configurar", passos: ["Clique em Configurar (ou Configurações › Comissões).", "Cadastre a equipe e os percentuais da empresa (ou por pessoa)."] },
@@ -73,7 +73,7 @@ export const ARTIGOS_RELATORIOS: ArtigoAjuda[] = [
   },
   {
     id: "relatorio-vendas", titulo: "Relatório de vendas (balcão)", modulo: "Relatórios", rotas: ["/relatorios/vendas"],
-    ondeFica: "Menu › Vendas › Relatório de vendas (ou Relatórios › Vendas)",
+    ondeFica: "Menu › Relatórios › Vendas do balcão",
     resumo: "Vendas do balcão no período: quantidade de vendas, faturamento, ticket médio, custo e margem, formas de pagamento, produtos mais vendidos, vendedores, clientes que mais compraram e as últimas vendas.",
     tarefas: [
       { titulo: "Ver os produtos mais vendidos", passos: ["Escolha o período (ou Hoje, 7 dias, Este mês, 90 dias).", "Veja a tabela Produtos mais vendidos.", "Marque \"Somar as peças vendidas nas OS\" para ver o total da oficina, balcão e OS juntos.", "Toque em CSV para exportar."] },

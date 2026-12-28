@@ -3,7 +3,7 @@ import type { ArtigoAjuda } from "../tipos";
 export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   {
     id: "whatsapp-conectar", titulo: "Conectar o WhatsApp da oficina", modulo: "WhatsApp e CRM", rotas: ["/configuracoes/whatsapp", "/crm/manual"],
-    ondeFica: "Configurações › WhatsApp (manual completo em CRM › Manual)",
+    ondeFica: "Engrenagem (Configurações) › WhatsApp (manual completo no botão Manual da tela Conversas)",
     resumo: "Duas formas de ligar o WhatsApp: a API oficial da Meta (recomendada para campanhas) ou o WAHA (servidor próprio). Depois de conectar, as conversas chegam no sistema com a origem de cada contato.",
     tarefas: [
       { titulo: "Pela API oficial da Meta", passos: ["Crie o aplicativo no painel de desenvolvedores da Meta e o número do WhatsApp Business.", "Em Configurações › WhatsApp, preencha o ID do número de telefone e o ID da conta do WhatsApp Business.", "Copie a URL de retorno (Callback URL) e o token de verificação para o painel da Meta.", "Cole a chave secreta do aplicativo e o token: as chaves ficam guardadas no cofre do servidor.", "Para campanhas, cadastre os modelos de mensagem aprovados pela Meta."] },
@@ -15,7 +15,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "conversas", titulo: "Conversas do WhatsApp", modulo: "WhatsApp e CRM", rotas: ["/crm/conversas"],
-    ondeFica: "Menu › CRM › Conversas",
+    ondeFica: "Menu › Marketing › Conversas do WhatsApp",
     resumo: "Mensagens recebidas no WhatsApp da oficina, em tempo real, com a origem do contato. Dá para abrir o cadastro do cliente e responder.",
     tarefas: [{ titulo: "Responder um cliente", passos: ["Escolha a conversa na lista.", "Veja o cadastro (se já é cliente) em Cadastro.", "Clique em Responder no WhatsApp."] }],
     perguntas: ["ver mensagens do whatsapp", "responder cliente", "conversas", "quem mandou mensagem"],
@@ -23,7 +23,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "origens", titulo: "Origem dos contatos", modulo: "WhatsApp e CRM", rotas: ["/crm/origens"],
-    ondeFica: "Menu › CRM › Origem dos contatos",
+    ondeFica: "Menu › Marketing › Origem dos contatos",
     resumo: "De onde vêm as pessoas que chamam no WhatsApp (Google, Instagram, indicação...), quantas são novas e quantas viram cliente e OS. Crie links com origem para cada canal.",
     tarefas: [{ titulo: "Criar um link de origem", passos: ["Dê um nome à origem (ex.: Instagram) e clique em Criar.", "Copie o link e use no canal: quem chamar por ele fica marcado com essa origem."] }],
     perguntas: ["de onde vêm os clientes", "link do instagram", "origem do contato", "quantos viraram cliente"],
@@ -31,14 +31,14 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "marketing-painel", titulo: "Painel de marketing", modulo: "Marketing", rotas: ["/marketing/"],
-    ondeFica: "Menu › Marketing › Painel",
+    ondeFica: "Menu › Marketing › Resumo do marketing",
     resumo: "Clientes novos, campanhas, serviços que voltam e avaliações num lugar só, com os próximos passos sugeridos.",
     perguntas: ["marketing da oficina", "próximos passos do marketing", "como trazer cliente de volta"],
     relacionados: ["clientes-novos", "retorno", "satisfacao"],
   },
   {
     id: "marketing-manual", titulo: "Como funciona o marketing (manual)", modulo: "Marketing", rotas: ["/marketing/como-funciona"],
-    ondeFica: "Menu › Marketing › Como funciona",
+    ondeFica: "Menu › Marketing › Resumo do marketing › Como funciona",
     resumo: "Manual da pesquisa de satisfação (NPS, CES e notas por aspecto), das ações de retorno de clientes e da análise de serviços que voltam.",
     perguntas: ["o que é nps", "o que é ces", "manual do marketing", "como funciona a pesquisa"],
     relacionados: ["pesquisas", "retorno"],
@@ -72,7 +72,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "pesquisas", titulo: "Pesquisas de satisfação (enviar)", modulo: "Marketing", rotas: ["/marketing/pesquisas"],
-    ondeFica: "Menu › Marketing › Pesquisas de satisfação",
+    ondeFica: "Menu › Marketing › Pesquisas: enviar",
     resumo: "Depois do serviço, envie a pesquisa ao cliente pelo WhatsApp. Ele responde no celular; notas baixas aparecem para a equipe tratar.",
     tarefas: [
       { titulo: "Enviar a pesquisa", passos: ["Na lista de OS concluídas, clique em enviar.", "O WhatsApp abre com a mensagem e o link."] },
@@ -83,7 +83,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "satisfacao", titulo: "Satisfação dos clientes (NPS e CES)", modulo: "Marketing", rotas: ["/marketing/satisfacao"],
-    ondeFica: "Menu › Marketing › Satisfação",
+    ondeFica: "Menu › Marketing › Satisfação: resultados",
     resumo: "Resultado das pesquisas: NPS (lealdade), CES (facilidade) e notas por aspecto, por mês, por mecânico e por serviço.",
     perguntas: ["resultado da pesquisa", "nps da oficina", "nota por mecânico", "satisfação"],
     relacionados: ["pesquisas"],

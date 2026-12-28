@@ -3,7 +3,7 @@ import type { ArtigoAjuda } from "../tipos";
 export const ARTIGOS_OS: ArtigoAjuda[] = [
   {
     id: "painel", titulo: "Painel (tela inicial)", modulo: "Primeiros passos", rotas: ["/dashboard"],
-    ondeFica: "Menu › Painel",
+    ondeFica: "Menu › Início › Painel",
     resumo: "Resumo do dia da oficina: carros no pátio, OS atrasadas, faturamento e avisos. Cada perfil vê os blocos que a empresa escolheu.",
     tarefas: [
       { titulo: "Atualizar os números", passos: ["Clique no botão de atualizar no topo do Painel.", "Os blocos também atualizam sozinhos ao voltar para a tela."] },
@@ -14,7 +14,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "atendimento", titulo: "Painel de Atendimento (recepção)", modulo: "Primeiros passos", rotas: ["/atendimento"],
-    ondeFica: "Menu › Atendimento",
+    ondeFica: "Menu › Início › Atendimento",
     resumo: "Tela da recepção: atalhos para abrir OS pela placa, fazer orçamento e ver o pátio, com a lista do que está em andamento.",
     tarefas: [
       { titulo: "Atender um cliente que chegou", passos: ["Clique em Entrada pela placa.", "Digite a placa: se o veículo já existe, cliente e veículo vêm preenchidos.", "Escreva o que o cliente pediu e confirme: a OS é aberta e vai para o pátio."] },
@@ -25,7 +25,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "entrada-rapida", titulo: "Entrada rápida pela placa", modulo: "OS e pátio", rotas: ["/os/entrada"],
-    ondeFica: "Menu › OS › Entrada rápida",
+    ondeFica: "Menu › Oficina › Entrada rápida",
     resumo: "O carro chegou: digite a placa e abra a OS em segundos. Serviços, peças e o resto você completa depois, na própria OS.",
     tarefas: [
       { titulo: "Abrir a OS pela placa", passos: ["Digite a placa do veículo.", "Se o veículo já está cadastrado, o cliente aparece; para outro dono, clique em Trocar.", "Se é novo, preencha marca, modelo e ano.", "Informe o KM de entrada, a previsão de entrega e o que o cliente relatou.", "Confirme: a OS aparece no pátio como Aberta."] },
@@ -36,7 +36,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "nova-os", titulo: "Nova OS (completa)", modulo: "OS e pátio", rotas: ["/os/nova"],
-    ondeFica: "Menu › OS › Nova OS",
+    ondeFica: "Menu › Oficina › Nova OS",
     resumo: "Abre a OS já com tudo: cliente, veículo, entrada (KM, previsão, prioridade, relato), responsáveis e os serviços e peças.",
     tarefas: [
       { titulo: "Criar a OS completa", passos: ["Escolha o cliente e o veículo (dá para cadastrar ali sem sair da tela).", "Em Entrada do veículo, informe KM, previsão de entrega, prioridade e o que o cliente pediu.", "Em Responsáveis, escolha o consultor e os mecânicos (opcional).", "Em Serviços e peças, clique em Serviço ou Peça para adicionar.", "Use Desconto (R$) se houver e salve."] },
@@ -46,7 +46,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "patio", titulo: "Pátio (carros por status)", modulo: "OS e pátio", rotas: ["/os/", "/os/kanban"],
-    ondeFica: "Menu › OS › Pátio",
+    ondeFica: "Menu › Oficina › Pátio",
     resumo: "Mostra os carros na oficina em colunas por status. Arraste o cartão para mudar o status; clique para abrir a OS. Cada cartão mostra quanto tempo está naquele status.",
     tarefas: [
       { titulo: "Mudar o status de um carro", passos: ["Arraste o cartão para a coluna do novo status.", "No celular, abra o cartão e use Mover para."] },
@@ -58,7 +58,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "lista-os", titulo: "Consulta de OS (lista e filtros)", modulo: "OS e pátio", rotas: ["/os/lista"],
-    ondeFica: "Menu › OS › Lista",
+    ondeFica: "Menu › Oficina › Lista de OS",
     resumo: "Procura qualquer OS, inclusive as antigas: por número, placa, cliente, veículo ou data, e por serviço ou peça usada.",
     tarefas: [
       { titulo: "Achar uma OS", passos: ["Digite o número, a placa, o nome do cliente ou o veículo na busca.", "Use De e Até para o período.", "Clique em Ver para abrir."] },
@@ -102,7 +102,7 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
   },
   {
     id: "venda-balcao", titulo: "Venda balcão (PDV)", modulo: "Vendas no balcão", rotas: ["/vendas/balcao"],
-    ondeFica: "Menu › Vendas › Venda balcão (ou o atalho no Atendimento)",
+    ondeFica: "Menu › Venda balcão (ou o atalho no Atendimento)",
     resumo: "Venda direta de peças e produtos, sem abrir OS de serviço. Ao finalizar, o estoque baixa, o pagamento entra no caixa ou no contas a receber, a venda aparece no histórico do cliente, no DRE e no relatório de vendas. Cliente é opcional (consumidor final).",
     tarefas: [
       { titulo: "Fazer uma venda", passos: ["Busque o produto pelo código, código de barras, nome ou aplicação e toque nele para pôr no carrinho.", "Ajuste a quantidade e, se precisar, o preço.", "Identifique o cliente (opcional) e escolha o vendedor.", "Informe o desconto, a forma de pagamento e as parcelas.", "Toque em Finalizar venda."] },

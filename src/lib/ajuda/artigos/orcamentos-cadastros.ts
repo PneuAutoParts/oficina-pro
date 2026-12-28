@@ -3,7 +3,7 @@ import type { ArtigoAjuda } from "../tipos";
 export const ARTIGOS_ORC_CAD: ArtigoAjuda[] = [
   {
     id: "orcamentos-lista", titulo: "Lista de orçamentos", modulo: "Orçamentos", rotas: ["/orcamentos/"],
-    ondeFica: "Menu › Orçamentos",
+    ondeFica: "Menu › Oficina › Orçamentos",
     resumo: "Todos os orçamentos emitidos, aprovados e recusados, com filtros por status e período.",
     tarefas: [{ titulo: "Achar um orçamento", passos: ["Busque pelo número, cliente ou placa.", "Filtre pelo status (rascunho, enviado, aprovado, recusado).", "Clique no orçamento para abrir."] }],
     perguntas: ["ver orçamentos", "orçamentos recusados", "orçamentos aprovados", "procurar orçamento"],
@@ -11,7 +11,7 @@ export const ARTIGOS_ORC_CAD: ArtigoAjuda[] = [
   },
   {
     id: "orcamento-novo", titulo: "Fazer um orçamento", modulo: "Orçamentos", rotas: ["/orcamentos/novo"],
-    ondeFica: "Menu › Orçamentos › Novo orçamento (ou, dentro da OS, Fazer orçamento do diagnóstico)",
+    ondeFica: "Menu › Oficina › Orçamentos › Novo orçamento (ou, dentro da OS, Fazer orçamento do diagnóstico)",
     resumo: "Monte o orçamento com serviços e peças. Feito a partir da OS, ele já vem com cliente, veículo e o relato, e a OS fica Aguardando aprovação.",
     tarefas: [
       { titulo: "Orçamento avulso", passos: ["Clique em Novo orçamento.", "Escolha o cliente e o veículo (ou cadastre sem sair da tela).", "Adicione serviços e peças; os preços vêm do catálogo.", "Salve."] },
@@ -41,7 +41,7 @@ export const ARTIGOS_ORC_CAD: ArtigoAjuda[] = [
   {
     id: "clientes", titulo: "Clientes: cadastro, histórico e veículos", modulo: "Clientes e veículos",
     rotas: ["/clientes/", "/clientes/novo", "/clientes/$id", "/clientes/$id/editar"],
-    ondeFica: "Menu › Clientes",
+    ondeFica: "Menu › Clientes e veículos › Clientes",
     resumo: "Cadastro de pessoa física ou jurídica, com veículos e histórico de OS. O CPF/CNPJ é conferido pelos dígitos; o CEP preenche o endereço; o CNPJ pode buscar os dados da empresa.",
     tarefas: [
       { titulo: "Cadastrar um cliente", passos: ["Clique em Novo cliente.", "Escolha PF ou PJ.", "Preencha nome e telefone (obrigatórios); CPF/CNPJ se tiver.", "Digite o CEP para preencher o endereço e salve."] },
@@ -55,7 +55,7 @@ export const ARTIGOS_ORC_CAD: ArtigoAjuda[] = [
   {
     id: "veiculos", titulo: "Veículos: cadastro e tipos", modulo: "Clientes e veículos",
     rotas: ["/veiculos/", "/veiculos/novo", "/veiculos/$id", "/veiculos/$id/editar"],
-    ondeFica: "Menu › Veículos",
+    ondeFica: "Menu › Clientes e veículos › Veículos",
     resumo: "Frota atendida, ligada ao cliente. Cada veículo tem um tipo (carro, picape, van, caminhão e ônibus, moto), que ajusta o preço dos serviços.",
     tarefas: [
       { titulo: "Cadastrar um veículo", passos: ["Clique em Novo veículo (ou cadastre na Entrada rápida).", "Digite a placa, marca, modelo e ano.", "Escolha o tipo do veículo e o dono (cliente)."] },
