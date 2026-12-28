@@ -45,7 +45,7 @@ function ConversasPage() {
   const fim = useRef<HTMLDivElement>(null);
 
   useTempoRealWA((m) => {
-    if (m.direcao === "entrada" && m.contato_id !== selId) toast.message("Nova mensagem no WhatsApp", { description: "Veja em CRM > Conversas.", duration: 3000 });
+    if (m.direcao === "entrada" && m.contato_id !== selId) toast.message("Nova mensagem no WhatsApp", { description: "Veja em Marketing > Conversas do WhatsApp.", duration: 3000 });
   });
 
   useEffect(() => { fim.current?.scrollIntoView({ block: "end" }); }, [mensagens.length, selId]);

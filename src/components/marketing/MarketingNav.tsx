@@ -3,12 +3,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 
 const ABAS = [
-  { to: "/marketing", rotulo: "Painel" },
+  { to: "/marketing", rotulo: "Resumo" }, // MENU-001: mesmos nomes do menu
   { to: "/marketing/clientes-novos", rotulo: "Clientes novos" },
   { to: "/marketing/retorno", rotulo: "Campanhas e retorno" },
   { to: "/marketing/servicos-que-voltam", rotulo: "Serviços que voltam" },
-  { to: "/marketing/pesquisas", rotulo: "Pesquisas" },
-  { to: "/marketing/satisfacao", rotulo: "Avaliações (NPS)" },
+  { to: "/marketing/pesquisas", rotulo: "Pesquisas: enviar" },
+  { to: "/marketing/satisfacao", rotulo: "Satisfação: resultados" },
   { to: "/marketing/como-funciona", rotulo: "Como funciona" },
 ] as const;
 

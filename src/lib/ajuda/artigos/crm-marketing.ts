@@ -30,7 +30,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
     relacionados: ["conversas"],
   },
   {
-    id: "marketing-painel", titulo: "Painel de marketing", modulo: "Marketing", rotas: ["/marketing/"],
+    id: "marketing-painel", titulo: "Resumo do marketing", modulo: "Marketing", rotas: ["/marketing/"],
     ondeFica: "Menu › Marketing › Resumo do marketing",
     resumo: "Clientes novos, campanhas, serviços que voltam e avaliações num lugar só, com os próximos passos sugeridos.",
     perguntas: ["marketing da oficina", "próximos passos do marketing", "como trazer cliente de volta"],
@@ -38,7 +38,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "marketing-manual", titulo: "Como funciona o marketing (manual)", modulo: "Marketing", rotas: ["/marketing/como-funciona"],
-    ondeFica: "Menu › Marketing › Resumo do marketing › Como funciona",
+    ondeFica: "Menu › Marketing › Resumo do marketing, aba Como funciona no topo",
     resumo: "Manual da pesquisa de satisfação (NPS, CES e notas por aspecto), das ações de retorno de clientes e da análise de serviços que voltam.",
     perguntas: ["o que é nps", "o que é ces", "manual do marketing", "como funciona a pesquisa"],
     relacionados: ["pesquisas", "retorno"],

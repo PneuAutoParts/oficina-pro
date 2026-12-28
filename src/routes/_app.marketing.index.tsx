@@ -71,7 +71,7 @@ function PainelMarketingPage() {
   return (
     <div className="space-y-4">
       <MarketingNav />
-      <PageHeader title="Painel de marketing" description="Clientes novos, campanhas, serviços que voltam e avaliações num lugar só. Um alimenta o outro: quem chega vira campanha, a campanha mede quem voltou e a avaliação mostra como foi." />
+      <PageHeader title="Resumo do marketing" description="Clientes novos, campanhas, serviços que voltam e avaliações num lugar só. Um alimenta o outro: quem chega vira campanha, a campanha mede quem voltou e a avaliação mostra como foi." />
 
       <Card data-testid="mkt-passos">
         <CardHeader className="pb-2"><CardTitle className="text-base">Próximos passos</CardTitle></CardHeader>

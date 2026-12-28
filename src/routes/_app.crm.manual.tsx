@@ -102,7 +102,7 @@ function ManualWhatsappPage() {
       </Secao>
 
       <Secao n={5} titulo="Uso no dia a dia" id="uso">
-        <FiguraManual src="/manual/wa-02-conversas.jpg" alt="Conversas com resposta pelo sistema" titulo="CRM > Conversas" itens={[
+        <FiguraManual src="/manual/wa-02-conversas.jpg" alt="Conversas com resposta pelo sistema" titulo="Marketing > Conversas do WhatsApp" itens={[
           "Lista de conversas em tempo real: as novas sobem para o topo, com o número de não lidas.",
           "Origem do contato: link rastreável, anúncio, cliente da base… identificada sozinha e ajustável.",
           "Mensagens com o status: ✓ enviada, ✓✓ entregue, ✓✓ azul lida e “não entregue” com o motivo.",

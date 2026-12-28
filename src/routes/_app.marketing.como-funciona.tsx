@@ -109,7 +109,7 @@ function ManualPage() {
         </ul>
       </Secao>
 
-      <Secao n={9} titulo="Retorno de clientes (Marketing > Retorno de clientes)">
+      <Secao n={9} titulo="Retorno de clientes (Marketing > Campanhas e retorno)">
         <p>Lista quem chamar agora para voltar à oficina. Cada empresa cria as suas <b>regras</b> (a gestão); o atendente envia.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Revisão por serviço</b> — escolha um serviço do catálogo e o intervalo. Ex.: troca de óleo a cada 180 dias: aparecem os veículos cuja última troca foi há mais de 180 dias e que não voltaram para fazer de novo.</li>
@@ -151,7 +151,7 @@ function ManualPage() {
 
       <Secao n={12} titulo="Passo a passo com imagens: cliente novo do início ao resultado" id="guia-clientes-novos">
         <p className="text-muted-foreground">As imagens são da tela real, com nomes, telefones e placas borrados. Os números em laranja indicam a ordem de uso.</p>
-        <Figura src="/manual/mkt-01-painel.jpg" alt="Painel de marketing" titulo="1. Comece pelo Painel (Marketing > Painel)" itens={[
+        <Figura src="/manual/mkt-01-painel.jpg" alt="Resumo do marketing" titulo="1. Comece pelo Resumo (Marketing > Resumo do marketing)" itens={[
           "Abas: levam a qualquer tela de marketing (estão no topo de todas).",
           "Próximos passos: o que os números pedem agora. Clique para ir direto à tela que resolve.",
           "Clientes novos do ano: quantos chegaram, quantos voltaram e quantos vieram uma vez e sumiram.",
