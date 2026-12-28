@@ -16,3 +16,8 @@
 - `npm run ajuda:cobertura` acusa tela sem artigo e artigo apontando para tela que não existe.
 - Conteúdo: só "como usar". Nada sobre segurança interna, acessos ou como contornar regras do sistema.
 - Depois de mudar artigos: `npm run ajuda:exportar` (atualiza `supabase/functions/ajuda-ia/hashes.json`) e publique a função `ajuda-ia` de novo; senão a IA descarta os artigos alterados.
+
+## IA da ajuda
+
+- Regras de uso (o que vai para a IA, chaves, provedores, testes antes de ligar): `docs/ia/REGRAS-DE-USO.md`.
+- Nunca envie dados da oficina para a IA: só artigos da ajuda conferidos e a pergunta.
