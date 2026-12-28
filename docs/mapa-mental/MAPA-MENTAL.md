@@ -1,7 +1,10 @@
 # OficinaCalc Pro — mapa mental
 
-Visão do app inteiro em um mapa: tema central, 10 ramos (nível 1) e subtópicos (níveis 2 e 3). Depois vêm as
-ligações entre ideias de ramos diferentes. Os nomes seguem o menu do app. Atualizado em 28/12/2026.
+O app inteiro em um mapa. Tema central; ramos de nível 1 = itens do **menu lateral**, na mesma ordem e com os
+mesmos nomes; nível 2 = itens de cada menu; nível 3 = recursos dentro dessas telas. Depois vêm as ligações entre
+ramos. Fora do menu existe ainda o botão **?** do topo (ajuda, com o Perguntar à IA), que aparece em todas as telas.
+
+Quando o menu mudar (`src/components/layout/nav-items.ts`), atualize este mapa. Atualizado em 28/12/2026.
 
 Os blocos Mermaid abrem no GitHub, no Notion (bloco de código "Mermaid") e no mermaid.live.
 
@@ -10,201 +13,225 @@ Os blocos Mermaid abrem no GitHub, no Notion (bloco de código "Mermaid") e no m
 ```mermaid
 mindmap
   root((OficinaCalc Pro))
-    Atendimento e OS
-      Entrada rápida pela placa
+    Painel
+      Resumo do dia
+        Pátio, atrasadas e faturamento
+      Blocos por perfil
+    Atendimento
+      Atalhos da recepção
+        Abrir OS pela placa
+        Fazer orçamento
+      Lista do que está em andamento
+    OS
+      Entrada rápida
         Histórico, KM e últimas visitas
-      Nova OS
-        Cliente e veículo sem sair da tela
       Pátio
         Status configuráveis
-      Checklist de entrada
-        Fotos e avarias
-      Orçamento da OS
-        Aprovação por item
-      Controle de alterações
-      Impressão e envio em PDF
+      Lista
+      Nova OS
+        Cliente e veículo sem sair da tela
+      Dentro da OS
+        Checklist de entrada com fotos
+        Orçamento com aprovação por item
+        Controle de alterações
+        Impressão e envio em PDF
+    Vendas
+      Venda balcão
+        Cupom 80 mm e NFC-e
+        Devolução e cancelamento
+      Relatório de vendas
+        Mais vendidos e margem
     Orçamentos
-      Novo e editar
       Link de aprovação ao cliente
       Kits de serviço sugeridos
-      Recusados viram retorno
-    Venda balcão PDV
-      Busca e leitor de código
-      Consumidor final ou cliente
-      Cupom 80 mm
-      NFC-e com QR Code
-      Devolução e cancelamento
-    Cadastros
-      Clientes
-        Preenche pelo CNPJ
-      Veículos
-        Placa e KM
+    Clientes
+      Preenche pelo CNPJ
+      Histórico do cliente
+    Veículos
+      Placa e KM
+    Catálogo
       Serviços
-        Hora técnica e preço certo
+        Hora técnica e preço
       Peças
         Busca por código e aplicação
     Estoque
-      Kardex e ajuste
+      Peças
       Inventário
-      Etiquetas Pimaco
+      Etiquetas
       Ruptura e parado
       Sugestão de compra
+      Grupos sem área
     Financeiro
       Contas a receber
-        Parcelas e formas de pagamento
       Contas a pagar
       Entrada de notas
         XML, chave ou certificado
-      Caixa e fechamento
+      Caixa
+      Fechamento de caixa
       Conciliação bancária
       Notas fiscais
         NFS-e, NF-e e NFC-e
       DRE
-    CRM e Marketing
-      WhatsApp
+    CRM
+      Conversas WhatsApp
         WAHA ou API oficial da Meta
       Origem dos contatos
+      Manual de uso e conexão
+    Marketing
+      Painel
       Clientes novos
-      Campanhas de retorno
+      Campanhas e retorno
         Revisão, KM, inativo e recusado
       Serviços que voltam
-      Pesquisas NPS e CES
+      Pesquisas de satisfação
+      Satisfação NPS e CES
+      Como funciona
     Relatórios
-      OS e análise de OS
+      OS
+      Análise de OS
       Oportunidades de retorno
-      Produtividade por mecânico
-      Vendas e mais vendidos
-      Estoque por grupo e marca
+      Financeiro
+      Produtividade
+      Vendas balcão
       Comissões
-        Rateio da mão de obra
+        Como funciona
+      Estoque por grupo, área e marca
     Configurações
-      Dados e identidade da oficina
+      Central de configurações
+      Dados da oficina
+      Logo e identidade
       Usuários e permissões
-      Painel por perfil
-      Impressão e fiscal
+      Status e pátio
+      Impressão
       Meu plano
-    Plataforma e Ajuda
-      Multiempresa e filiais
-      Planos e liberação de módulos
-      Ajuda com botão ?
-        Perguntar à IA
-          Claude, ChatGPT ou Gemini
-      Site e landing pages
-        Leads com origem do anúncio
+      Plataforma
+        Oficinas, planos e IA da ajuda
 ```
 
-## Ligações entre ideias
+## Ligações entre ramos
 
 ```mermaid
 flowchart LR
-  placa[Entrada pela placa] -->|abre| os[OS]
-  placa -->|mostra| hist[Histórico e KM]
-  hist -->|alimenta| km[Lembrete por KM]
-  orc[Orçamento da OS] -->|aprovado vira| os
-  orc -->|recusado vira| ret[Campanhas de retorno]
-  os -->|baixa| est[Estoque e kardex]
-  pdv[Venda balcão] -->|baixa| est
-  est -->|consumo gera| comp[Sugestão de compra]
-  nfe_in[Entrada de notas] -->|repõe| est
-  nfe_in -->|gera| cp[Contas a pagar]
-  os -->|faturar gera| cr[Contas a receber e caixa]
+  placa[OS: Entrada rápida] -->|mostra| hist[Veículos: placa e KM]
+  placa -->|abre| os[OS]
+  hist -->|alimenta| ret[Marketing: Campanhas e retorno]
+  orc[Orçamentos] -->|aprovado vira| os
+  orc -->|recusado vira| ret
+  os -->|baixa| est[Estoque]
+  pdv[Vendas: Venda balcão] -->|baixa| est
+  est -->|consumo gera| comp[Estoque: Sugestão de compra]
+  ent[Financeiro: Entrada de notas] -->|repõe| est
+  ent -->|gera| cp[Financeiro: Contas a pagar]
+  os -->|faturar gera| cr[Financeiro: Contas a receber e Caixa]
   pdv -->|recebe em| cr
-  cr --> dre[DRE]
+  cr --> dre[Financeiro: DRE]
   cp --> dre
-  os -->|mão de obra| com[Comissões]
-  pdv -->|vendedor| com
-  os -->|emite| nf[Notas fiscais]
-  pdv -->|emite NFC-e| nf
   pdv -->|devolução: estorno e perda| dre
-  os -->|concluída envia| pesq[Pesquisa NPS]
-  sv[Serviços que voltam] -->|cria regra| ret
-  km --> ret
-  ret -->|envia por| wpp[WhatsApp]
-  lp[Landing pages] -->|lead com UTM| orig[Origem dos contatos]
-  wpp -->|cataloga| orig
-  art[Artigos da ajuda] -->|única fonte da| ia[Perguntar à IA]
-  plano[Planos] -. libera .-> pdv
-  plano -. libera .-> ia
+  os -->|mão de obra| com[Relatórios: Comissões]
+  pdv -->|vendedor| com
+  os -->|emite| nf[Financeiro: Notas fiscais]
+  pdv -->|emite NFC-e| nf
+  os -->|concluída envia| pesq[Marketing: Pesquisas de satisfação]
+  sv[Marketing: Serviços que voltam] -->|cria regra| ret
+  ret -->|envia por| wpp[CRM: Conversas WhatsApp]
+  wpp -->|cataloga| orig[CRM: Origem dos contatos]
+  cli[Clientes] -->|histórico| os
+  plano[Configurações: Meu plano] -. libera .-> pdv
 ```
 
 ## Árvore em tópicos
 
 - **OficinaCalc Pro**
-  - **Atendimento e OS**
-    - Entrada rápida pela placa: histórico, KM e últimas visitas
-    - Nova OS: cliente e veículo sem sair da tela
-    - Pátio: status configuráveis
-    - Checklist de entrada: fotos e avarias
-    - Orçamento da OS: aprovação por item
-    - Controle de alterações
-    - Impressão e envio em PDF
+  - **Painel**
+    - Resumo do dia
+      - Pátio, atrasadas e faturamento
+    - Blocos por perfil
+  - **Atendimento**
+    - Atalhos da recepção
+      - Abrir OS pela placa
+      - Fazer orçamento
+    - Lista do que está em andamento
+  - **OS**
+    - Entrada rápida
+      - Histórico, KM e últimas visitas
+    - Pátio
+      - Status configuráveis
+    - Lista
+    - Nova OS
+      - Cliente e veículo sem sair da tela
+    - Dentro da OS
+      - Checklist de entrada com fotos
+      - Orçamento com aprovação por item
+      - Controle de alterações
+      - Impressão e envio em PDF
+  - **Vendas**
+    - Venda balcão
+      - Cupom 80 mm e NFC-e
+      - Devolução e cancelamento
+    - Relatório de vendas
+      - Mais vendidos e margem
   - **Orçamentos**
-    - Novo e editar
     - Link de aprovação ao cliente
     - Kits de serviço sugeridos
-    - Recusados viram retorno
-  - **Venda balcão (PDV)**
-    - Busca e leitor de código
-    - Consumidor final ou cliente
-    - Cupom 80 mm
-    - NFC-e com QR Code
-    - Devolução e cancelamento
-  - **Cadastros**
-    - Clientes: preenche pelo CNPJ
-    - Veículos: placa e KM
-    - Serviços: hora técnica e preço certo
-    - Peças: busca por código e aplicação
+  - **Clientes**
+    - Preenche pelo CNPJ
+    - Histórico do cliente
+  - **Veículos**
+    - Placa e KM
+  - **Catálogo**
+    - Serviços
+      - Hora técnica e preço
+    - Peças
+      - Busca por código e aplicação
   - **Estoque**
-    - Kardex e ajuste
+    - Peças
     - Inventário
-    - Etiquetas Pimaco
+    - Etiquetas
     - Ruptura e parado
     - Sugestão de compra
+    - Grupos sem área
   - **Financeiro**
-    - Contas a receber: parcelas e formas de pagamento
+    - Contas a receber
     - Contas a pagar
-    - Entrada de notas: XML, chave ou certificado
-    - Caixa e fechamento
+    - Entrada de notas
+      - XML, chave ou certificado
+    - Caixa
+    - Fechamento de caixa
     - Conciliação bancária
-    - Notas fiscais: NFS-e, NF-e e NFC-e
+    - Notas fiscais
+      - NFS-e, NF-e e NFC-e
     - DRE
-  - **CRM e Marketing**
-    - WhatsApp: WAHA ou API oficial da Meta
+  - **CRM**
+    - Conversas WhatsApp
+      - WAHA ou API oficial da Meta
     - Origem dos contatos
+    - Manual de uso e conexão
+  - **Marketing**
+    - Painel
     - Clientes novos
-    - Campanhas de retorno: revisão, KM, inativo e recusado
+    - Campanhas e retorno
+      - Revisão, KM, inativo e recusado
     - Serviços que voltam
-    - Pesquisas NPS e CES
+    - Pesquisas de satisfação
+    - Satisfação NPS e CES
+    - Como funciona
   - **Relatórios**
-    - OS e análise de OS
+    - OS
+    - Análise de OS
     - Oportunidades de retorno
-    - Produtividade por mecânico
-    - Vendas e mais vendidos
-    - Estoque por grupo e marca
-    - Comissões: rateio da mão de obra
+    - Financeiro
+    - Produtividade
+    - Vendas balcão
+    - Comissões
+      - Como funciona
+    - Estoque por grupo, área e marca
   - **Configurações**
-    - Dados e identidade da oficina
+    - Central de configurações
+    - Dados da oficina
+    - Logo e identidade
     - Usuários e permissões
-    - Painel por perfil
-    - Impressão e fiscal
+    - Status e pátio
+    - Impressão
     - Meu plano
-  - **Plataforma e Ajuda**
-    - Multiempresa e filiais
-    - Planos e liberação de módulos
-    - Ajuda com botão ?: Perguntar à IA (Claude, ChatGPT ou Gemini)
-    - Site e landing pages: leads com origem do anúncio
-
-### Ligações principais
-
-- **Placa:** abre a OS e mostra o histórico e o KM do veículo. O histórico alimenta o lembrete por KM.
-- **Orçamento:** quando aprovado, vira OS; quando recusado, vira campanha de retorno.
-- **Estoque:** a OS e a venda balcão baixam o estoque; o consumo gera a sugestão de compra; a entrada de notas repõe o estoque e gera conta a pagar.
-- **Dinheiro:** ao faturar, a OS e a venda geram contas a receber e caixa, que vão para o DRE junto com as contas a pagar.
-- **Comissões:** saem da mão de obra da OS e do vendedor da venda balcão.
-- **Notas fiscais:** a OS emite NFS-e e NF-e; a venda balcão emite NFC-e.
-- **Devolução:** gera estorno no caixa e registra a perda no DRE.
-- **Retorno:** serviços que voltam e o KM criam regras de campanha, enviadas pelo WhatsApp.
-- **Pesquisa:** a OS concluída envia a pesquisa NPS.
-- **Origem dos contatos:** recebe os leads das landing pages (com UTM) e os contatos do WhatsApp.
-- **IA da ajuda:** responde só com os artigos da ajuda.
-- **Planos:** liberam módulos como a venda balcão e a IA.
+    - Plataforma
+      - Oficinas, planos e IA da ajuda
