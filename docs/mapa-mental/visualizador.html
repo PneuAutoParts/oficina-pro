@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa mental do OficinaCalc Pro</title>
+<meta name="claude:search" content="Mapa mental de um sistema de gestão para oficinas mecânicas: tema central, dez ramos (atendimento e OS, orçamentos, venda balcão, cadastros, estoque, financeiro, CRM e marketing, relatórios, configurações, plataforma e ajuda) e subtópicos. Mostra o mapa desenhado em Mermaid, um diagrama das ligações entre módulos, a árvore em tópicos e o código Mermaid para copiar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f3157;--ink:#ffffff;--sub:#b9d4ec;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+header p{color:var(--sub);margin:0 0 18px;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #2c5684;background:var(--bg2);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.quadro{background:var(--bg2);border-radius:18px;padding:12px;position:relative}
+.zoom{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
+.zoom button{min-width:44px;padding:0 12px}
+.tela{overflow:auto;max-height:78vh;border-radius:12px;background:#0b2a4a}
+.tela svg{display:block;margin:0 auto;height:auto}
+.vista[hidden]{display:none}
+.arvore ul{list-style:none;margin:0;padding-left:20px;border-left:1px solid #2c5684}
+.arvore>ul{border:0;padding:0;columns:2 340px;column-gap:28px}
+.arvore li{margin:4px 0;break-inside:avoid}
+.arvore .n1{font-weight:700;color:var(--sky);margin-top:14px}
+.arvore .n0{font-size:22px;font-weight:600;column-span:all}
+pre{background:#071b30;color:#d9ecff;padding:16px;border-radius:12px;font-size:13px;line-height:1.45;overflow-x:auto;max-height:60vh}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
+.aviso{color:var(--sub);font-size:14px}
+footer{max-width:1240px;margin:24px auto 40px;padding:0 20px;color:var(--sub);font-size:14px}
+</style></head><body>
+<header>
+<h1>OficinaCalc Pro em um mapa</h1>
+<p>Do tema central aos 10 ramos do app e seus subtópicos. Em <b>Ligações</b>, como os módulos se conversam: a OS baixa o estoque, gera o caixa e vai para o DRE.</p>
+<nav aria-label="Vistas">
+<button data-v="mapa" aria-pressed="true">Mapa</button>
+<button data-v="ligacoes" aria-pressed="false">Ligações</button>
+<button data-v="topicos" aria-pressed="false">Tópicos</button>
+<button data-v="codigo" aria-pressed="false">Código Mermaid</button>
+</nav>
+</header>
+<main>
+<section class="vista" id="v-mapa"><div class="quadro"><div class="zoom"><button data-z="-1" aria-label="Diminuir">−</button><button data-z="0">Ajustar</button><button data-z="1" aria-label="Aumentar">+</button></div><div class="tela" id="t-mapa"><p class="aviso" id="carregando" style="padding:16px">Desenhando o mapa…</p></div></div></section>
+<section class="vista" id="v-ligacoes" hidden><div class="quadro"><div class="zoom"><button data-z="-1" aria-label="Diminuir">−</button><button data-z="0">Ajustar</button><button data-z="1" aria-label="Aumentar">+</button></div><div class="tela" id="t-ligacoes"></div></div><p class="aviso">Setas cheias: um módulo alimenta o outro. Tracejadas: o plano libera o módulo.</p></section>
+<section class="vista arvore" id="v-topicos" hidden></section>
+<section class="vista" id="v-codigo" hidden>
+<div class="linha"><b>Mapa (mindmap)</b><button data-copia="src-mapa">Copiar</button></div><pre id="p-mapa"></pre>
+<div class="linha"><b>Ligações (flowchart)</b><button data-copia="src-lig">Copiar</button></div><pre id="p-lig"></pre>
+<p class="aviso">Cole em mermaid.live, no GitHub ou num bloco de código Mermaid do Notion.</p>
+</section>
+</main>
+<footer>Fonte: menu do app e docs/mapa-mental/MAPA-MENTAL.md, atualizado em 28/12/2026.</footer>
+<script type="text/plain" id="src-mapa">mindmap
+  root((OficinaCalc Pro))
+    Atendimento e OS
+      Entrada rápida pela placa
+        Histórico, KM e últimas visitas
+      Nova OS
+        Cliente e veículo sem sair da tela
+      Pátio
+        Status configuráveis
+      Checklist de entrada
+        Fotos e avarias
+      Orçamento da OS
+        Aprovação por item
+      Controle de alterações
+      Impressão e envio em PDF
+    Orçamentos
+      Novo e editar
+      Link de aprovação ao cliente
+      Kits de serviço sugeridos
+      Recusados viram retorno
+    Venda balcão PDV
+      Busca e leitor de código
+      Consumidor final ou cliente
+      Cupom 80 mm
+      NFC-e com QR Code
+      Devolução e cancelamento
+    Cadastros
+      Clientes
+        Preenche pelo CNPJ
+      Veículos
+        Placa e KM
+      Serviços
+        Hora técnica e preço certo
+      Peças
+        Busca por código e aplicação
+    Estoque
+      Kardex e ajuste
+      Inventário
+      Etiquetas Pimaco
+      Ruptura e parado
+      Sugestão de compra
+    Financeiro
+      Contas a receber
+        Parcelas e formas de pagamento
+      Contas a pagar
+      Entrada de notas
+        XML, chave ou certificado
+      Caixa e fechamento
+      Conciliação bancária
+      Notas fiscais
+        NFS-e, NF-e e NFC-e
+      DRE
+    CRM e Marketing
+      WhatsApp
+        WAHA ou API oficial da Meta
+      Origem dos contatos
+      Clientes novos
+      Campanhas de retorno
+        Revisão, KM, inativo e recusado
+      Serviços que voltam
+      Pesquisas NPS e CES
+    Relatórios
+      OS e análise de OS
+      Oportunidades de retorno
+      Produtividade por mecânico
+      Vendas e mais vendidos
+      Estoque por grupo e marca
+      Comissões
+        Rateio da mão de obra
+    Configurações
+      Dados e identidade da oficina
+      Usuários e permissões
+      Painel por perfil
+      Impressão e fiscal
+      Meu plano
+    Plataforma e Ajuda
+      Multiempresa e filiais
+      Planos e liberação de módulos
+      Ajuda com botão ?
+        Perguntar à IA
+          Claude, ChatGPT ou Gemini
+      Site e landing pages
+        Leads com origem do anúncio
+</script>
+<script type="text/plain" id="src-lig">flowchart LR
+  placa[Entrada pela placa] -->|abre| os[OS]
+  placa -->|mostra| hist[Histórico e KM]
+  hist -->|alimenta| km[Lembrete por KM]
+  orc[Orçamento da OS] -->|aprovado vira| os
+  orc -->|recusado vira| ret[Campanhas de retorno]
+  os -->|baixa| est[Estoque e kardex]
+  pdv[Venda balcão] -->|baixa| est
+  est -->|consumo gera| comp[Sugestão de compra]
+  nfe_in[Entrada de notas] -->|repõe| est
+  nfe_in -->|gera| cp[Contas a pagar]
+  os -->|faturar gera| cr[Contas a receber e caixa]
+  pdv -->|recebe em| cr
+  cr --> dre[DRE]
+  cp --> dre
+  os -->|mão de obra| com[Comissões]
+  pdv -->|vendedor| com
+  os -->|emite| nf[Notas fiscais]
+  pdv -->|emite NFC-e| nf
+  pdv -->|devolução: estorno e perda| dre
+  os -->|concluída envia| pesq[Pesquisa NPS]
+  sv[Serviços que voltam] -->|cria regra| ret
+  km --> ret
+  ret -->|envia por| wpp[WhatsApp]
+  lp[Landing pages] -->|lead com UTM| orig[Origem dos contatos]
+  wpp -->|cataloga| orig
+  art[Artigos da ajuda] -->|única fonte da| ia[Perguntar à IA]
+  plano[Planos] -. libera .-> pdv
+  plano -. libera .-> ia
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const src={mapa:$('src-mapa').textContent,lig:$('src-lig').textContent};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('p-mapa').textContent=src.mapa; $('p-lig').textContent=src.lig;
+// árvore a partir do mindmap
+const linhas=src.mapa.split('\n').slice(1).filter(l=>l.trim());
+const nos=linhas.map(l=>({n:(l.match(/^ */)[0].length-2)/2,t:l.trim().replace(/^root\(\((.*)\)\)$/,'$1')}));
+let h='',nv=-1;
+for(const x of nos){ if(x.n>nv) h+='<ul>'.repeat(x.n-nv); else h+='</li>'+'</ul></li>'.repeat(nv-x.n); h+='<li class="'+(x.n<2?'n'+x.n:'')+'">'+esc(x.t); nv=x.n; }
+h+='</li>'+'</ul></li>'.repeat(nv)+'</ul>';
+$('v-topicos').innerHTML=h;
+// zoom
+const escala={};
+const aplica=(t)=>{ const s=$(t).querySelector('svg'); if(!s||!$(t).clientWidth) return; const w=s.viewBox.baseVal.width||s.getBBox().width; s.style.maxWidth='none'; s.style.width=(escala[t]?w*escala[t]:Math.min(w,$(t).clientWidth-4))+'px'; };
+// vistas
+const vistas=['mapa','ligacoes','topicos','codigo'];
+const mostra=v=>{ if(!vistas.includes(v)) v='mapa'; for(const x of vistas) $('v-'+x).hidden=x!==v; document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); aplica('t-mapa'); aplica('t-ligacoes'); };
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{ mostra(b.dataset.v); history.replaceState(null,'','#'+b.dataset.v); }));
+addEventListener('hashchange',()=>mostra(location.hash.slice(1)));
+mostra(location.hash.slice(1));
+document.querySelectorAll('.zoom button').forEach(b=>b.addEventListener('click',()=>{ const t=b.closest('.quadro').querySelector('.tela').id; const s=$(t).querySelector('svg'); if(!s) return; const w=s.viewBox.baseVal.width; const atual=escala[t]||Math.min(1,($(t).clientWidth-4)/w); const z=+b.dataset.z; escala[t]=z===0?0:Math.max(.2,Math.min(4,atual*(z>0?1.25:0.8))); aplica(t); }));
+// copiar
+document.querySelectorAll('[data-copia]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(src[b.dataset.copia==='src-mapa'?'mapa':'lig']); b.textContent='Copiado'; }catch{ b.textContent='Selecione e copie'; } setTimeout(()=>b.textContent='Copiar',1800); }));
+// desenho
+const desenha=async()=>{
+  if(!window.mermaid){ $('carregando').textContent='Não foi possível carregar o desenho. Veja as abas Tópicos e Código.'; return; }
+  mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'"Hanken Grotesk",system-ui,sans-serif',
+    themeVariables:{darkMode:true,background:'#0b2a4a',primaryColor:'#ff5c8a',primaryTextColor:'#ffffff',secondaryTextColor:'#ffffff',tertiaryTextColor:'#ffffff',lineColor:'#8fd3ff',textColor:'#ffffff',fontSize:'15px',
+      mainBkg:'#13406e',nodeBorder:'#8fd3ff',edgeLabelBackground:'#0a2540',clusterBkg:'#0f3157',
+      cScale0:'#8fd3ff',cScale1:'#ff5c8a',cScale2:'#ffd166',cScale3:'#7ee0b5',cScale4:'#c3a6ff',cScale5:'#ff9f6e',cScale6:'#6fb7ff',cScale7:'#f7a8c8',cScale8:'#a8e06f',cScale9:'#ffe08a',cScale10:'#9fe7ff',cScale11:'#ffb3a8',
+      cScaleLabel0:'#0a2540',cScaleLabel1:'#0a2540',cScaleLabel2:'#0a2540',cScaleLabel3:'#0a2540',cScaleLabel4:'#0a2540',cScaleLabel5:'#0a2540',cScaleLabel6:'#0a2540',cScaleLabel7:'#0a2540',cScaleLabel8:'#0a2540',cScaleLabel9:'#0a2540',cScaleLabel10:'#0a2540',cScaleLabel11:'#0a2540'},
+    flowchart:{curve:'basis',padding:12,nodeSpacing:30,rankSpacing:50},mindmap:{padding:22,maxNodeWidth:170},suppressErrorRendering:true});
+  try{ const a=await mermaid.render('svg-mapa',src.mapa); $('t-mapa').innerHTML=a.svg; $('t-mapa').querySelectorAll('.mindmap-node.section-root text, .mindmap-node.section-root tspan').forEach(e=>e.style.fill='#0a2540'); aplica('t-mapa'); }catch(e){ $('t-mapa').innerHTML='<p class="aviso" style="padding:16px">O mapa não pôde ser desenhado. Veja a aba Tópicos.</p>'; }
+  try{ const b=await mermaid.render('svg-lig',src.lig); $('t-ligacoes').innerHTML=b.svg; }catch(e){ $('t-ligacoes').innerHTML='<p class="aviso" style="padding:16px">As ligações não puderam ser desenhadas. Veja a aba Código.</p>'; }
+  new ResizeObserver(()=>{ aplica('t-mapa'); aplica('t-ligacoes'); }).observe(document.body);
+};
+desenha();
+}
+</script>
+</body></html>
