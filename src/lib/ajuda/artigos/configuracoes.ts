@@ -140,7 +140,7 @@ export const ARTIGOS_CONFIG: ArtigoAjuda[] = [
     ondeFica: "Configurações › Plataforma (só para quem administra o sistema)",
     resumo: "Para quem administra o sistema: cadastrar oficinas, definir o plano de cada uma, ver o uso, configurar a cobrança das assinaturas e ligar a IA da ajuda.",
     tarefas: [{ titulo: "Ver de qual anúncio veio cada contato do site", passos: ["Em Contatos do site, veja o resumo por página, fonte e campanha.", "A coluna Origem mostra a página do site, a fonte (Google Ads, Meta, outro site ou direto) e a campanha.", "Para a campanha aparecer, use links com utm_source e utm_campaign nos anúncios."] },
-      { titulo: "Ligar a IA da ajuda", passos: ["No quadro IA da ajuda, cole a chave da API da Anthropic e clique em Conferir e guardar.", "Escolha o modelo, o plano a partir do qual a IA fica liberada e os limites de perguntas.", "Marque IA ligada e salve: o botão Perguntar à IA aparece na ajuda das oficinas desse plano."] }],
+      { titulo: "Ligar a IA da ajuda", passos: ["No quadro IA da ajuda, cole a chave de um provedor (Anthropic, OpenAI ou Google) e clique em Conferir e guardar.", "Em Quem responde, escolha o provedor principal e o modelo e clique em Testar.", "Se quiser, escolha uma Reserva de outro provedor: ela responde quando o principal falhar.", "Escolha o plano a partir do qual a IA fica liberada e os limites de perguntas.", "Marque IA ligada e salve: o botão Perguntar à IA aparece na ajuda das oficinas desse plano."] }],
     perguntas: ["cadastrar nova oficina", "plano da oficina", "uso das oficinas", "cobrança das assinaturas", "ligar a ia da ajuda", "chave da anthropic", "contatos do site", "origem do anúncio", "utm", "lead da landing page"],
   },
 ];
