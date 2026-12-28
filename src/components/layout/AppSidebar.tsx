@@ -3,12 +3,12 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Lock } from "lucide-react";
 import { usePlano } from "@/hooks/usePlano";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS, type NavItem } from "./nav-items";
 import { BotaoMarketplace } from "./BotaoMarketplace";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigOficina } from "@/hooks/useConfigOficina";
 import { logoOficina } from "@/lib/logoOficina";
-import { podeAcessar } from "@/lib/permissoes";
+import { podeAcessar, rotaInicial } from "@/lib/permissoes";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 
@@ -25,13 +25,19 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const cadeado = (to: string) => (libera(to) ? null : <Lock className="ml-auto size-3.5 shrink-0 text-warning-strong/80" aria-label="fora do plano" data-testid="menu-cadeado" />);
   const pode = (to: string) => podeAcessar(to, role) && (to !== "/plataforma" || souAdmin.data === true);
   // INF-001: só mostra o que o papel do usuário pode abrir
-  const itens = NAV_ITEMS.flatMap((item) => {
-    if (!item.children) return pode(item.to) ? [item] : [];
+  const itens = NAV_ITEMS.flatMap((item): NavItem[] => {
+    if (!item.children) {
+      // MENU-002: item com abas abre na aba do perfil (ex.: atendente no Atendimento) e aparece se alguma aba abrir
+      const abas = [item.to, ...(item.ativoEm ?? [])].filter(pode);
+      if (!abas.length) return [];
+      const inicial = rotaInicial(role);
+      return [{ ...item, to: abas.includes(inicial) ? inicial : abas[0]!, ativoEm: abas }];
+    }
     const children = item.children.filter((child) => pode(child.to));
     return children.length ? [{ ...item, children }] : [];
   });
   const [openGroups, setOpenGroups] = useState<string[]>(() =>
-    NAV_ITEMS.filter((item) => item.children?.some((child) => pathname.startsWith(child.to))).map(
+    NAV_ITEMS.filter((item) => item.children?.some((child) => pathname.startsWith(child.to) || (child.ativoEm ?? []).includes(pathname))).map(
       (item) => item.label,
     ),
   );
@@ -55,8 +61,9 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-6">
         {itens.map((item) => {
-          const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-          const groupActive = item.children?.some((child) => pathname.startsWith(child.to));
+          const naRota = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
+          const active = naRota(item.to) || (item.ativoEm ?? []).some(naRota);
+          const groupActive = item.children?.some((child) => pathname.startsWith(child.to) || (child.ativoEm ?? []).some(naRota));
           const open = openGroups.includes(item.label);
 
           if (!item.children) {
@@ -102,7 +109,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       className={cn(
                         "flex items-center rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-                        pathname === child.to && "bg-primary/15 text-primary",
+                        (pathname === child.to || (child.ativoEm ?? []).includes(pathname)) && "bg-primary/15 text-primary",
                       )}
                     >
                       {child.label}

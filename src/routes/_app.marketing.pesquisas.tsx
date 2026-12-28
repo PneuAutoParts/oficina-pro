@@ -6,6 +6,7 @@ import { Copy, MessageCircle, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AbasTela, ABAS_PESQUISAS } from "@/components/shared/AbasTela";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
@@ -47,7 +48,8 @@ function PesquisasPage() {
   return (
     <div className="space-y-4">
       <MarketingNav />
-      <PageHeader title="Pesquisas de satisfação" description="Depois do serviço, envie a pesquisa ao cliente. As respostas viram as métricas de NPS e CES." />
+      <AbasTela abas={ABAS_PESQUISAS} rotulo="Pesquisas de satisfação" />
+      <PageHeader title="Pesquisas de satisfação: enviar" description="Depois do serviço, envie a pesquisa ao cliente. As respostas viram as métricas de NPS e CES." />
       <div className="flex flex-wrap gap-2">
         {abas.map((a) => (
           <Button key={a.k} size="sm" variant={aba === a.k ? "default" : "outline"} onClick={() => setAba(a.k)} data-testid={`pq-aba-${a.k}`}>

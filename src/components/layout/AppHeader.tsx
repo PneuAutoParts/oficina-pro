@@ -128,7 +128,7 @@ export function AppHeader({ title, onOpenSidebar }: AppHeaderProps) {
               ))}
               {qtdAtrasadas > (atrasadas.data?.itens.length ?? 0) && (
                 <DropdownMenuItem asChild>
-                  <Link to="/atendimento" className="text-xs text-primary">Ver todas no Painel de Atendimento</Link>
+                  <Link to="/atendimento" className="text-xs text-primary">Ver todas em Início › Atendimento</Link>
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

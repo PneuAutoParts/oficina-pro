@@ -5,7 +5,9 @@ export interface NavItem {
   label: string;
   to: string;
   icon: LucideIcon; // A11Y-001: ícones de linha (antes emojis), iguais ao resto do app
-  children?: { label: string; to: string }[];
+  children?: { label: string; to: string; ativoEm?: string[] }[];
+  /** MENU-002: outras telas que contam como este item (abas da mesma tela) */
+  ativoEm?: string[];
 }
 
 // MENU-001 (28/12/2026): menu em 8 grupos, na ordem do dia da oficina. Cada tela aparece UMA vez e com nome único.
@@ -14,15 +16,8 @@ export interface NavItem {
 // e cartão na Central de configurações. Mudou o menu? Atualize os campos ondeFica da ajuda
 // (npm run ajuda:cobertura confere) e docs/mapa-mental/MAPA-MENTAL.md.
 export const NAV_ITEMS: NavItem[] = [
-  {
-    label: "Início",
-    to: "/dashboard",
-    icon: Home,
-    children: [
-      { label: "Painel", to: "/dashboard" },
-      { label: "Atendimento", to: "/atendimento" },
-    ],
-  },
+  // MENU-002: Painel e Atendimento são abas da mesma tela; o atendente abre direto no Atendimento (AppSidebar)
+  { label: "Início", to: "/dashboard", icon: Home, ativoEm: ["/atendimento"] },
   {
     label: "Oficina",
     to: "/os/kanban",
@@ -84,8 +79,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Clientes novos", to: "/marketing/clientes-novos" },
       { label: "Campanhas e retorno", to: "/marketing/retorno" },
       { label: "Serviços que voltam", to: "/marketing/servicos-que-voltam" },
-      { label: "Pesquisas: enviar", to: "/marketing/pesquisas" },
-      { label: "Satisfação: resultados", to: "/marketing/satisfacao" },
+      { label: "Pesquisas de satisfação", to: "/marketing/pesquisas", ativoEm: ["/marketing/satisfacao"] }, // MENU-002: abas Enviar | Resultados
     ],
   },
   {
@@ -112,6 +106,10 @@ export const TITULOS_FORA_DO_MENU: Record<string, string> = {
   "/comissoes/manual": "Relatórios · Comissões: como funciona",
   "/estoque/grupos-sem-area": "Catálogo e estoque · Grupos sem área",
   "/plataforma": "Plataforma · Oficinas",
+  "/dashboard": "Início · Painel",
+  "/atendimento": "Início · Atendimento",
+  "/marketing/pesquisas": "Marketing · Pesquisas de satisfação",
+  "/marketing/satisfacao": "Marketing · Pesquisas de satisfação",
 };
 
 // MENU-001: barra de baixo do celular por perfil (até 5 atalhos; quem não pode abrir não vê — MobileNav confere)

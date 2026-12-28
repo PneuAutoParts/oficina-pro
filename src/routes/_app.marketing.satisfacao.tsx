@@ -6,6 +6,7 @@ import { BookOpen } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AbasTela, ABAS_PESQUISAS } from "@/components/shared/AbasTela";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,7 +34,8 @@ function SatisfacaoPage() {
   return (
     <div className="space-y-4">
       <MarketingNav />
-      <PageHeader title="Satisfação dos clientes" description="Resultado das pesquisas pós-serviço: lealdade (NPS), facilidade (CES) e notas por aspecto."
+      <AbasTela abas={ABAS_PESQUISAS} rotulo="Pesquisas de satisfação" />
+      <PageHeader title="Pesquisas de satisfação: resultados" description="Resultado das pesquisas pós-serviço: lealdade (NPS), facilidade (CES) e notas por aspecto."
         action={<Button asChild variant="outline"><Link to="/marketing/como-funciona"><BookOpen className="mr-1 size-4" /> Como funciona</Link></Button>} />
 
       <div className="flex flex-wrap items-end gap-3">

@@ -72,7 +72,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "pesquisas", titulo: "Pesquisas de satisfação (enviar)", modulo: "Marketing", rotas: ["/marketing/pesquisas"],
-    ondeFica: "Menu › Marketing › Pesquisas: enviar",
+    ondeFica: "Menu › Marketing › Pesquisas de satisfação, aba Enviar",
     resumo: "Depois do serviço, envie a pesquisa ao cliente pelo WhatsApp. Ele responde no celular; notas baixas aparecem para a equipe tratar.",
     tarefas: [
       { titulo: "Enviar a pesquisa", passos: ["Na lista de OS concluídas, clique em enviar.", "O WhatsApp abre com a mensagem e o link."] },
@@ -83,7 +83,7 @@ export const ARTIGOS_CRM_MKT: ArtigoAjuda[] = [
   },
   {
     id: "satisfacao", titulo: "Satisfação dos clientes (NPS e CES)", modulo: "Marketing", rotas: ["/marketing/satisfacao"],
-    ondeFica: "Menu › Marketing › Satisfação: resultados",
+    ondeFica: "Menu › Marketing › Pesquisas de satisfação, aba Resultados",
     resumo: "Resultado das pesquisas: NPS (lealdade), CES (facilidade) e notas por aspecto, por mês, por mecânico e por serviço.",
     perguntas: ["resultado da pesquisa", "nps da oficina", "nota por mecânico", "satisfação"],
     relacionados: ["pesquisas"],

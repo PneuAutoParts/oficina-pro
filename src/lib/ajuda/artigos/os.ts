@@ -3,7 +3,7 @@ import type { ArtigoAjuda } from "../tipos";
 export const ARTIGOS_OS: ArtigoAjuda[] = [
   {
     id: "painel", titulo: "Painel (tela inicial)", modulo: "Primeiros passos", rotas: ["/dashboard"],
-    ondeFica: "Menu › Início › Painel",
+    ondeFica: "Menu › Início, aba Painel",
     resumo: "Resumo do dia da oficina: carros no pátio, OS atrasadas, faturamento e avisos. Cada perfil vê os blocos que a empresa escolheu.",
     tarefas: [
       { titulo: "Atualizar os números", passos: ["Clique no botão de atualizar no topo do Painel.", "Os blocos também atualizam sozinhos ao voltar para a tela."] },
@@ -13,8 +13,8 @@ export const ARTIGOS_OS: ArtigoAjuda[] = [
     relacionados: ["config-painel"],
   },
   {
-    id: "atendimento", titulo: "Painel de Atendimento (recepção)", modulo: "Primeiros passos", rotas: ["/atendimento"],
-    ondeFica: "Menu › Início › Atendimento",
+    id: "atendimento", titulo: "Atendimento (recepção)", modulo: "Primeiros passos", rotas: ["/atendimento"],
+    ondeFica: "Menu › Início, aba Atendimento",
     resumo: "Tela da recepção: atalhos para abrir OS pela placa, fazer orçamento e ver o pátio, com a lista do que está em andamento.",
     tarefas: [
       { titulo: "Atender um cliente que chegou", passos: ["Clique em Entrada pela placa.", "Digite a placa: se o veículo já existe, cliente e veículo vêm preenchidos.", "Escreva o que o cliente pediu e confirme: a OS é aberta e vai para o pátio."] },

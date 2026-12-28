@@ -6,6 +6,7 @@ import { RefreshCw, Settings2 } from "lucide-react";
 import { BLOCOS } from "@/components/painel/BlocosPainel";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AbasTela, ABAS_INICIO } from "@/components/shared/AbasTela";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -51,10 +52,11 @@ function PainelPage() {
 
   return (
     <div className="space-y-4">
+      <AbasTela abas={ABAS_INICIO} rotulo="Início" />
       <PageHeader
         title="Painel"
         description={role ? `Visão de ${ROLE_LABEL[role]}. ${p.label}: ${new Date(`${p.inicio}T12:00:00`).toLocaleDateString("pt-BR")} a ${new Date(`${p.fim}T12:00:00`).toLocaleDateString("pt-BR")}.` : undefined}
-        breadcrumbs={[{ label: "Painel" }]}
+        breadcrumbs={[{ label: "Início" }, { label: "Painel" }]}
         action={
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Select value={periodo} onValueChange={setPeriodo}>

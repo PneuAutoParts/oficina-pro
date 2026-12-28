@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowRight, Car, CheckCircle, ClipboardList, Clock, File
 import { CabecalhoColuna, FiltroFaixa, FiltroOpcoes, FiltroTexto, normalizar, ordenar, type Ordem } from "@/components/shared/ColunaTabela";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AbasTela, ABAS_INICIO } from "@/components/shared/AbasTela";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,10 +104,11 @@ function AtendimentoPage() {
 
   return (
     <div className="space-y-6">
+      <AbasTela abas={ABAS_INICIO} rotulo="Início" />
       <PageHeader
-        title="Painel de Atendimento"
+        title="Atendimento"
         description={`${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
-        breadcrumbs={[{ label: "Atendimento" }]}
+        breadcrumbs={[{ label: "Início" }, { label: "Atendimento" }]}
         action={
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`mr-2 size-3 ${isFetching ? "animate-spin" : ""}`} />

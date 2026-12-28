@@ -15,9 +15,9 @@ Os blocos Mermaid abrem no GitHub, no Notion (bloco de código "Mermaid") e no m
 mindmap
   root((OficinaCalc Pro))
     Início
-      Painel
+      Aba Painel
         Resumo do dia por perfil
-      Atendimento
+      Aba Atendimento
         Atalhos da recepção
     Oficina
       Entrada rápida
@@ -73,8 +73,9 @@ mindmap
       Campanhas e retorno
         Revisão, KM, inativo e recusado
       Serviços que voltam
-      Pesquisas: enviar
-      Satisfação: resultados
+      Pesquisas de satisfação
+        Aba Enviar
+        Aba Resultados NPS e CES
     Relatórios
       OS
       Análise de OS
@@ -119,7 +120,7 @@ flowchart LR
   pdv -->|vendedor| com
   os -->|emite| nf[Financeiro: Notas fiscais]
   pdv -->|emite NFC-e| nf
-  os -->|concluída envia| pesq[Marketing: Pesquisas: enviar]
+  os -->|concluída envia| pesq[Marketing: Pesquisas de satisfação]
   sv[Marketing: Serviços que voltam] -->|cria regra| ret
   ret -->|envia por| wpp[Marketing: Conversas do WhatsApp]
   wpp -->|cataloga| orig[Marketing: Origem dos contatos]
@@ -131,9 +132,9 @@ flowchart LR
 
 - **OficinaCalc Pro**
   - **Início**
-    - Painel
+    - Aba Painel
       - Resumo do dia por perfil
-    - Atendimento
+    - Aba Atendimento
       - Atalhos da recepção
   - **Oficina**
     - Entrada rápida
@@ -189,8 +190,9 @@ flowchart LR
     - Campanhas e retorno
       - Revisão, KM, inativo e recusado
     - Serviços que voltam
-    - Pesquisas: enviar
-    - Satisfação: resultados
+    - Pesquisas de satisfação
+      - Aba Enviar
+      - Aba Resultados NPS e CES
   - **Relatórios**
     - OS
     - Análise de OS
